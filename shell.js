@@ -77,6 +77,9 @@
     if (direct) params.delete("direct");
 
     var dest = entry.url;
+    if (dest.indexOf(SCIENCE) === 0) {
+      params.set("inShell", "1");
+    }
     var extraQs = params.toString();
     if (extraQs) {
       dest += (dest.indexOf("?") === -1 ? "?" : "&") + extraQs;
@@ -138,6 +141,15 @@
 
       document.body.appendChild(iframe);
       document.body.appendChild(splash);
+
+      // 과학성적표 내부 탭 이동 시 iframe 밖(script.google.com)으로 탈출해 배너가 다시 뜨는 현상 원천 차단
+      window.addEventListener("message", function (ev) {
+        var d = ev && ev.data;
+        if (!d || d.source !== "CMS_SCI_SHELL_NAV") return;
+        var q = String(d.query || "");
+        var nextUrl = SCIENCE + q + (q.indexOf("?") === -1 ? "?inShell=1" : "&inShell=1");
+        iframe.src = nextUrl;
+      });
     };
 
     if (document.readyState === "loading") {
