@@ -1,0 +1,152 @@
+// CMS 평촌 · 무배너 전체화면 앱 쉘 (Google Apps Script 상단 경고 배너 완전 제거)
+// - 외부 호스팅(Cloudflare Pages / Vercel / Netlify)에서 XFrameOptionsMode.ALLOWALL 로 임베드하면
+//   Google Apps Script 공식 정책에 따라 "이 애플리케이션은 Google Apps Script 사용자가 만들었습니다" 배너가 출력되지 않습니다.
+(function () {
+  var PORTAL  = "https://script.google.com/macros/s/AKfycbySbnvHNJoO18RIu8ZrRd7MQxJflIXaMgQNiKn0nEi9nB8NNo3NdlgaghYThL26MAbh/exec";
+  var ERP     = "https://script.google.com/macros/s/AKfycbx7QEuEb8iB567wwockrJQSv4-XSJB2Dz09HwrPrtslfclueK8oj1_PPM43hwtZ9CaxCQ/exec";
+  var MATH    = "https://script.google.com/macros/s/AKfycbwAl0BI3gBhr85Na-zaixCsEBhP2Xyb_rQNeVMMNls-0zTc-4mMQjRTI5Lm--I4rdd0/exec";
+  var SCIENCE = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
+
+  var ROUTES = {
+    "":          { title: "CMS 평촌 · 교사 브리핑 & 시간표",       url: PORTAL },
+    "brief":     { title: "CMS 평촌 · 교사 브리핑 & 시간표",       url: PORTAL },
+    "tt":        { title: "CMS 평촌 · 교사 브리핑 & 시간표",       url: PORTAL },
+    "브리핑":    { title: "CMS 평촌 · 교사 브리핑 & 시간표",       url: PORTAL },
+    "시간표":    { title: "CMS 평촌 · 교사 브리핑 & 시간표",       url: PORTAL },
+    "naesin":    { title: "CMS 평촌 · G내신대비 통합 관리",        url: PORTAL + "?mode=naesin" },
+    "내신":      { title: "CMS 평촌 · G내신대비 통합 관리",        url: PORTAL + "?mode=naesin" },
+    "gatt":      { title: "CMS 평촌 · G반 통합 출석부",            url: PORTAL + "?mode=gatt" },
+    "g출석":     { title: "CMS 평촌 · G반 통합 출석부",            url: PORTAL + "?mode=gatt" },
+    "g반출석부": { title: "CMS 평촌 · G반 통합 출석부",            url: PORTAL + "?mode=gatt" },
+    "wt":        { title: "CMS 평촌 · 주간테스트 스튜디오",        url: PORTAL + "?mode=weeklytest" },
+    "weeklytest":{ title: "CMS 평촌 · 주간테스트 스튜디오",        url: PORTAL + "?mode=weeklytest" },
+    "주간테스트":{ title: "CMS 평촌 · 주간테스트 스튜디오",        url: PORTAL + "?mode=weeklytest" },
+    "stutt":     { title: "CMS 평촌 · 학생별 시간표 & 보강영상",   url: PORTAL + "?mode=stutt" },
+    "학생별시간표":{ title: "CMS 평촌 · 학생별 시간표 & 보강영상", url: PORTAL + "?mode=stutt" },
+    "stu":       { title: "CMS 평촌 · 학생 시간표 조회",           url: PORTAL + "?mode=stutt&student=1" },
+    "학생시간표":{ title: "CMS 평촌 · 학생 시간표 조회",           url: PORTAL + "?mode=stutt&student=1" },
+    "admin":     { title: "CMS 평촌 · 포털 관리자 스튜디오",       url: PORTAL + "?mode=admin" },
+    "관리자":    { title: "CMS 평촌 · 포털 관리자 스튜디오",       url: PORTAL + "?mode=admin" },
+    "erp":       { title: "CMS 평촌 · 메인 학원ERP · 성적입력",    url: ERP },
+    "input":     { title: "CMS 평촌 · 메인 학원ERP · 성적입력",    url: ERP },
+    "성적입력":  { title: "CMS 평촌 · 메인 학원ERP · 성적입력",    url: ERP },
+    "att":       { title: "CMS 평촌 · 출석 관리 시스템",           url: ERP + "?mode=attendance" },
+    "attendance":{ title: "CMS 평촌 · 출석 관리 시스템",           url: ERP + "?mode=attendance" },
+    "출석":      { title: "CMS 평촌 · 출석 관리 시스템",           url: ERP + "?mode=attendance" },
+    "manage":    { title: "CMS 평촌 · 반 관리 시스템",             url: ERP + "?mode=manage" },
+    "반관리":    { title: "CMS 평촌 · 반 관리 시스템",             url: ERP + "?mode=manage" },
+    "score":     { title: "CMS 평촌 · 수학성적표",                 url: MATH },
+    "report":    { title: "CMS 평촌 · 수학성적표",                 url: MATH },
+    "성적표":    { title: "CMS 평촌 · 수학성적표",                 url: MATH },
+    "teacher":   { title: "CMS 평촌 · 교사용 개별 성적조회",       url: MATH + "?mode=teacher" },
+    "성적조회":  { title: "CMS 평촌 · 교사용 개별 성적조회",       url: MATH + "?mode=teacher" },
+    "pivot":     { title: "CMS 평촌 · 반별 성적 피벗 & 반배정",    url: MATH + "?mode=pivot" },
+    "피벗":      { title: "CMS 평촌 · 반별 성적 피벗 & 반배정",    url: MATH + "?mode=pivot" },
+    "science":   { title: "CMS 평촌 · 과학성적표",                 url: SCIENCE },
+    "sci":       { title: "CMS 평촌 · 과학성적표",                 url: SCIENCE },
+    "과학":      { title: "CMS 평촌 · 과학성적표",                 url: SCIENCE },
+    "과학성적표":{ title: "CMS 평촌 · 과학성적표",                 url: SCIENCE }
+  };
+
+  function resolveRoute(explicitKey) {
+    var params = new URLSearchParams(window.location.search || "");
+    var to = (params.get("to") || "").trim().toLowerCase();
+    if (to === "hub" || to === "all" || to === "런처" || to === "전체") {
+      window.location.replace("/hub/");
+      return null;
+    }
+
+    var key = typeof explicitKey === "string" ? explicitKey.trim().toLowerCase() : "";
+    if (!key && to && ROUTES[to]) {
+      key = to;
+      params.delete("to");
+    }
+    if (!key) {
+      var rawPath = decodeURIComponent(window.location.pathname || "").replace(/^\/+|\/+$/g, "").toLowerCase();
+      var seg = rawPath.split("/").pop() || "";
+      if (seg === "index.html") seg = rawPath.split("/").slice(-2, -1)[0] || "";
+      if (seg === "hub" || seg === "all" || seg === "런처" || seg === "전체") {
+        window.location.replace("/hub/");
+        return null;
+      }
+      key = ROUTES[seg] ? seg : "";
+    }
+
+    var entry = ROUTES[key] || ROUTES[""];
+    var direct = params.get("direct") === "1";
+    if (direct) params.delete("direct");
+
+    var dest = entry.url;
+    var extraQs = params.toString();
+    if (extraQs) {
+      dest += (dest.indexOf("?") === -1 ? "?" : "&") + extraQs;
+    }
+    if (window.location.hash) {
+      dest += window.location.hash;
+    }
+    return { title: entry.title, url: dest, direct: direct };
+  }
+
+  function mountCmsShell(explicitKey) {
+    var resolved = resolveRoute(explicitKey);
+    if (!resolved) return;
+
+    if (resolved.title) document.title = resolved.title;
+    if (resolved.direct) {
+      window.location.replace(resolved.url);
+      return;
+    }
+
+    var css = document.createElement("style");
+    css.textContent = [
+      "html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; background:#f8fafc; font-family:-apple-system,BlinkMacSystemFont,'Pretendard',sans-serif; }",
+      "#cmsShellFrame { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; background:#f8fafc; -webkit-overflow-scrolling:touch; }",
+      "#cmsShellSplash { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:#f8fafc; color:#334155; transition:opacity .22s ease; }",
+      "#cmsShellSplash.hide { opacity:0; pointer-events:none; }",
+      ".cms-sp-ring { width:34px; height:34px; border-radius:50%; border:3px solid #e2e8f0; border-top-color:#2563eb; animation:cmsSp .75s linear infinite; }",
+      "@keyframes cmsSp { to { transform:rotate(360deg); } }",
+      ".cms-sp-t { font-size:13.5px; font-weight:700; color:#0f172a; letter-spacing:-0.01em; }",
+      ".cms-sp-s { font-size:11.5px; color:#64748b; }"
+    ].join("\n");
+    (document.head || document.documentElement).appendChild(css);
+
+    var render = function () {
+      document.body.innerHTML = "";
+
+      var splash = document.createElement("div");
+      splash.id = "cmsShellSplash";
+      splash.innerHTML =
+        '<div class="cms-sp-ring"></div>' +
+        '<div class="cms-sp-t">' + resolved.title + '</div>' +
+        '<div class="cms-sp-s">CMS 평촌 시스템 불러오는 중...</div>';
+
+      var iframe = document.createElement("iframe");
+      iframe.id = "cmsShellFrame";
+      iframe.title = resolved.title;
+      iframe.src = resolved.url;
+      iframe.setAttribute("allow", "camera; microphone; clipboard-read; clipboard-write; fullscreen; display-capture; autoplay");
+      iframe.setAttribute("allowfullscreen", "true");
+      iframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+
+      var hideSplash = function () {
+        if (splash.classList.contains("hide")) return;
+        splash.classList.add("hide");
+        setTimeout(function () { try { splash.remove(); } catch (_) {} }, 260);
+      };
+      iframe.addEventListener("load", hideSplash);
+      setTimeout(hideSplash, 4500);
+
+      document.body.appendChild(iframe);
+      document.body.appendChild(splash);
+    };
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", render, { once: true });
+    } else {
+      render();
+    }
+  }
+
+  window.CMS_MOUNT_SHELL = mountCmsShell;
+  window.CMS_SHELL_ROUTES = ROUTES;
+})();

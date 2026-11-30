@@ -1,0 +1,13 @@
+{
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/brief", "destination": "/", "permanent": false },
+    { "source": "/tt", "destination": "/", "permanent": false },
+    { "source": "/input", "destination": "/erp/", "permanent": false },
+    { "source": "/attendance", "destination": "/att/", "permanent": false },
+    { "source": "/report", "destination": "/score/", "permanent": false },
+    { "source": "/weeklytest", "destination": "/wt/", "permanent": false },
+    { "source": "/sci", "destination": "/science/", "permanent": false },
+    { "source": "/all", "destination": "/hub/", "permanent": false }
+  ]
+}

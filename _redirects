@@ -1,0 +1,9 @@
+# Cloudflare Pages & Netlify 내부 라우팅 규칙 (외부 GAS 리다이렉트 금지 ➔ 무배너 전체화면 iframe 쉘 유지!)
+/brief        /             302
+/tt           /             302
+/input        /erp/         302
+/attendance   /att/         302
+/report       /score/       302
+/weeklytest   /wt/          302
+/sci          /science/     302
+/all          /hub/         302

@@ -1,0 +1,2715 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>CMS 평촌 · 직통 실시간 OMR 스캐너</title>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --line: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #2563eb;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --violet: #7c3aed;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+    .app-shell {
+      min-height: 100dvh; display: flex; flex-direction: column;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    /* Top Header */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 14px; background: rgba(15, 23, 42, 0.94); border-bottom: 1px solid var(--line);
+      position: sticky; top: 0; z-index: 30; backdrop-filter: blur(10px);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14.5px; letter-spacing: -0.02em; }
+    .pill {
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(125, 211, 252, 0.3);
+    }
+    .pill.ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(110, 231, 183, 0.35); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: 1px solid var(--line); background: rgba(255,255,255,0.08); color: #fff;
+      padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; transition: all 0.13s ease; white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn.pri { background: var(--blue); border-color: #60a5fa; }
+    .btn.em { background: #059669; border-color: #34d399; }
+    .btn.red { background: #dc2626; border-color: #f87171; }
+    .btn.sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+
+    /* CMS Signature HUD Card */
+    @keyframes cmsHudSpin { to { transform: rotate(360deg); } }
+    .cms-hud-ring { width: 20px; height: 20px; animation: cmsHudSpin 0.84s linear infinite; flex-shrink: 0; }
+    .cms-hud-wrap {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px 16px; gap: 12px;
+    }
+    .cms-hud-card {
+      width: 100%; max-width: 440px; padding: 14px 16px; border-radius: 14px;
+      background: #1e293b; border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+    .cms-hud-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .cms-hud-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .cms-hud-badge {
+      font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18); color: #38bdf8; flex-shrink: 0;
+    }
+    .cms-hud-title { font-size: 13px; font-weight: 800; color: #f8fafc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cms-hud-pct { font-size: 12px; font-weight: 900; color: #38bdf8; }
+    .cms-hud-track { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .cms-hud-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #38bdf8, #10b981); transition: width 0.2s ease; }
+
+    /* Top Toast HUD */
+    .top-toast {
+      position: fixed; left: 50%; top: 14px; transform: translate(-50%, -18px);
+      z-index: 999; min-width: 240px; max-width: 92vw;
+      background: rgba(15, 23, 42, 0.96); color: #fff; border: 1px solid rgba(148,163,184,0.35);
+      border-radius: 12px; padding: 10px 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800;
+      opacity: 0; pointer-events: none; transition: all 0.18s ease;
+    }
+    .top-toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .top-toast.ok { border-color: rgba(52, 211, 153, 0.65); }
+    .top-toast.warn { border-color: rgba(251, 191, 36, 0.7); }
+
+    /* Main Split Layout (iPad/Galaxy Tab Landscape + Portrait Phone) */
+    .main-grid {
+      flex: 1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.9fr);
+      gap: 12px; padding: 12px; align-items: start;
+    }
+    @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 14px; padding: 12px; overflow: hidden;
+    }
+
+    /* Camera Stage */
+    .cam-stage {
+      position: relative; width: 100%; aspect-ratio: 4 / 3;
+      min-height: 290px; max-height: 66dvh;
+      background: #020617; border-radius: 12px; overflow: hidden;
+      border: 2px solid rgba(56, 189, 248, 0.35);
+    }
+    .cam-stage video { width: 100%; height: 100%; object-fit: contain; display: block; background: #020617; }
+    .cam-stage canvas.cam-ov { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .cam-stage video.mirror, .cam-stage canvas.cam-ov.mirror { transform: scaleX(-1); }
+    .cam-fab.active-opt { background: #2563eb; border-color: #93c5fd; }
+    .cam-hud {
+      position: absolute; left: 10px; right: 10px; top: 10px; z-index: 6;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none;
+    }
+    .cam-pill {
+      padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      background: rgba(15, 23, 42, 0.84); color: #f8fafc; border: 1px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(6px);
+    }
+    .cam-pill.ok { background: rgba(5, 150, 105, 0.92); border-color: #6ee7b7; }
+    .cam-pill.warn { background: rgba(217, 119, 6, 0.92); }
+    .cam-pill.err { background: rgba(220, 38, 38, 0.92); }
+
+    .cam-start-cover {
+      position: absolute; inset: 0; z-index: 5;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; text-align: center; gap: 11px;
+      background: radial-gradient(circle at 50% 30%, rgba(37, 99, 235, 0.35), rgba(2, 6, 23, 0.95));
+    }
+    .cam-start-cover.hidden { display: none; }
+
+    .cam-live-bar {
+      position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 7;
+      display: none; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+    }
+    .cam-live-bar.show { display: flex; }
+    .cam-fab {
+      border: 1px solid rgba(255,255,255,0.28); border-radius: 999px;
+      padding: 10px 16px; font-size: 13px; font-weight: 800; color: #fff;
+      background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(8px); cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    }
+    .cam-fab.snap { background: #10b981; border-color: #6ee7b7; }
+    .cam-fab.torch-on { background: #d97706; border-color: #fde68a; }
+    .cam-fab.stop { background: rgba(220, 38, 38, 0.92); }
+
+    .cam-banner {
+      position: absolute; left: 12px; right: 12px; bottom: 62px; z-index: 8;
+      padding: 11px 14px; border-radius: 12px;
+      background: rgba(5, 150, 105, 0.95); color: #fff;
+      font-size: 13.5px; font-weight: 900; display: none;
+      align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+    }
+    .cam-banner.show { display: flex; }
+
+    .cam-opts {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin-top: 10px; font-size: 12px; font-weight: 700; color: #cbd5e1;
+    }
+    .sel, .inp {
+      height: 32px; padding: 0 9px; border-radius: 8px;
+      border: 1px solid var(--line); background: #0f172a; color: #f8fafc;
+      font-size: 12px; font-weight: 700;
+    }
+    .rng-inp {
+      width: 52px; height: 28px; text-align: center; padding: 0 4px;
+      border-radius: 7px; border: 1px solid rgba(167,139,250,0.55); background: #0f172a; color: #fff;
+      font-size: 12px; font-weight: 800;
+    }
+
+    /* Queue & Inspector */
+    .q-list { display: flex; flex-direction: column; gap: 7px; max-height: 240px; overflow-y: auto; }
+    .q-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border-radius: 10px; cursor: pointer;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--line);
+    }
+    .q-item.sel { background: rgba(37, 99, 235, 0.22); border-color: #60a5fa; }
+    .q-item.saved { border-left: 4px solid var(--emerald); }
+    .q-item.unsaved { border-left: 4px solid var(--amber); }
+
+    .ans-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 8px; max-height: 360px; overflow-y: auto; margin-top: 8px; align-items: start;
+    }
+    @media (max-width: 520px) { .ans-grid { grid-template-columns: 1fr; } }
+    .ans-col { display: flex; flex-direction: column; gap: 5px; }
+    .ans-row {
+      display: flex; align-items: center; gap: 4px; padding: 5px 7px;
+      border-radius: 8px; background: rgba(255,255,255,0.04); border: 1px solid var(--line);
+    }
+    .ans-row.ok { background: rgba(16,185,129,0.14); border-color: rgba(52,211,153,0.45); }
+    .ans-row.bad { background: rgba(239,68,68,0.14); border-color: rgba(248,113,113,0.45); }
+    .ans-no { font-size: 11.5px; font-weight: 800; color: #94a3b8; width: 24px; text-align: right; }
+    .bub {
+      width: 22px; height: 22px; border-radius: 999px; border: 1.5px solid #475569;
+      background: #0f172a; color: #cbd5e1; font-size: 10.5px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+    }
+    .bub.ans-hint { border-color: #34d399; color: #6ee7b7; }
+    .bub.picked.ok { background: #10b981; border-color: #10b981; color: #fff; }
+    .bub.picked.bad { background: #ef4444; border-color: #ef4444; color: #fff; }
+    .ans-row.subj-row { flex-direction: column; align-items: stretch; gap: 5px; padding: 7px 8px; }
+    .ans-row.subj-row.pend { background: rgba(99,102,241,0.16); border-color: rgba(129,140,248,0.55); }
+    .subj-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap; }
+    .subj-cor {
+      display: block; width: 100%; box-sizing: border-box;
+      font-size: 11.5px; font-weight: 800; color: #bfdbfe;
+      background: rgba(37,99,235,0.22); border: 1px solid rgba(96,165,250,0.48);
+      border-radius: 6px; padding: 4px 8px; line-height: 1.42;
+      white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .subj-crop-wrap { width: 100%; border-radius: 6px; overflow: hidden; border: 1px solid rgba(148,163,184,0.45); background: #fff; }
+    .subj-crop { display: block; width: 100%; height: auto; min-height: 44px; max-height: 76px; object-fit: contain; background: #fff; cursor: zoom-in; transition: max-height 0.14s ease; }
+    .subj-crop.exp { max-height: 150px; cursor: zoom-out; }
+    .subj-inp {
+      width: 100%; height: 28px; padding: 0 8px; border-radius: 6px;
+      border: 1px solid rgba(148,163,184,0.45); background: #0f172a; color: #f8fafc;
+      font-size: 12px; font-weight: 800;
+    }
+    .subj-inp:focus { outline: none; border-color: #818cf8; box-shadow: 0 0 0 2px rgba(129,140,248,0.25); }
+    .subj-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 8px 10px; border-radius: 9px; margin-bottom: 8px;
+      background: rgba(79,70,229,0.2); border: 1px solid rgba(129,140,248,0.45);
+      font-size: 11.5px; color: #e0e7ff;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span>📷 CMS 직통 실시간 OMR 스캐너 <small style="opacity:0.75; font-size:10px; font-weight:700;">v2.7</small></span>
+      <span id="seasonBadge" class="pill">iframe 없음 · 전 기기 지원</span>
+      <span id="syncBadge" class="pill ok" style="display:none;">출석부 실시간 연동</span>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button type="button" class="btn sm" onclick="reloadBootData_(true)">↻ 명단 새로고침</button>
+      <button type="button" class="btn sm" onclick="window.close()">닫기</button>
+    </div>
+  </header>
+
+  <div id="appBody" class="cms-hud-wrap">
+    <div class="cms-hud-card">
+      <div class="cms-hud-top">
+        <div class="cms-hud-left">
+          <svg class="cms-hud-ring" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="22 57"/><circle cx="12" cy="12" r="9" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 57" stroke-dashoffset="-14"/><circle cx="12" cy="12" r="9" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="19 57" stroke-dashoffset="-20"/></svg>
+          <span class="cms-hud-badge">연결 중</span>
+          <span class="cms-hud-title">CMS 내신교재 정답 DB · 학생 명단 연결 중...</span>
+        </div>
+        <span class="cms-hud-pct" id="bootPct">18%</span>
+      </div>
+      <div class="cms-hud-track"><div class="cms-hud-fill" id="bootFill" style="width:18%;"></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="topToast" class="top-toast"><span id="topToastMsg"></span></div>
+
+<script>
+(function() {
+  "use strict";
+
+  const IS_DESKTOP_DEV = (function() {
+    const ua = (navigator && navigator.userAgent) || "";
+    const isMob = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1);
+    return !isMob;
+  })();
+
+  const S = {
+    apiUrl: "",
+    tok: "",
+    teacher: "직통OMR스캐너",
+    seasonCode: "2026_2_FINAL",
+    seasonName: "",
+    students: [],
+    sections: [],
+    prepSections: [],
+    itemsBySec: {},
+    results: [],
+    wrongSets: {},
+    selStudentId: "",
+    selSecKey: "2s_m_1",
+    rangeFrom: 1,
+    rangeTo: 24,
+    camRunning: false,
+    camFacing: IS_DESKTOP_DEV ? "user" : "environment",
+    camDeviceId: "",
+    camDevices: [],
+    mirrorPreview: IS_DESKTOP_DEV,
+    torchOn: false,
+    autoSave: true,
+    soundOn: true,
+    allowBlankQr: false,
+    queue: [],
+    activeId: ""
+  };
+
+  let STREAM = null, RAF = null, LAST_TICK = 0;
+  let STABLE_CORNERS = null, STABLE_CNT = 0, NO_CORNER_FRAMES = 0;
+  let LAST_SIG = "", LAST_SIG_AT = 0;
+  let AUDIO_CTX = null;
+
+  const OMR_W = 800, OMR_H = 1120;
+  const OMR_CORNERS_STD = [
+    { x: 46, y: 46 }, { x: 754, y: 46 }, { x: 46, y: 1074 }, { x: 754, y: 1074 }
+  ];
+  const OMR_RANGE_COL_X = [84, 430];
+  const OMR_COL_X = [
+    [158, 206, 254, 302, 350],
+    [514, 562, 610, 658, 706]
+  ];
+
+  function esc_(s) {
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+
+  let toastTm_ = null;
+  function showTopToast_(msg, kind) {
+    const el = document.getElementById("topToast");
+    const m = document.getElementById("topToastMsg");
+    if (!el || !m) return;
+    m.textContent = String(msg || "");
+    el.className = "top-toast show " + (kind === "ok" ? "ok" : (kind === "warn" ? "warn" : ""));
+    clearTimeout(toastTm_);
+    toastTm_ = setTimeout(function() { el.classList.remove("show"); }, kind === "warn" ? 5000 : 3200);
+  }
+
+  function beep_(type) {
+    if (!S.soundOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!AUDIO_CTX) AUDIO_CTX = new AC();
+      if (AUDIO_CTX.state === "suspended") AUDIO_CTX.resume();
+      const now = AUDIO_CTX.currentTime;
+      const tone = function(freq, st, dur) {
+        const osc = AUDIO_CTX.createOscillator();
+        const g = AUDIO_CTX.createGain();
+        osc.type = type === "warn" ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq, now + st);
+        g.gain.setValueAtTime(0.16, now + st);
+        g.gain.exponentialRampToValueAtTime(0.001, now + st + dur);
+        osc.connect(g); g.connect(AUDIO_CTX.destination);
+        osc.start(now + st); osc.stop(now + st + dur);
+      };
+      if (type === "ok") { tone(1046.5, 0, 0.08); tone(1568, 0.08, 0.14); }
+      else { tone(600, 0, 0.1); tone(440, 0.11, 0.15); }
+    } catch (_) {}
+  }
+
+  function getOmrGridSpec_(countOrLayout) {
+    if (countOrLayout > 50) {
+      return { layout: 70, is70: true, is50: true, perCol: 35, startY: 240, stepY: 23.5, radius: 9.0 };
+    }
+    if (countOrLayout > 30) {
+      return { layout: 50, is70: false, is50: true, perCol: 25, startY: 248, stepY: 32, radius: 11.5 };
+    }
+    return { layout: 30, is70: false, is50: false, perCol: 15, startY: 268, stepY: 50, radius: 15 };
+  }
+
+  function getSecMeta_(k) {
+    return S.sections.find(function(x) { return x.key === k; })
+      || (S.prepSections || []).find(function(x) { return x.key === k; })
+      || { key: k, shortLbl: k, title: k, count: 20 };
+  }
+  function getStu_(id) {
+    const clean = String(id == null ? "" : id).trim();
+    if (!clean) return null;
+    return S.students.find(function(x) { return String(x.erpId || "").trim() === clean; }) || null;
+  }
+
+  function buildRangesFromCheckedNos_(checkedNos, cardFrom, cardTo) {
+    if (!checkedNos || !checkedNos.length) return [[cardFrom, cardTo]];
+    const sorted = checkedNos.slice().sort(function(a, b) { return a - b; });
+    const out = [];
+    for (let i = 0; i < sorted.length; i += 2) {
+      if (i + 1 < sorted.length) out.push([sorted[i], sorted[i + 1]]);
+      else out.push([sorted[i], cardTo]);
+    }
+    return out;
+  }
+
+  function buildRunsFromNos_(nos) {
+    if (!nos || !nos.length) return [];
+    const sorted = nos.slice().sort(function(a, b) { return a - b; });
+    const out = [];
+    let s = sorted[0], prev = sorted[0];
+    for (let i = 1; i < sorted.length; i++) {
+      if (sorted[i] === prev) continue;
+      if (sorted[i] === prev + 1) { prev = sorted[i]; }
+      else { out.push([s, prev]); s = prev = sorted[i]; }
+    }
+    out.push([s, prev]);
+    return out;
+  }
+
+  function parseRangesText_(txt, maxN, defFrom, defTo) {
+    const s = String(txt || "").trim();
+    const cap = maxN || 999;
+    if (!s) return [[defFrom || 1, defTo || cap]];
+    const parts = s.split(/[,;/]+/).map(function(x) { return x.trim(); }).filter(Boolean);
+    const out = [];
+    parts.forEach(function(part) {
+      const mBoth = part.match(/^(\d+)\s*[-~]\s*(\d+)$/);
+      const mOpenEnd = part.match(/^(\d+)\s*[-~]\s*$/);
+      const mOpenStart = part.match(/^[-~]\s*(\d+)$/);
+      if (mBoth) {
+        const a = Math.max(1, Math.min(cap, Number(mBoth[1])));
+        const b = Math.max(a, Math.min(cap, Number(mBoth[2])));
+        out.push([a, b]);
+      } else if (mOpenEnd) {
+        const a = Math.max(1, Math.min(cap, Number(mOpenEnd[1])));
+        out.push([a, cap]);
+      } else if (mOpenStart) {
+        const b = Math.max(1, Math.min(cap, Number(mOpenStart[1])));
+        out.push([1, b]);
+      } else if (/^\d+$/.test(part)) {
+        const n = Math.max(1, Math.min(cap, Number(part)));
+        out.push([n, n]);
+      }
+    });
+    return out.length ? out : [[defFrom || 1, defTo || cap]];
+  }
+
+  function formatRanges_(ranges) {
+    return (ranges || []).map(function(r) {
+      return r[0] === r[1] ? String(r[0]) : (r[0] + "~" + r[1]);
+    }).join(", ");
+  }
+
+  function isInRanges_(n, ranges) {
+    if (!ranges || !ranges.length) return true;
+    for (let i = 0; i < ranges.length; i++) {
+      if (n >= ranges[i][0] && n <= ranges[i][1]) return true;
+    }
+    return false;
+  }
+
+  function matchSubjShortAns_(stuRaw, corRaw) {
+    const s0 = String(stuRaw == null ? "" : stuRaw).trim();
+    const c0 = String(corRaw == null ? "" : corRaw).trim();
+    if (!s0 || !c0) return false;
+    const cleanAtom_ = function(str) {
+      let x = String(str || "").trim().toLowerCase();
+      x = x.replace(/[−–—﹣－]/g, "-")
+        .replace(/[＋]/g, "+")
+        .replace(/[＝]/g, "=")
+        .replace(/[／÷]/g, "/")
+        .replace(/[×·∙]/g, "*")
+        .replace(/[：]/g, ":")
+        .replace(/[°˚º]/g, "")
+        .replace(/²/g, "^2").replace(/³/g, "^3")
+        .replace(/π|파이|pi/gi, "pi")
+        .replace(/\s+/g, "");
+      x = x.replace(/([0-9]|pi|\))(cm\^?[23]|cm|mm|m\^?[23]|km|m|도|개|원|초후|초|분|시간|가지|명|번|배|회|점)$/i, "$1");
+      x = x.replace(/^(sss|sas|asa|rha|rhs|aa)(합동|닮음)$/i, "$1");
+      if (/^(?:[a-z]|답|정답|∠[a-z]+)=[+-]?\d/.test(x)) {
+        x = x.replace(/^(?:[a-z]|답|정답|∠[a-z]+)=/, "");
+      }
+      return x;
+    };
+    const parseNum_ = function(atom) {
+      const fm = atom.match(/^([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)$/);
+      if (fm) { const den = Number(fm[2]); return den !== 0 ? (Number(fm[1]) / den) : NaN; }
+      if (/^[+-]?\d+(?:\.\d+)?$/.test(atom)) return Number(atom);
+      const pm1 = atom.match(/^([+-]?\d*(?:\.\d+)?)pi\/(\d+(?:\.\d+)?)$/);
+      if (pm1) { const num = (pm1[1] === "" || pm1[1] === "+") ? 1 : (pm1[1] === "-" ? -1 : Number(pm1[1])); const den = Number(pm1[2]); return den !== 0 ? (num / den) * Math.PI : NaN; }
+      const pm2 = atom.match(/^([+-]?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)pi$/);
+      if (pm2) { const den = Number(pm2[2]); return den !== 0 ? (Number(pm2[1]) / den) * Math.PI : NaN; }
+      const pm3 = atom.match(/^([+-]?\d*(?:\.\d+)?)pi$/);
+      if (pm3) { const num = (pm3[1] === "" || pm3[1] === "+") ? 1 : (pm3[1] === "-" ? -1 : Number(pm3[1])); return num * Math.PI; }
+      return NaN;
+    };
+    const atomsEq_ = function(a, b) {
+      const ca = cleanAtom_(a), cb = cleanAtom_(b);
+      if (!ca || !cb) return false;
+      if (ca === cb || ca.replace(/[()]/g, "") === cb.replace(/[()]/g, "")) return true;
+      const mPar = String(b || "").trim().match(/^([^(]+?)\s*\(([^)]+)\)$/);
+      if (mPar) {
+        const mc = cleanAtom_(mPar[1]), ic = cleanAtom_(mPar[2]);
+        if ((mc && ca === mc) || (ic && ca === ic)) return true;
+      }
+      const na = parseNum_(ca), nb = parseNum_(cb);
+      if (Number.isFinite(na) && Number.isFinite(nb)) return Math.abs(na - nb) < 1e-6;
+      return false;
+    };
+    if (atomsEq_(s0, c0)) return true;
+    if (/또는|\bor\b/i.test(c0) && !/\(\d/.test(c0)) {
+      const cP = c0.split(/또는|\bor\b|,|;/i).map(function(v) { return v.trim(); }).filter(Boolean);
+      const sP = s0.split(/또는|\bor\b|,|;|\s+/i).map(function(v) { return v.trim(); }).filter(Boolean);
+      if (cP.length >= 2 && sP.length === cP.length) {
+        const used = {};
+        if (cP.every(function(cp) { for (let i = 0; i < sP.length; i++) { if (!used[i] && atomsEq_(sP[i], cp)) { used[i] = true; return true; } } return false; })) return true;
+      }
+    }
+    if (/\(\d+(?:-\d+)?\)/.test(c0)) {
+      const splitS = function(str) { return String(str || "").split(/\(\d+(?:-\d+)?\)/).map(function(v) { return v.replace(/^[,;:\s]+|[,;\s]+$/g, "").trim(); }).filter(Boolean); };
+      const cS = splitS(c0);
+      const splitTopC_ = function(str) {
+        const res = []; let cur = "", d = 0;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          if (ch === "(") d++; else if (ch === ")" && d > 0) d--;
+          if ((ch === "," || ch === ";") && d === 0) { if (cur.trim()) res.push(cur.trim()); cur = ""; } else cur += ch;
+        }
+        if (cur.trim()) res.push(cur.trim());
+        return res;
+      };
+      const sS = /\(\d+(?:-\d+)?\)/.test(s0) ? splitS(s0) : splitTopC_(s0);
+      if (cS.length >= 2 && sS.length === cS.length) {
+        let ok = true;
+        for (let i = 0; i < cS.length; i++) { if (!atomsEq_(sS[i], cS[i])) { ok = false; break; } }
+        if (ok) return true;
+      }
+    }
+    return false;
+  }
+
+  function normAns_(raw, qType) {
+    const s = String(raw == null ? "" : raw).trim().toUpperCase();
+    if (!s) return "";
+    if (qType === "subj") {
+      if (s === "O" || s === "○" || s === "정답") return "O";
+      if (s === "△" || s === "▲" || s === "부분") return "△";
+      if (s === "X" || s === "✕" || s === "오답") return "X";
+      return String(raw == null ? "" : raw).trim();
+    }
+    if (s === "X" || s === "✕" || s === "미풀이" || s === "오답") return "X";
+    const digits = s.match(/[1-5]/g);
+    if (!digits || !digits.length) return "";
+    const uniq = [];
+    digits.forEach(function(d) { if (uniq.indexOf(d) === -1) uniq.push(d); });
+    uniq.sort();
+    return uniq.join(",");
+  }
+
+  function gradeLocal_(secKey, amap, rangesOrFrom, toNo) {
+    const items = S.itemsBySec[secKey] || [];
+    const mapObj = amap || {};
+    const ranges = Array.isArray(rangesOrFrom)
+      ? rangesOrFrom
+      : ((rangesOrFrom && toNo) ? [[rangesOrFrom, toNo]] : null);
+    let rangeCount = 0, solved = 0, correct = 0, wrong = 0, subjTotal = 0, subjSolved = 0;
+    const ungradedSubjNos = [];
+    const perItem = [];
+    items.forEach(function(it) {
+      if (ranges && !isInRanges_(it.n, ranges)) return;
+      rangeCount++;
+      if (it.t === "subj") subjTotal++;
+      const stuText = it.t === "subj" ? String(mapObj["t_" + it.n] || "").trim() : "";
+      let stu = normAns_(mapObj[String(it.n)], it.t);
+      if (it.t === "subj" && stu && stu !== "O" && stu !== "△" && stu !== "X") {
+        stu = matchSubjShortAns_(stu, it.a) ? "O" : "X";
+      }
+      if (!stu) {
+        if (it.t === "subj") ungradedSubjNos.push(it.n);
+        perItem.push({ n: it.n, t: it.t, cor: it.a, disp: it.d || it.a, stu: "", stuText: stuText, status: "blank" });
+        return;
+      }
+      solved++;
+      if (it.t === "subj") subjSolved++;
+      const isOk = it.t === "subj" ? (stu === "O") : (stu === normAns_(it.a, it.t));
+      if (isOk) correct++; else wrong++;
+      perItem.push({ n: it.n, t: it.t, cor: it.a, disp: it.d || it.a, stu: stu, stuText: stuText, status: isOk ? "ok" : "bad" });
+    });
+    const ungradedSubj = Math.max(0, subjTotal - subjSolved);
+    const acc = solved > 0 ? Math.round((correct / solved) * 1000) / 10 : 0;
+    return { rangeCount: rangeCount, solved: solved, correct: correct, wrong: wrong, subjTotal: subjTotal, subjSolved: subjSolved, ungradedSubj: ungradedSubj, ungradedSubjNos: ungradedSubjNos, acc: acc, perItem: perItem };
+  }
+
+  function getWrongSetVirtualItems_(setId) {
+    const ws = S.wrongSets && S.wrongSets[String(setId || "").trim().toUpperCase()];
+    if (!ws || !Array.isArray(ws.items)) return [];
+    return ws.items.map(function(mp, i) {
+      const secItems = S.itemsBySec[mp.s] || [];
+      const orig = secItems.find(function(x) { return Number(x.n) === Number(mp.n); }) || { n: mp.n, t: "mcq", a: "", d: "" };
+      const meta = getSecMeta_(mp.s);
+      return { n: i + 1, t: orig.t || "mcq", a: orig.a || "", d: orig.d || orig.a || "", origSecKey: mp.s, origQno: mp.n, origLbl: (meta.shortLbl || mp.s) + " " + mp.n };
+    });
+  }
+
+  function gradeWrongSetLocal_(setId, amap, rangesOrFrom, toNo) {
+    const items = getWrongSetVirtualItems_(setId);
+    const mapObj = amap || {};
+    const ranges = Array.isArray(rangesOrFrom)
+      ? rangesOrFrom
+      : ((rangesOrFrom && toNo) ? [[rangesOrFrom, toNo]] : null);
+    let rangeCount = 0, solved = 0, correct = 0, wrong = 0, subjTotal = 0, subjSolved = 0;
+    const ungradedSubjNos = [];
+    const perItem = [];
+    items.forEach(function(it) {
+      if (ranges && !isInRanges_(it.n, ranges)) return;
+      rangeCount++;
+      if (it.t === "subj") subjTotal++;
+      const stuText = it.t === "subj" ? String(mapObj["t_" + it.n] || "").trim() : "";
+      let stu = normAns_(mapObj[String(it.n)], it.t);
+      if (it.t === "subj" && stu && stu !== "O" && stu !== "△" && stu !== "X") {
+        stu = matchSubjShortAns_(stu, it.a) ? "O" : "X";
+      }
+      if (!stu) {
+        if (it.t === "subj") ungradedSubjNos.push(it.n);
+        perItem.push({ n: it.n, t: it.t, cor: it.a, disp: it.d || it.a, stu: "", stuText: stuText, status: "blank", origLbl: it.origLbl });
+        return;
+      }
+      solved++;
+      if (it.t === "subj") subjSolved++;
+      const isOk = it.t === "subj" ? (stu === "O") : (stu === normAns_(it.a, it.t));
+      if (isOk) correct++; else wrong++;
+      perItem.push({ n: it.n, t: it.t, cor: it.a, disp: it.d || it.a, stu: stu, stuText: stuText, status: isOk ? "ok" : "bad", origLbl: it.origLbl });
+    });
+    const ungradedSubj = Math.max(0, subjTotal - subjSolved);
+    const acc = solved > 0 ? Math.round((correct / solved) * 1000) / 10 : 0;
+    return { rangeCount: rangeCount, solved: solved, correct: correct, wrong: wrong, subjTotal: subjTotal, subjSolved: subjSolved, ungradedSubj: ungradedSubj, ungradedSubjNos: ungradedSubjNos, acc: acc, perItem: perItem };
+  }
+
+  function filterAnsToRanges_(amap, ranges) {
+    const out = {};
+    Object.keys(amap || {}).forEach(function(k) {
+      if (!amap[k]) return;
+      if (k.indexOf("t_") === 0) {
+        const tn = Number(k.slice(2));
+        if (Number.isFinite(tn) && isInRanges_(tn, ranges)) out[k] = amap[k];
+        return;
+      }
+      const n = Number(k);
+      if (Number.isFinite(n) && isInRanges_(n, ranges)) out[String(n)] = amap[k];
+    });
+    return out;
+  }
+
+  // ===== 3-Pass Corner Detector + 360° Homography + [□ 구간] & Bubble Reader =====
+  function solveHomography_(src, dst) {
+    const A = [], b = [];
+    for (let i = 0; i < 4; i++) {
+      const sx = src[i].x, sy = src[i].y, dx = dst[i].x, dy = dst[i].y;
+      A.push([sx, sy, 1, 0, 0, 0, -dx * sx, -dx * sy]); b.push(dx);
+      A.push([0, 0, 0, sx, sy, 1, -dy * sx, -dy * sy]); b.push(dy);
+    }
+    for (let col = 0; col < 8; col++) {
+      let piv = col;
+      for (let r = col + 1; r < 8; r++) if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
+      if (Math.abs(A[piv][col]) < 1e-10) return null;
+      const tA = A[col]; A[col] = A[piv]; A[piv] = tA;
+      const tB = b[col]; b[col] = b[piv]; b[piv] = tB;
+      const div = A[col][col];
+      for (let c = col; c < 8; c++) A[col][c] /= div;
+      b[col] /= div;
+      for (let r = 0; r < 8; r++) {
+        if (r === col) continue;
+        const f = A[r][col];
+        for (let c = col; c < 8; c++) A[r][c] -= f * A[col][c];
+        b[r] -= f * b[col];
+      }
+    }
+    return [b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], 1];
+  }
+
+  function detectFourCornerMarkers_(imgData, w, h, diagOut) {
+    const n = w * h;
+    const gray = new Uint8Array(n);
+    const d = imgData.data;
+    const hist = new Int32Array(256);
+    for (let i = 0, j = 0; i < n; i++, j += 4) {
+      const gv = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+      gray[i] = gv; hist[gv]++;
+    }
+    let cum = 0, p25 = 110;
+    for (let v = 0; v < 256; v++) { cum += hist[v]; if (cum >= n * 0.25) { p25 = v; break; } }
+
+    const integ = new Int32Array((w + 1) * (h + 1));
+    const iw = w + 1;
+    for (let y = 0; y < h; y++) {
+      let rowSum = 0;
+      const yOff = y * w, iCur = (y + 1) * iw, iPrev = y * iw;
+      for (let x = 0; x < w; x++) { rowSum += gray[yOff + x]; integ[iCur + x + 1] = integ[iPrev + x + 1] + rowSum; }
+    }
+
+    const rad = Math.max(14, Math.round(Math.min(w, h) / 10));
+    const bin = new Uint8Array(n);
+    const visited = new Uint8Array(n);
+    const qx = new Int32Array(n), qy = new Int32Array(n);
+    const minArea = Math.max(10, Math.floor(n * 0.00008));
+    const maxArea = Math.floor(n * 0.038);
+
+    function dist_(p, q) { return Math.hypot(p.x - q.x, p.y - q.y); }
+    function cross_(o, a, b) { return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x); }
+
+    function runPass_(maxG, ratioK, globalCut) {
+      for (let y = 0; y < h; y++) {
+        const y0 = Math.max(0, y - rad), y1 = Math.min(h - 1, y + rad), yOff = y * w;
+        for (let x = 0; x < w; x++) {
+          const x0 = Math.max(0, x - rad), x1 = Math.min(w - 1, x + rad);
+          const cnt = (x1 - x0 + 1) * (y1 - y0 + 1);
+          const sum = integ[(y1 + 1) * iw + (x1 + 1)] - integ[y0 * iw + (x1 + 1)] - integ[(y1 + 1) * iw + x0] + integ[y0 * iw + x0];
+          const g = gray[yOff + x];
+          bin[yOff + x] = globalCut > 0 ? (g < globalCut ? 1 : 0) : (g < maxG && g * cnt < sum * ratioK ? 1 : 0);
+        }
+      }
+      visited.fill(0);
+      const squares = [];
+      for (let y = 1; y < h - 1; y += 2) {
+        for (let x = 1; x < w - 1; x += 2) {
+          const idx0 = y * w + x;
+          if (!bin[idx0] || visited[idx0]) continue;
+          let head = 0, tail = 0;
+          qx[tail] = x; qy[tail] = y; tail++; visited[idx0] = 1;
+          let area = 0, sumX = 0, sumY = 0, minX = x, maxX = x, minY = y, maxY = y, aborted = false;
+          while (head < tail) {
+            const cx = qx[head], cy = qy[head]; head++;
+            area++; sumX += cx; sumY += cy;
+            if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+            if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+            if (area > maxArea) { aborted = true; break; }
+            if (cx > 0) { const ni = cy * w + cx - 1; if (bin[ni] && !visited[ni]) { visited[ni] = 1; qx[tail] = cx - 1; qy[tail] = cy; tail++; } }
+            if (cx + 1 < w) { const ni = cy * w + cx + 1; if (bin[ni] && !visited[ni]) { visited[ni] = 1; qx[tail] = cx + 1; qy[tail] = cy; tail++; } }
+            if (cy > 0) { const ni = (cy - 1) * w + cx; if (bin[ni] && !visited[ni]) { visited[ni] = 1; qx[tail] = cx; qy[tail] = cy - 1; tail++; } }
+            if (cy + 1 < h) { const ni = (cy + 1) * w + cx; if (bin[ni] && !visited[ni]) { visited[ni] = 1; qx[tail] = cx; qy[tail] = cy + 1; tail++; } }
+          }
+          if (aborted || area < minArea) continue;
+          const bw = maxX - minX + 1, bh = maxY - minY + 1;
+          if (bw < 4 || bh < 4) continue;
+          const aspect = bw / bh;
+          if (aspect < 0.45 || aspect > 2.2) continue;
+          const fill = area / (bw * bh);
+          if (fill < 0.56) continue;
+          // 속이 빈 QR 파인더 패턴(내부 70% 채움 ~0.36) 제외, 꽉 찬 코너 마커(~0.95) 통과 (형광등 반사 대응 0.58)
+          const inX0 = minX + Math.floor(bw * 0.16), inX1 = maxX - Math.floor(bw * 0.16);
+          const inY0 = minY + Math.floor(bh * 0.16), inY1 = maxY - Math.floor(bh * 0.16);
+          let inDark = 0, inTot = 0;
+          for (let iy = inY0; iy <= inY1; iy++) {
+            const ro = iy * w;
+            for (let ix = inX0; ix <= inX1; ix++) { inTot++; inDark += bin[ro + ix]; }
+          }
+          if (inTot > 0 && (inDark / inTot) < 0.58) continue;
+          const pad = Math.max(2, Math.round(Math.min(bw, bh) * 0.3));
+          let borderDark = 0, borderTot = 0;
+          const bx0 = minX - pad, bx1 = maxX + pad, by0 = minY - pad, by1 = maxY + pad;
+          const sxS = Math.max(0, bx0), sxE = Math.min(w - 1, bx1), syS = Math.max(0, by0), syE = Math.min(h - 1, by1);
+          if (by0 >= 0) for (let sx = sxS; sx <= sxE; sx += 2) { borderTot++; borderDark += bin[by0 * w + sx]; }
+          if (by1 < h) for (let sx = sxS; sx <= sxE; sx += 2) { borderTot++; borderDark += bin[by1 * w + sx]; }
+          if (bx0 >= 0) for (let sy = syS; sy <= syE; sy += 2) { borderTot++; borderDark += bin[sy * w + bx0]; }
+          if (bx1 < w) for (let sy = syS; sy <= syE; sy += 2) { borderTot++; borderDark += bin[sy * w + bx1]; }
+          if (borderTot > 0 && (borderDark / borderTot) > 0.70) continue;
+          squares.push({ x: sumX / area, y: sumY / area, area: area, size: Math.sqrt(area), sqScore: fill * (1 - Math.min(0.5, Math.abs(aspect - 1) * 0.5)) });
+        }
+      }
+      if (diagOut && (!diagOut.squares || squares.length > diagOut.squares.length)) diagOut.squares = squares.slice(0, 16);
+      if (squares.length < 3) return null;
+      squares.sort(function(a, b) { return (b.area * b.sqScore) - (a.area * a.sqScore); });
+      const cands = squares.slice(0, 36), m = cands.length;
+      let bestQuad = null, bestScore = -1;
+      if (m >= 4) {
+        for (let i = 0; i < m - 3; i++) {
+          for (let j = i + 1; j < m - 2; j++) {
+            if (Math.max(cands[i].size, cands[j].size) / Math.min(cands[i].size, cands[j].size) > 2.3) continue;
+            for (let k = j + 1; k < m - 1; k++) {
+              const sMin3 = Math.min(cands[i].size, cands[j].size, cands[k].size);
+              const sMax3 = Math.max(cands[i].size, cands[j].size, cands[k].size);
+              if (sMax3 / sMin3 > 2.3) continue;
+              for (let l = k + 1; l < m; l++) {
+                if (Math.max(sMax3, cands[l].size) / Math.min(sMin3, cands[l].size) > 2.35) continue;
+                const pts = [cands[i], cands[j], cands[k], cands[l]];
+                const cx = (pts[0].x + pts[1].x + pts[2].x + pts[3].x) / 4;
+                const cy = (pts[0].y + pts[1].y + pts[2].y + pts[3].y) / 4;
+                pts.sort(function(a, b) { return Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx); });
+                const c0 = cross_(pts[0], pts[1], pts[2]), c1 = cross_(pts[1], pts[2], pts[3]);
+                const c2 = cross_(pts[2], pts[3], pts[0]), c3 = cross_(pts[3], pts[0], pts[1]);
+                if (!((c0 > 0 && c1 > 0 && c2 > 0 && c3 > 0) || (c0 < 0 && c1 < 0 && c2 < 0 && c3 < 0))) continue;
+                const tl = pts.reduce(function(a, b) { return (a.x + a.y) < (b.x + b.y) ? a : b; });
+                const br = pts.reduce(function(a, b) { return (a.x + a.y) > (b.x + b.y) ? a : b; });
+                const tr = pts.reduce(function(a, b) { return (a.x - a.y) > (b.x - b.y) ? a : b; });
+                const bl = pts.reduce(function(a, b) { return (a.x - a.y) < (b.x - b.y) ? a : b; });
+                if (new Set([tl, tr, br, bl]).size !== 4) continue;
+                const topW = dist_(tl, tr), botW = dist_(bl, br), leftH = dist_(tl, bl), rightH = dist_(tr, br);
+                if (Math.min(topW, botW, leftH, rightH) < Math.min(w, h) * 0.14) continue;
+                if (Math.max(topW, botW) / Math.min(topW, botW) > 1.75) continue;
+                if (Math.max(leftH, rightH) / Math.min(leftH, rightH) > 1.75) continue;
+                const avgW = (topW + botW) / 2, avgH = (leftH + rightH) / 2;
+                const shortS = Math.min(avgW, avgH), longS = Math.max(avgW, avgH);
+                const ratioErr = Math.abs((shortS / longS) - 0.689);
+                if (ratioErr > 0.34) continue;
+                const avgSz = (pts[0].size + pts[1].size + pts[2].size + pts[3].size) / 4;
+                const relM = avgSz / shortS;
+                if (relM < 0.020 || relM > 0.17) continue;
+                const orient = avgW <= avgH ? "portrait" : "landscape";
+                const fb = (pts[0].sqScore + pts[1].sqScore + pts[2].sqScore + pts[3].sqScore) / 4;
+                const sc = avgW * avgH * fb * (1 - ratioErr * 0.9) * Math.max(0.25, 1 - Math.abs(relM - 0.070) * 2.4);
+                if (sc > bestScore) { bestScore = sc; bestQuad = orient === "portrait" ? [tl, tr, bl, br] : [bl, tl, br, tr]; }
+              }
+            }
+          }
+        }
+      }
+      // ★ 3코너 자동 복원: 손가락·그림자·빛반사로 1개 코너가 가려졌을 때 나머지 3개 직각 코너로 4번째 자동 합성!
+      if (!bestQuad && m >= 3) {
+        const c3 = cands.slice(0, 16), m3 = c3.length;
+        let best3Score = -1;
+        for (let i = 0; i < m3 - 2; i++) {
+          for (let j = i + 1; j < m3 - 1; j++) {
+            for (let k = j + 1; k < m3; k++) {
+              const tri = [c3[i], c3[j], c3[k]];
+              const sMin = Math.min(tri[0].size, tri[1].size, tri[2].size);
+              const sMax = Math.max(tri[0].size, tri[1].size, tri[2].size);
+              if (sMax / sMin > 1.85) continue;
+              const avgSz = (tri[0].size + tri[1].size + tri[2].size) / 3;
+              for (let vi = 0; vi < 3; vi++) {
+                const C = tri[vi], A = tri[(vi + 1) % 3], B = tri[(vi + 2) % 3];
+                const v1x = A.x - C.x, v1y = A.y - C.y, v2x = B.x - C.x, v2y = B.y - C.y;
+                const d1 = Math.hypot(v1x, v1y), d2 = Math.hypot(v2x, v2y);
+                const shortS = Math.min(d1, d2), longS = Math.max(d1, d2);
+                if (shortS < Math.min(w, h) * 0.22) continue;
+                const cosA = (v1x * v2x + v1y * v2y) / (d1 * d2);
+                if (Math.abs(cosA) > 0.28) continue;
+                const ratioErr = Math.abs((shortS / longS) - 0.689);
+                if (ratioErr > 0.16) continue;
+                const relM = avgSz / shortS;
+                if (relM < 0.032 || relM > 0.13) continue;
+                const P4 = { x: A.x + B.x - C.x, y: A.y + B.y - C.y, size: avgSz, sqScore: 0.7 };
+                if (P4.x < -w * 0.08 || P4.x > w * 1.08 || P4.y < -h * 0.08 || P4.y > h * 1.08) continue;
+                const pts = [A, B, C, P4];
+                const tl = pts.reduce(function(a, b) { return (a.x + a.y) < (b.x + b.y) ? a : b; });
+                const br = pts.reduce(function(a, b) { return (a.x + a.y) > (b.x + b.y) ? a : b; });
+                const tr = pts.reduce(function(a, b) { return (a.x - a.y) > (b.x - b.y) ? a : b; });
+                const bl = pts.reduce(function(a, b) { return (a.x - a.y) < (b.x - b.y) ? a : b; });
+                if (new Set([tl, tr, br, bl]).size !== 4) continue;
+                const avgW = (dist_(tl, tr) + dist_(bl, br)) / 2, avgH = (dist_(tl, bl) + dist_(tr, br)) / 2;
+                const orient = avgW <= avgH ? "portrait" : "landscape";
+                const sc3 = shortS * longS * (1 - Math.abs(cosA) * 1.5) * (1 - ratioErr * 2.0) * ((tri[0].sqScore + tri[1].sqScore + tri[2].sqScore) / 3);
+                if (sc3 > best3Score) { best3Score = sc3; bestQuad = orient === "portrait" ? [tl, tr, bl, br] : [bl, tl, br, tr]; }
+              }
+            }
+          }
+        }
+      }
+      return bestQuad;
+    }
+
+    let found = runPass_(178, 0.80, 0);
+    if (!found) found = runPass_(198, 0.87, 0);
+    if (!found) found = runPass_(216, 0.91, 0);
+    if (!found) found = runPass_(0, 0, Math.min(138, Math.max(70, p25 + 30)));
+    return found;
+  }
+
+  // ★ 풀해상도 코너 마커 정밀 재중심화 (<0.5px 초정밀 정렬)
+  function snapCornerInPatch_(srcCtx, sw, sh, px, py, estSz, searchMult) {
+    const maxRad = Math.max(72, Math.round(Math.max(sw, sh) * 0.14));
+    const rad = Math.max(12, Math.min(maxRad, Math.round(estSz * (searchMult || 1.45))));
+    const x0 = Math.max(0, Math.floor(px - rad)), y0 = Math.max(0, Math.floor(py - rad));
+    const x1 = Math.min(sw - 1, Math.ceil(px + rad)), y1 = Math.min(sh - 1, Math.ceil(py + rad));
+    const pw = x1 - x0 + 1, ph = y1 - y0 + 1;
+    if (pw < 10 || ph < 10) return null;
+    const d = srcCtx.getImageData(x0, y0, pw, ph).data;
+    const n = pw * ph, gray = new Uint8Array(n), hist = new Uint32Array(256);
+    for (let i = 0, p = 0; i < n; i++, p += 4) { const g = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8; gray[i] = g; hist[g]++; }
+    let acc = 0, p05 = 20, p90 = 220;
+    for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= n * 0.05) { p05 = v; break; } }
+    acc = 0;
+    for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= n * 0.10) { p90 = v; break; } }
+    if (p90 - p05 < 32) return null;
+    const thr = p05 + (p90 - p05) * 0.45;
+    const bin = new Uint8Array(n);
+    for (let i = 0; i < n; i++) bin[i] = gray[i] < thr ? 1 : 0;
+    const vis = new Uint8Array(n), qx = new Int32Array(n), qy = new Int32Array(n);
+    const minA = Math.max(16, Math.floor(estSz * estSz * 0.28));
+    const maxA = Math.max(minA + 40, Math.floor(estSz * estSz * 2.85));
+    const tcx = px - x0, tcy = py - y0;
+    let best = null, bestD = 1e18;
+    for (let y = 1; y < ph - 1; y += 2) {
+      for (let x = 1; x < pw - 1; x += 2) {
+        const i0 = y * pw + x;
+        if (!bin[i0] || vis[i0]) continue;
+        let hd = 0, tl = 0; qx[tl] = x; qy[tl] = y; tl++; vis[i0] = 1;
+        let area = 0, sx = 0, sy = 0, mnX = x, mxX = x, mnY = y, mxY = y, ab = false;
+        while (hd < tl) {
+          const cx = qx[hd], cy = qy[hd]; hd++;
+          area++; sx += cx; sy += cy;
+          if (cx < mnX) mnX = cx; if (cx > mxX) mxX = cx;
+          if (cy < mnY) mnY = cy; if (cy > mxY) mxY = cy;
+          if (area > maxA) { ab = true; break; }
+          if (cx > 0) { const ni = cy * pw + (cx - 1); if (bin[ni] && !vis[ni]) { vis[ni] = 1; qx[tl] = cx - 1; qy[tl] = cy; tl++; } }
+          if (cx + 1 < pw) { const ni = cy * pw + (cx + 1); if (bin[ni] && !vis[ni]) { vis[ni] = 1; qx[tl] = cx + 1; qy[tl] = cy; tl++; } }
+          if (cy > 0) { const ni = (cy - 1) * pw + cx; if (bin[ni] && !vis[ni]) { vis[ni] = 1; qx[tl] = cx; qy[tl] = cy - 1; tl++; } }
+          if (cy + 1 < ph) { const ni = (cy + 1) * pw + cx; if (bin[ni] && !vis[ni]) { vis[ni] = 1; qx[tl] = cx; qy[tl] = cy + 1; tl++; } }
+        }
+        if (ab || area < minA) continue;
+        const bw = mxX - mnX + 1, bh = mxY - mnY + 1;
+        const asp = bw / Math.max(1, bh);
+        if (asp < 0.48 || asp > 2.1) continue;
+        if (area / (bw * bh) < 0.58) continue;
+        const inX0 = mnX + Math.floor(bw * 0.16), inX1 = mxX - Math.floor(bw * 0.16);
+        const inY0 = mnY + Math.floor(bh * 0.16), inY1 = mxY - Math.floor(bh * 0.16);
+        let inDark = 0, inTot = 0;
+        for (let iy = inY0; iy <= inY1; iy++) {
+          const ro = iy * pw;
+          for (let ix = inX0; ix <= inX1; ix++) { inTot++; inDark += bin[ro + ix]; }
+        }
+        if (inTot > 0 && (inDark / inTot) < 0.58) continue;
+        const cxm = sx / area, cym = sy / area;
+        const dd = Math.hypot(cxm - tcx, cym - tcy);
+        if (dd < rad * 0.92 && dd < bestD) { bestD = dd; best = { x: x0 + cxm, y: y0 + cym }; }
+      }
+    }
+    return best;
+  }
+
+  function refineQuadOnFullCanvas_(srcCanvas, quadFull) {
+    if (!srcCanvas || !quadFull || quadFull.length !== 4) return quadFull;
+    try {
+      const sw = srcCanvas.width, sh = srcCanvas.height;
+      const topW = Math.hypot(quadFull[1].x - quadFull[0].x, quadFull[1].y - quadFull[0].y);
+      const leftH = Math.hypot(quadFull[2].x - quadFull[0].x, quadFull[2].y - quadFull[0].y);
+      const estSz = Math.max(8, Math.min(topW, leftH) * 0.068);
+      const ctx = srcCanvas.getContext("2d", { willReadFrequently: true });
+      return quadFull.map(function(pt) { return snapCornerInPatch_(ctx, sw, sh, pt.x, pt.y, estSz) || pt; });
+    } catch (_) { return quadFull; }
+  }
+
+  // ★ Tier-2 QR-앵커 코너 복원 엔진
+  function detectCornersViaQrAnchor_(srcCanvas) {
+    if (typeof window.jsQR !== "function" || !srcCanvas) return null;
+    try {
+      const sw = srcCanvas.width, sh = srcCanvas.height;
+      const tryScales = [Math.min(1, 960 / Math.max(sw, sh))];
+      if (Math.max(sw, sh) > 1200) tryScales.push(Math.min(1, 1400 / Math.max(sw, sh)));
+      let qrHit = null, hitScale = 1;
+      for (let si = 0; si < tryScales.length && !qrHit; si++) {
+        const sc = tryScales[si], tw = Math.round(sw * sc), th = Math.round(sh * sc);
+        const tmp = document.createElement("canvas"); tmp.width = tw; tmp.height = th;
+        const tCtx = tmp.getContext("2d", { willReadFrequently: true });
+        tCtx.drawImage(srcCanvas, 0, 0, tw, th);
+        const img = tCtx.getImageData(0, 0, tw, th);
+        let r = window.jsQR(img.data, tw, th, { inversionAttempts: "attemptBoth" });
+        if (!r || !parseOmrQrPayload_(r.data)) {
+          const d = img.data;
+          let lo = 255, hi = 0;
+          for (let p = 0; p < d.length; p += 16) { const g = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8; if (g < lo) lo = g; if (g > hi) hi = g; }
+          const sp = Math.max(25, hi - lo);
+          for (let p = 0; p < d.length; p += 4) {
+            const g = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8;
+            const st = Math.max(0, Math.min(255, Math.round((g - lo) * 255 / sp)));
+            d[p] = d[p + 1] = d[p + 2] = st;
+          }
+          r = window.jsQR(d, tw, th, { inversionAttempts: "attemptBoth" });
+        }
+        if (r && r.location && parseOmrQrPayload_(r.data)) { qrHit = r; hitScale = sc; }
+      }
+      if (!qrHit || !qrHit.location) return null;
+      const loc = qrHit.location;
+      const qrDst = [
+        { x: loc.topLeftCorner.x / hitScale, y: loc.topLeftCorner.y / hitScale },
+        { x: loc.topRightCorner.x / hitScale, y: loc.topRightCorner.y / hitScale },
+        { x: loc.bottomLeftCorner.x / hitScale, y: loc.bottomLeftCorner.y / hitScale },
+        { x: loc.bottomRightCorner.x / hitScale, y: loc.bottomRightCorner.y / hitScale }
+      ];
+      const qrStd = [{ x: 572, y: 33 }, { x: 712, y: 33 }, { x: 572, y: 173 }, { x: 712, y: 173 }];
+      const Hqr = solveHomography_(qrStd, qrDst);
+      if (!Hqr) return null;
+      const pred = OMR_CORNERS_STD.map(function(pt) {
+        const den = Hqr[6] * pt.x + Hqr[7] * pt.y + Hqr[8];
+        return { x: (Hqr[0] * pt.x + Hqr[1] * pt.y + Hqr[2]) / den, y: (Hqr[3] * pt.x + Hqr[4] * pt.y + Hqr[5]) / den };
+      });
+      const estW = Math.hypot(pred[1].x - pred[0].x, pred[1].y - pred[0].y);
+      const estSz = Math.max(8, estW * 0.068);
+      const ctx = srcCanvas.getContext("2d", { willReadFrequently: true });
+      const snapped = pred.map(function(p) { return snapCornerInPatch_(ctx, sw, sh, p.x, p.y, estSz, 2.8); });
+      let snapCnt = 0; snapped.forEach(function(s) { if (s) snapCnt++; });
+      if (snapCnt < 2) return null;
+      const finalQ = [0, 1, 2, 3].map(function(i) { return snapped[i] || pred[i]; });
+      if (snapCnt === 3) {
+        if (!snapped[0]) finalQ[0] = { x: finalQ[1].x + finalQ[2].x - finalQ[3].x, y: finalQ[1].y + finalQ[2].y - finalQ[3].y };
+        else if (!snapped[1]) finalQ[1] = { x: finalQ[0].x + finalQ[3].x - finalQ[2].x, y: finalQ[0].y + finalQ[3].y - finalQ[2].y };
+        else if (!snapped[2]) finalQ[2] = { x: finalQ[0].x + finalQ[3].x - finalQ[1].x, y: finalQ[0].y + finalQ[3].y - finalQ[1].y };
+        else if (!snapped[3]) finalQ[3] = { x: finalQ[1].x + finalQ[2].x - finalQ[0].x, y: finalQ[1].y + finalQ[2].y - finalQ[0].y };
+      }
+      return refineQuadOnFullCanvas_(srcCanvas, finalQ);
+    } catch (_) { return null; }
+  }
+
+  function findOmrQuadOnCanvas_(srcCanvas) {
+    if (!srcCanvas || !srcCanvas.width || !srcCanvas.height) return null;
+    const sw = srcCanvas.width, sh = srcCanvas.height;
+    let quadFull = null;
+    const tryWidths = [640, 960];
+    for (let ti = 0; ti < tryWidths.length && !quadFull; ti++) {
+      const sc = Math.min(1, tryWidths[ti] / Math.max(sw, sh));
+      const ww = Math.round(sw * sc), wh = Math.round(sh * sc);
+      const wCv = document.createElement("canvas"); wCv.width = ww; wCv.height = wh;
+      const wCtx = wCv.getContext("2d", { willReadFrequently: true });
+      wCtx.drawImage(srcCanvas, 0, 0, ww, wh);
+      const q = detectFourCornerMarkers_(wCtx.getImageData(0, 0, ww, wh), ww, wh);
+      if (q) quadFull = q.map(function(p) { return { x: p.x / sc, y: p.y / sc }; });
+    }
+    if (quadFull) return refineQuadOnFullCanvas_(srcCanvas, quadFull);
+    return detectCornersViaQrAnchor_(srcCanvas);
+  }
+
+  function warpOmrToStandardCanvas_(srcCanvas, corners4) {
+    const Hinv = solveHomography_(OMR_CORNERS_STD, corners4);
+    if (!Hinv) return null;
+    const sw = srcCanvas.width, sh = srcCanvas.height;
+    const sData = srcCanvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, sw, sh).data;
+    const dstCv = document.createElement("canvas");
+    dstCv.width = OMR_W; dstCv.height = OMR_H;
+    const dCtx = dstCv.getContext("2d", { willReadFrequently: true });
+    const dImg = dCtx.createImageData(OMR_W, OMR_H);
+    const dd = dImg.data;
+    const h0 = Hinv[0], h1 = Hinv[1], h2 = Hinv[2], h3 = Hinv[3], h4 = Hinv[4], h5 = Hinv[5], h6 = Hinv[6], h7 = Hinv[7];
+    for (let y = 0; y < OMR_H; y++) {
+      const yOff = y * OMR_W * 4, wy1 = h1 * y + h2, wy4 = h4 * y + h5, wy7 = h7 * y + 1;
+      for (let x = 0; x < OMR_W; x++) {
+        const wDen = h6 * x + wy7;
+        const sx = (h0 * x + wy1) / wDen, sy = (h3 * x + wy4) / wDen;
+        const ix = sx | 0, iy = sy | 0, di = yOff + x * 4;
+        if (ix >= 0 && iy >= 0 && ix < sw - 1 && iy < sh - 1) {
+          const fx = sx - ix, fy = sy - iy, o00 = (iy * sw + ix) * 4, o10 = o00 + 4, o01 = o00 + sw * 4, o11 = o01 + 4;
+          const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+          dd[di] = sData[o00]*w00 + sData[o10]*w10 + sData[o01]*w01 + sData[o11]*w11;
+          dd[di+1] = sData[o00+1]*w00 + sData[o10+1]*w10 + sData[o01+1]*w01 + sData[o11+1]*w11;
+          dd[di+2] = sData[o00+2]*w00 + sData[o10+2]*w10 + sData[o01+2]*w01 + sData[o11+2]*w11;
+          dd[di+3] = 255;
+        } else { dd[di] = dd[di+1] = dd[di+2] = dd[di+3] = 255; }
+      }
+    }
+    dCtx.putImageData(dImg, 0, 0);
+    return dstCv;
+  }
+
+  function parseOmrQrPayload_(rawStr) {
+    if (!rawStr || rawStr.indexOf("CMSOMR|") !== 0) return null;
+    const parts = rawStr.split("|");
+    if (parts.length < 6) return null;
+    if (parts[1] === "W" || parts[1] === "W2" || parts[1] === "W3") {
+      return {
+        isWrongRetest: true,
+        isPrepExam: false,
+        isV2Spacious: parts[1] === "W2" || parts[1] === "W3",
+        isV3Expanded: parts[1] === "W3",
+        erpId: parts[2] === "BLANK" ? "" : String(parts[2] || "").trim(),
+        isBlankCard: parts[2] === "BLANK",
+        setId: String(parts[3] || "").trim().toUpperCase(),
+        secKey: "__WRONG_SET__",
+        fromNo: Number(parts[4]) || 1,
+        toNo: Number(parts[5]) || 20,
+        layout: Number(parts[6]) || 30
+      };
+    }
+    if (parts[1] === "P" || parts[1] === "P2" || parts[1] === "P3") {
+      const pid = String(parts[3] || "").trim();
+      return {
+        isWrongRetest: false,
+        isPrepExam: true,
+        isV2Spacious: parts[1] === "P2" || parts[1] === "P3",
+        isV3Expanded: parts[1] === "P3",
+        erpId: parts[2] === "BLANK" ? "" : String(parts[2] || "").trim(),
+        isBlankCard: parts[2] === "BLANK",
+        prepSetId: pid,
+        secKey: "NP:" + pid,
+        fromNo: Number(parts[4]) || 1,
+        toNo: Number(parts[5]) || 20,
+        layout: Number(parts[6]) || 30
+      };
+    }
+    return {
+      isWrongRetest: false,
+      isPrepExam: false,
+      isV2Spacious: parts[1] === "2" || parts[1] === "3",
+      isV3Expanded: parts[1] === "3",
+      erpId: parts[2] === "BLANK" ? "" : String(parts[2] || "").trim(),
+      isBlankCard: parts[2] === "BLANK",
+      secKey: String(parts[3] || "").trim(),
+      fromNo: Number(parts[4]) || 1,
+      toNo: Number(parts[5]) || 20,
+      layout: Number(parts[6]) || 30
+    };
+  }
+
+  // 코너 마커(x:732..776)를 완전히 제외한 순수 QR 영역(x:560..726, y:20..188) 다중 강화 해독
+  function tryDecodeQrFromWarped_(cv) {
+    if (typeof window.jsQR !== "function") return null;
+    const sx = 560, sy = 20, sw = 166, sh = 168;
+    const ctx = cv.getContext("2d", { willReadFrequently: true });
+    // Pass 1: 원본 깨끗한 크롭
+    try {
+      const img1 = ctx.getImageData(sx, sy, sw, sh);
+      const r1 = window.jsQR(img1.data, sw, sh, { inversionAttempts: "attemptBoth" });
+      const p1 = r1 && parseOmrQrPayload_(r1.data);
+      if (p1) return p1;
+    } catch (_) {}
+    // Pass 2 & 3: 2배 확대 + 명암 자동 스트레칭 + Otsu 이진화 (흐림·저대비·그림자 구출)
+    try {
+      const up = document.createElement("canvas");
+      const uw = sw * 2, uh = sh * 2;
+      up.width = uw; up.height = uh;
+      const uCtx = up.getContext("2d", { willReadFrequently: true });
+      uCtx.imageSmoothingEnabled = true;
+      uCtx.drawImage(cv, sx, sy, sw, sh, 0, 0, uw, uh);
+      const img2 = uCtx.getImageData(0, 0, uw, uh);
+      const d = img2.data;
+      const grays = new Uint8Array(uw * uh);
+      const hist = new Uint32Array(256);
+      for (let i = 0, p = 0; i < grays.length; i++, p += 4) {
+        const g = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8;
+        grays[i] = g; hist[g]++;
+      }
+      const tot = grays.length;
+      let acc = 0, lo = 0, hi = 255;
+      for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= tot * 0.04) { lo = v; break; } }
+      acc = 0;
+      for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= tot * 0.04) { hi = v; break; } }
+      const span = Math.max(20, hi - lo);
+      for (let i = 0, p = 0; i < grays.length; i++, p += 4) {
+        const st = Math.max(0, Math.min(255, Math.round((grays[i] - lo) * 255 / span)));
+        d[p] = d[p + 1] = d[p + 2] = st; d[p + 3] = 255;
+      }
+      const r2 = window.jsQR(d, uw, uh, { inversionAttempts: "attemptBoth" });
+      const p2 = r2 && parseOmrQrPayload_(r2.data);
+      if (p2) return p2;
+
+      // Otsu 이진화
+      let sumAll = 0;
+      for (let v = 0; v < 256; v++) sumAll += v * hist[v];
+      let sumB = 0, wB = 0, bestVar = -1, bestT = 128;
+      for (let t = 0; t < 256; t++) {
+        wB += hist[t]; if (!wB) continue;
+        const wF = tot - wB; if (!wF) break;
+        sumB += t * hist[t];
+        const mB = sumB / wB, mF = (sumAll - sumB) / wF;
+        const vb = wB * wF * (mB - mF) * (mB - mF);
+        if (vb > bestVar) { bestVar = vb; bestT = t; }
+      }
+      for (let i = 0, p = 0; i < grays.length; i++, p += 4) {
+        const bw = grays[i] < bestT ? 0 : 255;
+        d[p] = d[p + 1] = d[p + 2] = bw; d[p + 3] = 255;
+      }
+      const r3 = window.jsQR(d, uw, uh, { inversionAttempts: "attemptBoth" });
+      const p3 = r3 && parseOmrQrPayload_(r3.data);
+      if (p3) return p3;
+    } catch (_) {}
+    return null;
+  }
+
+  // 원근변환 전 원본 고해상도 프레임에서 직접 QR 탐지 + 4코너 위치로 100% 정확한 정방향 확정
+  function tryDecodeQrFromRawSrc_(srcCanvas, quad4) {
+    if (typeof window.jsQR !== "function") return null;
+    try {
+      const sw = srcCanvas.width, sh = srcCanvas.height;
+      const maxDim = Math.max(sw, sh);
+      const sc = Math.min(1, 960 / maxDim);
+      const tw = Math.round(sw * sc), th = Math.round(sh * sc);
+      const tmp = document.createElement("canvas");
+      tmp.width = tw; tmp.height = th;
+      const tCtx = tmp.getContext("2d", { willReadFrequently: true });
+      tCtx.drawImage(srcCanvas, 0, 0, tw, th);
+      const img = tCtx.getImageData(0, 0, tw, th);
+      const r = window.jsQR(img.data, tw, th, { inversionAttempts: "attemptBoth" });
+      const parsed = r && parseOmrQrPayload_(r.data);
+      if (parsed && r.location) {
+        const loc = r.location;
+        const qcx = ((loc.topLeftCorner.x + loc.topRightCorner.x + loc.bottomLeftCorner.x + loc.bottomRightCorner.x) / 4) / sc;
+        const qcy = ((loc.topLeftCorner.y + loc.topRightCorner.y + loc.bottomLeftCorner.y + loc.bottomRightCorner.y) / 4) / sc;
+        let bestIdx = 1, bestD = 1e18;
+        for (let i = 0; i < 4; i++) {
+          const d = Math.hypot(quad4[i].x - qcx, quad4[i].y - qcy);
+          if (d < bestD) { bestD = d; bestIdx = i; }
+        }
+        return { qrMeta: parsed, trIdx: bestIdx };
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function measureQrEdgeDensity_(cv) {
+    // 그림자가 아닌 QR 특유의 고주파 흑백 교차(체커보드) 밀도 측정
+    const img = cv.getContext("2d", { willReadFrequently: true }).getImageData(572, 32, 144, 144);
+    const d = img.data, w = 144, h = 144;
+    let edges = 0;
+    for (let y = 2; y < h - 2; y += 2) {
+      for (let x = 2; x < w - 2; x += 2) {
+        const p = (y * w + x) * 4;
+        const l0 = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8;
+        const pR = p + 8, pD = p + w * 8;
+        const lR = (d[pR] * 77 + d[pR + 1] * 150 + d[pR + 2] * 29) >> 8;
+        const lD = (d[pD] * 77 + d[pD + 1] * 150 + d[pD + 2] * 29) >> 8;
+        if (Math.abs(l0 - lR) > 36) edges++;
+        if (Math.abs(l0 - lD) > 36) edges++;
+      }
+    }
+    return edges;
+  }
+
+  function warpAndOrientOmrCanvas_(srcCanvas, quad4) {
+    const w0 = warpOmrToStandardCanvas_(srcCanvas, quad4);
+    if (!w0) return null;
+    const qr0 = tryDecodeQrFromWarped_(w0);
+    if (qr0) return { canvas: w0, qrMeta: qr0 };
+
+    // 180도 회전 확인
+    const quad180 = [quad4[3], quad4[2], quad4[1], quad4[0]];
+    const w180 = warpOmrToStandardCanvas_(srcCanvas, quad180);
+    if (w180) {
+      const qr180 = tryDecodeQrFromWarped_(w180);
+      if (qr180) return { canvas: w180, qrMeta: qr180 };
+    }
+
+    // 원근변환 전 원본 고해상도 이미지에서 직접 QR 해독 → QR이 가장 가까운 코너를 TR로 100% 확정!
+    const rawHit = tryDecodeQrFromRawSrc_(srcCanvas, quad4);
+    if (rawHit) {
+      if (rawHit.trIdx === 1) return { canvas: w0, qrMeta: rawHit.qrMeta };
+      if (rawHit.trIdx === 2 && w180) return { canvas: w180, qrMeta: rawHit.qrMeta };
+      const qAlt = rawHit.trIdx === 0
+        ? [quad4[2], quad4[0], quad4[3], quad4[1]]
+        : [quad4[1], quad4[3], quad4[0], quad4[2]];
+      const wAlt = warpOmrToStandardCanvas_(srcCanvas, qAlt);
+      if (wAlt) return { canvas: wAlt, qrMeta: rawHit.qrMeta };
+    }
+
+    // 노트북 웹캠/가상카메라 드라이버가 좌우반전(Mirror) 스트림을 보내는 경우 자동 정방향 복원 (4방향 미러 탐색)
+    const mirrorQuads = [
+      [quad4[1], quad4[0], quad4[3], quad4[2]], // 좌우반전 0도
+      [quad4[2], quad4[3], quad4[0], quad4[1]], // 좌우반전 180도
+      [quad4[0], quad4[2], quad4[1], quad4[3]], // 좌우반전 90도
+      [quad4[3], quad4[1], quad4[2], quad4[0]]  // 좌우반전 270도
+    ];
+    for (let mi = 0; mi < mirrorQuads.length; mi++) {
+      const wm = warpOmrToStandardCanvas_(srcCanvas, mirrorQuads[mi]);
+      if (wm) {
+        const qrm = tryDecodeQrFromWarped_(wm);
+        if (qrm) return { canvas: wm, qrMeta: qrm };
+      }
+    }
+
+    // QR이 완전히 흐려 못 읽을 때만 QR 영역 고주파 체커보드 엣지 밀도로 정방향 판별 (그림자에 속지 않음)
+    if (w180) {
+      const e0 = measureQrEdgeDensity_(w0);
+      const e180 = measureQrEdgeDensity_(w180);
+      if (e180 > e0 * 1.45 && e180 > 180) return { canvas: w180, qrMeta: null };
+    }
+    return { canvas: w0, qrMeta: null };
+  }
+
+  function readWarpedOmrCanvas_(warpedPack) {
+    const warpedCanvas = warpedPack && warpedPack.canvas ? warpedPack.canvas : warpedPack;
+    const ctx = warpedCanvas.getContext("2d", { willReadFrequently: true });
+    let qrMeta = (warpedPack && warpedPack.qrMeta) || tryDecodeQrFromWarped_(warpedCanvas);
+
+    const qrFound = Boolean(qrMeta);
+    const isWrongRetest = Boolean(qrMeta && qrMeta.isWrongRetest);
+    const isPrepExam = Boolean(qrMeta && qrMeta.isPrepExam);
+    const wrongSetId = isWrongRetest ? String(qrMeta.setId || "").toUpperCase() : "";
+    const prepSetId = isPrepExam ? String(qrMeta.prepSetId || "").trim() : "";
+    const secKey = isWrongRetest
+      ? ("WR:" + wrongSetId)
+      : (isPrepExam
+        ? ("NP:" + prepSetId)
+        : ((qrMeta && qrMeta.secKey && S.itemsBySec[qrMeta.secKey]) ? qrMeta.secKey : S.selSecKey));
+    const secItemsAll = isWrongRetest ? getWrongSetVirtualItems_(wrongSetId) : (S.itemsBySec[secKey] || []);
+    const fromNo = qrMeta ? qrMeta.fromNo : (S.rangeFrom || 1);
+    const toNo = qrMeta ? qrMeta.toNo : (S.rangeTo || secItemsAll.length || 20);
+    // QR이 읽혔으면 QR 학생 ID만 사용(없으면 빈칸), QR 미인식 시 공용모드일 때만 기본 학생 사용
+    const erpId = qrMeta
+      ? (qrMeta.erpId || "")
+      : (S.allowBlankQr ? S.selStudentId : "");
+    const missingWrongSet = Boolean(isWrongRetest && wrongSetId && !secItemsAll.length);
+    const missingPrepSet = Boolean(isPrepExam && prepSetId && !secItemsAll.length);
+
+    const rangeItems = secItemsAll.filter(function(it) { return it.n >= fromNo && it.n <= toNo; });
+    const count = rangeItems.length || Math.max(1, toNo - fromNo + 1);
+    const spec = getOmrGridSpec_(qrMeta && qrMeta.layout ? qrMeta.layout : count);
+    const fullImg = ctx.getImageData(0, 0, OMR_W, OMR_H).data;
+
+    function sampleLum_(cx, cy, rad) {
+      let sum = 0, cnt = 0, r2 = rad * rad;
+      const x0 = Math.max(0, Math.floor(cx - rad)), x1 = Math.min(OMR_W - 1, Math.ceil(cx + rad));
+      const y0 = Math.max(0, Math.floor(cy - rad)), y1 = Math.min(OMR_H - 1, Math.ceil(cy + rad));
+      for (let y = y0; y <= y1; y++) {
+        const dy = y - cy, ro = y * OMR_W;
+        for (let x = x0; x <= x1; x++) {
+          const dx = x - cx;
+          if (dx * dx + dy * dy > r2) continue;
+          const p = (ro + x) * 4;
+          sum += (fullImg[p] * 77 + fullImg[p + 1] * 150 + fullImg[p + 2] * 29) >> 8;
+          cnt++;
+        }
+      }
+      return cnt ? sum / cnt : 255;
+    }
+
+    function estimateRowPaperLum_(colIdx, cy) {
+      const xs = OMR_COL_X[colIdx];
+      const lums = [
+        sampleLum_(xs[0] + 24, cy, 4),
+        sampleLum_(xs[1] + 24, cy, 4),
+        sampleLum_(xs[2] + 24, cy, 4),
+        sampleLum_(xs[3] + 24, cy, 4)
+      ].sort(function(a, b) { return a - b; });
+      return Math.max(75, lums[2]);
+    }
+
+    function measureDark_(cx, cy, rad, paperLum) {
+      let darkCnt = 0, totCnt = 0, softSum = 0, r2 = rad * rad;
+      const thresh = Math.min(206, paperLum - 25);
+      const softDen = Math.max(55, paperLum * 0.52);
+      const x0 = Math.max(0, Math.floor(cx - rad)), x1 = Math.min(OMR_W - 1, Math.ceil(cx + rad));
+      const y0 = Math.max(0, Math.floor(cy - rad)), y1 = Math.min(OMR_H - 1, Math.ceil(cy + rad));
+      for (let y = y0; y <= y1; y++) {
+        const dy = y - cy, ro = y * OMR_W;
+        for (let x = x0; x <= x1; x++) {
+          const dx = x - cx;
+          if (dx * dx + dy * dy > r2) continue;
+          const p = (ro + x) * 4;
+          const lum = (fullImg[p] * 77 + fullImg[p + 1] * 150 + fullImg[p + 2] * 29) >> 8;
+          const drop = paperLum - lum;
+          if (drop > 10) softSum += Math.min(1, (drop - 10) / softDen);
+          if (lum < thresh) darkCnt++;
+          totCnt++;
+        }
+      }
+      if (!totCnt) return 0;
+      return (softSum / totCnt) * 0.62 + (darkCnt / totCnt) * 0.48;
+    }
+
+    function pickMarkedBubbles_(scores, qType) {
+      const sorted = scores.slice().sort(function(a, b) { return a.sc - b.sc; });
+      const baseSc = (sorted[0].sc + sorted[1].sc + sorted[2].sc) / 3;
+      const ranked = scores.map(function(s) { return { b: s.b, bx: s.bx, sc: s.sc, dl: s.sc - baseSc }; }).sort(function(a, b) { return b.dl - a.dl; });
+      const top = ranked[0], second = ranked[1] || { dl: 0, sc: 0 };
+      const marked = [];
+      ranked.forEach(function(r) { if ((r.dl >= 0.115 && r.sc >= 0.135) || r.sc >= 0.40) marked.push(r); });
+      if (!marked.length && qType !== "multi" && top.dl >= 0.085 && top.sc >= 0.11 && top.dl >= Math.max(0.052, second.dl * 2.3)) {
+        marked.push(top);
+      }
+      let val = "", isWarn = false;
+      if (marked.length > 0) {
+        if (qType === "multi") val = marked.map(function(m) { return String(m.b + 1); }).sort().join(",");
+        else if (marked.length >= 2 && marked[1].dl > marked[0].dl * 0.64 && marked[1].dl > 0.16) { val = marked.slice(0, 2).map(function(m) { return String(m.b + 1); }).sort().join(","); isWarn = true; }
+        else { val = String(marked[0].b + 1); marked.length = 1; }
+      }
+      return { val: val, isWarn: isWarn, marked: marked };
+    }
+
+    const prevCv = document.createElement("canvas");
+    prevCv.width = OMR_W; prevCv.height = OMR_H;
+    const pCtx = prevCv.getContext("2d");
+    pCtx.drawImage(warpedCanvas, 0, 0);
+
+    function getOmrV2Layout_(rawItems, isV3) {
+      const items = Array.isArray(rawItems) ? rawItems : [];
+      const mcqList = [], subjList = [];
+      items.forEach(function(it) {
+        if (it && (it.t === "subj" || it.type === "subj")) subjList.push(it);
+        else if (it) mcqList.push(it);
+      });
+      const isAllSubj = items.length > 0 && mcqList.length === 0;
+      const slots = [];
+      if (isAllSubj) {
+        if (subjList.length <= 12) {
+          const topY = 234, botY = isV3 ? 1044 : 1042, n = Math.max(1, subjList.length);
+          const stepY = isV3 ? Math.min(200, (botY - topY) / n) : Math.min(92, (botY - topY) / n);
+          const boxH = isV3 ? Math.max(52, Math.min(188, stepY - 10)) : Math.max(44, Math.min(82, stepY - 8));
+          for (let i = 0; i < subjList.length; i++) {
+            const cy = topY + stepY * (i + 0.5);
+            slots.push({ it: subjList[i], kind: "subj", col: 0, cy: cy, rx: OMR_RANGE_COL_X[0], bx0: 136, by0: cy - boxH / 2, bw: 596, bh: boxH, stepY: stepY, radius: 13 });
+          }
+        } else {
+          const perCol = Math.ceil(subjList.length / 2), topY = 234, botY = 1042, stepY = (botY - topY) / Math.max(1, perCol);
+          const boxH = Math.max(24, Math.min(58, stepY - 7));
+          for (let i = 0; i < subjList.length; i++) {
+            const col = i < perCol ? 0 : 1, row = i % perCol, cy = topY + stepY * (row + 0.5);
+            slots.push({ it: subjList[i], kind: "subj", col: col, cy: cy, rx: OMR_RANGE_COL_X[col], bx0: col === 0 ? 136 : 482, by0: cy - boxH / 2, bw: 256, bh: boxH, stepY: stepY, radius: 11 });
+          }
+        }
+        return { slots: slots };
+      }
+      const subjCnt = subjList.length, mcqPerCol = Math.max(1, Math.ceil(mcqList.length / 2));
+      const desiredSubjH = isV3
+        ? (subjCnt === 1 ? 235 : (subjCnt === 2 ? 360 : (subjCnt === 3 ? 450 : Math.min(545, subjCnt * 112 + 36))))
+        : (subjCnt === 1 ? 195 : (subjCnt === 2 ? 285 : (subjCnt === 3 ? 330 : Math.min(430, subjCnt * 86 + 34))));
+      const topMcqY = 236, maxMcqAvailH = Math.max(isV3 ? 216 : 240, (1046 - topMcqY) - desiredSubjH - 18);
+      const mcqCap = isV3 ? (subjCnt >= 3 ? 34 : 38) : 44;
+      const mcqStepY = Math.min(mcqCap, Math.max(22, maxMcqAvailH / mcqPerCol));
+      const mcqRadius = mcqStepY >= 36 ? 12.5 : (mcqStepY >= 29 ? 10.5 : (mcqStepY >= 25 ? 9.5 : 8.5));
+      for (let i = 0; i < mcqList.length; i++) {
+        const col = i < mcqPerCol ? 0 : 1, row = i % mcqPerCol;
+        slots.push({ it: mcqList[i], kind: "mcq", col: col, cy: topMcqY + mcqStepY * (row + 0.5), rx: OMR_RANGE_COL_X[col], stepY: mcqStepY, radius: mcqRadius });
+      }
+      const dividerY = Math.round(topMcqY + mcqPerCol * mcqStepY + 12);
+      const subjStartY = dividerY + 30, subjAvailH = Math.max(90, 1046 - subjStartY);
+      const subjStepY = Math.min(isV3 ? 210 : 156, subjAvailH / Math.max(1, subjCnt));
+      const subjBoxH = Math.max(46, Math.min(isV3 ? 196 : 140, subjStepY - 10));
+      for (let j = 0; j < subjCnt; j++) {
+        const cy = subjStartY + subjStepY * (j + 0.5);
+        slots.push({ it: subjList[j], kind: "subj", col: 0, cy: cy, rx: OMR_RANGE_COL_X[0], bx0: 136, by0: cy - subjBoxH / 2, bw: 596, bh: subjBoxH, stepY: subjStepY, radius: 13 });
+      }
+      return { slots: slots };
+    }
+
+    function cropSubjStrip_(sx, sy, sw, sh, scale) {
+      const sc = Math.min(scale || 1.6, 600 / Math.max(1, sw));
+      const cw = Math.max(1, Math.round(sw * sc));
+      const ch = Math.max(1, Math.round(sh * sc));
+      const c = document.createElement("canvas");
+      c.width = cw; c.height = ch;
+      const g = c.getContext("2d", { willReadFrequently: true });
+      g.fillStyle = "#ffffff";
+      g.fillRect(0, 0, cw, ch);
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = "high";
+      g.drawImage(warpedCanvas, sx, sy, sw, sh, 0, 0, cw, ch);
+      try {
+        const id = g.getImageData(0, 0, cw, ch);
+        const d = id.data;
+        const lums = [];
+        for (let i = 0; i < d.length; i += 16) lums.push((d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8);
+        lums.sort(function(a, b) { return a - b; });
+        const whitePt = Math.max(145, lums[Math.floor(lums.length * 0.88)] || 230);
+        const blackPt = Math.min(whitePt - 55, Math.max(18, (lums[Math.floor(lums.length * 0.02)] || 25) - 6));
+        const span = Math.max(45, whitePt - blackPt);
+        for (let i = 0; i < d.length; i += 4) {
+          for (let ci = 0; ci < 3; ci++) {
+            let v = (d[i + ci] - blackPt) / span;
+            if (v < 0) v = 0; else if (v > 1) v = 1;
+            d[i + ci] = Math.round(Math.pow(v, 1.18) * 255);
+          }
+        }
+        g.putImageData(id, 0, 0);
+      } catch (_) {}
+      return c.toDataURL("image/jpeg", 0.80);
+    }
+
+    const answers = {};
+    const subjCrops = {};
+    const subjPendingNos = [];
+    let warnCount = 0;
+    const isV2Spacious = Boolean(qrMeta && qrMeta.isV2Spacious);
+    const isV3Expanded = Boolean(qrMeta && qrMeta.isV3Expanded);
+    let rangeMarked = false;
+    let ranges = [[fromNo, toNo]];
+    let effFromNo = fromNo, effToNo = toNo;
+
+    if (isV2Spacious) {
+      const lay = getOmrV2Layout_(rangeItems, isV3Expanded);
+      const rSamp = lay.slots.map(function(sl) {
+        const pLum = Math.max(75, sampleLum_(sl.rx - 14, sl.cy, 3));
+        return { n: sl.it.n, rx: sl.rx, cy: sl.cy, sc: measureDark_(sl.rx, sl.cy, 5.8, pLum) };
+      });
+      const rSrt = rSamp.map(function(x) { return x.sc; }).sort(function(a, b) { return a - b; });
+      const rBs = rSrt.length ? rSrt[Math.floor(rSrt.length * 0.25)] : 0;
+      const rChk = rSamp.filter(function(s) { return (s.sc - rBs) >= 0.22 && s.sc >= 0.30; });
+      rangeMarked = rChk.length >= 1;
+      ranges = rangeMarked ? buildRangesFromCheckedNos_(rChk.map(function(r) { return r.n; }), fromNo, toNo) : [[fromNo, toNo]];
+      effFromNo = ranges[0][0]; effToNo = ranges[ranges.length - 1][1];
+      if (rangeMarked) rChk.forEach(function(rc) { pCtx.strokeStyle = "#7c3aed"; pCtx.lineWidth = 3.5; pCtx.strokeRect(rc.rx - 9.5, rc.cy - 9.5, 19, 19); });
+
+      lay.slots.forEach(function(sl) {
+        const it = sl.it;
+        if (!isInRanges_(it.n, ranges)) {
+          pCtx.fillStyle = "rgba(148,163,184,0.28)";
+          if (sl.kind === "subj") pCtx.fillRect(sl.bx0, sl.by0, sl.bw, sl.bh);
+          else pCtx.fillRect(sl.col === 0 ? 72 : 416, sl.cy - sl.stepY / 2 + 2, 314, sl.stepY - 4);
+          return;
+        }
+        if (sl.kind === "subj") {
+          const px = Math.round(sl.bx0), py = Math.round(sl.by0), pw = Math.round(sl.bw), ph = Math.round(sl.bh);
+          const sx = Math.max(0, px - 2), sy = Math.max(0, py - 2);
+          const sw = Math.min(OMR_W - sx, pw + 14), sh = Math.min(OMR_H - sy, ph + 4);
+          subjCrops[String(it.n)] = cropSubjStrip_(sx, sy, sw, sh, 1.4);
+          subjPendingNos.push(it.n);
+          pCtx.save(); pCtx.strokeStyle = "#6366f1"; pCtx.lineWidth = 2.5; pCtx.setLineDash([6, 4]);
+          pCtx.strokeRect(px + 1, py + 1, pw - 2, ph - 2);
+          pCtx.fillStyle = "rgba(99,102,241,0.06)"; pCtx.fillRect(px + 1, py + 1, pw - 2, ph - 2);
+          pCtx.setLineDash([]); pCtx.fillStyle = "#4f46e5"; pCtx.font = "800 11px sans-serif"; pCtx.textAlign = "right";
+          pCtx.fillText(isV3Expanded ? "✍️서술란(광폭)" : "✍️단답(넉넉형)", px + pw - 6, py + 14); pCtx.restore();
+          return;
+        }
+        const iRad = sl.radius * 0.72;
+        const pLum = estimateRowPaperLum_(sl.col, sl.cy);
+        const scores = [];
+        for (let b = 0; b < 5; b++) scores.push({ b: b, bx: OMR_COL_X[sl.col][b], sc: measureDark_(OMR_COL_X[sl.col][b], sl.cy, iRad, pLum) });
+        const picked = pickMarkedBubbles_(scores, it.t);
+        const val = picked.val, isWarn = picked.isWarn, marked = picked.marked;
+        if (val) answers[String(it.n)] = val;
+        if (isWarn) warnCount++;
+        const corNorm = normAns_(it.a, it.t);
+        const isOk = val ? (val === corNorm) : false;
+        pCtx.lineWidth = 3.5;
+        if (val) marked.forEach(function(mk) { pCtx.beginPath(); pCtx.arc(mk.bx, sl.cy, sl.radius + 3, 0, Math.PI * 2); pCtx.strokeStyle = isWarn ? "#f59e0b" : (isOk ? "#10b981" : "#ef4444"); pCtx.stroke(); });
+        if (!isOk && corNorm) {
+          corNorm.split(",").forEach(function(cd) {
+            const ci = Number(cd) - 1;
+            if (ci >= 0 && ci < 5) { pCtx.beginPath(); pCtx.arc(OMR_COL_X[sl.col][ci], sl.cy, sl.radius - 2, 0, Math.PI * 2); pCtx.strokeStyle = "#2563eb"; pCtx.lineWidth = 2.5; pCtx.stroke(); }
+          });
+        }
+      });
+    } else {
+      const totalSlots = Math.min(spec.perCol * 2, rangeItems.length);
+      // [□ 구간] 다중 구간 체크박스 판독 (예: 1·24·30·35·47 → 1~24, 30~35, 47~끝까지!)
+      const rangeRad = spec.is70 ? 4.4 : (spec.is50 ? 5.2 : 6.8);
+      const rangeSamples = [];
+      for (let idx = 0; idx < totalSlots; idx++) {
+        const it = rangeItems[idx], col = idx < spec.perCol ? 0 : 1, row = idx % spec.perCol;
+        const cy = spec.startY + row * spec.stepY, rx = OMR_RANGE_COL_X[col];
+        const paperLum = Math.max(75, (sampleLum_(rx - 14, cy, 3) + sampleLum_(OMR_COL_X[col][0] + 24, cy, 4)) / 2);
+        rangeSamples.push({ n: it.n, rx: rx, cy: cy, sc: measureDark_(rx, cy, rangeRad, paperLum) });
+      }
+      const rSorted = rangeSamples.map(function(x) { return x.sc; }).sort(function(a, b) { return a - b; });
+      const rBase = rSorted.length ? rSorted[Math.floor(rSorted.length * 0.25)] : 0;
+      const rangeChecked = rangeSamples.filter(function(s) { return (s.sc - rBase) >= 0.22 && s.sc >= 0.30; });
+      rangeMarked = rangeChecked.length >= 1;
+      ranges = rangeMarked
+        ? buildRangesFromCheckedNos_(rangeChecked.map(function(r) { return r.n; }), fromNo, toNo)
+        : [[fromNo, toNo]];
+      effFromNo = ranges[0][0];
+      effToNo = ranges[ranges.length - 1][1];
+      if (rangeMarked) {
+        const bh = spec.is70 ? 7.5 : (spec.is50 ? 9 : 11);
+        rangeChecked.forEach(function(rc) { pCtx.strokeStyle = "#7c3aed"; pCtx.lineWidth = 3.5; pCtx.strokeRect(rc.rx - bh, rc.cy - bh, bh * 2, bh * 2); });
+      }
+      const innerRad = spec.radius * 0.72;
+    for (let idx = 0; idx < totalSlots; idx++) {
+      const it = rangeItems[idx], col = idx < spec.perCol ? 0 : 1, row = idx % spec.perCol;
+      const cy = spec.startY + row * spec.stepY;
+      if (!isInRanges_(it.n, ranges)) {
+        pCtx.fillStyle = "rgba(148,163,184,0.28)";
+        pCtx.fillRect(col === 0 ? 72 : 416, cy - spec.stepY / 2 + 2, 314, spec.stepY - 4);
+        continue;
+      }
+      const isSubj = it.t === "subj";
+      if (isSubj) {
+        const px = OMR_COL_X[col][0] - 16;
+        const pw = (OMR_COL_X[col][4] + 22) - px;
+        const ph = Math.max(18, Math.round(spec.stepY - 8));
+        const py = Math.round(cy - ph / 2);
+        const sx = col === 0 ? 138 : 492;
+        const sw = col === 0 ? 250 : Math.min(OMR_W - sx, 278);
+        const halfH = Math.floor(spec.stepY * 0.49);
+        const sy = Math.max(0, Math.round(cy - halfH));
+        const sh = Math.min(OMR_H - sy, halfH * 2);
+        subjCrops[String(it.n)] = cropSubjStrip_(sx, sy, sw, sh, 1.6);
+        subjPendingNos.push(it.n);
+        pCtx.save();
+        pCtx.strokeStyle = "#6366f1";
+        pCtx.lineWidth = 2.5;
+        pCtx.setLineDash([6, 4]);
+        pCtx.strokeRect(px + 1, py + 1, pw - 2, ph - 2);
+        pCtx.fillStyle = "rgba(99,102,241,0.07)";
+        pCtx.fillRect(px + 1, py + 1, pw - 2, ph - 2);
+        pCtx.setLineDash([]);
+        pCtx.fillStyle = "#4f46e5";
+        pCtx.font = "800 10.5px sans-serif";
+        pCtx.textAlign = "right";
+        pCtx.fillText("✍️단답", px + pw - 5, py + 12);
+        pCtx.restore();
+        continue;
+      }
+      const optCnt = 5;
+      const paperLum = estimateRowPaperLum_(col, cy);
+      const scores = [];
+      for (let b = 0; b < optCnt; b++) scores.push({ b: b, bx: OMR_COL_X[col][b], sc: measureDark_(OMR_COL_X[col][b], cy, innerRad, paperLum) });
+      const picked = pickMarkedBubbles_(scores, it.t);
+      const val = picked.val, isWarn = picked.isWarn, marked = picked.marked;
+      if (val) answers[String(it.n)] = val;
+      if (isWarn) warnCount++;
+
+      const corNorm = normAns_(it.a, it.t);
+      const isOk = val ? (val === corNorm) : false;
+      pCtx.lineWidth = 3.5;
+      if (val) marked.forEach(function(mk) { pCtx.beginPath(); pCtx.arc(mk.bx, cy, spec.radius + 3, 0, Math.PI * 2); pCtx.strokeStyle = isWarn ? "#f59e0b" : (isOk ? "#10b981" : "#ef4444"); pCtx.stroke(); });
+      if (!isOk && corNorm) {
+        corNorm.split(",").forEach(function(cd) {
+          const ci = Number(cd) - 1;
+          if (ci >= 0 && ci < 5) { pCtx.beginPath(); pCtx.arc(OMR_COL_X[col][ci], cy, spec.radius - 2, 0, Math.PI * 2); pCtx.strokeStyle = "#2563eb"; pCtx.lineWidth = 2.5; pCtx.stroke(); }
+        });
+      }
+    }
+    } // end else (V1 legacy)
+
+    const thumb = document.createElement("canvas");
+    thumb.width = 400; thumb.height = 560;
+    thumb.getContext("2d").drawImage(prevCv, 0, 0, 400, 560);
+    return {
+      qrFound: qrFound,
+      isBlankCard: Boolean(qrMeta && qrMeta.isBlankCard),
+      isWrongRetest: isWrongRetest,
+      wrongSetId: wrongSetId,
+      missingWrongSet: missingWrongSet,
+      isPrepExam: isPrepExam,
+      prepSetId: prepSetId,
+      missingPrepSet: missingPrepSet,
+      warpedCanvasRef: (missingWrongSet || missingPrepSet) ? warpedCanvas : null,
+      qrMetaRef: (missingWrongSet || missingPrepSet) ? qrMeta : null,
+      erpId: erpId, secKey: secKey,
+      fromNo: effFromNo, toNo: effToNo, ranges: ranges, rangeMarked: rangeMarked,
+      answers: answers, subjCrops: subjCrops, subjPendingNos: subjPendingNos,
+      warnCount: warnCount, previewUrl: thumb.toDataURL("image/jpeg", 0.78)
+    };
+  }
+
+  // ===== Camera Control (100% Native Top-Level HTTPS, Zero Iframe!) =====
+  window.stopCam_ = function() {
+    S.camRunning = false;
+    S.torchOn = false;
+    if (RAF) { cancelAnimationFrame(RAF); RAF = null; }
+    if (STREAM) { try { STREAM.getTracks().forEach(function(t) { t.stop(); }); } catch (_) {} STREAM = null; }
+    const v = document.getElementById("camVid");
+    if (v) v.srcObject = null;
+    const cov = document.getElementById("camCover");
+    const bar = document.getElementById("camLiveBar");
+    if (cov) cov.classList.remove("hidden");
+    if (bar) bar.classList.remove("show");
+    const pill = document.getElementById("camPill");
+    if (pill) { pill.className = "cam-pill"; pill.textContent = "카메라 대기 중"; }
+  };
+
+  function applyMirrorUi_() {
+    const vid = document.getElementById("camVid");
+    const ov = document.getElementById("camOv");
+    const btn = document.getElementById("btnMirror");
+    if (vid) vid.classList.toggle("mirror", Boolean(S.mirrorPreview));
+    if (ov) ov.classList.toggle("mirror", Boolean(S.mirrorPreview));
+    if (btn) {
+      btn.classList.toggle("active-opt", Boolean(S.mirrorPreview));
+      btn.textContent = S.mirrorPreview ? "🪞 거울화면 ON" : "🪞 거울화면 OFF";
+    }
+  }
+
+  async function refreshCamDevices_() {
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.enumerateDevices !== "function") return;
+    try {
+      const all = await navigator.mediaDevices.enumerateDevices();
+      S.camDevices = all.filter(function(d) { return d.kind === "videoinput"; });
+      const sel = document.getElementById("camDeviceSel");
+      if (sel) {
+        let curId = S.camDeviceId;
+        if (!curId && STREAM) {
+          try {
+            const tr = STREAM.getVideoTracks()[0];
+            const st = tr && tr.getSettings ? tr.getSettings() : {};
+            if (st && st.deviceId) curId = st.deviceId;
+          } catch (_) {}
+        }
+        sel.innerHTML = '<option value="">' + (IS_DESKTOP_DEV ? '기본 노트북·웹캠 자동' : '기본 카메라 (후면/전면)') + '</option>' +
+          S.camDevices.map(function(d, idx) {
+            const lbl = d.label || ("카메라 " + (idx + 1));
+            return '<option value="' + esc_(d.deviceId) + '"' + (curId && d.deviceId === curId ? ' selected' : '') + '>' + esc_(lbl) + '</option>';
+          }).join("");
+      }
+    } catch (_) {}
+  }
+
+  window.onChangeCamDevice_ = function(devId) {
+    S.camDeviceId = String(devId || "");
+    if (S.camRunning) startCam_();
+  };
+
+  window.toggleMirror_ = function() {
+    S.mirrorPreview = !S.mirrorPreview;
+    applyMirrorUi_();
+  };
+
+  window.startCam_ = async function() {
+    stopCam_();
+    const pill = document.getElementById("camPill");
+    if (pill) { pill.className = "cam-pill warn"; pill.textContent = "⏳ 카메라 연결 중..."; }
+
+    // 노트북/PC 웹캠은 16:9 1080p/720p 우선 (facingMode 강제 금지), 폰/태블릿은 후면 우선
+    const attempts = [];
+    if (S.camDeviceId) {
+      attempts.push({ audio: false, video: { deviceId: { exact: S.camDeviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      attempts.push({ audio: false, video: { deviceId: { exact: S.camDeviceId }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+      attempts.push({ audio: false, video: { deviceId: { exact: S.camDeviceId } } });
+    } else if (IS_DESKTOP_DEV) {
+      attempts.push({ audio: false, video: { width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      attempts.push({ audio: false, video: { width: { ideal: 1280 }, height: { ideal: 720 } } });
+    } else {
+      attempts.push({ audio: false, video: { facingMode: { ideal: S.camFacing }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      attempts.push({ audio: false, video: { facingMode: { ideal: S.camFacing }, width: { ideal: 1280 }, height: { ideal: 960 } } });
+    }
+    attempts.push({ audio: false, video: true });
+
+    let lastErr = null;
+    for (let ai = 0; ai < attempts.length; ai++) {
+      try {
+        STREAM = await navigator.mediaDevices.getUserMedia(attempts[ai]);
+        if (STREAM) break;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    if (!STREAM) {
+      const msg = "카메라를 열 수 없습니다(" + ((lastErr && (lastErr.name || lastErr.message)) || lastErr) + "). 브라우저 주소창 왼쪽 카메라 권한 허용 또는 다른 프로그램(Zoom 등) 사용 여부를 확인해주세요.";
+      if (pill) { pill.className = "cam-pill err"; pill.textContent = "⚠️ 카메라 권한/연결 확인 필요"; }
+      showTopToast_(msg, "warn");
+      return;
+    }
+
+    const vid = document.getElementById("camVid");
+    if (!vid) { stopCam_(); return; }
+    vid.muted = true;
+    vid.playsInline = true;
+    vid.setAttribute("playsinline", "");
+    vid.setAttribute("webkit-playsinline", "");
+    vid.srcObject = STREAM;
+    try { await vid.play(); } catch (e) { stopCam_(); showTopToast_("비디오 재생 오류: " + e.message, "warn"); return; }
+
+    S.camRunning = true;
+    STABLE_CORNERS = null; STABLE_CNT = 0; NO_CORNER_FRAMES = 0;
+    const cov = document.getElementById("camCover");
+    const bar = document.getElementById("camLiveBar");
+    if (cov) cov.classList.add("hidden");
+    if (bar) bar.classList.add("show");
+    applyMirrorUi_();
+    refreshCamDevices_();
+    if (pill) {
+      pill.className = "cam-pill ok";
+      pill.textContent = IS_DESKTOP_DEV
+        ? "💻 노트북 카메라 ON · OMR 4코너를 비추거나 Space 키로 즉시 판독"
+        : "📷 실시간 스캔 ON · OMR 4코너를 비춰주세요";
+    }
+
+    // Check torch capability
+    const torchBtn = document.getElementById("btnTorch");
+    if (torchBtn) {
+      try {
+        const track = STREAM.getVideoTracks()[0];
+        const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+        torchBtn.style.display = caps.torch ? "" : "none";
+      } catch (_) { torchBtn.style.display = "none"; }
+    }
+
+    const workCv = document.createElement("canvas");
+    const fullCv = document.createElement("canvas");
+    const loop_ = function(ts) {
+      if (!S.camRunning) return;
+      RAF = requestAnimationFrame(loop_);
+      if (ts - LAST_TICK < 130) return;
+      LAST_TICK = ts;
+      const vw = vid.videoWidth, vh = vid.videoHeight;
+      if (!vw || !vh) return;
+      const ov = document.getElementById("camOv");
+      const pEl = document.getElementById("camPill");
+      if (ov && (ov.width !== vw || ov.height !== vh)) { ov.width = vw; ov.height = vh; }
+      const targetW = IS_DESKTOP_DEV ? 600 : 540, scale = targetW / vw, targetH = Math.round(vh * scale);
+      if (workCv.width !== targetW || workCv.height !== targetH) { workCv.width = targetW; workCv.height = targetH; }
+      const wCtx = workCv.getContext("2d", { willReadFrequently: true });
+      wCtx.drawImage(vid, 0, 0, targetW, targetH);
+      const diag = { squares: [] };
+      const quadSmall = detectFourCornerMarkers_(wCtx.getImageData(0, 0, targetW, targetH), targetW, targetH, diag);
+
+      if (ov) {
+        const oCtx = ov.getContext("2d");
+        oCtx.clearRect(0, 0, ov.width, ov.height);
+        // ★ ZipGrade 스타일 4코너 촬영 조준 가이드 프레임
+        const isPortCam = vh >= vw;
+        const gRatio = isPortCam ? 0.689 : (1 / 0.689);
+        let gw = vw * 0.80, gh = gw / gRatio;
+        if (gh > vh * 0.82) { gh = vh * 0.82; gw = gh * gRatio; }
+        const gx0 = (vw - gw) / 2, gy0 = (vh - gh) / 2, gx1 = gx0 + gw, gy1 = gy0 + gh;
+        const gArm = Math.max(22, Math.min(gw, gh) * 0.085);
+        oCtx.save();
+        oCtx.strokeStyle = quadSmall ? "rgba(16, 185, 129, 0.35)" : "rgba(255, 255, 255, 0.80)";
+        oCtx.lineWidth = Math.max(3, vw * 0.004);
+        [[gx0, gy0, 1, 1], [gx1, gy0, -1, 1], [gx0, gy1, 1, -1], [gx1, gy1, -1, -1]].forEach(function(c) {
+          oCtx.beginPath();
+          oCtx.moveTo(c[0] + c[2] * gArm, c[1]);
+          oCtx.lineTo(c[0], c[1]);
+          oCtx.lineTo(c[0], c[1] + c[3] * gArm);
+          oCtx.stroke();
+        });
+        oCtx.restore();
+
+        if (quadSmall) {
+          const qf = quadSmall.map(function(p) { return { x: p.x / scale, y: p.y / scale }; });
+          oCtx.strokeStyle = STABLE_CNT >= 1 ? "#10b981" : "#facc15";
+          oCtx.lineWidth = Math.max(4, vw * 0.005);
+          oCtx.beginPath();
+          oCtx.moveTo(qf[0].x, qf[0].y); oCtx.lineTo(qf[1].x, qf[1].y);
+          oCtx.lineTo(qf[3].x, qf[3].y); oCtx.lineTo(qf[2].x, qf[2].y);
+          oCtx.closePath(); oCtx.stroke();
+          qf.forEach(function(p) { oCtx.fillStyle = "#10b981"; oCtx.beginPath(); oCtx.arc(p.x, p.y, Math.max(8, vw * 0.01), 0, Math.PI * 2); oCtx.fill(); });
+
+          NO_CORNER_FRAMES = 0;
+          if (STABLE_CORNERS) {
+            let maxM = 0;
+            for (let i = 0; i < 4; i++) maxM = Math.max(maxM, Math.hypot(qf[i].x - STABLE_CORNERS[i].x, qf[i].y - STABLE_CORNERS[i].y));
+            if (maxM < vw * 0.068) STABLE_CNT++; else STABLE_CNT = 0;
+          }
+          STABLE_CORNERS = qf;
+          if (pEl) {
+            pEl.className = "cam-pill " + (STABLE_CNT >= 1 ? "ok" : "warn");
+            pEl.textContent = STABLE_CNT >= 1 ? "✓ OMR 인식 완료! 다음 답안지를 넘겨주세요" : "🎯 코너 마커 고정 중...";
+          }
+          if (STABLE_CNT === 1 || (STABLE_CNT > 1 && STABLE_CNT % 4 === 0)) {
+            fullCv.width = vw; fullCv.height = vh;
+            fullCv.getContext("2d").drawImage(vid, 0, 0, vw, vh);
+            const refinedQ = refineQuadOnFullCanvas_(fullCv, qf);
+            const warped = warpAndOrientOmrCanvas_(fullCv, refinedQ);
+            if (warped) {
+              const parsed = readWarpedOmrCanvas_(warped);
+              // 실시간 카메라에서 오토포커스 전 흐린 프레임으로 QR 미인식 오채점 방지!
+              if (!parsed.qrFound && !S.allowBlankQr) {
+                if (pEl) {
+                  pEl.className = "cam-pill warn";
+                  pEl.textContent = "🎯 코너 고정됨 · 우상단 QR 초점 맞추는 중... (잠시 유지)";
+                }
+                STABLE_CNT = 2; // 다음 4프레임마다 QR 재시도
+              } else {
+                const ansCnt = Object.keys(parsed.answers || {}).length;
+                const rngSig = formatRanges_(parsed.ranges);
+                const sig = parsed.erpId + "|" + parsed.secKey + "|" + rngSig + "|" + JSON.stringify(parsed.answers);
+                const nowMs = Date.now();
+                if (sig !== LAST_SIG && (nowMs - LAST_SIG_AT) > 700) {
+                  LAST_SIG = sig; LAST_SIG_AT = nowMs;
+                  onOmrParsed_(parsed, "직통실시간OMR");
+                  if (ansCnt === 0 && !parsed.qrFound) { STABLE_CNT = 0; LAST_SIG = ""; }
+                }
+              }
+            }
+          }
+        } else {
+          (diag.squares || []).slice(0, 8).forEach(function(sq) {
+            oCtx.strokeStyle = "rgba(250, 204, 21, 0.85)";
+            oCtx.lineWidth = Math.max(2.5, vw * 0.003);
+            oCtx.beginPath(); oCtx.arc(sq.x / scale, sq.y / scale, Math.max(7, (sq.size / scale) * 0.65), 0, Math.PI * 2); oCtx.stroke();
+          });
+          NO_CORNER_FRAMES++; STABLE_CNT = 0; STABLE_CORNERS = null;
+          if (NO_CORNER_FRAMES >= 3) LAST_SIG = "";
+          if (NO_CORNER_FRAMES % 5 === 0) {
+            fullCv.width = vw; fullCv.height = vh;
+            fullCv.getContext("2d").drawImage(vid, 0, 0, vw, vh);
+            const qrQuad = detectCornersViaQrAnchor_(fullCv);
+            if (qrQuad) {
+              const warpedQ = warpAndOrientOmrCanvas_(fullCv, qrQuad);
+              if (warpedQ) {
+                const parsedQ = readWarpedOmrCanvas_(warpedQ);
+                if (parsedQ.qrFound || S.allowBlankQr) {
+                  const sigQ = parsedQ.erpId + "|" + parsedQ.secKey + "|" + formatRanges_(parsedQ.ranges) + "|" + JSON.stringify(parsedQ.answers);
+                  const nowQ = Date.now();
+                  if (sigQ !== LAST_SIG && (nowQ - LAST_SIG_AT) > 900) {
+                    LAST_SIG = sigQ; LAST_SIG_AT = nowQ;
+                    onOmrParsed_(parsedQ, "직통실시간OMR");
+                  }
+                }
+              }
+            }
+          }
+          if (pEl) {
+            pEl.className = "cam-pill";
+            const cnt = (diag.squares || []).length;
+            pEl.textContent = cnt > 0 ? ("🔍 네모 마커 후보 " + Math.min(4, cnt) + "개 보임 · 흰 가이드 틀에 맞춰주세요") : "📄 OMR 네 모서리를 흰 가이드 틀 안에 맞춰주세요";
+          }
+        }
+      }
+    };
+    RAF = requestAnimationFrame(loop_);
+  };
+
+  window.flipCam_ = function() {
+    // 노트북/PC에서 카메라가 2개 이상(내장 웹캠 + 외장 USB/연속성 카메라)이면 순환 전환!
+    if (IS_DESKTOP_DEV && S.camDevices.length >= 2) {
+      let curId = S.camDeviceId;
+      if (!curId && STREAM) {
+        try { const st = STREAM.getVideoTracks()[0].getSettings(); if (st && st.deviceId) curId = st.deviceId; } catch (_) {}
+      }
+      const idx = S.camDevices.findIndex(function(d) { return d.deviceId === curId; });
+      const nextDev = S.camDevices[(idx + 1) % S.camDevices.length];
+      S.camDeviceId = nextDev.deviceId;
+      showTopToast_("카메라 전환: " + (nextDev.label || "다음 카메라"), "info");
+      if (S.camRunning) startCam_();
+      return;
+    }
+    S.camDeviceId = "";
+    S.camFacing = S.camFacing === "user" ? "environment" : "user";
+    S.mirrorPreview = (S.camFacing === "user");
+    if (S.camRunning) startCam_();
+  };
+
+  // 노트북 키보드 단축키: 카메라 ON 상태에서 Space 키로 즉시 판독!
+  document.addEventListener("keydown", function(e) {
+    if (!S.camRunning) return;
+    if (e.code === "Space" || e.key === " ") {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON") return;
+      e.preventDefault();
+      snapLiveNow_();
+    }
+  });
+
+  window.toggleTorch_ = async function() {
+    if (!STREAM) return;
+    try {
+      const track = STREAM.getVideoTracks()[0];
+      S.torchOn = !S.torchOn;
+      await track.applyConstraints({ advanced: [{ torch: S.torchOn }] });
+      const btn = document.getElementById("btnTorch");
+      if (btn) btn.classList.toggle("torch-on", S.torchOn);
+    } catch (_) {
+      showTopToast_("이 기기는 웹 손전등 제어를 지원하지 않습니다.", "warn");
+    }
+  };
+
+  window.snapLiveNow_ = function() {
+    const vid = document.getElementById("camVid");
+    if (!S.camRunning || !vid || !vid.videoWidth) { showTopToast_("먼저 카메라를 켜주세요.", "warn"); return; }
+    const vw = vid.videoWidth, vh = vid.videoHeight;
+    const fullCv = document.createElement("canvas");
+    fullCv.width = vw; fullCv.height = vh;
+    fullCv.getContext("2d").drawImage(vid, 0, 0, vw, vh);
+    const quadFull = findOmrQuadOnCanvas_(fullCv);
+    if (!quadFull) { beep_("warn"); showTopToast_("OMR 네 모서리(또는 QR)를 찾지 못했습니다. 흰 가이드 틀 안에 들어오게 비춰주세요.", "warn"); return; }
+    const warped = warpAndOrientOmrCanvas_(fullCv, quadFull);
+    if (!warped) return;
+    LAST_SIG = "";
+    onOmrParsed_(readWarpedOmrCanvas_(warped), "직통실시간OMR");
+  };
+
+  window.handleFiles_ = async function(fileList, inpEl) {
+    const files = Array.prototype.slice.call(fileList || []);
+    if (inpEl) setTimeout(function() { try { inpEl.value = ""; } catch (_) {} }, 120);
+    if (!files.length) return;
+    showTopToast_("OMR 사진 " + files.length + "장 판독 중...", "info");
+    let ok = 0, fail = 0;
+    const procOne_ = function(cv) {
+      const qf = findOmrQuadOnCanvas_(cv);
+      if (!qf) return false;
+      const w = warpAndOrientOmrCanvas_(cv, qf);
+      if (!w) return false;
+      onOmrParsed_(readWarpedOmrCanvas_(w), "직통사진OMR");
+      ok++; return true;
+    };
+    for (let i = 0; i < files.length; i++) {
+      try {
+        const im = await new Promise(function(res, rej) {
+          const img = new Image();
+          let triedReader = false;
+          const loadViaReader = function() {
+            triedReader = true;
+            const fr = new FileReader();
+            fr.onload = function() { img.src = fr.result; };
+            fr.onerror = function() { rej(new Error("read")); };
+            fr.readAsDataURL(files[i]);
+          };
+          let u = "";
+          try { u = URL.createObjectURL(files[i]); } catch (_) {}
+          img.onload = function() { if (u) { try { URL.revokeObjectURL(u); } catch (_) {} } res(img); };
+          img.onerror = function() {
+            if (u) { try { URL.revokeObjectURL(u); } catch (_) {} u = ""; }
+            if (!triedReader) loadViaReader(); else rej(new Error("load"));
+          };
+          if (u) img.src = u; else loadViaReader();
+        });
+        const cv = document.createElement("canvas");
+        const sc = Math.min(1, 1800 / Math.max(im.naturalWidth || im.width, im.naturalHeight || im.height));
+        cv.width = Math.round((im.naturalWidth || im.width) * sc);
+        cv.height = Math.round((im.naturalHeight || im.height) * sc);
+        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+        if (!procOne_(cv)) {
+          let hOk = 0;
+          if (cv.width > cv.height * 1.15) {
+            const hw = Math.min(cv.width, Math.round(cv.width * 0.52));
+            for (let h = 0; h < 2; h++) {
+              const sx0 = h === 0 ? 0 : Math.max(0, cv.width - hw);
+              const hc = document.createElement("canvas"); hc.width = hw; hc.height = cv.height;
+              hc.getContext("2d").drawImage(cv, sx0, 0, hw, cv.height, 0, 0, hw, cv.height);
+              if (procOne_(hc)) hOk++;
+            }
+          }
+          if (!hOk) fail++;
+        }
+      } catch (_) { fail++; }
+    }
+    showTopToast_("판독 완료: 성공 " + ok + "건" + (fail ? " · 미인식 " + fail + "건" : ""), ok ? "ok" : "warn");
+  };
+
+  async function onOmrParsed_(parsed, method) {
+    // 방금 인쇄한 오답 세트가 로컬 캐시에 없을 경우 서버에서 온디맨드 자동 조회 후 즉시 채점!
+    if (parsed.missingWrongSet && parsed.wrongSetId && parsed.warpedCanvasRef && !parsed._retriedWrongSet) {
+      showTopToast_("🎯 오답 재채점 세트(" + parsed.wrongSetId + ") 조회 중...", "info");
+      try {
+        const u = S.apiUrl + (S.apiUrl.indexOf("?") >= 0 ? "&" : "?") + "api=naesinOmrWrongSet&tok=" + encodeURIComponent(S.tok) + "&setId=" + encodeURIComponent(parsed.wrongSetId) + "&seasonCode=" + encodeURIComponent(S.seasonCode);
+        const resp = await fetch(u, { redirect: "follow" });
+        const r = await resp.json();
+        if (r && r.success && r.set && r.set.id) {
+          S.wrongSets[r.set.id] = r.set;
+          const re = readWarpedOmrCanvas_({ canvas: parsed.warpedCanvasRef, qrMeta: parsed.qrMetaRef });
+          re._retriedWrongSet = true;
+          onOmrParsed_(re, method);
+          return;
+        }
+      } catch (_) {}
+      showTopToast_("오답 재채점 세트(" + parsed.wrongSetId + ")를 찾지 못했습니다.", "warn");
+      return;
+    }
+
+    // 방금 인쇄한 기출·예상 시험지가 로컬 캐시에 없을 경우 서버에서 온디맨드 자동 조회 후 즉시 채점!
+    if (parsed.missingPrepSet && parsed.prepSetId && parsed.warpedCanvasRef && !parsed._retriedPrepSet) {
+      showTopToast_("🏫 기출·예상 시험지(" + parsed.prepSetId + ") 정답표 조회 중...", "info");
+      try {
+        const u = S.apiUrl + (S.apiUrl.indexOf("?") >= 0 ? "&" : "?") + "api=naesinOmrPrepExam&tok=" + encodeURIComponent(S.tok) + "&setId=" + encodeURIComponent(parsed.prepSetId);
+        const resp = await fetch(u, { redirect: "follow" });
+        const r = await resp.json();
+        if (r && r.success && r.secKey && Array.isArray(r.items) && r.items.length) {
+          S.itemsBySec[r.secKey] = r.items;
+          S.prepSections = S.prepSections || [];
+          const pSec = r.section || { key: r.secKey, step: "PREP", grp: "기출·예상", shortLbl: r.secKey, title: r.secKey, count: r.items.length };
+          const pi = S.prepSections.findIndex(function(x) { return x && x.key === r.secKey; });
+          if (pi >= 0) S.prepSections[pi] = pSec; else S.prepSections.unshift(pSec);
+          const re = readWarpedOmrCanvas_({ canvas: parsed.warpedCanvasRef, qrMeta: parsed.qrMetaRef });
+          re._retriedPrepSet = true;
+          onOmrParsed_(re, method);
+          return;
+        }
+      } catch (_) {}
+      showTopToast_("기출·예상 시험지(" + parsed.prepSetId + ") 정답표를 찾지 못했습니다.", "warn");
+      return;
+    }
+
+    const isWrongRetest = Boolean(parsed.isWrongRetest && parsed.wrongSetId);
+    const qrMissing = !parsed.qrFound && !S.allowBlankQr;
+    const isBlankCard = Boolean(parsed.isBlankCard);
+    // 절대 QR 미인식 시 임의의 기본 학생으로 덮어쓰지 않음!
+    const stu = qrMissing
+      ? null
+      : (parsed.erpId ? getStu_(parsed.erpId) : (S.allowBlankQr ? getStu_(S.selStudentId) : null));
+    const meta = isWrongRetest
+      ? { key: "WR:" + parsed.wrongSetId, shortLbl: "오답재채점", title: "🎯 오답 재채점 [" + parsed.wrongSetId + "]" }
+      : getSecMeta_(parsed.secKey);
+    const ranges = (Array.isArray(parsed.ranges) && parsed.ranges.length) ? parsed.ranges : [[parsed.fromNo, parsed.toNo]];
+    const graded = isWrongRetest
+      ? gradeWrongSetLocal_(parsed.wrongSetId, parsed.answers, ranges)
+      : gradeLocal_(parsed.secKey, parsed.answers, ranges);
+    const subjCrops = (parsed.subjCrops && typeof parsed.subjCrops === "object") ? parsed.subjCrops : {};
+    const subjPendingNos = Array.isArray(parsed.subjPendingNos) ? parsed.subjPendingNos.slice() : [];
+    const hasPendSubj = subjPendingNos.length > 0;
+    const item = {
+      id: "D_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5),
+      erpId: stu ? stu.erpId : "",
+      name: stu ? stu.name : (qrMissing ? "⚠️ QR 미인식 (학생·교재 선택)" : (isBlankCard ? "공용 OMR (학생 선택)" : ("⚠️ 미등록 ID(" + parsed.erpId + ")"))),
+      school: stu ? stu.school : "",
+      naesinBan: stu ? stu.naesinBan : "",
+      isWrongRetest: isWrongRetest,
+      wrongSetId: isWrongRetest ? parsed.wrongSetId : "",
+      secKey: parsed.secKey, secTitle: meta.title,
+      fromNo: ranges[0][0], toNo: ranges[ranges.length - 1][1],
+      ranges: ranges,
+      rangeMarked: Boolean(parsed.rangeMarked),
+      qrFound: Boolean(parsed.qrFound),
+      qrMissing: qrMissing,
+      answers: parsed.answers,
+      subjCrops: subjCrops,
+      subjPendingNos: subjPendingNos,
+      ocrBusy: false,
+      ocrMsg: hasPendSubj ? ("서술형 단답 " + subjPendingNos.length + "문항 확인 필요") : "",
+      graded: graded,
+      method: isWrongRetest ? "직통오답OMR재채점" : method, previewUrl: parsed.previewUrl || "",
+      warnCount: parsed.warnCount || 0, saved: false, saving: false,
+      savedKey: null
+    };
+    const exIdx = S.queue.findIndex(function(q) {
+      return !q.saved && q.erpId === item.erpId && q.secKey === item.secKey && formatRanges_(q.ranges) === formatRanges_(item.ranges);
+    });
+    if (exIdx >= 0) S.queue[exIdx] = item; else S.queue.unshift(item);
+    S.activeId = item.id;
+    beep_((qrMissing || !stu || item.warnCount) ? "warn" : "ok");
+
+    const bn = document.getElementById("camBanner");
+    if (bn) {
+      if (qrMissing || !stu) {
+        bn.style.background = "rgba(217, 119, 6, 0.94)";
+        bn.innerHTML = '<span>⚠️ QR 미인식 · 자동저장 차단됨! 오른쪽에서 학생·교재 선택 후 저장하세요</span><span style="font-size:11px;">재스캔 가능</span>';
+      } else if (hasPendSubj) {
+        bn.style.background = "rgba(79, 70, 229, 0.95)";
+        bn.innerHTML = '<span>✍️ ' + esc_(item.name) + ' · 객관식 ' + graded.correct + '/' + graded.solved + ' + 서술형 ' + subjPendingNos.length + '문항 필기 보관함 전송!</span><span style="font-size:11px;">포털 하이드로젠 채점 대기</span>';
+      } else if (isWrongRetest) {
+        bn.style.background = "rgba(109, 40, 217, 0.95)";
+        bn.innerHTML = '<span>🎯 ' + esc_(item.name) + ' 오답 재채점 (' + esc_(formatRanges_(ranges)) + '번) · <strong>해결 ' + graded.correct + '/' + graded.solved + ' (' + graded.acc + '%)</strong></span><span style="font-size:11px; opacity:0.9;">오답해결 자동반영</span>';
+      } else {
+        bn.style.background = "rgba(5, 150, 105, 0.94)";
+        bn.innerHTML = '<span>✓ ' + esc_(item.name) + ' · ' + esc_(meta.shortLbl) + ' (' + esc_(formatRanges_(ranges)) + '번) · <strong>' + graded.correct + '/' + graded.solved + ' (' + graded.acc + '%)</strong>' + (item.rangeMarked ? ' [구간체크]' : '') + '</span><span style="font-size:11px; opacity:0.9;">다음 종이를 비추세요</span>';
+      }
+      bn.classList.add("show");
+      clearTimeout(bn._tm);
+      bn._tm = setTimeout(function() { bn.classList.remove("show"); }, (qrMissing || !stu || hasPendSubj) ? 4000 : 2800);
+    }
+    renderRight_();
+    // QR 정상 학생이면 객관식 채점 + 서술형 필기 이미지를 즉시 서버 보관함으로 자동 저장 (포털에서 하이드로젠 백그라운드 일괄 채점!)
+    if (S.autoSave && !qrMissing && !isBlankCard && stu && (graded.solved > 0 || hasPendSubj)) saveItem_(item.id, true);
+  }
+
+  async function postApi_(payload) {
+    const resp = await fetch(S.apiUrl, {
+      method: "POST",
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    return await resp.json();
+  }
+
+  window.saveItem_ = async function(id, silent) {
+    const item = S.queue.find(function(x) { return x.id === id; });
+    if (!item) return;
+    const stu = getStu_(item.erpId);
+    if (!stu) { showTopToast_("학생을 먼저 선택해주세요.", "warn"); return; }
+    const ranges = (Array.isArray(item.ranges) && item.ranges.length) ? item.ranges : [[item.fromNo, item.toNo]];
+    const scopedCrops = {};
+    Object.keys(item.subjCrops || {}).forEach(function(k) {
+      const n = Number(k);
+      if (Number.isFinite(n) && isInRanges_(n, ranges) && item.subjCrops[k]) scopedCrops[String(n)] = item.subjCrops[k];
+    });
+    const hasScopedCrops = Object.keys(scopedCrops).length > 0;
+    const preG = item.isWrongRetest ? gradeWrongSetLocal_(item.wrongSetId, item.answers, ranges) : gradeLocal_(item.secKey, item.answers, ranges);
+    const isMixedNoSubjYet = (preG.subjTotal > 0 && preG.subjTotal < preG.rangeCount && preG.subjSolved === 0 && preG.solved > 0);
+    if (!silent && isMixedNoSubjYet && preG.ungradedSubj > 0 && !hasScopedCrops) {
+      const okSave = window.confirm(
+        "ℹ️ 서술형 " + preG.ungradedSubjNos.join(", ") + "번(" + preG.ungradedSubj + "문항)이 아직 비어 있습니다.\n"
+        + "• [확인] → 현재 채점된 " + preG.solved + "문항만 그대로 저장 (서술형은 추후 입력)\n"
+        + "• [취소] → 돌아가서 서술형 먼저 채점"
+      );
+      if (!okSave) return;
+    }
+
+    // 🎯 오답노트 재채점 OMR 저장 경로
+    if (item.isWrongRetest && item.wrongSetId) {
+      item.saving = true;
+      renderRight_();
+      try {
+        const res = await postApi_({
+          api: "naesinOmrSaveWrongRetest", tok: S.tok, seasonCode: S.seasonCode, teacher: S.teacher,
+          setId: item.wrongSetId, erpId: stu.erpId, name: stu.name, school: stu.school, naesinBan: stu.naesinBan,
+          slotAnswers: filterAnsToRanges_(item.answers, ranges), ranges: ranges, method: item.method || "직통오답OMR재채점"
+        });
+        item.saving = false;
+        if (res && res.success) {
+          item.saved = true; item.qrMissing = false;
+          if (!silent) showTopToast_(res.message || ("🎯 " + stu.name + " 오답 재채점 반영 완료!"), "ok");
+        } else { showTopToast_("재채점 저장 실패: " + ((res && res.message) || "오류"), "warn"); }
+      } catch (err) {
+        item.saving = false;
+        showTopToast_("네트워크 오류: " + (err.message || err), "warn");
+      }
+      renderRight_();
+      return;
+    }
+
+    const newKey = stu.erpId + "|" + item.secKey;
+    // 이미 다른 학생·교재로 잘못 저장했던 항목을 수정 저장하는 경우 기존 잘못된 기록 자동 삭제 확인
+    if (item.savedKey && item.savedKey !== newKey && !silent) {
+      const oldParts = item.savedKey.split("|");
+      const oldStu = getStu_(oldParts[0]);
+      const oldSec = getSecMeta_(oldParts[1]);
+      if (window.confirm("기존에 저장되었던 [" + (oldStu ? oldStu.name : oldParts[0]) + " · " + oldSec.shortLbl + "] 기록은 삭제하고 [" + stu.name + " · " + item.secTitle + "]로 옮겨 저장할까요?")) {
+        try {
+          await postApi_({ api: "naesinOmrDelete", tok: S.tok, seasonCode: S.seasonCode, erpId: oldParts[0], secKey: oldParts[1], clearProgress: true });
+        } catch (_) {}
+      }
+    }
+    item.saving = true;
+    renderRight_();
+    try {
+      const scopedAns = filterAnsToRanges_(item.answers, ranges);
+      const res = await postApi_({
+        api: "naesinOmrSave", tok: S.tok, seasonCode: S.seasonCode, teacher: S.teacher,
+        entries: [{
+          erpId: stu.erpId, name: stu.name, school: stu.school, naesinBan: stu.naesinBan,
+          secKey: item.secKey, answers: scopedAns,
+          subjCrops: hasScopedCrops ? scopedCrops : undefined,
+          subjQueueOnly: Boolean(preG.solved === 0 && hasScopedCrops),
+          mergeMode: true, replaceRanges: ranges, method: item.method
+        }]
+      });
+      item.saving = false;
+      if (res && res.success) {
+        item.saved = true;
+        item.qrMissing = false;
+        item.savedKey = newKey;
+        if (!silent) showTopToast_("✓ " + (res.message || (stu.name + " · " + item.secTitle + " 저장 완료!")), "ok");
+      } else {
+        showTopToast_("저장 실패: " + ((res && res.message) || "오류"), "warn");
+      }
+    } catch (err) {
+      item.saving = false;
+      showTopToast_("네트워크 저장 오류: " + (err.message || err), "warn");
+    }
+    renderRight_();
+  };
+
+  window.deleteItem_ = async function(id) {
+    const item = S.queue.find(function(x) { return x.id === id; });
+    if (!item) return;
+    const keyToDel = item.savedKey || (item.erpId ? (item.erpId + "|" + item.secKey) : "");
+    if (keyToDel && item.saved) {
+      const parts = keyToDel.split("|");
+      const st = getStu_(parts[0]);
+      const sec = getSecMeta_(parts[1]);
+      if (!window.confirm("[" + (st ? st.name : item.name) + " · " + sec.title + "] 저장된 채점 기록과 전자 내신출석부 진도 칸을 모두 삭제할까요?")) return;
+      showTopToast_("저장 기록 및 출석부 진도 삭제 중...", "info");
+      try {
+        const res = await postApi_({ api: "naesinOmrDelete", tok: S.tok, seasonCode: S.seasonCode, erpId: parts[0], secKey: parts[1], clearProgress: true });
+        if (res && res.success) {
+          showTopToast_("🗑️ " + (res.message || "삭제 완료!"), "ok");
+        } else {
+          showTopToast_("삭제 알림: " + ((res && res.message) || "기록 없음"), "warn");
+        }
+      } catch (e) { showTopToast_("삭제 오류: " + e.message, "warn"); }
+    }
+    S.queue = S.queue.filter(function(x) { return x.id !== id; });
+    if (S.activeId === id) S.activeId = S.queue[0] ? S.queue[0].id : "";
+    renderRight_();
+  };
+
+  window.saveAllUnsaved_ = async function() {
+    const allList = S.queue.filter(function(q) { return !q.saved && getStu_(q.erpId); });
+    if (!allList.length) { showTopToast_("학생이 지정된 미저장 건이 없습니다.", "warn"); return; }
+    const wrList = allList.filter(function(q) { return q.isWrongRetest && q.wrongSetId; });
+    const list = allList.filter(function(q) { return !(q.isWrongRetest && q.wrongSetId); });
+    for (let i = 0; i < wrList.length; i++) await saveItem_(wrList[i].id, false);
+    if (!list.length) return;
+    showTopToast_(list.length + "건 일괄 저장 중...", "info");
+    try {
+      const entries = list.map(function(it) {
+        const st = getStu_(it.erpId);
+        const ranges = (Array.isArray(it.ranges) && it.ranges.length) ? it.ranges : [[it.fromNo, it.toNo]];
+        const sc = {};
+        Object.keys(it.subjCrops || {}).forEach(function(k) {
+          const n = Number(k);
+          if (Number.isFinite(n) && isInRanges_(n, ranges) && it.subjCrops[k]) sc[String(n)] = it.subjCrops[k];
+        });
+        const g = gradeLocal_(it.secKey, it.answers, ranges);
+        return {
+          erpId: st.erpId, name: st.name, school: st.school, naesinBan: st.naesinBan,
+          secKey: it.secKey, answers: filterAnsToRanges_(it.answers, ranges),
+          subjCrops: Object.keys(sc).length ? sc : undefined,
+          subjQueueOnly: Boolean(g.solved === 0 && Object.keys(sc).length > 0),
+          mergeMode: true, replaceRanges: ranges, method: it.method
+        };
+      });
+      const res = await postApi_({ api: "naesinOmrSave", tok: S.tok, seasonCode: S.seasonCode, teacher: S.teacher, entries: entries });
+      if (res && res.success) {
+        list.forEach(function(q) { q.saved = true; q.savedKey = q.erpId + "|" + q.secKey; });
+        showTopToast_("✓ " + res.message, "ok");
+      } else { showTopToast_("저장 실패: " + ((res && res.message) || "오류"), "warn"); }
+    } catch (e) { showTopToast_("오류: " + e.message, "warn"); }
+    renderRight_();
+  };
+
+  window.selQ_ = function(id) { S.activeId = id; renderRight_(); };
+  window.clearQ_ = function() {
+    const savedCnt = S.queue.filter(function(q) { return q.saved || q.savedKey; }).length;
+    if (savedCnt) {
+      if (!window.confirm("채점함 화면 목록만 비웁니다. (이미 출석부에 저장된 " + savedCnt + "건은 유지됩니다)\n\n※ 저장된 성적 자체를 지우려면 각 항목 옆 [🗑️] 삭제 버튼을 눌러주세요.\n목록만 비우시겠습니까?")) return;
+    }
+    S.queue = []; S.activeId = ""; renderRight_();
+  };
+  window.snapMarkedOnly_ = function(id) {
+    const q = S.queue.find(function(x) { return x.id === id; }); if (!q) return;
+    const nos = Object.keys(q.answers || {}).filter(function(k) { return Boolean(q.answers[k]); }).map(Number).filter(Number.isFinite);
+    if (!nos.length) { showTopToast_("마킹된 문항이 없습니다.", "warn"); return; }
+    const runs = buildRunsFromNos_(nos);
+    q.ranges = runs; q.fromNo = runs[0][0]; q.toNo = runs[runs.length - 1][1]; q.markedOnly = true; q.saved = false;
+    showTopToast_("마킹된 " + nos.length + "문항만 표시합니다 (" + formatRanges_(runs) + "번)", "ok");
+    renderRight_();
+  };
+  window.resetAllRange_ = function(id) {
+    const q = S.queue.find(function(x) { return x.id === id; }); if (!q) return;
+    const maxN = (q.isWrongRetest ? getWrongSetVirtualItems_(q.wrongSetId).length : (S.itemsBySec[q.secKey] || []).length) || 20;
+    q.ranges = [[1, maxN]]; q.fromNo = 1; q.toNo = maxN; q.markedOnly = false; q.saved = false;
+    renderRight_();
+  };
+  window.reassignStu_ = function(id, eid) {
+    const q = S.queue.find(function(x) { return x.id === id; }), st = getStu_(eid);
+    if (q && st) { q.erpId = st.erpId; q.name = st.name; q.school = st.school; q.naesinBan = st.naesinBan; q.qrMissing = false; q.saved = false; renderRight_(); }
+  };
+  window.reassignSec_ = function(id, sk) {
+    const q = S.queue.find(function(x) { return x.id === id; });
+    if (!q || !S.itemsBySec[sk]) return;
+    const meta = getSecMeta_(sk);
+    const maxN = (S.itemsBySec[sk] || []).length || 20;
+    q.secKey = sk;
+    q.secTitle = meta.title;
+    q.ranges = [[1, Math.min(maxN, Math.max(q.toNo || 20, maxN))]];
+    q.fromNo = q.ranges[0][0]; q.toNo = q.ranges[0][1];
+    q.saved = false;
+    renderRight_();
+  };
+  window.setQRangesText_ = function(id, txt) {
+    const q = S.queue.find(function(x) { return x.id === id; }); if (!q) return;
+    const maxN = (q.isWrongRetest ? getWrongSetVirtualItems_(q.wrongSetId).length : (S.itemsBySec[q.secKey] || []).length) || 999;
+    const rgs = parseRangesText_(txt, maxN, q.fromNo, q.toNo);
+    q.ranges = rgs;
+    q.fromNo = rgs[0][0]; q.toNo = rgs[rgs.length - 1][1];
+    q.saved = false; renderRight_();
+  };
+  window.markBlanksX_ = function(id) {
+    const q = S.queue.find(function(x) { return x.id === id; }); if (!q) return;
+    const rgs = (Array.isArray(q.ranges) && q.ranges.length) ? q.ranges : [[q.fromNo, q.toNo]];
+    const items = q.isWrongRetest ? getWrongSetVirtualItems_(q.wrongSetId) : (S.itemsBySec[q.secKey] || []);
+    items.forEach(function(it) { if (isInRanges_(it.n, rgs) && !q.answers[String(it.n)]) q.answers[String(it.n)] = "X"; });
+    q.subjPendingNos = [];
+    q.saved = false; renderRight_();
+  };
+  window.toggleAns_ = function(id, n, opt, qt) {
+    const q = S.queue.find(function(x) { return x.id === id; }); if (!q) return;
+    const k = String(n), cur = q.answers[k] || "";
+    if (opt === "X") { if (cur === "X") delete q.answers[k]; else q.answers[k] = "X"; }
+    else if (qt === "multi") {
+      const a = (cur && cur !== "X") ? cur.split(",") : [], idx = a.indexOf(opt);
+      if (idx >= 0) a.splice(idx, 1); else a.push(opt);
+      a.sort(); if (a.length) q.answers[k] = a.join(","); else delete q.answers[k];
+    } else { if (cur === opt) delete q.answers[k]; else q.answers[k] = opt; }
+    if (qt === "subj" && Array.isArray(q.subjPendingNos)) {
+      q.subjPendingNos = q.subjPendingNos.filter(function(x) { return Number(x) !== Number(n); });
+    }
+    q.saved = false; renderRight_();
+  };
+  window.setSubjText_ = function(id, n, rawTxt) {
+    const q = S.queue.find(function(x) { return x.id === id; }); if (!q) return;
+    const k = String(n), txt = String(rawTxt == null ? "" : rawTxt).trim().slice(0, 80);
+    if (!txt) { delete q.answers[k]; delete q.answers["t_" + k]; }
+    else {
+      const up = txt.toUpperCase();
+      if (up === "O" || up === "○") { q.answers[k] = "O"; delete q.answers["t_" + k]; }
+      else if (up === "X" || up === "✕") { q.answers[k] = "X"; delete q.answers["t_" + k]; }
+      else if (up === "△" || up === "▲") { q.answers[k] = "△"; delete q.answers["t_" + k]; }
+      else {
+        const items = q.isWrongRetest ? getWrongSetVirtualItems_(q.wrongSetId) : (S.itemsBySec[q.secKey] || []);
+        const it = items.find(function(x) { return Number(x.n) === Number(n); });
+        q.answers["t_" + k] = txt;
+        q.answers[k] = matchSubjShortAns_(txt, it ? (it.a || it.d || "") : "") ? "O" : "X";
+      }
+    }
+    if (Array.isArray(q.subjPendingNos)) q.subjPendingNos = q.subjPendingNos.filter(function(x) { return Number(x) !== Number(n); });
+    q.saved = false; renderRight_();
+  };
+
+  let TESS_WORKER_ = null;
+  async function ensureTesseractWorker_() {
+    if (TESS_WORKER_) return TESS_WORKER_;
+    if (!window.Tesseract) {
+      await new Promise(function(res, rej) {
+        const sc = document.createElement("script");
+        sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+        sc.onload = res; sc.onerror = rej;
+        document.head.appendChild(sc);
+      });
+    }
+    TESS_WORKER_ = await window.Tesseract.createWorker("eng");
+    await TESS_WORKER_.setParameters({ tessedit_char_whitelist: "0123456789/.-=xyab:,()", tessedit_pageseg_mode: "7" });
+    return TESS_WORKER_;
+  }
+  function prepCropForOcr_(dataUrl) {
+    return new Promise(function(resolve) {
+      const im = new Image();
+      im.onload = function() {
+        const cv = document.createElement("canvas");
+        cv.width = im.width; cv.height = im.height;
+        const ctx = cv.getContext("2d", { willReadFrequently: true });
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(im, 0, 0);
+        try {
+          const id = ctx.getImageData(0, 0, cv.width, cv.height);
+          const d = id.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            const lum = (r * 77 + g * 150 + b * 29) >> 8;
+            // 컬러 인쇄 구형 OMR의 연보라(#6366f1) 인쇄선은 OCR 시 흰색으로 억제
+            const isPrintedIndigo = (b - r > 32 && b - g > 20 && lum > 85);
+            const v = (isPrintedIndigo || lum > 168) ? 255 : 0;
+            d[i] = d[i + 1] = d[i + 2] = v;
+          }
+          ctx.putImageData(id, 0, 0);
+        } catch (_) {}
+        resolve(cv.toDataURL("image/png"));
+      };
+      im.onerror = function() { resolve(dataUrl); };
+      im.src = dataUrl;
+    });
+  }
+  window.runSubjOcr_ = async function(id) {
+    const q = S.queue.find(function(x) { return x.id === id; }); if (!q || q.ocrBusy) return;
+    const rgs = (Array.isArray(q.ranges) && q.ranges.length) ? q.ranges : [[q.fromNo, q.toNo]];
+    const items = (q.isWrongRetest ? getWrongSetVirtualItems_(q.wrongSetId) : (S.itemsBySec[q.secKey] || []))
+      .filter(function(it) { return it.t === "subj" && isInRanges_(it.n, rgs) && q.subjCrops && q.subjCrops[String(it.n)]; });
+    if (!items.length) { showTopToast_("인식할 서술형 필기 이미지가 없습니다.", "warn"); return; }
+    q.ocrBusy = true;
+    q.ocrMsg = "🔍 오프라인 숫자·분수 OCR 엔진 로드 중...";
+    renderRight_();
+    try {
+      const worker = await ensureTesseractWorker_();
+      let hit = 0;
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        q.ocrMsg = "🔍 서술형 단답 판독 중 (" + (i + 1) + "/" + items.length + ")...";
+        const stEl = document.getElementById("subjOcrTxt_" + q.id);
+        if (stEl) stEl.textContent = q.ocrMsg;
+        const pre = await prepCropForOcr_(q.subjCrops[String(it.n)]);
+        const res = await worker.recognize(pre);
+        const raw = String((res && res.data && res.data.text) || "").replace(/\s+/g, "").replace(/[^0-9/.\-=xyab:,()]/gi, "").trim();
+        if (raw && /[0-9]/.test(raw)) {
+          q.answers["t_" + it.n] = raw;
+          q.answers[String(it.n)] = matchSubjShortAns_(raw, it.a || it.d || "") ? "O" : "X";
+          hit++;
+        }
+      }
+      q.subjPendingNos = [];
+      q.ocrMsg = "✓ 숫자 OCR 완료 (" + hit + "/" + items.length + "문항 인식) — 필기 이미지를 보고 확인 후 저장하세요";
+      q.saved = false;
+      showTopToast_("✓ 서술형 숫자 OCR 완료 (" + hit + "문항)", "ok");
+    } catch (e) {
+      q.ocrMsg = "⚠️ OCR 로드 실패 — 아래 필기 이미지를 보고 단답을 직접 입력해 주세요.";
+      showTopToast_("OCR 오류: " + (e.message || e), "warn");
+    }
+    q.ocrBusy = false;
+    renderRight_();
+  };
+
+  function renderMain_() {
+    const host = document.getElementById("appBody");
+    host.className = "main-grid";
+    host.innerHTML =
+      '<div class="panel">' +
+        '<div class="cam-stage">' +
+          '<video id="camVid" playsinline webkit-playsinline muted autoplay></video>' +
+          '<canvas id="camOv" class="cam-ov"></canvas>' +
+          '<div class="cam-hud">' +
+            '<span id="camPill" class="cam-pill">▶ 아래 버튼을 눌러 실시간 카메라를 켜세요</span>' +
+            '<span id="autoSavePill" class="cam-pill">' + (S.autoSave ? '⚡ 자동저장 ON' : '수동저장') + '</span>' +
+          '</div>' +
+          '<div id="camCover" class="cam-start-cover">' +
+            '<div style="font-size:17px; font-weight:900;">' + (IS_DESKTOP_DEV ? '💻 노트북·웹캠 & 📱 전 기기 실시간 OMR 스캐너' : '📷 iframe 없는 직통 실시간 OMR 스캐너') + '</div>' +
+            '<div style="font-size:12.5px; color:#cbd5e1; max-width:420px; line-height:1.55;">' +
+              (IS_DESKTOP_DEV
+                ? '노트북 내장 카메라 · USB 외장 웹캠 · 실물화상기 모두 지원! 거울 화면 + 자동 좌우반전 복원 + <strong>Space 키 즉시 판독</strong>으로 편하게 채점하세요.'
+                : '아이패드 · 아이폰 · 갤럭시 탭 · 노트북 모든 기기에서 보안 차단 없이 앱 안에서 60fps 실시간 OMR 채점이 바로 작동합니다.') +
+            '</div>' +
+            '<div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:4px;">' +
+              '<button type="button" class="btn em" style="padding:12px 20px; font-size:14px;" onclick="startCam_()">' + (IS_DESKTOP_DEV ? '▶ 노트북·웹캠 카메라 켜기' : '▶ 실시간 카메라 켜기') + '</button>' +
+              '<label class="btn pri" style="padding:12px 16px; font-size:13px;">🖼️ 사진 여러 장 일괄 채점<input type="file" accept="image/*" multiple style="display:none;" onchange="handleFiles_(this.files, this)"></label>' +
+            '</div>' +
+          '</div>' +
+          '<div id="camBanner" class="cam-banner"></div>' +
+          '<div id="camLiveBar" class="cam-live-bar">' +
+            '<button type="button" class="cam-fab snap" onclick="snapLiveNow_()">' + (IS_DESKTOP_DEV ? '📸 즉시 판독 (Space)' : '📸 지금 즉시 판독') + '</button>' +
+            '<button type="button" id="btnMirror" class="cam-fab' + (S.mirrorPreview ? ' active-opt' : '') + '" onclick="toggleMirror_()" title="노트북 전면 웹캠에서 종이 맞추기 편하도록 화면만 거울처럼 보여줍니다(인식은 정방향)">' + (S.mirrorPreview ? '🪞 거울화면 ON' : '🪞 거울화면 OFF') + '</button>' +
+            '<button type="button" class="cam-fab" onclick="flipCam_()">' + (IS_DESKTOP_DEV ? '🔄 카메라 전환' : '🔄 전/후면 전환') + '</button>' +
+            '<button type="button" id="btnTorch" class="cam-fab" style="display:none;" onclick="toggleTorch_()">🔦 손전등</button>' +
+            '<button type="button" class="cam-fab stop" onclick="stopCam_()">■ 끄기</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cam-opts">' +
+          '<div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">' +
+            '<select id="camDeviceSel" class="sel" style="max-width:210px;" onchange="onChangeCamDevice_(this.value)" title="노트북 내장 카메라 · USB 외장 웹캠 · 실물화상기 선택"><option value="">' + (IS_DESKTOP_DEV ? '기본 노트북·웹캠 자동' : '기본 카메라 (후면/전면)') + '</option></select>' +
+            '<label style="display:inline-flex; align-items:center; gap:5px;"><input type="checkbox" ' + (S.autoSave ? 'checked' : '') + ' onchange="S_SET_(\'autoSave\', this.checked)"> 스캔 즉시 출석부 자동저장</label>' +
+            '<label style="display:inline-flex; align-items:center; gap:5px;"><input type="checkbox" ' + (S.soundOn ? 'checked' : '') + ' onchange="S_SET_(\'soundOn\', this.checked)"> "띠릭!" 효과음</label>' +
+            '<label style="display:inline-flex; align-items:center; gap:5px; color:#94a3b8;" title="체크 해제 시 QR이 안 읽히면 오저장을 자동 차단합니다"><input type="checkbox" ' + (S.allowBlankQr ? 'checked' : '') + ' onchange="S_SET_(\'allowBlankQr\', this.checked)"> QR 없는 공용 OMR 허용</label>' +
+          '</div>' +
+          '<label class="btn sm">🖼️ 사진 업로드<input type="file" accept="image/*" multiple style="display:none;" onchange="handleFiles_(this.files, this)"></label>' +
+        '</div>' +
+        '<div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--line); display:flex; gap:6px; flex-wrap:wrap; align-items:center;">' +
+          '<span style="font-size:11px; color:#94a3b8; font-weight:800;">QR 없는 공용 OMR 기본대상:</span>' +
+          '<select class="sel" onchange="S_SET_(\'selStudentId\', this.value)">' +
+            S.students.map(function(s) { return '<option value="' + esc_(s.erpId) + '"' + (s.erpId === S.selStudentId ? ' selected' : '') + '>[' + esc_(s.naesinBan) + '] ' + esc_(s.name) + '</option>'; }).join("") +
+          '</select>' +
+          '<select class="sel" style="max-width:210px;" onchange="S_SET_SEC_(this.value)">' +
+            S.sections.concat(S.prepSections || []).map(function(sec) { return '<option value="' + esc_(sec.key) + '"' + (sec.key === S.selSecKey ? ' selected' : '') + '>' + esc_(sec.title) + '</option>'; }).join("") +
+          '</select>' +
+          '<input type="number" class="rng-inp" min="1" value="' + S.rangeFrom + '" onchange="S_SET_(\'rangeFrom\', Number(this.value)||1)">' +
+          '<span style="color:#94a3b8;">~</span>' +
+          '<input type="number" class="rng-inp" min="1" value="' + S.rangeTo + '" onchange="S_SET_(\'rangeTo\', Number(this.value)||20)">' +
+        '</div>' +
+      '</div>' +
+      '<div id="rightPanel" class="panel"></div>';
+    applyMirrorUi_();
+    refreshCamDevices_();
+    renderRight_();
+  }
+
+  window.S_SET_ = function(k, v) {
+    S[k] = v;
+    if (k === "autoSave") {
+      const el = document.getElementById("autoSavePill");
+      if (el) el.textContent = v ? "⚡ 자동저장 ON" : "수동저장";
+    }
+  };
+  window.S_SET_SEC_ = function(sk) {
+    S.selSecKey = sk;
+    const n = (S.itemsBySec[sk] || []).length || 20;
+    S.rangeFrom = 1; S.rangeTo = Math.min(n, 70);
+    renderMain_();
+  };
+
+  function renderRight_() {
+    const host = document.getElementById("rightPanel");
+    if (!host) return;
+    const prevGrid = host.querySelector(".ans-grid");
+    const prevScroll = prevGrid ? prevGrid.scrollTop : 0;
+    const act = S.queue.find(function(q) { return q.id === S.activeId; }) || S.queue[0] || null;
+    const unsaved = S.queue.filter(function(q) { return !q.saved; }).length;
+    let h = '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">' +
+      '<div style="font-size:14px; font-weight:900;">⚡ 스캔 채점함 (' + S.queue.length + '건)</div>' +
+      '<div style="display:flex; gap:5px;">' +
+        (unsaved ? '<button type="button" class="btn em sm" onclick="saveAllUnsaved_()">💾 미저장 ' + unsaved + '건 일괄저장</button>' : '') +
+        (S.queue.length ? '<button type="button" class="btn sm" onclick="clearQ_()">목록 비우기</button>' : '') +
+      '</div>' +
+    '</div>';
+
+    if (!S.queue.length) {
+      h += '<div style="padding:28px 12px; text-align:center; color:#94a3b8; font-size:12.5px; line-height:1.6;">왼쪽에서 <strong>[▶ 실시간 카메라 켜기]</strong>를 누르고 OMR을 비추면<br>자동으로 채점되어 <strong>전자 내신출석부</strong>까지 즉시 저장됩니다.</div>';
+    } else {
+      h += '<div class="q-list">';
+      S.queue.forEach(function(q) {
+        const rgs = (Array.isArray(q.ranges) && q.ranges.length) ? q.ranges : [[q.fromNo, q.toNo]];
+        const g = q.isWrongRetest ? gradeWrongSetLocal_(q.wrongSetId, q.answers, rgs) : gradeLocal_(q.secKey, q.answers, rgs);
+        q.graded = g;
+        const isMixedPend = g.subjTotal > 0 && g.subjTotal < g.rangeCount && g.subjSolved === 0 && g.solved > 0 && g.ungradedSubj > 0;
+        const hasPend = (Array.isArray(q.subjPendingNos) && q.subjPendingNos.length > 0) || isMixedPend;
+        const qDenom = (isMixedPend && (g.solved + g.ungradedSubj) >= g.rangeCount) ? g.rangeCount : g.solved;
+        const stTxt = q.saving ? '☁️ 저장 중...' : (q.qrMissing ? '⚠️ QR미인식·미저장' : (hasPend ? ('✍️ 서술형 ' + Math.max(isMixedPend ? g.ungradedSubj : 0, (q.subjPendingNos || []).length) + '문항 대기') : (q.saved ? (q.isWrongRetest ? '✓ 오답해결 반영' : '✓ 출석부 저장됨') : '● 미저장')));
+        const stClr = q.qrMissing ? '#f87171' : (hasPend ? '#a5b4fc' : (q.saved ? '#34d399' : '#fbbf24'));
+        h += '<div class="q-item ' + (act && act.id === q.id ? 'sel ' : '') + (q.saved ? 'saved' : 'unsaved') + '" onclick="selQ_(\'' + esc_(q.id) + '\')">' +
+          '<div><div style="font-size:13px; font-weight:800; color:' + (q.isWrongRetest ? '#c4b5fd' : '#f8fafc') + ';">' + esc_(q.name) + ' <span style="font-size:11px; color:#94a3b8;">' + esc_(q.naesinBan) + '</span></div>' +
+          '<div style="font-size:11px; color:#94a3b8;">' + esc_(q.secTitle) + ' · ' + esc_(formatRanges_(rgs)) + '번</div></div>' +
+          '<div style="display:flex; align-items:center; gap:7px;">' +
+            '<div style="text-align:right;"><div style="font-size:13.5px; font-weight:900; color:' + (g.acc >= 80 ? '#34d399' : '#fbbf24') + ';">' + (q.isWrongRetest ? '해결 ' : '') + g.correct + '/' + qDenom + (hasPend ? ' (서술형대기)' : (' (' + g.acc + '%)')) + '</div>' +
+            '<div style="font-size:10.5px; color:' + stClr + ';">' + stTxt + '</div></div>' +
+            '<button type="button" class="btn sm" style="padding:4px 7px; background:rgba(220,38,38,0.28); border-color:rgba(248,113,113,0.45); color:#fecaca;" title="저장된 기록 및 출석부 진도 삭제" onclick="event.stopPropagation(); deleteItem_(\'' + esc_(q.id) + '\')">🗑️</button>' +
+          '</div>' +
+        '</div>';
+      });
+      h += '</div>';
+    }
+
+    if (act) {
+      const actRgs = (Array.isArray(act.ranges) && act.ranges.length) ? act.ranges : [[act.fromNo, act.toNo]];
+      const g = act.isWrongRetest ? gradeWrongSetLocal_(act.wrongSetId, act.answers, actRgs) : gradeLocal_(act.secKey, act.answers, actRgs);
+      const rngTxt = formatRanges_(actRgs);
+      const secMaxN = (act.isWrongRetest ? getWrongSetVirtualItems_(act.wrongSetId).length : (S.itemsBySec[act.secKey] || []).length) || act.toNo || 20;
+      h += '<div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--line);">' +
+        (act.qrMissing ? '<div style="margin-bottom:8px; padding:8px 10px; border-radius:9px; background:rgba(239,68,68,0.18); border:1px solid rgba(248,113,113,0.45); font-size:11.5px; font-weight:800; color:#fecaca;">⚠️ QR 코드가 읽히지 않아 오저장을 자동 차단했습니다. 아래에서 학생·교재를 직접 고른 뒤 [💾 저장]하거나 다시 스캔해 주세요.</div>' : (act.isWrongRetest ? '<div style="margin-bottom:8px; padding:8px 10px; border-radius:9px; background:rgba(124,58,237,0.22); border:1px solid rgba(196,181,253,0.45); font-size:11.5px; font-weight:800; color:#ede9fe;">🎯 오답 재채점 모드 — 맞춘 문항은 원래 교재 파트에서 자동 해결되며, 남은 오답만 다음 오답노트에 포함됩니다.</div>' : '')) +
+        '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:8px;">' +
+          '<div><div style="font-size:13.5px; font-weight:900;">🔍 ' + esc_(act.name) + ' · ' + esc_(rngTxt) + '번</div>' +
+          '<div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">' + (act.isWrongRetest ? '해결 ' : '맞음 ') + '<strong style="color:#34d399;">' + g.correct + '</strong> · ' + (act.isWrongRetest ? '재오답 ' : '틀림 ') + '<strong style="color:#f87171;">' + g.wrong + '</strong> · 채점 ' + g.solved + '/' + g.rangeCount + (g.subjTotal > 0 ? (' (객' + (g.rangeCount - g.subjTotal) + '+서' + g.subjTotal + ')') : '') + ((g.subjTotal > 0 && g.subjTotal < g.rangeCount && g.subjSolved === 0 && g.solved > 0 && g.ungradedSubj > 0) ? (' · <strong style="color:#fbbf24;">⚠️서술형 ' + g.ungradedSubj + ' 미채점</strong>') : (' · 정답률 <strong style="color:#38bdf8;">' + g.acc + '%</strong>')) + '</div></div>' +
+          '<div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">' +
+            '<select class="sel" style="height:28px; max-width:130px;" onchange="reassignStu_(\'' + esc_(act.id) + '\', this.value)">' +
+              '<option value="">-- 학생 선택 --</option>' +
+              S.students.map(function(s) { return '<option value="' + esc_(s.erpId) + '"' + (s.erpId === act.erpId ? ' selected' : '') + '>[' + esc_(s.naesinBan) + '] ' + esc_(s.name) + '</option>'; }).join("") +
+            '</select>' +
+            (!act.isWrongRetest ? ('<select class="sel" style="height:28px; max-width:165px;" onchange="reassignSec_(\'' + esc_(act.id) + '\', this.value)">' +
+              S.sections.concat(S.prepSections || []).map(function(sec) { return '<option value="' + esc_(sec.key) + '"' + (sec.key === act.secKey ? ' selected' : '') + '>' + esc_(sec.title) + '</option>'; }).join("") +
+            '</select>') : '') +
+            '<button type="button" class="btn em sm" onclick="saveItem_(\'' + esc_(act.id) + '\', false)">' + (act.isWrongRetest ? '💾 오답해결 반영' : '💾 저장') + '</button>' +
+            '<button type="button" class="btn sm" style="background:rgba(220,38,38,0.28); border-color:rgba(248,113,113,0.5); color:#fecaca;" onclick="deleteItem_(\'' + esc_(act.id) + '\')">🗑️ 삭제</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; padding:7px 9px; border-radius:9px; background:rgba(124,58,237,0.16); border:1px solid rgba(167,139,250,0.35); margin-bottom:8px; font-size:11.5px; font-weight:800;">' +
+          '<span style="display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;">🎯 구간: <input type="text" class="rng-inp" style="width:142px; text-align:left; padding:0 7px;" value="' + esc_(rngTxt) + '" placeholder="예: 1~24, 30~35, 47~" onchange="setQRangesText_(\'' + esc_(act.id) + '\', this.value)">' + (act.rangeMarked ? '<span style="color:#c4b5fd; font-size:10.5px;">✓ 구간체크</span>' : '') + '</span>' +
+          '<div style="display:flex; gap:4px; flex-wrap:wrap;">' +
+            '<button type="button" class="btn pri sm" onclick="snapMarkedOnly_(\'' + esc_(act.id) + '\')">✨ 마킹만 보기</button>' +
+            '<button type="button" class="btn sm" onclick="resetAllRange_(\'' + esc_(act.id) + '\')">전체(1~' + secMaxN + ')</button>' +
+            '<button type="button" class="btn sm" style="background:rgba(239,68,68,0.22); border-color:rgba(248,113,113,0.45);" onclick="markBlanksX_(\'' + esc_(act.id) + '\')">빈칸→X</button>' +
+          '</div>' +
+        '</div>' +
+        (act.previewUrl ? '<details style="margin-bottom:8px;"><summary style="cursor:pointer; font-size:11.5px; font-weight:800; color:#7dd3fc;">🖼️ 원근보정 OMR 오버레이 보기</summary><img src="' + act.previewUrl + '" style="width:100%; max-width:280px; border-radius:8px; margin-top:6px; display:block;"></details>' : '');
+
+      const subjList = g.perItem.filter(function(pi) { return pi.t === "subj"; });
+      if (subjList.length > 0) {
+        const hasCrop = subjList.some(function(pi) { return Boolean(act.subjCrops && act.subjCrops[String(pi.n)]); });
+        h += '<div class="subj-bar">' +
+          '<div style="flex:1; min-width:0;">' +
+            '<div style="font-weight:900;">✍️ 서술형 단답 채점 (' + subjList.length + '문항)</div>' +
+            '<div id="subjOcrTxt_' + esc_(act.id) + '" style="font-size:11px; color:#c7d2fe; margin-top:2px;">' + esc_(act.ocrMsg || "필기 이미지를 보고 단답 입력(자동 동치채점) 또는 O/X를 탭한 뒤 [💾 저장]하세요.") + '</div>' +
+          '</div>' +
+          (hasCrop ? '<button type="button" class="btn pri sm" onclick="runSubjOcr_(\'' + esc_(act.id) + '\')"' + (act.ocrBusy ? ' disabled' : '') + '>🔍 필기 숫자 OCR</button>' : '') +
+        '</div>';
+      }
+
+      const renderRow_ = function(pi) {
+        if (pi.t === "subj") {
+          const isPend = Array.isArray(act.subjPendingNos) && act.subjPendingNos.indexOf(pi.n) !== -1 && !pi.stu;
+          const rCls = pi.status === "ok" ? " ok" : (pi.status === "bad" ? " bad" : (isPend ? " pend" : ""));
+          const cropUrl = (act.subjCrops && act.subjCrops[String(pi.n)]) || "";
+          const corLbl = String(pi.disp || pi.cor || "").trim();
+          const opts = pi.stu === "△" ? ["O","△","X"] : ["O","X"];
+          let rh = '<div class="ans-row subj-row' + rCls + '">' +
+            '<div class="subj-top">' +
+              '<span style="display:inline-flex; align-items:center; gap:5px; min-width:0; flex:1;">' +
+                '<span class="ans-no">' + pi.n + '.</span>' +
+                '<span style="font-size:11px; font-weight:800; color:#a5b4fc;">서술형</span>' +
+                (pi.origLbl ? '<span style="font-size:10px; font-weight:700; color:#c4b5fd;">' + esc_(pi.origLbl) + '</span>' : '') +
+              '</span>' +
+              '<span style="display:inline-flex; gap:4px;">';
+          opts.forEach(function(o) {
+            const picked = pi.stu === o;
+            let cls = "bub";
+            if (picked) cls += " picked " + (o === "O" ? "ok" : "bad");
+            rh += '<button type="button" class="' + cls + '" onclick="toggleAns_(\'' + esc_(act.id) + '\',' + pi.n + ',\'' + o + '\',\'subj\')">' + o + '</button>';
+          });
+          rh += '</span></div>';
+          if (corLbl) rh += '<div class="subj-cor">정답: ' + esc_(corLbl) + '</div>';
+          if (cropUrl) rh += '<div class="subj-crop-wrap"><img class="subj-crop" src="' + cropUrl + '" onclick="this.classList.toggle(\'exp\')" title="탭하여 확대/축소"></div>';
+          rh += '<input type="text" class="subj-inp" value="' + esc_(pi.stuText || "") + '" placeholder="학생 단답 입력(예: 12, 10/3) → 자동채점" onchange="setSubjText_(\'' + esc_(act.id) + '\',' + pi.n + ',this.value)" onkeydown="if(event.key===\'Enter\'){this.blur();}">' +
+          '</div>';
+          return rh;
+        }
+        const rCls = pi.status === "ok" ? " ok" : (pi.status === "bad" ? " bad" : "");
+        const corSet = normAns_(pi.cor, pi.t).split(",");
+        const stuSet = pi.stu ? pi.stu.split(",") : [];
+        const opts = ["1","2","3","4","5","X"];
+        let rh = '<div class="ans-row' + rCls + '"><span class="ans-no">' + pi.n + '.</span>' +
+          (pi.origLbl ? '<span style="font-size:9.5px; font-weight:700; color:#c4b5fd; max-width:52px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="' + esc_(pi.origLbl) + '">' + esc_(pi.origLbl) + '</span>' : '');
+        opts.forEach(function(o) {
+          const picked = stuSet.indexOf(o) !== -1, isCor = corSet.indexOf(o) !== -1;
+          let cls = "bub";
+          if (picked) cls += " picked " + (pi.status === "ok" ? "ok" : "bad");
+          if (isCor && !picked) cls += " ans-hint";
+          rh += '<button type="button" class="' + cls + '" onclick="toggleAns_(\'' + esc_(act.id) + '\',' + pi.n + ',\'' + o + '\',\'' + pi.t + '\')">' + o + '</button>';
+        });
+        rh += '</div>';
+        return rh;
+      };
+      const mid = Math.ceil(g.perItem.length / 2);
+      h += '<div class="ans-grid">' +
+        '<div class="ans-col">' + g.perItem.slice(0, mid).map(renderRow_).join("") + '</div>' +
+        (g.perItem.length > mid ? ('<div class="ans-col">' + g.perItem.slice(mid).map(renderRow_).join("") + '</div>') : '') +
+      '</div></div>';
+    }
+    host.innerHTML = h;
+    if (prevScroll > 0) {
+      const ng = host.querySelector(".ans-grid");
+      if (ng) ng.scrollTop = prevScroll;
+    }
+  }
+
+  function showLockedScreen_(msg) {
+    const host = document.getElementById("appBody");
+    host.className = "cms-hud-wrap";
+    host.innerHTML = '<div class="cms-hud-card" style="text-align:center; padding:26px 20px;">' +
+      '<div style="font-size:28px; margin-bottom:8px;">🔒</div>' +
+      '<div style="font-size:15px; font-weight:900; margin-bottom:6px;">CMS 교사 포털 인증이 필요합니다</div>' +
+      '<div style="font-size:12.5px; color:#94a3b8; line-height:1.6;">' + esc_(msg || "학생 정보 보호를 위해 CMS 교사 포털의 [CMS내신교재 채점 ➔ 🚀 직통 실시간 스캐너 열기] 버튼 또는 QR 코드로 접속해 주세요.") + '</div>' +
+    '</div>';
+  }
+
+  function parseAuthFromHash_() {
+    const hash = String(location.hash || "").replace(/^#/, "");
+    const params = new URLSearchParams(hash);
+    let api = params.get("api") || "";
+    let tok = params.get("tok") || "";
+    if (api && tok) {
+      try {
+        sessionStorage.setItem("cms_no_api", api);
+        sessionStorage.setItem("cms_no_tok", tok);
+        history.replaceState(null, "", location.pathname + location.search);
+      } catch (_) {}
+    } else {
+      try {
+        api = sessionStorage.getItem("cms_no_api") || "";
+        tok = sessionStorage.getItem("cms_no_tok") || "";
+      } catch (_) {}
+    }
+    S.apiUrl = api;
+    S.tok = tok;
+  }
+
+  window.reloadBootData_ = async function(force) {
+    if (!S.apiUrl || !S.tok) { showLockedScreen_(); return; }
+    const pEl = document.getElementById("bootPct"), fEl = document.getElementById("bootFill");
+    if (pEl) pEl.textContent = "52%"; if (fEl) fEl.style.width = "52%";
+    try {
+      const url = S.apiUrl + (S.apiUrl.indexOf("?") >= 0 ? "&" : "?") + "api=naesinOmrBoot&tok=" + encodeURIComponent(S.tok) + (force ? "&force=1" : "");
+      const resp = await fetch(url, { redirect: "follow" });
+      const res = await resp.json();
+      if (!res || !res.success) {
+        showLockedScreen_((res && res.message) || "인증 토큰이 만료되었습니다. 포털에서 다시 열어주세요.");
+        return;
+      }
+      S.seasonCode = res.seasonCode || "2026_2_FINAL";
+      S.seasonName = res.seasonName || "";
+      S.teacher = res.teacher || "직통OMR스캐너";
+      S.students = res.students || [];
+      S.sections = res.sections || [];
+      S.prepSections = Array.isArray(res.prepSections) ? res.prepSections : [];
+      S.itemsBySec = res.itemsBySec || {};
+      S.results = res.results || [];
+      S.wrongSets = res.wrongSets || {};
+      if (!S.selStudentId && S.students.length) S.selStudentId = S.students[0].erpId;
+      const sb = document.getElementById("seasonBadge");
+      const sy = document.getElementById("syncBadge");
+      if (sb) sb.textContent = (S.seasonName || "2026 기말") + " · " + S.teacher;
+      if (sy) sy.style.display = "";
+      renderMain_();
+      showTopToast_("✓ 정답 DB 연결 완료! [▶ 실시간 카메라 켜기]를 눌러 바로 채점하세요.", "ok");
+    } catch (err) {
+      showLockedScreen_("서버 연결 실패: " + (err.message || err));
+    }
+  };
+
+  parseAuthFromHash_();
+  reloadBootData_(false);
+})();
+</script>
+</body>
+</html>

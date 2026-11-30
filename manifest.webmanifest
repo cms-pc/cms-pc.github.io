@@ -1,0 +1,17 @@
+{
+  "name": "CMS 평촌 교사 포털 & ERP",
+  "short_name": "CMS 평촌",
+  "description": "CMS 평촌 교사 시간표·브리핑·출결·성적 통합 런처",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f5f7",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
