@@ -125,9 +125,9 @@
       var savedTheme = localStorage.getItem("CMS_MIN_THEME");
       isDark = savedTheme ? (savedTheme === "dark") : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
     } catch (_) {}
-    var bgHex = isDark ? "#090b10" : "#f6f7f9";
-    var fgHex = isDark ? "#f1f5f9" : "#0f172a";
-    var subHex = isDark ? "#8b9bb4" : "#64748b";
+    var bgHex = isDark ? "#131722" : "#f6f7f9";
+    var fgHex = isDark ? "#e2e8f0" : "#0f172a";
+    var subHex = isDark ? "#8695ab" : "#64748b";
     var trackHex = isDark ? "rgba(255,255,255,0.10)" : "rgba(15,23,42,0.08)";
 
     var css = document.createElement("style");

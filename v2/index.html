@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261201095955"></script>
+  <script src="./cms-gas-shim.js?v=20261201101339"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -4346,19 +4346,24 @@
       --radius-lg: 14px;
     }
     [data-theme="dark"] {
-      --bg: #090b10;
-      --sb-bg: #0d1017;
-      --sb-hover: rgba(255, 255, 255, 0.055);
-      --sb-active-bg: #161c28;
-      --sb-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.065), 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.085);
-      --surface: #111520;
-      --surface-sub: #161b28;
-      --surface-pill: rgba(148, 163, 184, 0.11);
-      --glass: rgba(11, 14, 21, 0.80);
-      --line: rgba(255, 255, 255, 0.072);
-      --line-strong: rgba(255, 255, 255, 0.13);
-      --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 22px rgba(0, 0, 0, 0.36);
-      --shadow-pop: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 24px 56px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.09);
+      /* Apple macOS / Linear Eye-Comfort Graphite Dark (극단적 흑백 대비·빛번짐 제거) */
+      --bg: #131722;
+      --sb-bg: #171c28;
+      --sb-hover: rgba(255, 255, 255, 0.06);
+      --sb-active-bg: #22293b;
+      --sb-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 3px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.09);
+      --surface: #1b2130;
+      --surface-sub: #21283a;
+      --surface-pill: rgba(148, 163, 184, 0.13);
+      --glass: rgba(19, 23, 34, 0.84);
+      --text-1: #e2e8f0;
+      --text-2: #b8c4d6;
+      --text-3: #8695ab;
+      --text-4: #607089;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.14);
+      --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 18px rgba(0, 0, 0, 0.28);
+      --shadow-pop: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 22px 50px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.10);
     }
 
     /* 탑바: Apple macOS 프로스트 글래스 + 28px 정밀 균형 + 우측 잘림 원천 방지 */
@@ -4536,6 +4541,70 @@
       background: linear-gradient(90deg, #60a5fa 0%, #3b82f6 60%, #38bdf8 100%) !important;
       box-shadow: 0 0 8px rgba(59, 130, 246, 0.45) !important;
     }
+
+    /* Eye-Comfort Dark Mode 전역 안전망 (외부 프레임 플래시 차단 · 로그인 모달 · 팀소통 · 기출/주간테스트) */
+    [data-theme="dark"] .ext-iframe { background: #131722; }
+    [data-theme="dark"] .portal-login-card,
+    [data-theme="dark"] .portal-auth-modal-card {
+      background: #1b2130; color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    [data-theme="dark"] .portal-login-tabs,
+    [data-theme="dark"] .portal-login-hint {
+      background: #21283a; color: #94a3b8; border-color: rgba(255, 255, 255, 0.08);
+    }
+    [data-theme="dark"] .portal-login-tab.active {
+      background: #2a3348; color: #f1f5f9; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+    [data-theme="dark"] .portal-login-inp {
+      background: #151a26; border-color: rgba(255, 255, 255, 0.14); color: #e2e8f0;
+    }
+    [data-theme="dark"] .portal-login-inp:focus { background: #192030; border-color: #3b82f6; }
+    [data-theme="dark"] .portal-login-err { background: rgba(244, 63, 94, 0.16); color: #fda4af; border-color: rgba(251, 113, 133, 0.34); }
+    [data-theme="dark"] .portal-acct-item.danger:hover { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
+
+    /* 팀소통 · AI 개발보드 다크모드 (눈부심 0%) */
+    [data-theme="dark"] .tc-drawer,
+    [data-theme="dark"] .tc-room-strip,
+    [data-theme="dark"] .tc-composer,
+    [data-theme="dark"] .tc-prev-card,
+    [data-theme="dark"] .tc-prev-foot {
+      background: #181e2c; color: #e2e8f0; border-color: rgba(255, 255, 255, 0.09);
+    }
+    [data-theme="dark"] .tc-identity-bar,
+    [data-theme="dark"] .tc-settings-sheet,
+    [data-theme="dark"] .tc-board {
+      background: #131722; border-color: rgba(255, 255, 255, 0.08); color: #cbd5e1;
+    }
+    [data-theme="dark"] .tc-tab-btn.active { background: #263046; color: #f1f5f9; }
+    [data-theme="dark"] .tc-room-chip,
+    [data-theme="dark"] .tc-btn,
+    [data-theme="dark"] .tc-pin-btn,
+    [data-theme="dark"] .tc-attach-btn {
+      background: #21283a; border-color: rgba(255, 255, 255, 0.12); color: #cbd5e1;
+    }
+    [data-theme="dark"] .tc-room-chip.active { background: #2563eb; border-color: #3b82f6; color: #f8fafc; }
+    [data-theme="dark"] .tc-card,
+    [data-theme="dark"] .tc-form-box,
+    [data-theme="dark"] .tc-bubble {
+      background: #1f2637; border-color: rgba(255, 255, 255, 0.10); color: #e2e8f0;
+    }
+    [data-theme="dark"] .tc-msg-row.mine .tc-bubble { background: #263b5e; color: #e2e8f0; border: 1px solid rgba(96, 165, 250, 0.28); }
+    [data-theme="dark"] .tc-tkt-detail,
+    [data-theme="dark"] .tc-author-sel,
+    [data-theme="dark"] .tc-inp,
+    [data-theme="dark"] .tc-textarea {
+      background: #151a26; border-color: rgba(255, 255, 255, 0.13); color: #e2e8f0;
+    }
+    [data-theme="dark"] .tc-tkt-proj { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+    [data-theme="dark"] .tc-send-btn { background: #2563eb; color: #f8fafc; }
+
+    /* 기출·예상문제(NaesinPrep) · 주간테스트(WeeklyTest) · 내신OMR 카드 잔여 밝은 틴트 보정 */
+    [data-theme="dark"] .np-p.am, [data-theme="dark"] .np-sol.miss { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(251, 191, 36, 0.34); }
+    [data-theme="dark"] .np-p.rd, [data-theme="dark"] .np-b.dn, [data-theme="dark"] .np-frow.err, [data-theme="dark"] .np-bst-chip.hot { background: rgba(244, 63, 94, 0.16); color: #fda4af; border-color: rgba(251, 113, 133, 0.34); }
+    [data-theme="dark"] .np-ai, [data-theme="dark"] .np-fload, [data-theme="dark"] .np-frow.run, [data-theme="dark"] .np-sc-sum, [data-theme="dark"] .np-bst-stu.on { background: rgba(59, 130, 246, 0.15); color: #93c5fd; border-color: rgba(96, 165, 250, 0.34); }
+    [data-theme="dark"] .np-prg { background: rgba(59, 130, 246, 0.18); }
+    [data-theme="dark"] .wt-compare-col { background: #1b2130; border-color: rgba(255, 255, 255, 0.10); color: #e2e8f0; }
+    [data-theme="dark"] .no-card[style*="linear-gradient"] { background: #1b2130 !important; border-color: rgba(129, 140, 248, 0.32) !important; }
 
     @media print {
       body { background: #fff !important; color: #000 !important; font-size: 11px; }
@@ -5358,7 +5427,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261201_219","NaesinPrepView":"NP_20261201_V26","NaesinOmrView":"NO_20261201_V44","NaesinView":"NS_20261201_V6","NaesinGradeView":"NG_20261201_V3","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261130_V1","StudentTimetableView":"ST_20261130_V1","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261201_219","NaesinPrepView":"NP_20261201_V26","NaesinOmrView":"NO_20261201_V45","NaesinView":"NS_20261201_V6","NaesinGradeView":"NG_20261201_V3","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261130_V1","StudentTimetableView":"ST_20261130_V1","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
