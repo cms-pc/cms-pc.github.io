@@ -1,11 +1,11 @@
 {
-  "name": "CMS 평촌 교사 포털 V2",
-  "short_name": "CMS V2",
-  "description": "iframe 없는 차세대 초고속 CMS 평촌 교사 브리핑 · 내신 출결 · 진도 · 채점 앱",
+  "name": "CMS 평촌 교사 포털",
+  "short_name": "CMS 포털",
+  "description": "CMS 평촌 교사 브리핑 · 시간표 · 중등 내신 · 주간테스트 · G반 출석부 (초고속 직결)",
   "start_url": "/v2/",
   "scope": "/v2/",
   "display": "standalone",
-  "background_color": "#f8fafc",
+  "background_color": "#f8f9fb",
   "theme_color": "#0f172a",
   "icons": [
     {
