@@ -90,7 +90,27 @@
     return { title: entry.title, url: dest, direct: direct };
   }
 
+  function injectPreconnects() {
+    var head = document.head || document.documentElement;
+    if (!head) return;
+    [
+      { rel: "preconnect", href: "https://script.google.com" },
+      { rel: "preconnect", href: "https://script.googleusercontent.com" },
+      { rel: "preconnect", href: "https://cdn.jsdelivr.net", cross: true },
+      { rel: "dns-prefetch", href: "https://script.google.com" },
+      { rel: "dns-prefetch", href: "https://script.googleusercontent.com" }
+    ].forEach(function (it) {
+      if (head.querySelector('link[rel="' + it.rel + '"][href="' + it.href + '"]')) return;
+      var l = document.createElement("link");
+      l.rel = it.rel;
+      l.href = it.href;
+      if (it.cross) l.crossOrigin = "anonymous";
+      head.appendChild(l);
+    });
+  }
+
   function mountCmsShell(explicitKey) {
+    injectPreconnects();
     var resolved = resolveRoute(explicitKey);
     if (!resolved) return;
 
@@ -104,7 +124,7 @@
     css.textContent = [
       "html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; background:#f8fafc; font-family:-apple-system,BlinkMacSystemFont,'Pretendard',sans-serif; }",
       "#cmsShellFrame { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; background:#f8fafc; -webkit-overflow-scrolling:touch; }",
-      "#cmsShellSplash { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:#f8fafc; color:#334155; transition:opacity .22s ease; }",
+      "#cmsShellSplash { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:#f8fafc; color:#334155; transition:opacity .16s ease; }",
       "#cmsShellSplash.hide { opacity:0; pointer-events:none; }",
       ".cms-sp-ring { width:34px; height:34px; border-radius:50%; border:3px solid #e2e8f0; border-top-color:#2563eb; animation:cmsSp .75s linear infinite; }",
       "@keyframes cmsSp { to { transform:rotate(360deg); } }",
@@ -134,18 +154,23 @@
       var hideSplash = function () {
         if (splash.classList.contains("hide")) return;
         splash.classList.add("hide");
-        setTimeout(function () { try { splash.remove(); } catch (_) {} }, 260);
+        setTimeout(function () { try { splash.remove(); } catch (_) {} }, 180);
       };
       iframe.addEventListener("load", hideSplash);
-      setTimeout(hideSplash, 4500);
+      setTimeout(hideSplash, 4000);
 
       document.body.appendChild(iframe);
       document.body.appendChild(splash);
 
-      // 과학성적표 내부 탭 이동 시 iframe 밖(script.google.com)으로 탈출해 배너가 다시 뜨는 현상 원천 차단
+      // 내부 앱 초기 페인트 완료 신호(CMS_PORTAL_BOOT_PAINTED) 수신 시 iframe.onload 대기 없이 스플래시 즉시 제거!
       window.addEventListener("message", function (ev) {
         var d = ev && ev.data;
-        if (!d || d.source !== "CMS_SCI_SHELL_NAV") return;
+        if (!d || typeof d !== "object") return;
+        if (d.type === "CMS_PORTAL_BOOT_PAINTED") {
+          hideSplash();
+          return;
+        }
+        if (d.source !== "CMS_SCI_SHELL_NAV") return;
         var q = String(d.query || "");
         var nextUrl = SCIENCE + q + (q.indexOf("?") === -1 ? "?inShell=1" : "&inShell=1");
         iframe.src = nextUrl;

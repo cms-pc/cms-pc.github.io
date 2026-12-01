@@ -4,10 +4,12 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261201082207" data-ext-app="erp"></script>
+  <script src="../cms-ext-shim.js?v=20261201093755" data-ext-app="erp"></script>
   <title>CMS평촌 - 반 관리 시스템</title>
   <base target="_top">
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" / media="print" onload="this.media='all'"><noscript><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" /></noscript>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
+  <noscript></noscript>
   <style>
     :root {
       --bg-page: #f4f5f7;
@@ -1090,7 +1092,8 @@
         .getManageInitData();
     }
 
-    window.onload = function() { initApp(false); };
+    if (document.readyState !== "loading") initApp(false);
+    else document.addEventListener("DOMContentLoaded", function() { initApp(false); }, { once: true });
 
     // =========================================================
     // ★ 0. 과정 · 일정 관리 스튜디오 제어 로직

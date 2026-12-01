@@ -4,11 +4,14 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261201082207" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261201093755" data-ext-app="math"></script>
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" / media="print" onload="this.media='all'"><noscript><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" /></noscript>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" / media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" /></noscript>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
+    <noscript></noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" media="print" onload="this.media='all'" />
+    <noscript></noscript>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -1175,13 +1178,9 @@
 
         renderProgressVisual_(0, true);
         if (overlay) {
-          if (window.__CMS_STANDALONE_V2__) {
-            progressDelayTimer = setTimeout(function() {
-              if (progressState.active && overlay) overlay.style.display = "flex";
-            }, 160);
-          } else {
-            overlay.style.display = "flex";
-          }
+          progressDelayTimer = setTimeout(function() {
+            if (progressState.active && overlay) overlay.style.display = "flex";
+          }, 160);
         }
 
         progressTimer = setInterval(function() {

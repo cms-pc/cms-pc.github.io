@@ -4,10 +4,12 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261201082207" data-ext-app="erp"></script>
+  <script src="../cms-ext-shim.js?v=20261201093755" data-ext-app="erp"></script>
   <title>CMS평촌 - 출석 관리 시스템</title>
     <base target="_top">
-    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" / media="print" onload="this.media='all'"><noscript><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" /></noscript>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
+    <noscript></noscript>
     <style>
       :root {
         --bg-page: #f4f5f7;
@@ -440,30 +442,34 @@
         return candidateSlots[candidateSlots.length - 1];
       }
 
-      window.onload = function() {
-        const dpEl = document.getElementById("datePicker");
-        if (dpEl && !dpEl.value) {
-          dpEl.value = getTodayIsoStr_();
-          calculateWeek();
-        }
-        google.script.run.withSuccessHandler(res => {
-          globalCourseTree = res.courseTree || {};
-          globalCourseList = res.courseList || [];
-          globalCourseConfig = res.courseConfig || {};
-
-          const ySel = document.getElementById("year");
-          const dynamicYears = (res.yearList && res.yearList.length > 0)
-            ? res.yearList
-            : Object.keys(globalCourseTree).sort((a, b) => Number(b) - Number(a));
-          if (dynamicYears.length > 0) {
-            ySel.innerHTML = "";
-            dynamicYears.forEach(y => { ySel.innerHTML += `<option value="${y}">${y}</option>`; });
-            ySel.value = dynamicYears[0];
+      (function bootErpAttendance_() {
+        const run_ = function() {
+          const dpEl = document.getElementById("datePicker");
+          if (dpEl && !dpEl.value) {
+            dpEl.value = getTodayIsoStr_();
+            calculateWeek();
           }
-          
-          onYearChange();
-        }).getDropdownOptions();
-      };
+          google.script.run.withSuccessHandler(res => {
+            globalCourseTree = res.courseTree || {};
+            globalCourseList = res.courseList || [];
+            globalCourseConfig = res.courseConfig || {};
+
+            const ySel = document.getElementById("year");
+            const dynamicYears = (res.yearList && res.yearList.length > 0)
+              ? res.yearList
+              : Object.keys(globalCourseTree).sort((a, b) => Number(b) - Number(a));
+            if (dynamicYears.length > 0) {
+              ySel.innerHTML = "";
+              dynamicYears.forEach(y => { ySel.innerHTML += `<option value="${y}">${y}</option>`; });
+              ySel.value = dynamicYears[0];
+            }
+            
+            onYearChange();
+          }).getDropdownOptions();
+        };
+        if (document.readyState !== "loading") run_();
+        else document.addEventListener("DOMContentLoaded", run_, { once: true });
+      })();
 
       // ★ 대분류 · 중분류 · 수업일자 연동 과정 자동 선택 로직
       function onYearChange() {

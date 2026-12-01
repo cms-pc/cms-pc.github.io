@@ -4,11 +4,14 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261201082207" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261201093755" data-ext-app="math"></script>
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" / media="print" onload="this.media='all'"><noscript><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" /></noscript>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" / media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" /></noscript>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
+    <noscript></noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" media="print" onload="this.media='all'" />
+    <noscript></noscript>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
@@ -2030,13 +2033,9 @@
 
         renderProgressVisual_(0, true);
         if (overlay) {
-          if (window.__CMS_STANDALONE_V2__) {
-            progressDelayTimer = setTimeout(function() {
-              if (progressState.active && overlay) overlay.style.display = "flex";
-            }, 160);
-          } else {
-            overlay.style.display = "flex";
-          }
+          progressDelayTimer = setTimeout(function() {
+            if (progressState.active && overlay) overlay.style.display = "flex";
+          }, 160);
         }
 
         progressTimer = setInterval(function() {
@@ -2158,51 +2157,55 @@
       // ★ 이하 기존 원장님 기능 로직 (100% 그대로 유지 + SSR/스냅샷 즉시 부팅 가속)
       // =================================================================================
 
-      window.onload = function() {
-        if (initialSsrPivotOpts_) {
-          hideProgress(false);
-          pivotSessionWarm = true;
-          savePivotOptsSnap_(initialSsrPivotOpts_);
-          applyPivotOptionsToUI_(initialSsrPivotOpts_, false);
-          return;
-        }
-        const snap = initialPivotOptsSnap_ || readPivotOptsSnap_();
-        const hadSnap = !!snap;
-        if (hadSnap) {
-          hideProgress(false);
-          pivotSessionWarm = true;
-          applyPivotOptionsToUI_(snap, false);
-        }
+      (function bootTeacherPivot_() {
+        const run_ = function() {
+          if (initialSsrPivotOpts_) {
+            hideProgress(false);
+            pivotSessionWarm = true;
+            savePivotOptsSnap_(initialSsrPivotOpts_);
+            applyPivotOptionsToUI_(initialSsrPivotOpts_, false);
+            return;
+          }
+          const snap = initialPivotOptsSnap_ || readPivotOptsSnap_();
+          const hadSnap = !!snap;
+          if (hadSnap) {
+            hideProgress(false);
+            pivotSessionWarm = true;
+            applyPivotOptionsToUI_(snap, false);
+          }
 
-        google.script.run
-          .withSuccessHandler(function(res) {
-            if (res && res.success) {
-              pivotSessionWarm = true;
-              savePivotOptsSnap_(res.options || {});
-              if (!hadSnap) {
-                advanceProgressStage(89, "필터 옵션을 구성하는 중입니다...");
-                applyPivotOptionsToUI_(res.options || {}, false);
-                hideProgress(true);
-              } else {
-                applyPivotOptionsToUI_(res.options || {}, true);
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res && res.success) {
+                pivotSessionWarm = true;
+                savePivotOptsSnap_(res.options || {});
+                if (!hadSnap) {
+                  advanceProgressStage(89, "필터 옵션을 구성하는 중입니다...");
+                  applyPivotOptionsToUI_(res.options || {}, false);
+                  hideProgress(true);
+                } else {
+                  applyPivotOptionsToUI_(res.options || {}, true);
+                }
+              } else if (!hadSnap) {
+                hideProgress(false);
+                const ySel = document.getElementById("selYear");
+                if (ySel) { ySel.classList.remove("pulse-anim"); ySel.disabled = false; }
+                setTimeout(() => alert("데이터 초기화 실패: " + (res ? res.msg : "알 수 없는 오류")), 50);
               }
-            } else if (!hadSnap) {
-              hideProgress(false);
-              const ySel = document.getElementById("selYear");
-              if (ySel) { ySel.classList.remove("pulse-anim"); ySel.disabled = false; }
-              setTimeout(() => alert("데이터 초기화 실패: " + (res ? res.msg : "알 수 없는 오류")), 50);
-            }
-          })
-          .withFailureHandler(function(err) {
-            if (!hadSnap) {
-              hideProgress(false);
-              const ySel = document.getElementById("selYear");
-              if (ySel) { ySel.classList.remove("pulse-anim"); ySel.disabled = false; }
-              setTimeout(() => alert("서버 연결 오류: " + (err && err.message ? err.message : err)), 50);
-            }
-          })
-          .getTeacherDashboardOptions();
-      };
+            })
+            .withFailureHandler(function(err) {
+              if (!hadSnap) {
+                hideProgress(false);
+                const ySel = document.getElementById("selYear");
+                if (ySel) { ySel.classList.remove("pulse-anim"); ySel.disabled = false; }
+                setTimeout(() => alert("서버 연결 오류: " + (err && err.message ? err.message : err)), 50);
+              }
+            })
+            .getTeacherDashboardOptions();
+        };
+        if (document.readyState !== "loading") run_();
+        else document.addEventListener("DOMContentLoaded", run_, { once: true });
+      })();
 
       const TRACK_ORDER_LIST_ = ["STEP", "창의", "전략"];
 
@@ -2344,13 +2347,14 @@
 
       const pivotPrefetchInFlight_ = new Set();
       function prefetchSiblingPivotBooks_(y, g, skipBook) {
-        if (!window.__CMS_STANDALONE_V2__ || !y || !g || !globalOptions[y] || !Array.isArray(globalOptions[y][g])) return;
+        if (!y || !g || !globalOptions[y] || !Array.isArray(globalOptions[y][g])) return;
         const siblings = globalOptions[y][g].filter(function(bk) {
           if (!bk || bk === skipBook) return false;
           const mk = `${y}__${g}__${bk}`;
           return !pivotDataMemCache.has(mk) && !pivotPrefetchInFlight_.has(mk);
         });
-        siblings.forEach(function(bk, idx) {
+        const stepMs = window.__CMS_STANDALONE_V2__ ? 120 : 650;
+        siblings.slice(0, window.__CMS_STANDALONE_V2__ ? 8 : 3).forEach(function(bk, idx) {
           const mk = `${y}__${g}__${bk}`;
           pivotPrefetchInFlight_.add(mk);
           setTimeout(function() {
@@ -2363,7 +2367,7 @@
               })
               .withFailureHandler(function() { pivotPrefetchInFlight_.delete(mk); })
               .getTeacherPivotData(y, g, bk);
-          }, 120 * idx);
+          }, stepMs * (idx + 1));
         });
       }
 

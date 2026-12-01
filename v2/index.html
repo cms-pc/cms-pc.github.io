@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261201082207"></script>
+  <script src="./cms-gas-shim.js?v=20261201093755"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -21,7 +21,8 @@
   <link rel="dns-prefetch" href="https://script.google.com">
   <link rel="dns-prefetch" href="https://script.googleusercontent.com">
   <link rel="dns-prefetch" href="https://docs.google.com">
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" / media="print" onload="this.media='all'"><noscript><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" /></noscript>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'" />
+  <noscript></noscript>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap" media="print" onload="this.media='all'" />
   <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
@@ -5091,8 +5092,8 @@
       if (window.__CMS_STANDALONE_V2__ && !localStorage.getItem("CMS_V2_TOKEN_V1")) return;
       window.__CMS_IDLE_PREFETCH_STARTED__ = true;
       const queue = ["naesin_today", "naesin", "gatt", "weeklytest", "naesinprep", "naesingrade"];
-      const stepDelay = window.__CMS_STANDALONE_V2__ ? 220 : 1800;
-      const startDelay = window.__CMS_STANDALONE_V2__ ? 200 : 2200;
+      const stepDelay = window.__CMS_STANDALONE_V2__ ? 220 : 1050;
+      const startDelay = window.__CMS_STANDALONE_V2__ ? 200 : 850;
       let idx = 0;
       const step_ = function() {
         if (idx >= queue.length) return;
@@ -6628,7 +6629,7 @@
       cmsApplyBtnLoaderVisual_(100, false);
 
       const elapsed = Date.now() - (CMS_BTN_LOADER_STATE.startedAt || 0);
-      const waitMs = Math.max(130, 280 - elapsed);
+      const waitMs = Math.max(40, 90 - elapsed);
       const closingToken = CMS_BTN_LOADER_STATE.activeToken;
       if (CMS_BTN_LOADER_STATE.hideTimer) clearTimeout(CMS_BTN_LOADER_STATE.hideTimer);
       CMS_BTN_LOADER_STATE.hideTimer = setTimeout(function() {
@@ -6712,6 +6713,15 @@
     // 데이터 로드 (로컬 스냅샷 0초 즉시 부팅 + 백그라운드 최신화)
     // =========================================================================
     function hidePortalLoader_(instant) {
+      try {
+        if (!window.__CMS_SHELL_PAINT_NOTIFIED__ && window.parent && window.parent !== window) {
+          window.__CMS_SHELL_PAINT_NOTIFIED__ = true;
+          window.parent.postMessage({ type: "CMS_PORTAL_BOOT_PAINTED" }, "*");
+          if (window.top && window.top !== window && window.top !== window.parent) {
+            window.top.postMessage({ type: "CMS_PORTAL_BOOT_PAINTED" }, "*");
+          }
+        }
+      } catch (_) {}
       const ldr = document.getElementById("loader");
       if (!ldr) return;
       if (ldr.classList && ldr.classList.contains("is-hidden")) return;
@@ -8006,16 +8016,16 @@
         const nextOnce = function() {
           if (advanced) return;
           advanced = true;
-          setTimeout(function() { stepNextIdleFrame_(cursor + 1); }, window.__CMS_STANDALONE_V2__ ? 220 : 950);
+          setTimeout(function() { stepNextIdleFrame_(cursor + 1); }, window.__CMS_STANDALONE_V2__ ? 220 : 520);
         };
         fr._cmsOnReadyCb = nextOnce;
         fr.addEventListener("load", nextOnce, { once: true });
-        setTimeout(nextOnce, window.__CMS_STANDALONE_V2__ ? 2000 : 5500);
+        setTimeout(nextOnce, window.__CMS_STANDALONE_V2__ ? 2000 : 4200);
       }
 
       setTimeout(function() {
         stepNextIdleFrame_(0);
-      }, window.__CMS_STANDALONE_V2__ ? 380 : 1900);
+      }, window.__CMS_STANDALONE_V2__ ? 380 : 950);
     }
 
     window.addEventListener("resize", function() {
