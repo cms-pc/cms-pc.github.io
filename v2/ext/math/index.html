@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html>
+  <head>
+  <script src="../cms-ext-shim.js?v=20261201074025" data-ext-app="math"></script>
+  <title>CMS평촌 - 수학 성적표</title>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      :root {
+        --bg-page: #f4f5f7;
+        --bg-card: #ffffff;
+        --bg-subtle: #f9fafb;
+        --border-subtle: #eaecf0;
+        --border-control: #d0d5dd;
+        --border-row: #f1f3f5;
+        --navy-950: #111827;
+        --navy-800: #1f2937;
+        --slate-600: #374151;
+        --slate-500: #6b7280;
+        --slate-400: #9ca3af;
+        --primary: #2563eb;
+        --primary-dark: #1d4ed8;
+        --primary-soft: #eff6ff;
+        --rose: #dc2626;
+        --emerald: #6b7280;
+        --amber: #374151;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        background: var(--bg-page);
+        color: var(--navy-950);
+        margin: 0;
+        padding: 24px 16px 36px;
+        display: flex;
+        justify-content: center;
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* 로딩 오버레이 (상단 고정 다크 네이비 진행률 HUD 팝오버) */
+      #loadingOverlay {
+        display: none; position: fixed; inset: 0;
+        background: transparent; pointer-events: none;
+        z-index: 9999; flex-direction: column; justify-content: flex-start; align-items: center; padding: 14px 16px 20px;
+      }
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      @keyframes cmsHudDropIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+      .cms-hud-card {
+        width: min(448px, calc(100vw - 28px)); box-sizing: border-box;
+        padding: 11.5px 16px 10.5px; border-radius: 15px;
+        background: linear-gradient(180deg, #0c192c 0%, #081220 100%);
+        border: 1px solid rgba(56, 189, 248, 0.44);
+        box-shadow: 0 16px 36px -6px rgba(2, 8, 23, 0.50), 0 0 0 1px rgba(14, 165, 233, 0.14), inset 0 1px 0 rgba(148, 163, 184, 0.08);
+        color: #f8fafc; text-align: left;
+        animation: cmsHudDropIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .cms-hud-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+      .cms-hud-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+      .cms-hud-ring { width: 16.5px; height: 16.5px; flex-shrink: 0; animation: spin 0.84s linear infinite; }
+      .cms-hud-badge {
+        display: inline-flex; align-items: center; justify-content: center;
+        padding: 3px 9px; border-radius: 999px;
+        background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 34%, #0d9488 72%, #10b981 100%);
+        color: #ffffff; font-size: 11px; font-weight: 800; letter-spacing: -0.02em;
+        line-height: 1.2; white-space: nowrap; flex-shrink: 0; box-shadow: 0 2px 8px rgba(14, 165, 233, 0.28);
+      }
+      .loading-text {
+        font-size: 13px; font-weight: 800; color: #f8fafc;
+        text-align: left; margin: 0; letter-spacing: -0.025em; line-height: 1.3;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+      }
+      .cms-hud-right { display: flex; align-items: baseline; gap: 8px; flex-shrink: 0; }
+      .cms-hud-stage { font-size: 11.5px; font-weight: 700; color: #7194b8; letter-spacing: -0.02em; white-space: nowrap; }
+      .progress-container {
+        width: 100%; height: 6px; background-color: #1e2d42;
+        border-radius: 999px; overflow: hidden; margin: 0;
+      }
+      .progress-fill {
+        width: 0%; height: 100%;
+        background: linear-gradient(90deg, #93c5fd 0%, #38bdf8 48%, #10b981 100%);
+        box-shadow: 0 0 10px rgba(56, 189, 248, 0.32);
+        border-radius: 999px; transition: width 0.06s linear; will-change: width;
+      }
+      .progress-text {
+        font-family: inherit; font-size: 14.5px; font-weight: 800;
+        color: #38bdf8; text-align: right; letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums; min-width: 35px; line-height: 1;
+      }
+      @media (max-width: 540px) {
+        .cms-hud-card { padding: 10.5px 13px 9.5px; border-radius: 13px; }
+        .loading-text { font-size: 12px; }
+        .progress-text { font-size: 13.5px; min-width: 32px; }
+        .cms-hud-badge { font-size: 10.5px; padding: 2.5px 8px; }
+      }
+      @media (max-width: 420px) {
+        .cms-hud-stage { display: none; }
+      }
+
+      /* 로그인 카드 */
+      .login-container {
+        background-color: var(--bg-card);
+        padding: 36px 30px;
+        border-radius: 14px;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 4px 16px rgba(17, 24, 39, 0.06);
+        width: 100%;
+        max-width: 380px;
+        text-align: center;
+        margin: auto;
+        margin-top: 7vh;
+      }
+      .brand-chip {
+        display: inline-block; background: var(--primary-soft); color: var(--primary-dark);
+        border: 1px solid #dbeafe;
+        font-size: 11px; font-weight: 800; letter-spacing: 0.04em; padding: 4px 10px;
+        border-radius: 6px; margin-bottom: 12px;
+      }
+      .login-title { font-size: 22px; font-weight: 800; color: var(--navy-950); margin-bottom: 6px; letter-spacing: -0.03em; }
+      .login-subtitle { font-size: 13px; color: var(--slate-500); margin-bottom: 26px; }
+      .input-group { margin-bottom: 14px; text-align: left; }
+      .input-group label { display: block; font-size: 12px; font-weight: 700; color: var(--slate-600); margin-bottom: 6px; }
+      .input-group input {
+        width: 100%; padding: 11px 13px; background: #ffffff;
+        border: 1px solid var(--border-control); border-radius: 8px;
+        font-size: 14.5px; font-family: inherit; color: var(--navy-950);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .input-group input:focus {
+        outline: none; background: #fff; border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+
+      .btn-login {
+        width: 100%; padding: 12.5px;
+        background: var(--primary);
+        color: white; border: 1px solid var(--primary); border-radius: 8px; font-size: 15px; font-weight: 700;
+        cursor: pointer; margin-top: 6px; margin-bottom: 10px; font-family: inherit;
+        transition: background 0.15s ease;
+      }
+      .btn-login:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+      .btn-toggle-pw {
+        width: 100%; padding: 9.5px; background-color: #ffffff; color: var(--slate-600);
+        border: 1px solid var(--border-control); border-radius: 8px; font-size: 12.5px; font-weight: 600;
+        cursor: pointer; font-family: inherit; transition: background 0.15s;
+      }
+      .btn-toggle-pw:hover { background-color: var(--bg-subtle); color: var(--navy-950); }
+      .btn-change-pw {
+        width: 100%; padding: 11px; background-color: var(--navy-950); color: white;
+        border: none; border-radius: 8px; font-size: 14px; font-weight: 700;
+        cursor: pointer; margin-top: 8px; font-family: inherit;
+      }
+
+      .pw-change-box {
+        display: none; background-color: var(--bg-subtle); border: 1px solid var(--border-subtle);
+        padding: 16px; border-radius: 10px; margin-top: 14px;
+      }
+      .pw-change-title {
+        font-size: 13.5px; font-weight: 800; color: var(--navy-950);
+        margin-bottom: 12px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;
+      }
+
+      /* 리포트 메인 컨테이너 */
+      .report-container {
+        background-color: var(--bg-card);
+        padding: 28px 32px 34px;
+        border-radius: 14px;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05);
+        width: 100%;
+        max-width: 1040px;
+        display: none;
+      }
+
+      /* 상단 필터 바 */
+      .filter-box {
+        display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap;
+        background: var(--bg-subtle);
+        padding: 10px 14px;
+        border-radius: 10px; border: 1px solid var(--border-subtle); align-items: center;
+      }
+      .filter-label {
+        font-weight: 800; color: var(--navy-800); font-size: 12.5px; margin-right: 4px;
+        display: inline-flex; align-items: center; gap: 6px;
+      }
+      .filter-label::before {
+        content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--primary);
+      }
+      .styled-select {
+        flex: 1; min-width: 125px; height: 38px; padding: 0 12px; font-size: 13.5px;
+        border: 1px solid var(--border-control); border-radius: 8px;
+        background-color: #fff; color: var(--navy-950); font-weight: 700;
+        cursor: pointer; font-family: inherit; transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      .styled-select.select-track { flex: 0.72; min-width: 108px; }
+      .styled-select.select-book { flex: 1.35; min-width: 165px; }
+      .styled-select.select-round { flex: 0.88; min-width: 120px; }
+      .styled-select:hover { border-color: #9ca3af; }
+      .styled-select:focus {
+        outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+      .report-util-actions {
+        display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
+      }
+      .btn-util {
+        height: 38px; padding: 0 13px; border-radius: 8px; border: 1px solid var(--border-control);
+        background: #ffffff; color: var(--slate-600); font-size: 12.5px; font-weight: 700;
+        cursor: pointer; font-family: inherit; transition: all 0.15s ease; white-space: nowrap;
+      }
+      .btn-util:hover { background: var(--bg-subtle); border-color: #9ca3af; color: var(--navy-950); }
+
+      /* 리포트 헤더 & 종합 점수 히어로 영역 */
+      .report-header-wrapper { margin-bottom: 24px; }
+      .title-area {
+        display: flex; flex-direction: column; gap: 4px;
+        padding: 0 0 14px 0; margin-bottom: 16px;
+        border-bottom: 1.5px solid var(--navy-950);
+      }
+      .report-eyebrow {
+        font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--slate-500);
+        text-transform: uppercase;
+      }
+      .title-row {
+        display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+      }
+      .header-title {
+        font-size: 25px; font-weight: 800; color: var(--navy-950);
+        margin: 0; letter-spacing: -0.03em;
+      }
+      .header-subtitle {
+        font-size: 13px; color: var(--primary-dark); font-weight: 700;
+        background: var(--primary-soft); border: 1px solid #dbeafe;
+        padding: 3px 10px; border-radius: 6px;
+      }
+
+      .info-and-score-area {
+        display: flex; justify-content: space-between; align-items: stretch; gap: 20px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px 20px;
+      }
+      .info-grid {
+        display: grid; grid-template-columns: 84px 1fr; gap: 6px 12px; align-items: center;
+      }
+      .info-label {
+        font-size: 11.5px; font-weight: 700; color: var(--slate-500);
+        text-transform: uppercase; letter-spacing: 0.04em;
+      }
+      .info-value { font-size: 17px; font-weight: 800; color: var(--navy-950); letter-spacing: -0.02em; }
+      .info-value.school-val { color: var(--slate-600); font-weight: 700; }
+      .info-label.small, .info-value.small {
+        font-size: 12.5px; font-weight: 600; margin-top: 2px; color: var(--slate-500);
+      }
+
+      .main-score-box {
+        width: 184px; flex-shrink: 0;
+        background: var(--navy-950);
+        border-radius: 10px; display: flex; flex-direction: column;
+        justify-content: space-between; text-align: center; overflow: hidden;
+      }
+      .ms-title {
+        color: #9ca3af; font-size: 11px; font-weight: 700;
+        letter-spacing: 0.08em; text-transform: uppercase; padding: 10px 8px 2px;
+      }
+      .ms-score {
+        font-size: 42px; font-weight: 800; padding: 2px 0 8px; color: #ffffff;
+        letter-spacing: -1.2px; line-height: 1.05;
+      }
+      .ms-percent {
+        display: flex; align-items: center; justify-content: space-between;
+        background: rgba(255, 255, 255, 0.07); padding: 7px 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .ms-percent-label { color: #9ca3af; font-size: 11px; font-weight: 600; }
+      .ms-percent-val { color: #93c5fd; font-size: 13px; font-weight: 800; }
+
+      /* 본문 2단 레이아웃 */
+      .content-wrapper { display: flex; gap: 22px; align-items: flex-start; }
+      .subject-section { flex: 1.85; min-width: 0; }
+      .radar-section { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 14px; }
+
+      /* 과목 빠른 전환 탭 (PC·모바일 공통 모던 칩) */
+      .mobile-subject-tabs { display: none; }
+      .mobile-subject-tabs.has-multiple {
+        display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+      }
+      .msub-tab {
+        display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border-control);
+        background-color: #fff; color: var(--slate-600); font-size: 13px; font-weight: 700;
+        cursor: pointer; font-family: inherit; transition: all 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .msub-tab:hover { border-color: #9ca3af; background-color: var(--bg-subtle); color: var(--navy-950); }
+      .msub-tab .msub-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .msub-tab .msub-score {
+        background-color: var(--primary-soft); color: var(--primary-dark); padding: 2px 7px;
+        border-radius: 5px; font-size: 11.5px; font-weight: 800; flex-shrink: 0;
+      }
+      .msub-tab.is-absent .msub-score { background-color: #f3f4f6; color: var(--slate-400); font-size: 11px; }
+      .msub-tab.active {
+        background-color: var(--navy-950); border-color: var(--navy-950); color: #fff;
+      }
+      .msub-tab.active .msub-score { background-color: rgba(255, 255, 255, 0.16); color: #93c5fd; }
+
+      /* 과목 카드 */
+      .subject-block {
+        background: var(--bg-card); border: 1px solid var(--border-subtle);
+        border-radius: 12px; padding: 18px 20px; margin-bottom: 18px;
+      }
+      .subject-title {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        background: transparent; color: var(--navy-950); font-weight: 800;
+        padding: 0 0 10px 0; font-size: 16px; border-radius: 0;
+        border-bottom: 1.5px solid var(--navy-950);
+        letter-spacing: -0.02em; margin-bottom: 12px;
+      }
+      .subj-title-main {
+        display: inline-flex; align-items: center; gap: 8px;
+      }
+      .subj-title-main::before {
+        content: ""; display: inline-block; width: 3px; height: 15px;
+        border-radius: 2px; background: var(--primary);
+      }
+      .subj-title-meta {
+        display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      }
+      .subj-round-caption {
+        font-size: 11.5px; font-weight: 600; color: var(--slate-400); letter-spacing: -0.01em;
+      }
+
+      /* 학습 시그널 공통 배지 & 도트 */
+      .sig-badge {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 3.5px 9px; border-radius: 999px;
+        font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em;
+        line-height: 1.2; white-space: nowrap;
+      }
+      .sig-dot {
+        width: 6.5px; height: 6.5px; border-radius: 50%; flex-shrink: 0; display: inline-block;
+      }
+      .sig-top { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+      .sig-top .sig-dot, .dot-top { background: #2563eb; }
+      .sig-good { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+      .sig-good .sig-dot, .dot-good { background: #16a34a; }
+      .sig-warn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+      .sig-warn .sig-dot, .dot-warn { background: #d97706; }
+      .sig-danger { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+      .sig-danger .sig-dot, .dot-danger { background: #dc2626; }
+      .sig-muted { background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb; }
+      .sig-muted .sig-dot, .dot-muted { background: #9ca3af; }
+
+      .sig-text-top { color: #1d4ed8; }
+      .sig-text-good { color: #15803d; }
+      .sig-text-warn { color: #b45309; }
+      .sig-text-danger { color: #dc2626; }
+      .sig-text-muted { color: #6b7280; }
+
+      .msub-name { display: inline-flex; align-items: center; gap: 6px; }
+      .msub-sig-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+
+      /* 리포트 상단 종합 학습 시그널 배너 */
+      .overall-signal-banner {
+        margin-top: 10px; background: #ffffff;
+        border: 1px solid var(--border-subtle); border-left: 3.5px solid var(--primary);
+        border-radius: 10px; padding: 10px 14px;
+        display: flex; flex-direction: column; gap: 5px;
+      }
+      .overall-signal-banner.tier-top { border-left-color: #2563eb; }
+      .overall-signal-banner.tier-good { border-left-color: #16a34a; }
+      .overall-signal-banner.tier-warn { border-left-color: #d97706; }
+      .overall-signal-banner.tier-danger { border-left-color: #dc2626; }
+      .overall-signal-banner.tier-muted { border-left-color: #9ca3af; }
+
+      .osb-top-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      }
+      .osb-head-left { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .osb-eyebrow {
+        font-size: 12px; font-weight: 800; color: var(--navy-950); letter-spacing: -0.02em;
+      }
+      .osb-meta { font-size: 11.5px; font-weight: 700; color: var(--slate-500); }
+      .osb-desc {
+        font-size: 12px; color: var(--slate-600); line-height: 1.45; word-break: keep-all;
+      }
+      .osb-subj-chips {
+        display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap;
+      }
+      .osb-subj-chip {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 3px 9px; border-radius: 6px;
+        border: 1px solid var(--border-subtle); background: var(--bg-subtle);
+        font-family: inherit; font-size: 11px; font-weight: 700; color: var(--navy-800);
+        cursor: pointer; transition: all 0.15s ease;
+      }
+      .osb-subj-chip:hover {
+        border-color: #93c5fd; background: var(--primary-soft);
+      }
+      .osb-subj-sig { font-weight: 800; margin-left: 1px; }
+
+      /* 정규 회차 열람 시 총괄평가 성적 요약 배너 & 과목 타이틀 총괄 배지 */
+      .chonggwal-summary-banner {
+        margin-top: 8px; background: #f8fafc;
+        border: 1px solid #cbd5e1; border-left: 3.5px solid #1e3a8a;
+        border-radius: 10px; padding: 9px 14px;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      }
+      .csb-left {
+        display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      }
+      .csb-badge {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 3px 8px; border-radius: 6px;
+        background: #1e3a8a; color: #ffffff;
+        font-size: 11px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap;
+      }
+      .csb-avg {
+        font-size: 12px; font-weight: 700; color: var(--navy-900); white-space: nowrap;
+      }
+      .csb-avg strong { color: #1d4ed8; font-weight: 800; }
+      .csb-chips {
+        display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap;
+      }
+      .csb-chip {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 2.5px 8px; border-radius: 6px;
+        background: #ffffff; border: 1px solid #dbeafe;
+        font-size: 11px; font-weight: 700; color: var(--navy-800);
+      }
+      .csb-chip-score { color: #1e40af; font-weight: 800; }
+      .csb-chip-score.is-abs { color: #94a3b8; font-weight: 600; }
+      .csb-jump-btn {
+        padding: 4px 10px; border-radius: 6px;
+        border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8;
+        font-family: inherit; font-size: 11px; font-weight: 800;
+        cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+      }
+      .csb-jump-btn:hover { background: #dbeafe; border-color: #93c5fd; }
+      .subj-total-pill {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 2.5px 8px; border-radius: 999px;
+        background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
+        font-size: 11px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap;
+      }
+
+      /* 과목별 핵심 3지표 요약 카드 */
+      .learning-signal-card {
+        margin-top: 12px; border: 1px solid var(--border-subtle);
+        border-radius: 9px; background: #ffffff; overflow: hidden;
+      }
+      .diag-metrics-grid {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+        border-bottom: 1px solid var(--border-row);
+      }
+      .diag-metric-cell {
+        padding: 9px 12px; border-right: 1px solid var(--border-row);
+        display: flex; flex-direction: column; gap: 2px; min-width: 0;
+      }
+      .diag-metric-cell:last-child { border-right: none; }
+      .dm-label {
+        font-size: 11px; font-weight: 700; color: var(--slate-400); letter-spacing: -0.02em;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .dm-val {
+        font-size: 13.5px; font-weight: 800; color: var(--navy-950); letter-spacing: -0.02em;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .dm-sub {
+        font-size: 11px; font-weight: 600; color: var(--slate-500); letter-spacing: -0.02em;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .dm-track {
+        margin-top: 4px; width: 100%; height: 3px; background: #e5e7eb;
+        border-radius: 999px; position: relative; overflow: hidden;
+      }
+      .dm-track-mid {
+        position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: #9ca3af; z-index: 2;
+      }
+      .dm-fill {
+        height: 100%; border-radius: 999px; background: var(--primary);
+      }
+      .dm-fill.good { background: #16a34a; }
+      .dm-fill.warn { background: #d97706; }
+      .dm-fill.danger { background: #dc2626; }
+      .dm-fill.muted { background: #9ca3af; }
+
+      .diag-narrative-box {
+        padding: 8px 12px; background: var(--bg-subtle);
+        font-size: 12px; color: var(--slate-600); line-height: 1.45; word-break: keep-all;
+      }
+
+      /* 모던 테이블 공통 */
+      .table-card {
+        border: 1px solid var(--border-subtle); border-radius: 8px;
+        overflow: hidden; background: #fff;
+      }
+      table { width: 100%; border-collapse: collapse; text-align: center; font-size: 13px; table-layout: fixed; }
+      th, td {
+        border-bottom: 1px solid var(--border-row);
+        border-right: 1px solid var(--border-row);
+        padding: 7px 4px; line-height: 1.3;
+      }
+      th:last-child, td:last-child { border-right: none; }
+      tr:last-child td { border-bottom: none; }
+      th {
+        background-color: var(--bg-subtle); color: var(--slate-500);
+        font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em;
+      }
+
+      .score-blue { color: var(--primary); font-weight: 800; font-size: 15.5px; background: #f8fbff; }
+      .score-red { color: var(--slate-600); font-weight: 700; font-size: 14px; }
+      .score-green { color: var(--slate-500); font-weight: 600; font-size: 14px; }
+      .pct-pill {
+        display: inline-block; background: var(--primary-soft); color: var(--primary-dark);
+        font-weight: 700; font-size: 12px; padding: 2px 7px; border-radius: 5px;
+      }
+
+      .chart-legend-strip {
+        display: flex; align-items: center; justify-content: flex-end; gap: 12px;
+        margin-top: 10px; margin-bottom: -4px; padding: 0 4px; font-size: 11px; font-weight: 700; color: var(--slate-500);
+      }
+      .chart-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+      .lg-bar { width: 9px; height: 9px; border-radius: 2px; background: var(--primary); display: inline-block; }
+      .lg-line-ban { width: 12px; height: 2px; border-radius: 2px; background: #374151; display: inline-block; }
+      .lg-line-gye { width: 12px; height: 2px; border-radius: 2px; background: #9ca3af; display: inline-block; }
+
+      /* 성취도 미니 게이지 바 */
+      .achv-cell-inner { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+      .achv-mini-track {
+        width: 72%; max-width: 48px; height: 3px; background: #e5e7eb;
+        border-radius: 2px; overflow: hidden;
+      }
+      .achv-mini-fill { height: 100%; border-radius: 2px; background: var(--primary); }
+      .achv-mini-fill.below { background: var(--slate-400); }
+
+      /* 섹션 소제목 */
+      .section-sub-title {
+        display: flex; align-items: center; gap: 6px;
+        margin-top: 18px; margin-bottom: 7px;
+        font-weight: 800; color: var(--navy-950); font-size: 13px; text-align: left;
+        letter-spacing: -0.02em;
+      }
+      .section-sub-title .dot {
+        width: 3px; height: 12px; border-radius: 1.5px; background: var(--primary); display: inline-block;
+      }
+      .section-sub-title .dot.slate { background: var(--slate-400); }
+
+      /* 차트 컨테이너 */
+      .line-chart-container {
+        width: 100%; height: 105px; margin-top: 10px;
+        background: var(--bg-subtle); border: 1px solid var(--border-subtle);
+        border-radius: 8px; padding: 8px 12px;
+      }
+
+      /* 성적분포도 레이더 카드 */
+      .radar-box {
+        border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px;
+        text-align: center; background: var(--bg-card);
+      }
+      .radar-title {
+        background-color: var(--bg-subtle); color: var(--navy-950);
+        border: 1px solid var(--border-subtle); border-radius: 6px;
+        padding: 6px 10px; font-size: 12.5px; font-weight: 800; margin-bottom: 10px;
+      }
+      .radar-chart-container { width: 100%; height: 235px; }
+
+      .highlight { color: var(--primary-dark); font-weight: 800; }
+
+      /* 페이지네이션 */
+      .pagination-container {
+        display: flex; justify-content: center; align-items: center; gap: 12px;
+        margin-top: 8px; margin-bottom: 8px; padding-top: 10px;
+      }
+      .page-btn {
+        background-color: #fff; border: 1px solid var(--border-control); padding: 7px 16px;
+        border-radius: 8px; cursor: pointer; font-weight: 700; color: var(--navy-800);
+        font-size: 12.5px; font-family: inherit; transition: all 0.15s ease;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .page-btn:hover:not(:disabled) {
+        background-color: var(--primary-soft); border-color: #93c5fd; color: var(--primary-dark);
+      }
+      .page-btn:disabled { color: #9ca3af; cursor: not-allowed; border-color: #e5e7eb; background-color: #f9fafb; }
+      .page-info { font-size: 13px; font-weight: 800; color: var(--slate-600); letter-spacing: 0.4px; }
+
+      /* PC 기본값: 모바일 전용 요소 숨김 */
+      .mobile-score-wrap,
+      .mobile-type-tabs,
+      .mobile-radar-tabs { display: none; }
+      .desktop-score-wrap { display: block; }
+      .type-panel { display: block; }
+
+      /* 태블릿(769px~1024px) 반응형 최적화 */
+      @media screen and (min-width: 769px) and (max-width: 1024px) {
+        .report-container { padding: 26px 24px; }
+        .content-wrapper { flex-direction: column; gap: 20px; }
+        .subject-section { width: 100%; }
+        .radar-section {
+          width: 100%; min-width: 0;
+          display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;
+        }
+      }
+
+      /* 스마트폰(768px 이하) 반응형 최적화 */
+      @media screen and (max-width: 768px) {
+        body { padding: 8px 6px; background: var(--bg-page); }
+        .login-container { width: calc(100% - 12px); padding: 30px 20px; margin-top: 3vh; border-radius: 18px; }
+        .input-group input { font-size: 16px; }
+
+        .report-container { padding: 14px 12px; border-radius: 16px; overflow-x: hidden; }
+
+        .filter-box {
+          display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+          padding: 10px 12px; margin-bottom: 14px; border-radius: 12px;
+        }
+        .filter-label { grid-column: 1 / -1; font-size: 12.5px; margin-bottom: 0; }
+        .styled-select,
+        .styled-select.select-track,
+        .styled-select.select-book,
+        .styled-select.select-round { min-width: 0; width: 100%; height: 40px; padding: 0 8px; font-size: 16px; }
+        .report-util-actions { margin-left: 0; width: 100%; display: flex; gap: 6px; }
+        .report-util-actions .btn-util { flex: 1; height: 40px; padding: 0 8px; font-size: 12.5px; }
+
+        .report-header-wrapper { margin-bottom: 14px; }
+        .title-area { padding-bottom: 10px; margin-bottom: 12px; }
+        .report-eyebrow { font-size: 10px; }
+        .header-title { font-size: 20px; }
+        .header-subtitle { font-size: 12px; padding: 3px 9px; }
+
+        .info-and-score-area {
+          flex-direction: row; align-items: center; justify-content: space-between;
+          gap: 10px; padding: 12px; border-radius: 14px;
+        }
+        .info-grid {
+          grid-template-columns: 50px 1fr; gap: 3px 8px; flex: 1; min-width: 0;
+        }
+        .info-label { font-size: 11px; }
+        .info-value { font-size: 15px; word-break: keep-all; }
+        .info-label.small, .info-value.small { font-size: 11px; margin-top: 2px; }
+
+        .main-score-box { width: 116px; border-radius: 12px; }
+        .ms-title { font-size: 10px; padding: 7px 4px 1px; }
+        .ms-score { font-size: 27px; padding: 2px 0 6px; letter-spacing: -1px; }
+        .ms-percent { padding: 5px 8px; }
+        .ms-percent-label { font-size: 10px; }
+        .ms-percent-val { font-size: 11.5px; }
+
+        .content-wrapper { flex-direction: column; gap: 14px; }
+        .subject-section { width: 100%; }
+        .radar-section { min-width: 0; width: 100%; gap: 10px; }
+
+        .mobile-subject-tabs.has-multiple {
+          display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px;
+        }
+        .mobile-subject-tabs.has-multiple.cols-3 {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .msub-tab { padding: 8px 10px; font-size: 12.5px; }
+
+        .subject-block { padding: 13px 11px; border-radius: 15px; margin-bottom: 10px; }
+        .subject-title { padding: 0 0 8px 0; font-size: 14px; }
+        .subj-round-caption { font-size: 10.5px; }
+        .overall-signal-banner { padding: 9px 11px; border-radius: 10px; margin-top: 8px; }
+        .diag-metric-cell { padding: 8px 7px; }
+        .dm-label { font-size: 10px; }
+        .dm-val { font-size: 12.5px; }
+        .dm-sub { font-size: 10px; }
+        .diag-narrative-box { padding: 7px 10px; font-size: 11.5px; }
+
+        .desktop-score-wrap { display: none; }
+        .mobile-score-wrap { display: block; }
+        .mobile-score-wrap th { font-size: 11px; white-space: nowrap; padding: 6px 2px; }
+        .mobile-score-wrap td { font-size: 13px; padding: 7px 2px; }
+        .mobile-score-sub { border-top: 1px solid var(--border-subtle); }
+        .mobile-score-sub th { background-color: #f1f5f9; font-size: 10.5px; }
+
+        /* 영역별 성취도 [학년도 / 전체누적] 세그먼트 탭 */
+        .mobile-type-tabs {
+          display: flex; background-color: #e2e8f0; padding: 3px; border-radius: 10px;
+          margin-top: 16px; margin-bottom: 8px; gap: 3px;
+        }
+        .mtype-btn {
+          flex: 1; border: none; background: transparent; padding: 8px 6px; border-radius: 8px;
+          font-size: 12.5px; font-weight: 700; color: var(--slate-600); cursor: pointer;
+          font-family: inherit; -webkit-tap-highlight-color: transparent;
+        }
+        .mtype-btn.active {
+          background-color: #fff; color: var(--primary-dark);
+          box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+        }
+        .type-panel { display: none; }
+        .type-panel.active-mobile-tab { display: block; }
+        .type-panel .section-sub-title { margin-top: 4px; font-size: 12.5px; }
+
+        .type-achv-table th, .type-achv-table td { padding: 6px 2px; word-break: keep-all; }
+        .type-achv-table th { font-size: 10.5px; line-height: 1.2; letter-spacing: -0.3px; }
+        .type-achv-table td { font-size: 12.5px; }
+        .type-achv-table th:first-child, .type-achv-table td:first-child {
+          width: 36% !important; padding-left: 7px !important;
+        }
+        .type-achv-table th:not(:first-child), .type-achv-table td:not(:first-child) {
+          width: 16% !important;
+        }
+        .pct-pill { font-size: 11px; padding: 2px 5px; }
+
+        .insight-box { font-size: 12.5px; padding: 10px 12px; }
+        .pagination-container { margin-top: 4px; margin-bottom: 8px; padding-top: 8px; gap: 10px; }
+        .page-btn { padding: 7px 15px; font-size: 12.5px; }
+
+        /* 성적분포도 회차 탭 */
+        .mobile-radar-tabs {
+          display: flex; background-color: #e2e8f0; padding: 3px; border-radius: 10px; gap: 3px;
+        }
+        .mradar-btn {
+          flex: 1; border: none; background: transparent; padding: 8px 6px; border-radius: 8px;
+          font-size: 12px; font-weight: 700; color: var(--slate-600); cursor: pointer;
+          font-family: inherit; -webkit-tap-highlight-color: transparent;
+        }
+        .mradar-btn.active {
+          background-color: #fff; color: var(--primary-dark);
+          box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+        }
+        .radar-box.has-radar-tabs { display: none; }
+        .radar-box.has-radar-tabs.active-mobile-radar { display: block; }
+      }
+
+      @media print {
+        body { background: #fff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .report-container { box-shadow: none; border: none; padding: 10px; max-width: 100%; }
+        .filter-box, .pagination-container, .mobile-subject-tabs, .mobile-type-tabs, .mobile-radar-tabs, .csb-jump-btn { display: none !important; }
+        .type-panel, .radar-box { display: block !important; }
+        .overall-signal-banner, .chonggwal-summary-banner, .learning-signal-card { break-inside: avoid; page-break-inside: avoid; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <div id="loadingOverlay">
+      <div class="cms-hud-card">
+        <div class="cms-hud-top">
+          <div class="cms-hud-left">
+            <svg class="cms-hud-ring" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="22 57" stroke-dashoffset="0"/>
+              <circle cx="12" cy="12" r="9" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 57" stroke-dashoffset="-14"/>
+              <circle cx="12" cy="12" r="9" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="19 57" stroke-dashoffset="-20"/>
+            </svg>
+            <span class="cms-hud-badge" id="loadingBadge">분석 중</span>
+            <div class="loading-text" id="loadingText">성적 리포트를 불러오는 중입니다...</div>
+          </div>
+          <div class="cms-hud-right">
+            <span class="cms-hud-stage" id="loadingStage">연결 준비</span>
+            <div class="progress-text" id="progressText">0%</div>
+          </div>
+        </div>
+        <div class="progress-container">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-container" id="loginBox">
+      <div class="brand-chip">CMS 평촌 입시관</div>
+      <div class="login-title">성적 리포트 조회</div>
+      <div class="login-subtitle">학부모 및 학생 전용 분석 시스템</div>
+      
+      <div class="input-group">
+        <label>학생 이름</label>
+        <input type="text" id="sName" placeholder="예: 홍길동">
+      </div>
+      <div class="input-group">
+        <label>ERP ID (숫자)</label>
+        <input type="text" id="sErp" placeholder="예: 1234567">
+      </div>
+      <div class="input-group">
+        <label>비밀번호 (Key)</label>
+        <input type="password" id="sKey" placeholder="비밀번호 입력" onkeypress="if(event.key==='Enter') doStudentLogin()">
+      </div>
+      
+      <button class="btn-login" onclick="doStudentLogin()">성적표 조회하기</button>
+      <button class="btn-toggle-pw" onclick="togglePwBox()">비밀번호 변경하기 ▼</button>
+
+      <div class="pw-change-box" id="pwChangeBox">
+        <div class="pw-change-title">비밀번호 변경</div>
+        <div class="input-group">
+          <label>새 비밀번호</label>
+          <input type="password" id="sNewKey" placeholder="새로운 비밀번호">
+        </div>
+        <div class="input-group">
+          <label>새 비밀번호 확인</label>
+          <input type="password" id="sNewKeyConfirm" placeholder="새로운 비밀번호 재입력">
+        </div>
+        <button class="btn-change-pw" onclick="doChangePw()">변경 내용 저장</button>
+      </div>
+    </div>
+
+    <div class="report-container" id="dashboard">
+      <div class="filter-box">
+        <span class="filter-label">열람할 시험 선택</span>
+        <select id="selTrack" class="styled-select select-track" onchange="onTrackChange()"><option value="">계열 선택</option></select>
+        <select id="selBook" class="styled-select select-book" onchange="onBookChange()"><option value="">교재 선택</option></select>
+        <select id="selRound" class="styled-select select-round" onchange="onRoundChange()"><option value="">회차 선택</option></select>
+        <div class="report-util-actions">
+          <button type="button" class="btn-util" onclick="window.print()">인쇄</button>
+          <button type="button" class="btn-util" onclick="doStudentLogout()">로그아웃</button>
+        </div>
+      </div>
+
+      <div id="reportContent" style="display: none;">
+        <div class="report-header-wrapper">
+          <div class="title-area">
+            <div class="report-eyebrow">Academic Performance Report</div>
+            <div class="title-row">
+              <div class="header-title">CMS평촌(입시관)</div>
+              <div class="header-subtitle" id="rHeaderSub">수학 성적표</div>
+            </div>
+          </div>
+          <div class="info-and-score-area">
+            <div class="info-grid">
+              <div class="info-label">School</div><div class="info-value school-val" id="rSchool">-</div>
+              <div class="info-label">Class</div><div class="info-value" id="rClass">-</div>
+              <div class="info-label">Name</div><div class="info-value name" id="rName">-</div>
+              <div class="info-label small">Period</div><div class="info-value small" id="rPeriod">-</div>
+            </div>
+            <div class="main-score-box">
+              <div class="ms-title">Avg. Score</div>
+              <div class="ms-score" id="rTotalScore">0.0</div>
+              <div class="ms-percent">
+                <span class="ms-percent-label">Percentile</span>
+                <span class="ms-percent-val" id="rTotalPct">- %</span>
+              </div>
+            </div>
+          </div>
+          <div id="overallSignalBanner" class="overall-signal-banner" style="display: none;"></div>
+          <div id="chonggwalSummaryBanner" class="chonggwal-summary-banner" style="display: none;"></div>
+        </div>
+
+        <div class="content-wrapper">
+          <div class="subject-section">
+            <div id="mobileSubjectTabs" class="mobile-subject-tabs"></div>
+            <div id="subjectContainer"></div>
+            <div id="paginationContainer" class="pagination-container"></div>
+          </div>
+          <div class="radar-section" id="radarContainer"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      Chart.defaults.font.family = "'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
+      Chart.defaults.color = "#64748b";
+
+      let studentGlobalRecords = []; 
+      let currentStudentInfo = {};
+      
+      let radarChartInstances = [];
+      let lineChartInstances = [];
+      
+      let currentSubjectPage = 1;
+      let totalSubjectItems = 0;
+      
+      const ITEMS_PER_PAGE = 1; 
+
+      // =================================================================================
+      // ★ 단계·응답속도 연동형 리얼 프로그레스 엔진 (게이지 바 길이 ↔ 퍼센트 1:1 동기화)
+      // =================================================================================
+      let progressTimer = null;
+      let progressHideTimer = null;
+      const progressState = {
+        active: false,
+        opKey: "",
+        startMs: 0,
+        expectedMs: 1500,
+        displayPct: 0,
+        emaRecorded: false,
+        milestones: []
+      };
+
+      function getAdaptiveExpectedMs_(opKey, fallbackMs) {
+        const def = Math.max(350, Number(fallbackMs) || 1500);
+        if (!opKey) return def;
+        try {
+          const saved = Number(localStorage.getItem("cms_rpc_ema_v1_" + opKey));
+          if (Number.isFinite(saved) && saved >= 300 && saved <= 8000) {
+            return Math.max(350, Math.min(5500, Math.round(saved)));
+          }
+        } catch (e) {}
+        return def;
+      }
+
+      function recordAdaptiveRpcMs_(opKey, elapsedMs) {
+        if (!opKey || !Number.isFinite(elapsedMs) || elapsedMs < 80 || elapsedMs > 25000) return;
+        try {
+          const key = "cms_rpc_ema_v1_" + opKey;
+          const prev = Number(localStorage.getItem(key));
+          const next = (Number.isFinite(prev) && prev >= 300 && prev <= 8000)
+            ? Math.round(prev * 0.6 + elapsedMs * 0.4)
+            : Math.round(elapsedMs);
+          localStorage.setItem(key, String(Math.max(350, Math.min(5500, next))));
+        } catch (e) {}
+      }
+
+      function computeServerStagePercent_(elapsedMs, expectedMs) {
+        const exp = Math.max(350, expectedMs || 1500);
+        if (elapsedMs <= 0) return 1;
+        if (elapsedMs <= exp) {
+          const u = elapsedMs / exp;
+          return 1 + 73 * (1.35 * u - 0.35 * u * u);
+        }
+        const overMs = elapsedMs - exp;
+        return 74 + 12 * (1 - Math.exp(-overMs / 3600));
+      }
+
+      function inferHudBadge_(msg) {
+        const s = String(msg || "");
+        if (/저장|변경/.test(s)) return "저장 중";
+        if (/인증|로그인|확인/.test(s)) return "인증 중";
+        if (/분석|산출|백분위|성취도|차트|계산/.test(s)) return "분석 중";
+        return "불러오는 중";
+      }
+
+      function stageLabelFromPct_(pct, msg) {
+        const n = Math.round(Number(pct) || 0);
+        const s = String(msg || "");
+        if (n >= 100) return "완료";
+        if (n >= 84) return "거의 완료";
+        if (n >= 52) return /인증|로그인/.test(s) ? "권한 확인" : "성적 분석";
+        if (n >= 18) return "데이터 수신";
+        return "연결 준비";
+      }
+
+      function renderProgressVisual_(pctVal, instantReset) {
+        const clamped = Math.max(0, Math.min(100, Math.round(pctVal)));
+        progressState.displayPct = clamped;
+        const progTextEl = document.getElementById("progressText");
+        const progFillEl = document.getElementById("progressFill");
+        const stageEl = document.getElementById("loadingStage");
+        const badgeEl = document.getElementById("loadingBadge");
+        const textEl = document.getElementById("loadingText");
+        const curMsg = textEl ? (textEl.innerText || "") : "";
+        if (progFillEl) {
+          if (instantReset) {
+            progFillEl.style.transition = "none";
+            progFillEl.style.width = clamped + "%";
+            void progFillEl.offsetWidth;
+            progFillEl.style.transition = "width 0.06s linear";
+          } else {
+            progFillEl.style.width = clamped + "%";
+          }
+        }
+        if (progTextEl) progTextEl.innerText = clamped + "%";
+        if (stageEl) stageEl.innerText = stageLabelFromPct_(clamped, curMsg);
+        if (badgeEl) badgeEl.innerText = inferHudBadge_(curMsg);
+      }
+
+      function showProgress(msg, opKey, fallbackMs, milestones) {
+        clearInterval(progressTimer);
+        clearTimeout(progressHideTimer);
+
+        const overlay = document.getElementById("loadingOverlay");
+        const textEl = document.getElementById("loadingText");
+        if (overlay) overlay.style.display = "flex";
+        if (textEl && msg) textEl.innerText = msg;
+
+        progressState.active = true;
+        progressState.opKey = opKey || "";
+        progressState.startMs = Date.now();
+        progressState.expectedMs = getAdaptiveExpectedMs_(opKey, fallbackMs || 1500);
+        progressState.emaRecorded = false;
+        progressState.milestones = Array.isArray(milestones)
+          ? milestones.map(m => ({ at: m.at, msg: m.msg, done: false }))
+          : [];
+
+        renderProgressVisual_(0, true);
+
+        progressTimer = setInterval(function() {
+          const elapsed = Date.now() - progressState.startMs;
+          const target = computeServerStagePercent_(elapsed, progressState.expectedMs);
+          const nextPct = Math.max(progressState.displayPct, Math.min(86, Math.round(target)));
+          renderProgressVisual_(nextPct, false);
+
+          if (textEl && progressState.milestones.length > 0) {
+            for (let i = 0; i < progressState.milestones.length; i++) {
+              const ms = progressState.milestones[i];
+              if (!ms.done && nextPct >= ms.at) {
+                ms.done = true;
+                textEl.innerText = ms.msg;
+              }
+            }
+          }
+        }, 45);
+      }
+
+      function advanceProgressStage(stagePct, stageMsg) {
+        clearInterval(progressTimer);
+        if (!progressState.emaRecorded && progressState.opKey && progressState.startMs > 0) {
+          recordAdaptiveRpcMs_(progressState.opKey, Date.now() - progressState.startMs);
+          progressState.emaRecorded = true;
+        }
+        const textEl = document.getElementById("loadingText");
+        if (textEl && stageMsg) textEl.innerText = stageMsg;
+        const nextPct = Math.max(progressState.displayPct + 1, Math.min(96, Math.round(stagePct || 89)));
+        renderProgressVisual_(nextPct, false);
+      }
+
+      function hideProgress(isSuccess) {
+        clearInterval(progressTimer);
+        clearTimeout(progressHideTimer);
+        progressState.active = false;
+
+        const overlay = document.getElementById("loadingOverlay");
+        if (!overlay) return;
+
+        if (isSuccess) {
+          if (!progressState.emaRecorded && progressState.opKey && progressState.startMs > 0) {
+            recordAdaptiveRpcMs_(progressState.opKey, Date.now() - progressState.startMs);
+            progressState.emaRecorded = true;
+          }
+          renderProgressVisual_(100, false);
+          progressHideTimer = setTimeout(function() {
+            overlay.style.display = "none";
+          }, 120);
+        } else {
+          overlay.style.display = "none";
+        }
+      }
+
+      function togglePwBox() {
+        const box = document.getElementById("pwChangeBox");
+        box.style.display = (box.style.display === "block") ? "none" : "block";
+      }
+
+      function doChangePw() {
+        const name = document.getElementById("sName").value;
+        const erpId = document.getElementById("sErp").value;
+        const currentKey = document.getElementById("sKey").value;
+        const newKey = document.getElementById("sNewKey").value;
+        const newKeyConfirm = document.getElementById("sNewKeyConfirm").value;
+
+        if (!name || !erpId || !currentKey || !newKey || !newKeyConfirm) {
+          alert("모든 빈칸을 빠짐없이 입력해 주세요."); return;
+        }
+        if (newKey !== newKeyConfirm) {
+          alert("새 비밀번호 확인이 일치하지 않습니다."); return;
+        }
+
+        showProgress("비밀번호를 안전하게 변경하는 중입니다...", "change_pw", 900);
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideProgress(!!(res && res.success));
+            setTimeout(function() {
+              alert(res.msg);
+              if (res && res.success) { document.getElementById("sKey").value = newKey; togglePwBox(); }
+            }, (res && res.success) ? 130 : 10);
+          })
+          .withFailureHandler(function(err) {
+            hideProgress(false);
+            alert("서버 연결 오류: " + (err && err.message ? err.message : err));
+          })
+          .changeStudentKey(name, erpId, currentKey, newKey);
+      }
+
+      function doStudentLogin() {
+        const name = document.getElementById("sName").value;
+        const erpId = document.getElementById("sErp").value;
+        const key = document.getElementById("sKey").value;
+        
+        if (!name || !erpId || !key) { alert("이름, ERP_ID, 비밀번호를 모두 입력해 주세요."); return; }
+        
+        showProgress("학생 인증 정보를 확인하는 중입니다...", "parent_login", 1500, [
+          { at: 34, msg: "성적 및 반·계열 통계를 불러오는 중입니다..." }
+        ]);
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success) { 
+              currentStudentInfo = res.info;
+              if (res.report && res.report.success) {
+                advanceProgressStage(89, "성적표와 분석 차트를 생성하는 중입니다...");
+                setTimeout(function() {
+                  document.getElementById("loginBox").style.display = "none";
+                  document.getElementById("dashboard").style.display = "block"; 
+                  studentGlobalRecords = res.report.records;
+                  populateBookDropdown();
+                  hideProgress(true);
+                }, 20);
+              } else {
+                document.getElementById("loginBox").style.display = "none";
+                document.getElementById("dashboard").style.display = "block"; 
+                hideProgress(false);
+                alert((res.report && res.report.msg) ? res.report.msg : "성적 데이터가 아직 없습니다.");
+              }
+            } else { 
+              hideProgress(false);
+              alert(res ? res.msg : "로그인에 실패했습니다."); 
+            }
+          })
+          .withFailureHandler(function(err) {
+            hideProgress(false);
+            alert("서버 연결 오류: " + (err && err.message ? err.message : err));
+          })
+          .loginAndGetStudentReport(name, erpId, key);
+      }
+
+      function fetchStudentData() {
+        showProgress("성적 데이터를 불러오는 중입니다...", "student_report", 1000, [
+          { at: 38, msg: "반·계열 백분율 및 영역 성취도를 분석 중입니다..." }
+        ]);
+        google.script.run
+          .withSuccessHandler(function(response) {
+            if (response && response.success) { 
+              advanceProgressStage(89, "성적표와 분석 차트를 생성하는 중입니다...");
+              setTimeout(function() {
+                studentGlobalRecords = response.records; 
+                populateBookDropdown(); 
+                hideProgress(true);
+              }, 20);
+            } else {
+              hideProgress(false);
+              alert("성적 데이터가 아직 없습니다.");
+            }
+          })
+          .withFailureHandler(function(err) {
+            hideProgress(false);
+            alert("서버 연결 오류: " + (err && err.message ? err.message : err));
+          })
+          .getStudentReportData(currentStudentInfo.erpId);
+      }
+
+      function getNormalizedRound(row) {
+        const rawRound = (row[7] !== undefined && row[7] !== null) ? String(row[7]).trim() : "";
+        const rawSubject = (row[8] !== undefined && row[8] !== null) ? String(row[8]).trim() : "";
+        if (rawRound.includes("총괄") || rawSubject.includes("총괄")) {
+          return "총괄";
+        }
+        const numPart = rawRound.replace(/[^0-9]/g, '');
+        return numPart ? String(parseInt(numPart, 10)) : "";
+      }
+
+      function extractIsoExamDate_(val) {
+        if (val === undefined || val === null) return "";
+        const s = String(val).trim();
+        if (!s || s === "미응시") return "";
+        const m = s.match(/^(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})/);
+        if (!m) return "";
+        return `${m[1]}-${String(parseInt(m[2], 10)).padStart(2, "0")}-${String(parseInt(m[3], 10)).padStart(2, "0")}`;
+      }
+
+      function shouldIncludeTotalInRoundView_(allBookRows, pureRound) {
+        if (String(pureRound) === "총괄") return true;
+        const targetOrder = getRoundOrderValue(pureRound);
+        if (!targetOrder || !Array.isArray(allBookRows) || allBookRows.length === 0) return false;
+
+        let hasTotalRow = false;
+        let minTotalDate = "";
+        let maxTargetDate = "";
+        let maxRegularOrder = 0;
+
+        for (let i = 0; i < allBookRows.length; i++) {
+          const r = allBookRows[i];
+          const rNorm = getNormalizedRound(r);
+          if (!rNorm) continue;
+          const dStr = extractIsoExamDate_(r[9]);
+          if (rNorm === "총괄") {
+            hasTotalRow = true;
+            if (dStr && (!minTotalDate || dStr < minTotalDate)) minTotalDate = dStr;
+          } else {
+            const ord = getRoundOrderValue(rNorm);
+            if (ord > maxRegularOrder) maxRegularOrder = ord;
+            if (ord <= targetOrder && dStr && (!maxTargetDate || dStr > maxTargetDate)) {
+              maxTargetDate = dStr;
+            }
+          }
+        }
+
+        if (!hasTotalRow) return false;
+        if (minTotalDate && maxTargetDate) {
+          return maxTargetDate >= minTotalDate;
+        }
+        return targetOrder >= maxRegularOrder;
+      }
+
+      function jumpToTotalRound_() {
+        const selRound = document.getElementById("selRound");
+        if (!selRound) return;
+        const hasTotalOpt = Array.from(selRound.options || []).some(opt => opt.value === "총괄");
+        if (hasTotalOpt) {
+          selRound.value = "총괄";
+          onRoundChange();
+        }
+      }
+
+      function formatRoundLabel(rnd) {
+        if (String(rnd) === "총괄") return "총괄";
+        return String(rnd).includes("회") ? String(rnd) : `${rnd}회`;
+      }
+
+      function getRoundOrderValue(rnd) {
+        if (String(rnd) === "총괄") return 999999;
+        return parseInt(String(rnd).replace(/[^0-9]/g, ''), 10) || 0;
+      }
+
+      function compareRoundsDesc(a, b) {
+        return getRoundOrderValue(b) - getRoundOrderValue(a);
+      }
+
+      function compareRoundsAsc(a, b) {
+        return getRoundOrderValue(a) - getRoundOrderValue(b);
+      }
+
+      function normalizeBaseSubject(subj) {
+        const s = String(subj || "").trim();
+        const base = s.replace(/\s*\(총괄\)\s*$/g, "").trim();
+        return base || s;
+      }
+
+      function doStudentLogout() {
+        studentGlobalRecords = [];
+        currentStudentInfo = {};
+        document.getElementById("sKey").value = "";
+        document.getElementById("reportContent").style.display = "none";
+        document.getElementById("dashboard").style.display = "none";
+        document.getElementById("loginBox").style.display = "block";
+      }
+
+      const STUDENT_TRACK_ORDER_ = ["STEP", "창의", "전략"];
+
+      function classifyStudentRecordTrack_(row) {
+        const g = String((row && row[5]) || "").replace(/\s+/g, "");
+        const b = String((row && row[6]) || "").replace(/\s+/g, "");
+        if (g.includes("창의") || g.includes("창수") || b.includes("창의") || b.includes("창수")) return "창의";
+        if (g.includes("전략") || b.includes("전략")) return "전략";
+        if (/^(예비)?S?G(\(|[0-9]|$)/i.test(g) || /STEP/i.test(g) || /KMO/i.test(g)) return "STEP";
+        if (/STEP/i.test(b) || /KMO/i.test(b)) return "STEP";
+        if (!g) return "STEP";
+        return "전략";
+      }
+
+      function formatStudentTrackLabel_(track) {
+        if (track === "STEP") return "G";
+        if (track === "창의") return "창의";
+        if (track === "전략") return "전략";
+        return track || "";
+      }
+
+      function extractBookSeqNum_(bookName) {
+        const s = String(bookName || "").trim();
+        const stepMatch = s.match(/(\d+)\s*STEP/i);
+        if (stepMatch) return { kind: "STEP", num: parseInt(stepMatch[1], 10) || 0 };
+        const procMatch = s.match(/\((\d+)\s*과정\)/);
+        if (procMatch) return { kind: "PROC", num: parseInt(procMatch[1], 10) || 0 };
+        return null;
+      }
+
+      function encodeBookKey_(year, book) {
+        return `${String(year || "")}__${String(book || "")}`;
+      }
+
+      function decodeBookKey_(val) {
+        const s = String(val || "");
+        const idx = s.indexOf("__");
+        if (idx < 0) return { year: "", book: s };
+        return { year: s.slice(0, idx), book: s.slice(idx + 2) };
+      }
+
+      function populateBookDropdown() {
+        const selTrack = document.getElementById("selTrack");
+        const selBook = document.getElementById("selBook");
+        const selRound = document.getElementById("selRound");
+        selTrack.innerHTML = '<option value="">계열 선택</option>';
+        selBook.innerHTML = '<option value="">교재 선택</option>';
+        selRound.innerHTML = '<option value="">회차 선택</option>';
+        document.getElementById("reportContent").style.display = "none";
+
+        if (!Array.isArray(studentGlobalRecords) || studentGlobalRecords.length === 0) return;
+
+        const presentTracks = new Set();
+        let maxYearNum = 0;
+        studentGlobalRecords.forEach(r => {
+          if (!r || !r[6]) return;
+          presentTracks.add(classifyStudentRecordTrack_(r));
+          const yn = parseInt(r[80], 10) || 0;
+          if (yn > maxYearNum) maxYearNum = yn;
+        });
+
+        const orderedTracks = STUDENT_TRACK_ORDER_.filter(tr => presentTracks.has(tr));
+        orderedTracks.forEach(tr => {
+          const opt = document.createElement("option");
+          opt.value = tr;
+          opt.textContent = formatStudentTrackLabel_(tr);
+          selTrack.appendChild(opt);
+        });
+
+        if (orderedTracks.length > 0) {
+          const latestYearTracks = new Set();
+          studentGlobalRecords.forEach(r => {
+            if (!r || !r[6]) return;
+            if ((parseInt(r[80], 10) || 0) === maxYearNum) {
+              latestYearTracks.add(classifyStudentRecordTrack_(r));
+            }
+          });
+          const defaultTrack = STUDENT_TRACK_ORDER_.find(tr => latestYearTracks.has(tr)) || orderedTracks[0];
+          selTrack.value = defaultTrack;
+          onTrackChange(true);
+        }
+      }
+
+      function onTrackChange(autoSelectLatest) {
+        const track = document.getElementById("selTrack").value;
+        const selBook = document.getElementById("selBook");
+        const selRound = document.getElementById("selRound");
+        selBook.innerHTML = '<option value="">교재 선택</option>';
+        selRound.innerHTML = '<option value="">회차 선택</option>';
+        document.getElementById("reportContent").style.display = "none";
+        if (!track) return;
+
+        let studentMaxYear = 0;
+        studentGlobalRecords.forEach(r => {
+          const yn = parseInt(r && r[80], 10) || 0;
+          if (yn > studentMaxYear) studentMaxYear = yn;
+        });
+
+        const bookEntryMap = new Map();
+        const bookNameYearCount = new Map();
+        studentGlobalRecords.forEach((r, idx) => {
+          if (!r || !r[6] || classifyStudentRecordTrack_(r) !== track) return;
+          const yearStr = String(r[80] || "");
+          const bookStr = String(r[6]).trim();
+          const key = encodeBookKey_(yearStr, bookStr);
+          if (!bookEntryMap.has(key)) {
+            bookEntryMap.set(key, {
+              key: key,
+              year: yearStr,
+              yearNum: parseInt(yearStr, 10) || 0,
+              book: bookStr,
+              firstSeenIdx: idx
+            });
+            bookNameYearCount.set(bookStr, (bookNameYearCount.get(bookStr) || 0) + 1);
+          }
+        });
+
+        const entries = Array.from(bookEntryMap.values()).sort((a, b) => {
+          if (b.yearNum !== a.yearNum) return b.yearNum - a.yearNum;
+          const seqA = extractBookSeqNum_(a.book);
+          const seqB = extractBookSeqNum_(b.book);
+          if (seqA && seqB && seqA.kind === seqB.kind && seqB.num !== seqA.num) {
+            return seqB.num - seqA.num;
+          }
+          return a.firstSeenIdx - b.firstSeenIdx;
+        });
+
+        entries.forEach(e => {
+          const opt = document.createElement("option");
+          opt.value = e.key;
+          const needYearSuffix = (e.yearNum > 0 && e.yearNum < studentMaxYear) || (bookNameYearCount.get(e.book) > 1);
+          opt.textContent = (needYearSuffix && e.year) ? `${e.book} (${e.year})` : e.book;
+          selBook.appendChild(opt);
+        });
+
+        if (entries.length > 0 && autoSelectLatest !== false) {
+          selBook.value = entries[0].key;
+          onBookChange(true);
+        }
+      }
+
+      function onBookChange(autoSelectLatest) {
+        const track = document.getElementById("selTrack").value;
+        const bookVal = document.getElementById("selBook").value;
+        const selRound = document.getElementById("selRound");
+        selRound.innerHTML = '<option value="">회차 선택</option>';
+        document.getElementById("reportContent").style.display = "none";
+        if (!track || !bookVal) return;
+
+        const { year, book } = decodeBookKey_(bookVal);
+        const rounds = [...new Set(
+          studentGlobalRecords
+            .filter(r => classifyStudentRecordTrack_(r) === track && String(r[80] || "") === year && r[6] === book)
+            .map(r => getNormalizedRound(r))
+        )].filter(r => r);
+
+        rounds.sort(compareRoundsDesc); 
+        rounds.forEach(r => {
+          const opt = document.createElement("option");
+          opt.value = r;
+          opt.textContent = formatRoundLabel(r);
+          selRound.appendChild(opt);
+        });
+        if (rounds.length > 0 && autoSelectLatest !== false) {
+          selRound.value = rounds[0];
+          onRoundChange();
+        }
+      }
+
+      function onRoundChange() {
+        const track = document.getElementById("selTrack").value;
+        const bookVal = document.getElementById("selBook").value;
+        const round = document.getElementById("selRound").value;
+        if (!track || !bookVal || !round) { document.getElementById("reportContent").style.display = "none"; return; }
+
+        const { year, book } = decodeBookKey_(bookVal);
+        const matchingRowsRaw = studentGlobalRecords.filter(row =>
+          classifyStudentRecordTrack_(row) === track &&
+          String(row[80] || "") === year &&
+          row[6] === book &&
+          getNormalizedRound(row) === round
+        );
+
+        if (matchingRowsRaw.length > 0) {
+          document.getElementById("reportContent").style.display = "block";
+          document.getElementById("rName").innerText = (currentStudentInfo.name || "").split(' ')[0];
+          const resolvedYear = year || matchingRowsRaw[0][80];
+          const gyeyeol = matchingRowsRaw[0][5];
+          renderReport(resolvedYear, gyeyeol, book, round, matchingRowsRaw, track);
+        }
+      }
+
+      function renderReport(year, gyeyeol, book, pureRound, matchingRowsRaw, track) {
+        const firstRow = matchingRowsRaw[0];
+        const distinctClasses = [...new Set(matchingRowsRaw.map(r => r[3]).filter(Boolean))];
+        const distinctPeriods = [...new Set(matchingRowsRaw.map(r => r[4]).filter(Boolean))];
+        document.getElementById("rSchool").innerText = firstRow[2] || "-"; 
+        document.getElementById("rClass").innerText = distinctClasses.join(" · ") || firstRow[3] || "-"; 
+        document.getElementById("rPeriod").innerText = distinctPeriods.join(" · ") || firstRow[4] || "-"; 
+        document.getElementById("rHeaderSub").innerText = `${book} · ${formatRoundLabel(pureRound)} 수학 성적표`; 
+
+        drawSubjectsAndCharts(matchingRowsRaw, year, gyeyeol, book, pureRound, track); 
+      }
+
+      function escHtml_(s) {
+        return String(s === null || s === undefined ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // =====================================================================
+      // ★ 학습 상태 시그널 진단기 (성적·응시 기반 핵심 3지표 · 과제/오답 제외)
+      // =====================================================================
+      function computeSubjectSignalMetrics_(historyRows) {
+        const myScores = [], myBanAvgs = [], myGyeAvgs = [];
+        const myRegScores = [], myRegRels = [];
+        const sparkPts = [];
+        let myTotalScore = null, myTotalRel = null;
+        let individualAbsentCnt = 0, missedAdministeredTotal = false;
+
+        (historyRows || []).forEach(hRow => {
+          const rnd = (hRow && hRow._normRound !== undefined) ? hRow._normRound : getNormalizedRound(hRow);
+          if (!rnd) return;
+          const isTotalCol = (String(rnd) === "총괄");
+          const isAbs = (String(hRow[9]).trim() === "미응시");
+          const score = parseFloat(hRow[74]) || 0;
+          const bAvgR = parseFloat(hRow[75]) || 0;
+          const gAvgR = parseFloat(hRow[77]) || 0;
+          const classAdministered = (bAvgR > 0) || (!isAbs && score > 0);
+
+          if (isAbs) {
+            if (classAdministered) {
+              if (isTotalCol) missedAdministeredTotal = true;
+              else individualAbsentCnt++;
+            }
+          } else {
+            myScores.push(score);
+            myBanAvgs.push(bAvgR);
+            myGyeAvgs.push(gAvgR);
+            sparkPts.push({ rnd: rnd, label: formatRoundLabel(rnd), score: score, rel: score - bAvgR });
+            if (isTotalCol) {
+              myTotalScore = score;
+              myTotalRel = score - bAvgR;
+            } else {
+              myRegScores.push(score);
+              myRegRels.push(score - bAvgR);
+            }
+          }
+        });
+
+        const overallAvg = myScores.length > 0 ? (myScores.reduce((a, b) => a + b, 0) / myScores.length) : null;
+        const banAvgForMe = myBanAvgs.length > 0 ? (myBanAvgs.reduce((a, b) => a + b, 0) / myBanAvgs.length) : 0;
+        const gyeAvgForMe = myGyeAvgs.length > 0 ? (myGyeAvgs.reduce((a, b) => a + b, 0) / myGyeAvgs.length) : 0;
+        const regAvg = myRegScores.length > 0 ? (myRegScores.reduce((a, b) => a + b, 0) / myRegScores.length) : null;
+        const regRel = myRegRels.length > 0 ? (myRegRels.reduce((a, b) => a + b, 0) / myRegRels.length) : null;
+
+        let relDelta = 0, rawDelta = 0, recentRawAvg = null, recentRelAvg = null, scoreStdDev = 0;
+        if (sparkPts.length >= 2) {
+          const halfIdx = Math.max(1, Math.floor(sparkPts.length / 2));
+          const firstHalf = sparkPts.slice(0, halfIdx);
+          const secondHalf = sparkPts.slice(halfIdx);
+          const firstRel = firstHalf.reduce((a, p) => a + p.rel, 0) / firstHalf.length;
+          const secondRel = secondHalf.reduce((a, p) => a + p.rel, 0) / secondHalf.length;
+          const firstRaw = firstHalf.reduce((a, p) => a + p.score, 0) / firstHalf.length;
+          const secondRaw = secondHalf.reduce((a, p) => a + p.score, 0) / secondHalf.length;
+          relDelta = secondRel - firstRel;
+          rawDelta = secondRaw - firstRaw;
+
+          const tail2 = sparkPts.slice(-2);
+          recentRawAvg = tail2.reduce((a, p) => a + p.score, 0) / tail2.length;
+          recentRelAvg = tail2.reduce((a, p) => a + p.rel, 0) / tail2.length;
+
+          const meanSc = overallAvg || 0;
+          const variance = myScores.reduce((acc, v) => acc + Math.pow(v - meanSc, 2), 0) / myScores.length;
+          scoreStdDev = Math.sqrt(variance);
+        }
+
+        return {
+          validCnt: myScores.length,
+          individualAbsentCnt: individualAbsentCnt,
+          missedAdministeredTotal: missedAdministeredTotal,
+          overallAvg: overallAvg,
+          banAvgForMe: banAvgForMe,
+          gyeAvgForMe: gyeAvgForMe,
+          regAvg: regAvg,
+          regRel: regRel,
+          totalScore: myTotalScore,
+          totRel: myTotalRel,
+          relDelta: relDelta,
+          rawDelta: rawDelta,
+          recentRawAvg: recentRawAvg,
+          recentRelAvg: recentRelAvg,
+          scoreStdDev: scoreStdDev
+        };
+      }
+
+      function evaluateStudentLearningSignal_(p) {
+        if (!p || p.validCnt === 0 || p.overallAvg === null) {
+          return { tier: "muted", label: "미응시" };
+        }
+        if (p.validCnt === 1 && !p.missedAdministeredTotal && p.individualAbsentCnt === 0) {
+          return { tier: "muted", label: "관찰 중" };
+        }
+
+        const relOverall = p.overallAvg - p.banAvgForMe;
+        const rawTransferDrop = (p.totalScore !== null && p.regAvg !== null) ? (p.totalScore - p.regAvg) : null;
+        const adjTransferDrop = (p.totRel !== null && p.regRel !== null) ? (p.totRel - p.regRel) : null;
+
+        if (
+          rawTransferDrop !== null &&
+          adjTransferDrop !== null &&
+          ((rawTransferDrop <= -20 && adjTransferDrop <= -8.5 && p.totalScore < 68 && p.totRel <= -8) ||
+           (p.totalScore < 55 && rawTransferDrop <= -15 && p.totRel <= -10))
+        ) {
+          return { tier: "danger", label: "총괄 급락" };
+        }
+
+        if (
+          (p.overallAvg < 64 && relOverall <= -12) ||
+          (p.overallAvg < 55) ||
+          (p.overallAvg < 73 && relOverall <= -18) ||
+          (p.recentRawAvg !== null && p.recentRawAvg < 58 && p.relDelta <= -10 && relOverall <= -8) ||
+          (p.recentRawAvg !== null && p.recentRawAvg < 56 && p.relDelta <= -14) ||
+          (p.individualAbsentCnt >= 2 && p.overallAvg < 70)
+        ) {
+          return { tier: "danger", label: "집중 주의" };
+        }
+
+        if (
+          rawTransferDrop !== null &&
+          adjTransferDrop !== null &&
+          p.regAvg >= 76 &&
+          rawTransferDrop <= -14 &&
+          adjTransferDrop <= -9 &&
+          p.totRel <= -4
+        ) {
+          return { tier: "warn", label: "실전 약세" };
+        }
+
+        if (
+          p.validCnt >= 3 &&
+          p.relDelta <= -9 &&
+          p.rawDelta <= -9 &&
+          ((p.recentRelAvg !== null && p.recentRelAvg <= -5) || (p.recentRawAvg !== null && p.recentRawAvg < 72))
+        ) {
+          return { tier: "warn", label: "하락 주의" };
+        }
+
+        if ((relOverall <= -8 && p.overallAvg < 82) || p.overallAvg < 68) {
+          return { tier: "warn", label: "성취 주의" };
+        }
+
+        if (p.validCnt >= 3 && p.scoreStdDev >= 16 && relOverall <= -4) {
+          return { tier: "warn", label: "기복 주의" };
+        }
+
+        if (p.missedAdministeredTotal || p.individualAbsentCnt >= 2) {
+          return { tier: "warn", label: "결시 주의" };
+        }
+
+        const relGye = p.gyeAvgForMe > 0 ? (p.overallAvg - p.gyeAvgForMe) : relOverall;
+        const isHighMastery =
+          (p.overallAvg >= 95 && relOverall >= 1.5) ||
+          (p.overallAvg >= 85 && (relOverall >= 4 || (relGye >= 18 && relOverall >= 2)));
+        if (
+          isHighMastery &&
+          (p.totRel === null || p.totRel >= -2 || (p.totalScore !== null && p.totalScore >= 95)) &&
+          p.relDelta >= -7
+        ) {
+          return { tier: "top", label: "최상위 안정" };
+        }
+
+        if (
+          p.validCnt >= 3 &&
+          p.relDelta >= 7 &&
+          p.rawDelta >= 5 &&
+          (p.recentRelAvg === null || p.recentRelAvg >= -3)
+        ) {
+          return { tier: "top", label: "상승 흐름" };
+        }
+
+        return { tier: "good", label: "양호 · 안정" };
+      }
+
+      function renderSignalBadgeHtml_(sig) {
+        const clsMap = {
+          top: "sig-top",
+          good: "sig-good",
+          warn: "sig-warn",
+          danger: "sig-danger",
+          muted: "sig-muted"
+        };
+        const badgeCls = clsMap[sig.tier] || "sig-muted";
+        return `<span class="sig-badge ${badgeCls}"><span class="sig-dot"></span>${escHtml_(sig.label)}</span>`;
+      }
+
+      function buildParentSignalNarrative_(p, sig) {
+        if (!p || sig.label === "미응시") {
+          return "선택 회차까지 응시 완료된 기록이 없으며, 이후 성적 반영 시 진단 지표가 표시됩니다.";
+        }
+        const relOverall = p.overallAvg - p.banAvgForMe;
+        if (sig.label === "관찰 중") {
+          return relOverall >= 0
+            ? "첫 회차 평가에서 안정적인 출발을 보였으며, 2회차부터 성장 추이가 함께 산출됩니다."
+            : "현재 1개 회차 응시 단계로, 첫 회차 오답 문항의 개념 복습에 주의가 필요합니다.";
+        }
+        if (sig.label === "총괄 급락") {
+          return `주간 정규 평가 대비 <span class="highlight">누적 총괄 평가의 낙폭</span>이 커 실전 전이력에 각별한 주의가 필요합니다.`;
+        }
+        if (sig.label === "집중 주의") {
+          return `반 기준 대비 누적 성취도가 낮거나 최근 연속 저조하여 <span class="highlight">전반적인 학습 상태에 각별한 주의</span>가 필요합니다.`;
+        }
+        if (sig.label === "실전 약세") {
+          return `주간 단원 평가는 양호하나 <span class="highlight">총괄 평가에서 전이 격차</span>가 나타나 복합 응용에 주의가 필요합니다.`;
+        }
+        if (sig.label === "하락 주의") {
+          return `초반 대비 <span class="highlight">최근 회차의 상대 성취도가 낮아지는 추세</span>로 후반 단원 적응에 주의가 필요합니다.`;
+        }
+        if (sig.label === "성취 주의") {
+          return `반 평균 대비 누적 성취도가 다소 낮게 형성되어 있어 <span class="highlight">단원 핵심 개념 이해에 주의</span>가 필요합니다.`;
+        }
+        if (sig.label === "기복 주의") {
+          return `회차 및 단원별 득점 편차가 크게 나타나고 있어 <span class="highlight">저득점 단원의 기복에 주의</span>가 필요합니다.`;
+        }
+        if (sig.label === "결시 주의") {
+          return `<span class="highlight">${p.missedAdministeredTotal ? '총괄 평가 미응시' : '정규 평가 결시(' + p.individualAbsentCnt + '회)'} 기록</span>이 있어 해당 단원의 학습 공백에 주의가 필요합니다.`;
+        }
+        if (sig.label === "최상위 안정") {
+          return `<span class="highlight">주간 단원 평가와 누적 응용력 모두 반 최상위권</span>에서 안정적으로 유지되고 있습니다.`;
+        }
+        if (sig.label === "상승 흐름") {
+          return `초반 대비 최근 회차의 난이도 보정 성취도가 <span class="highlight">뚜렷한 우상향 성장 흐름</span>을 보이고 있습니다.`;
+        }
+        if (p.validCnt >= 2 && p.scoreStdDev >= 15) {
+          return `전반적인 누적 성취도는 양호하나, <span class="highlight">회차별 점수 편차</span>가 있어 저득점 단원에 주의가 필요합니다.`;
+        }
+        return `<span class="highlight">누적 성취도와 회차별 득점 흐름</span>이 안정 범위 내에서 고르게 유지되고 있습니다.`;
+      }
+
+      function renderSubjectDiagnosticCardHtml_(pureRound, p, sig) {
+        const relSign = (v) => `${v >= 0 ? "+" : ""}${v.toFixed(1)}`;
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        const hasValid = p && p.validCnt > 0 && p.overallAvg !== null;
+        const relOverall = hasValid ? (p.overallAvg - p.banAvgForMe) : 0;
+
+        // 1. 누적 성취 위치
+        const m1Val = hasValid ? `${p.overallAvg.toFixed(1)}점` : "-";
+        const m1Sub = hasValid ? `반 평균 ${relSign(relOverall)}점` : "응시 기록 없음";
+        const m1Cls = !hasValid ? "muted" : (relOverall >= 3 ? "" : (relOverall >= -6 ? "good" : (relOverall >= -12 ? "warn" : "danger")));
+        const m1Pct = hasValid ? clamp(50 + relOverall * 2, 6, 94) : 0;
+
+        // 2. 난이도 보정 추이
+        let m2Val = "관찰 중", m2Sub = "2회차부터 산출", m2Cls = "muted", m2Pct = 50;
+        if (hasValid && p.validCnt >= 2) {
+          m2Sub = "전반→후반 보정";
+          m2Pct = clamp(50 + p.relDelta * 2.2, 6, 94);
+          if (p.relDelta >= 4) {
+            m2Val = `+${p.relDelta.toFixed(1)}점 ▲`;
+            m2Cls = "";
+          } else if (p.relDelta <= -6) {
+            m2Val = `${p.relDelta.toFixed(1)}점 ▼`;
+            m2Cls = p.relDelta <= -11 ? "danger" : "warn";
+          } else {
+            m2Val = `유지 (${relSign(p.relDelta)})`;
+            m2Cls = "good";
+          }
+        }
+
+        // 3. 실전 전이력 / 회차 안정성
+        let m3Label = "회차 안정성", m3Val = "-", m3Sub = "데이터 대기", m3Cls = "muted", m3Pct = 0;
+        if (p && p.totalScore !== null && p.regAvg !== null) {
+          m3Label = "실전 전이 (정규→총괄)";
+          m3Val = `${p.regAvg.toFixed(1)} → ${p.totalScore.toFixed(1)}점`;
+          const rawDrop = p.totalScore - p.regAvg;
+          const adjDrop = (p.totRel !== null && p.regRel !== null) ? (p.totRel - p.regRel) : 0;
+          m3Pct = clamp(p.totalScore, 6, 100);
+          if (rawDrop <= -14 && adjDrop <= -8.5) {
+            m3Sub = `전이 격차 주의 (${rawDrop.toFixed(1)}점)`;
+            m3Cls = rawDrop <= -20 && p.totalScore < 68 ? "danger" : "warn";
+          } else if (p.totRel !== null && p.totRel >= 2) {
+            m3Sub = `누적 실전 우수 (반 ${relSign(p.totRel)})`;
+            m3Cls = "";
+          } else if ((p.totRel !== null && p.totRel <= -8) || p.totalScore < 65) {
+            m3Sub = `총괄 성취 주의 (반 ${relSign(p.totRel || 0)})`;
+            m3Cls = "warn";
+          } else {
+            m3Sub = `실전 유지 양호 (반 ${relSign(p.totRel || 0)})`;
+            m3Cls = "good";
+          }
+        } else if (p && p.missedAdministeredTotal) {
+          m3Label = "실전 전이 (총괄)";
+          m3Val = "총괄 미응시";
+          m3Sub = `정규 ${p.regAvg !== null ? p.regAvg.toFixed(1) + '점' : '-'} · 미응시 주의`;
+          m3Cls = "warn";
+          m3Pct = 30;
+        } else if (hasValid) {
+          if (p.validCnt === 1) {
+            m3Val = `${p.overallAvg.toFixed(1)}점`;
+            m3Sub = "단일 회차 응시";
+            m3Cls = "muted";
+            m3Pct = clamp(p.overallAvg, 10, 100);
+          } else {
+            m3Val = `편차 ±${p.scoreStdDev.toFixed(1)}점`;
+            m3Pct = clamp(100 - p.scoreStdDev * 3, 12, 96);
+            if (p.scoreStdDev <= 8) { m3Sub = "기복 없이 고름"; m3Cls = "good"; }
+            else if (p.scoreStdDev <= 15) { m3Sub = "보통 수준 편차"; m3Cls = ""; }
+            else { m3Sub = "단원 편차 주의"; m3Cls = "warn"; }
+          }
+        }
+
+        const narrativeHtml = buildParentSignalNarrative_(p, sig);
+
+        return `
+          <div class="learning-signal-card">
+            <div class="diag-metrics-grid">
+              <div class="diag-metric-cell">
+                <span class="dm-label">누적 성취 위치</span>
+                <span class="dm-val">${m1Val}</span>
+                <span class="dm-sub">${escHtml_(m1Sub)}</span>
+                <div class="dm-track"><span class="dm-track-mid"></span><div class="dm-fill ${m1Cls}" style="width:${m1Pct}%;"></div></div>
+              </div>
+              <div class="diag-metric-cell">
+                <span class="dm-label">난이도 보정 추이</span>
+                <span class="dm-val">${m2Val}</span>
+                <span class="dm-sub">${escHtml_(m2Sub)}</span>
+                <div class="dm-track"><span class="dm-track-mid"></span><div class="dm-fill ${m2Cls}" style="width:${m2Pct}%;"></div></div>
+              </div>
+              <div class="diag-metric-cell">
+                <span class="dm-label">${escHtml_(m3Label)}</span>
+                <span class="dm-val">${m3Val}</span>
+                <span class="dm-sub">${escHtml_(m3Sub)}</span>
+                <div class="dm-track"><div class="dm-fill ${m3Cls}" style="width:${m3Pct}%;"></div></div>
+              </div>
+            </div>
+            <div class="diag-narrative-box">${narrativeHtml}</div>
+          </div>
+        `;
+      }
+
+      function renderOverallSignalBanner_(bookRecordsUpToRound, subjectDiagnostics, pureRound) {
+        const banner = document.getElementById("overallSignalBanner");
+        if (!banner) return;
+        if (!Array.isArray(subjectDiagnostics) || subjectDiagnostics.length === 0) {
+          banner.style.display = "none";
+          return;
+        }
+
+        const dedupMap = new Map();
+        (bookRecordsUpToRound || []).forEach(r => {
+          const rNorm = getNormalizedRound(r);
+          const bSubj = normalizeBaseSubject(r[8]);
+          if (!rNorm || !bSubj) return;
+          const key = `${bSubj}__${rNorm}`;
+          const prev = dedupMap.get(key);
+          const prevAbs = prev && String(prev[9]).trim() === "미응시";
+          const curAbs = String(r[9]).trim() === "미응시";
+          if (!prev || (prevAbs && !curAbs)) dedupMap.set(key, { row: r, rNorm: rNorm });
+        });
+
+        const byRound = new Map();
+        dedupMap.forEach(({ row, rNorm }) => {
+          if (!byRound.has(rNorm)) byRound.set(rNorm, []);
+          byRound.get(rNorm).push(row);
+        });
+
+        const sortedRounds = Array.from(byRound.keys()).sort(compareRoundsAsc);
+        const compHistoryRows = [];
+        sortedRounds.forEach(rnd => {
+          const allRows = byRound.get(rnd);
+          const validRows = allRows.filter(r => String(r[9]).trim() !== "미응시");
+          if (validRows.length > 0) {
+            const avgScore = validRows.reduce((a, r) => a + (parseFloat(r[74]) || 0), 0) / validRows.length;
+            const avgBan = validRows.reduce((a, r) => a + (parseFloat(r[75]) || 0), 0) / validRows.length;
+            const avgGye = validRows.reduce((a, r) => a + (parseFloat(r[77]) || 0), 0) / validRows.length;
+            compHistoryRows.push({
+              _normRound: rnd,
+              9: "",
+              74: avgScore,
+              75: avgBan,
+              77: avgGye
+            });
+          } else if (allRows.length > 0) {
+            const maxBan = Math.max.apply(null, allRows.map(r => parseFloat(r[75]) || 0));
+            compHistoryRows.push({
+              _normRound: rnd,
+              9: "미응시",
+              74: 0,
+              75: maxBan,
+              77: 0
+            });
+          }
+        });
+
+        const compMetrics = computeSubjectSignalMetrics_(compHistoryRows);
+        const compSig = evaluateStudentLearningSignal_(compMetrics);
+        const relSign = (v) => `${v >= 0 ? "+" : ""}${v.toFixed(1)}`;
+        const hasCompValid = compMetrics.validCnt > 0 && compMetrics.overallAvg !== null;
+        const compRel = hasCompValid ? (compMetrics.overallAvg - compMetrics.banAvgForMe) : 0;
+
+        const checkSubjects = subjectDiagnostics.filter(d => d.sig.tier === "danger" || d.sig.tier === "warn");
+
+        let summaryHtml = buildParentSignalNarrative_(compMetrics, compSig);
+        if ((compSig.tier === "good" || compSig.tier === "top") && checkSubjects.length > 0) {
+          const checkNames = checkSubjects.map(d => `${escHtml_(d.subject)}(${escHtml_(d.sig.label)})`).join(", ");
+          summaryHtml = `전반적인 누적 성취 흐름은 안정적이나, <span class="highlight">${checkNames}</span> 과목에서 주의 시그널이 확인됩니다.`;
+        }
+
+        const metaTxt = hasCompValid
+          ? `누적 ${compMetrics.overallAvg.toFixed(1)}점 · 반 평균 ${relSign(compRel)}점`
+          : `${formatRoundLabel(pureRound)} 기준`;
+
+        const chipsHtml = subjectDiagnostics.map((d, idx) => `
+          <button type="button" class="osb-subj-chip" onclick="focusReportSubject(${idx})">
+            <span class="sig-dot dot-${d.sig.tier}"></span>
+            <span>${escHtml_(d.subject)}</span>
+            <span class="osb-subj-sig sig-text-${d.sig.tier}">${escHtml_(d.sig.label)}</span>
+          </button>
+        `).join("");
+
+        banner.className = `overall-signal-banner tier-${compSig.tier}`;
+        banner.style.display = "flex";
+        banner.innerHTML = `
+          <div class="osb-top-row">
+            <div class="osb-head-left">
+              <span class="osb-eyebrow">종합 학습 시그널</span>
+              ${renderSignalBadgeHtml_(compSig)}
+              <span class="osb-meta">${escHtml_(metaTxt)}</span>
+            </div>
+            <div class="osb-subj-chips">${chipsHtml}</div>
+          </div>
+          <div class="osb-desc">${summaryHtml}</div>
+        `;
+      }
+
+      function renderChonggwalSummaryBanner_(bookRecordsUpToRound, pureRound) {
+        const box = document.getElementById("chonggwalSummaryBanner");
+        if (!box) return;
+        if (String(pureRound) === "총괄") {
+          box.style.display = "none";
+          box.innerHTML = "";
+          return;
+        }
+
+        const totalMap = new Map();
+        (bookRecordsUpToRound || []).forEach(r => {
+          if (getNormalizedRound(r) !== "총괄" || !r[8]) return;
+          const bSubj = normalizeBaseSubject(r[8]);
+          const prev = totalMap.get(bSubj);
+          const prevAbs = prev && String(prev[9]).trim() === "미응시";
+          const curAbs = String(r[9]).trim() === "미응시";
+          if (!prev || (prevAbs && !curAbs)) {
+            totalMap.set(bSubj, r);
+          }
+        });
+
+        const totalRows = Array.from(totalMap.values());
+        if (totalRows.length === 0) {
+          box.style.display = "none";
+          box.innerHTML = "";
+          return;
+        }
+
+        let sumScore = 0, sumPct = 0, cnt = 0;
+        const chipsHtml = totalRows.map(r => {
+          const subjLabel = escHtml_(r[8]);
+          const isAbs = String(r[9]).trim() === "미응시";
+          if (!isAbs) {
+            sumScore += parseFloat(r[74]) || 0;
+            sumPct += parseFloat(r[78]) || 0;
+            cnt++;
+          }
+          const scTxt = isAbs ? "미응시" : String(r[74]);
+          return `<span class="csb-chip"><span>${subjLabel}</span><span class="csb-chip-score${isAbs ? ' is-abs' : ''}">${escHtml_(scTxt)}</span></span>`;
+        }).join("");
+
+        const avgHtml = cnt > 0
+          ? `평균 <strong>${(sumScore / cnt).toFixed(1)}점</strong> <span style="color:var(--slate-500); font-weight:600;">(백분율 ${(sumPct / cnt).toFixed(1)}%)</span>`
+          : `<span style="color:var(--slate-500);">미응시</span>`;
+
+        box.style.display = "flex";
+        box.innerHTML = `
+          <div class="csb-left">
+            <span class="csb-badge">총괄평가 성적</span>
+            <span class="csb-avg">${avgHtml}</span>
+            <div class="csb-chips">${chipsHtml}</div>
+          </div>
+          <button type="button" class="csb-jump-btn" onclick="jumpToTotalRound_()">총괄 성적표 보기 →</button>
+        `;
+      }
+
+      function focusReportSubject(idx) {
+        selectMobileSubject(idx);
+        const target = (document.getElementById("mobileSubjectTabs") && document.getElementById("mobileSubjectTabs").children.length > 0)
+          ? document.getElementById("mobileSubjectTabs")
+          : document.getElementById("subjectContainer");
+        if (target && typeof target.scrollIntoView === "function") {
+          target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+
+      function drawSubjectsAndCharts(matchingRowsRaw, year, gyeyeol, book, pureRound, track) {
+        const container = document.getElementById("subjectContainer");
+        const mSubTabs = document.getElementById("mobileSubjectTabs");
+        container.innerHTML = ""; 
+        mSubTabs.innerHTML = "";
+        mSubTabs.className = "mobile-subject-tabs";
+        document.getElementById("paginationContainer").innerHTML = ""; 
+        
+        radarChartInstances.forEach(chart => chart.destroy()); radarChartInstances = [];
+        lineChartInstances.forEach(chart => chart.destroy()); lineChartInstances = [];
+
+        let uniqueMatchingMap = new Map();
+        matchingRowsRaw.forEach(r => {
+          const prev = uniqueMatchingMap.get(r[8]);
+          const prevAbs = prev && String(prev[9]).trim() === "미응시";
+          const curAbs = String(r[9]).trim() === "미응시";
+          if (!prev || (prevAbs && !curAbs)) {
+            uniqueMatchingMap.set(r[8], r);
+          }
+        });
+        const matchingRows = Array.from(uniqueMatchingMap.values());
+
+        currentSubjectPage = 1;
+        totalSubjectItems = matchingRows.length;
+        let totalMyScore = 0; let sumTotalPct = 0; 
+        let validSubjectCount = 0;
+        const targetRoundOrder = getRoundOrderValue(pureRound);
+        const activeTrack = track || classifyStudentRecordTrack_(matchingRows[0] || matchingRowsRaw[0]);
+        const activeTrackLabel = formatStudentTrackLabel_(activeTrack) || "G";
+        const avgColLabel = `평균(${activeTrackLabel})`;
+        const pctColLabel = `백분율(${activeTrackLabel})`;
+        const allTrackBookRows = studentGlobalRecords.filter(r =>
+          String(r[80] || "") === String(year) &&
+          r[6] === book &&
+          classifyStudentRecordTrack_(r) === activeTrack
+        );
+        const includeTotalRound = shouldIncludeTotalInRoundView_(allTrackBookRows, pureRound);
+        const bookRecordsUpToRound = allTrackBookRows.filter(r => {
+          const rNorm = getNormalizedRound(r);
+          if (!rNorm) return false;
+          if (rNorm === "총괄") return includeTotalRound;
+          return getRoundOrderValue(rNorm) <= targetRoundOrder;
+        });
+
+        const subjectDiagnostics = [];
+
+        matchingRows.forEach((row, idx) => {
+          const subject = row[8]; 
+          const isCurrentAbsent = (String(row[9]).trim() === "미응시");
+          
+          const fmtTaskCell_ = (v) => {
+            if (v === "" || v === null || v === undefined) return "-";
+            const s = String(v).trim();
+            if (!s || s === "-") return "-";
+            if (s.toUpperCase() === "O" || s === "○") return "10";
+            if (s === "△" || s === "▲" || s === "세모") return "5";
+            if (s === "/") return "0";
+            return s;
+          };
+          const isChonggwalZeroTasks_ = (getNormalizedRound(row) === "총괄") &&
+            (Number(row[10]) || 0) === 0 && (Number(row[11]) || 0) === 0 && (Number(row[12]) || 0) === 0;
+          const task = isChonggwalZeroTasks_ ? "-" : fmtTaskCell_(row[10]);
+          const wrong = isChonggwalZeroTasks_ ? "-" : fmtTaskCell_(row[11]);
+          const workbook = isChonggwalZeroTasks_ ? "-" : fmtTaskCell_(row[12]); 
+          
+          const mySubjectScore = row[74]; 
+          const classAvg = row[75]; 
+          const classPct = row[76];
+          const totalAvg = row[77]; 
+          const totalPct = row[78];
+
+          if (!isCurrentAbsent) {
+            totalMyScore += Number(mySubjectScore); 
+            sumTotalPct += Number(totalPct); 
+            validSubjectCount++;
+          }
+
+          const baseSubject = normalizeBaseSubject(subject);
+          let tempHistoryMap = new Map();
+          bookRecordsUpToRound
+            .filter(r => normalizeBaseSubject(r[8]) === baseSubject)
+            .forEach(r => {
+              const rNorm = getNormalizedRound(r);
+              if (rNorm) {
+                const prev = tempHistoryMap.get(rNorm);
+                const prevAbs = prev && String(prev[9]).trim() === "미응시";
+                const curAbs = String(r[9]).trim() === "미응시";
+                const preferSameGye = prev && prev[5] !== row[5] && r[5] === row[5] && !curAbs;
+                if (!prev || (prevAbs && !curAbs) || preferSameGye) {
+                  tempHistoryMap.set(rNorm, r);
+                }
+              }
+            });
+            
+          const historyData = Array.from(tempHistoryMap.values()).sort((a, b) => {
+              return compareRoundsAsc(getNormalizedRound(a), getNormalizedRound(b));
+          });
+
+          const subjMetrics = computeSubjectSignalMetrics_(historyData, false);
+          const subjSig = evaluateStudentLearningSignal_(subjMetrics);
+          subjectDiagnostics.push({ subject: subject, metrics: subjMetrics, sig: subjSig, row: row, isAbsent: isCurrentAbsent });
+
+          let typeMap = new Map();
+          for (let i = historyData.length - 1; i >= 0; i--) {
+            if (historyData[i][79]) { 
+              try {
+                const typeData = JSON.parse(historyData[i][79]);
+                if (typeData && typeData.length > 0) {
+                  typeData.forEach(t => { if (!typeMap.has(t.name)) typeMap.set(t.name, t); });
+                }
+              } catch(e) {}
+            }
+          }
+          const mergedTypeData = Array.from(typeMap.values());
+          let typeAnalysisHTML = "";
+          
+          if (mergedTypeData.length > 0) {
+            typeAnalysisHTML += `
+              <div class="mobile-type-tabs">
+                <button type="button" class="mtype-btn active" id="btnTypeYear_${idx}" onclick="switchMobileTypeTab(${idx}, 'year')">${year}학년도 성취도</button>
+                <button type="button" class="mtype-btn" id="btnTypeCumul_${idx}" onclick="switchMobileTypeTab(${idx}, 'cumul')">전체누적 성취도</button>
+              </div>
+              <div class="type-panel active-mobile-tab" id="panelTypeYear_${idx}">
+                <div class="section-sub-title"><span class="dot"></span>${subject} 영역별 성취도(${year}학년도)</div>
+                <div class="table-card">
+                  <table class="type-achv-table">
+                    <tr><th style="width: 40%;">세부 유형</th><th style="width: 15%;">해당 성취도</th><th style="width: 15%;">반 평균</th><th style="width: 15%;">평균(${year})</th><th style="width: 15%;">백분율(${year})</th></tr>`;
+            mergedTypeData.forEach(t => {
+              const isAbove = t.myPct >= t.yearAvgPct;
+              const myColor = isAbove ? "color:var(--primary); font-weight:800;" : "color:var(--navy-800); font-weight:700;";
+              const barCls = isAbove ? "" : " below";
+              const barW = Math.max(0, Math.min(100, Number(t.myPct) || 0));
+              const displayPct = t.yearPct !== undefined ? `<span class="pct-pill">${t.yearPct}%</span>` : '-'; 
+              typeAnalysisHTML += `<tr>
+                <td style="text-align:left; padding-left:12px; font-weight:600; color:var(--navy-800); word-break:keep-all;">${t.name}</td>
+                <td><div class="achv-cell-inner"><span style="${myColor}">${t.myPct}</span><div class="achv-mini-track"><div class="achv-mini-fill${barCls}" style="width:${barW}%;"></div></div></div></td>
+                <td style="color:var(--slate-600); font-weight:600;">${t.banAvgPct}</td>
+                <td style="color:var(--emerald); font-weight:700;">${t.yearAvgPct}</td>
+                <td>${displayPct}</td>
+              </tr>`;
+            });
+            typeAnalysisHTML += `</table></div></div>`;
+
+            typeAnalysisHTML += `
+              <div class="type-panel" id="panelTypeCumul_${idx}">
+                <div class="section-sub-title"><span class="dot slate"></span>${subject} 영역별 성취도(전체누적)</div>
+                <div class="table-card">
+                  <table class="type-achv-table">
+                    <tr><th style="width: 40%;">세부 유형</th><th style="width: 15%;">누적 성취도</th><th style="width: 15%;">반 누적평균</th><th style="width: 15%;">전체 누적평균</th><th style="width: 15%;">누적 백분율</th></tr>`;
+            mergedTypeData.forEach(t => {
+              const isAbove = t.myCumulPct >= t.cumulAvgPct;
+              const myColor = isAbove ? "color:var(--primary); font-weight:800;" : "color:var(--navy-800); font-weight:700;";
+              const barCls = isAbove ? "" : " below";
+              const barW = Math.max(0, Math.min(100, Number(t.myCumulPct) || 0));
+              const displayPct = t.cumulPct !== undefined ? `<span class="pct-pill">${t.cumulPct}%</span>` : '-'; 
+              typeAnalysisHTML += `<tr>
+                <td style="text-align:left; padding-left:12px; font-weight:600; color:var(--navy-800); word-break:keep-all;">${t.name}</td>
+                <td><div class="achv-cell-inner"><span style="${myColor}">${t.myCumulPct}</span><div class="achv-mini-track"><div class="achv-mini-fill${barCls}" style="width:${barW}%;"></div></div></div></td>
+                <td style="color:var(--slate-600); font-weight:600;">${t.cumulBanAvgPct}</td>
+                <td style="color:var(--emerald); font-weight:700;">${t.cumulAvgPct}</td>
+                <td>${displayPct}</td>
+              </tr>`;
+            });
+            typeAnalysisHTML += `</table></div></div>`;
+          }
+
+          const diagnosticCardHTML = renderSubjectDiagnosticCardHtml_(pureRound, subjMetrics, subjSig);
+          const displayScore = isCurrentAbsent ? `<span style="color:#94a3b8; font-size:13px; font-weight:600;">미응시</span>` : mySubjectScore;
+
+          const totalHistRow = (String(pureRound) !== "총괄")
+            ? historyData.find(hr => getNormalizedRound(hr) === "총괄")
+            : null;
+          const regHistRows = historyData.filter(hr => getNormalizedRound(hr) !== "총괄");
+          const firstRegLabel = regHistRows.length > 0 ? formatRoundLabel(getNormalizedRound(regHistRows[0])) : "1회";
+          let roundCaptionTxt;
+          if (String(pureRound) === "총괄") {
+            roundCaptionTxt = regHistRows.length > 0 ? `${firstRegLabel}~총괄 누적` : "총괄 기준";
+          } else if (totalHistRow) {
+            roundCaptionTxt = `${firstRegLabel}~${formatRoundLabel(pureRound)} · 총괄 누적`;
+          } else {
+            roundCaptionTxt = (regHistRows.length <= 1 && formatRoundLabel(pureRound) === firstRegLabel)
+              ? `${formatRoundLabel(pureRound)} 기준`
+              : `${firstRegLabel}~${formatRoundLabel(pureRound)} 누적`;
+          }
+          const totalSubjPillHtml = totalHistRow
+            ? `<span class="subj-total-pill">총괄 ${String(totalHistRow[9]).trim() === "미응시" ? "미응시" : escHtml_(totalHistRow[74]) + "점"}</span>`
+            : "";
+
+          const block = document.createElement("div");
+          block.className = "subject-block paginated-item";
+          block.innerHTML = `
+            <div class="subject-title">
+              <span class="subj-title-main">${escHtml_(subject)}</span>
+              <span class="subj-title-meta">
+                <span class="subj-round-caption">${escHtml_(roundCaptionTxt)}</span>
+                ${totalSubjPillHtml}
+                ${renderSignalBadgeHtml_(subjSig)}
+              </span>
+            </div>
+            <div class="table-card desktop-score-wrap">
+              <table>
+                <tr><th>득점(100)</th><th>반평균</th><th>백분율</th><th>${avgColLabel}</th><th>${pctColLabel}</th><th>과제</th><th>오답</th><th>워크북</th></tr>
+                <tr><td class="score-blue">${displayScore}</td><td class="score-red">${classAvg}</td><td><span class="pct-pill">${classPct}%</span></td><td class="score-green">${totalAvg}</td><td><span class="pct-pill">${totalPct}%</span></td><td style="font-weight:600;">${task}</td><td style="font-weight:600;">${wrong}</td><td style="font-weight:600;">${workbook}</td></tr>
+              </table>
+            </div>
+            <div class="table-card mobile-score-wrap">
+              <table>
+                <tr><th>득점(100)</th><th>반평균</th><th>백분율</th><th>${avgColLabel}</th><th>${pctColLabel}</th></tr>
+                <tr><td class="score-blue">${displayScore}</td><td class="score-red">${classAvg}</td><td><span class="pct-pill">${classPct}%</span></td><td class="score-green">${totalAvg}</td><td><span class="pct-pill">${totalPct}%</span></td></tr>
+              </table>
+              <table class="mobile-score-sub">
+                <tr><th>과제</th><th>오답</th><th>워크북</th></tr>
+                <tr><td style="font-weight:600;">${task}</td><td style="font-weight:600;">${wrong}</td><td style="font-weight:600;">${workbook}</td></tr>
+              </table>
+            </div>
+            <div class="chart-legend-strip">
+              <span class="chart-legend-item"><span class="lg-bar"></span>득점</span>
+              <span class="chart-legend-item"><span class="lg-line-ban"></span>반평균</span>
+              <span class="chart-legend-item"><span class="lg-line-gye"></span>계열평균</span>
+            </div>
+            <div class="line-chart-container"><canvas id="lineChart_${idx}"></canvas></div>
+            ${diagnosticCardHTML}
+            ${typeAnalysisHTML}
+          `;
+          container.appendChild(block);
+
+          let chartLabels = []; let myScoreHistory = []; let classAvgHistory = []; let totalAvgHistory = [];
+          let bgColors = []; let borderColors = [];
+
+          historyData.forEach(hRow => {
+            const hNormRound = getNormalizedRound(hRow);
+            const isTotalRound = (hNormRound === "총괄");
+            chartLabels.push(formatRoundLabel(hNormRound));
+            
+            let score = parseFloat(hRow[74]) || 0;
+            let isAbs = (String(hRow[9]).trim() === "미응시");
+
+            myScoreHistory.push(score); 
+            classAvgHistory.push(hRow[75] || 0); 
+            totalAvgHistory.push(hRow[77] || 0);
+            
+            if (isAbs) {
+              bgColors.push('rgba(148, 163, 184, 0.45)');
+              borderColors.push('#94a3b8');
+            } else if (isTotalRound) {
+              bgColors.push('rgba(30, 58, 138, 0.90)');
+              borderColors.push('#1e3a8a');
+            } else {
+              bgColors.push('rgba(37, 99, 235, 0.82)');
+              borderColors.push('#2563eb');
+            }
+          });
+
+          const ctxLine = document.getElementById(`lineChart_${idx}`);
+          const lineChart = new Chart(ctxLine, {
+            type: 'bar',
+            data: {
+              labels: chartLabels, 
+              datasets: [
+                { type: 'bar', label: '득점', data: myScoreHistory, backgroundColor: bgColors, borderColor: borderColors, borderWidth: 0, borderRadius: 4, barPercentage: 0.45, maxBarThickness: 28 },
+                { type: 'line', label: '반평균', data: classAvgHistory, borderColor: '#374151', backgroundColor: '#374151', borderWidth: 1.8, pointRadius: 2.5, tension: 0.25, spanGaps: true },
+                { type: 'line', label: avgColLabel, data: totalAvgHistory, borderColor: '#9ca3af', backgroundColor: '#9ca3af', borderWidth: 1.6, borderDash: [3, 3], pointRadius: 2, tension: 0.25, spanGaps: true }
+              ]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: {
+                    font: function(ctx) { return { size: 11, weight: (ctx.tick && ctx.tick.label === '총괄') ? '800' : '600' }; },
+                    color: function(ctx) { return (ctx.tick && ctx.tick.label === '총괄') ? '#1d4ed8' : '#6b7280'; }
+                  }
+                },
+                y: { suggestedMin: 0, suggestedMax: 100, border: { display: false }, grid: { color: '#eaecf0' }, ticks: { stepSize: 50, font: { size: 10 }, color: '#9ca3af' } }
+              }
+            }
+          });
+          lineChartInstances.push(lineChart);
+        });
+
+        if (subjectDiagnostics.length > 1) {
+          mSubTabs.classList.add("has-multiple");
+          const allShortNames = subjectDiagnostics.length === 3 && subjectDiagnostics.every(d => String(d.subject || "").length <= 5);
+          if (allShortNames) mSubTabs.classList.add("cols-3");
+          subjectDiagnostics.forEach((d, idx) => {
+            const badgeText = d.isAbsent ? "미응시" : d.row[74];
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "msub-tab" + (idx === 0 ? " active" : "") + (d.isAbsent ? " is-absent" : "");
+            btn.onclick = function() { selectMobileSubject(idx); };
+            btn.innerHTML = `<span class="msub-name"><span class="msub-sig-dot dot-${d.sig.tier}"></span>${escHtml_(d.subject)}</span><span class="msub-score">${badgeText}</span>`;
+            mSubTabs.appendChild(btn);
+          });
+        }
+
+        renderOverallSignalBanner_(bookRecordsUpToRound, subjectDiagnostics, pureRound);
+        renderChonggwalSummaryBanner_(bookRecordsUpToRound, pureRound);
+        renderPaginationUI();
+
+        let topAvgScore = validSubjectCount > 0 ? (totalMyScore / validSubjectCount).toFixed(1) : "0.0";
+        let topAvgPct = validSubjectCount > 0 ? (sumTotalPct / validSubjectCount).toFixed(1) : "- ";
+        
+        document.getElementById("rTotalScore").innerText = isNaN(topAvgScore) ? "0.0" : topAvgScore;
+        document.getElementById("rTotalPct").innerText = isNaN(topAvgPct) ? "- %" : topAvgPct + "%";
+
+        const radarContainer = document.getElementById('radarContainer');
+        radarContainer.innerHTML = ""; 
+
+        const currentStudentRounds = new Set(bookRecordsUpToRound
+          .map(r => getNormalizedRound(r))
+          .filter(Boolean)
+        );
+
+        const sortedDescRounds = Array.from(currentStudentRounds).sort(compareRoundsDesc);
+        const radarRounds = (currentStudentRounds.has(pureRound)
+          ? [pureRound, ...sortedDescRounds.filter(r => r !== pureRound)]
+          : sortedDescRounds
+        ).slice(0, 3);
+        const validRadarRounds = radarRounds.filter(r =>
+          bookRecordsUpToRound.some(row => getNormalizedRound(row) === r && row[8])
+        );
+
+        if (validRadarRounds.length > 1) {
+          const rTabBar = document.createElement("div");
+          rTabBar.className = "mobile-radar-tabs";
+          rTabBar.id = "mobileRadarTabs";
+          validRadarRounds.forEach((r, rIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "mradar-btn" + (rIdx === 0 ? " active" : "");
+            btn.onclick = function() { switchMobileRadarTab(rIdx); };
+            btn.textContent = `${formatRoundLabel(r)} 분포도`;
+            rTabBar.appendChild(btn);
+          });
+          radarContainer.appendChild(rTabBar);
+        }
+
+        validRadarRounds.forEach((r, rIdx) => {
+          let radarDataByRound = { scores: {}, banAvgs: {}, totalAvgs: {} };
+          let radarLabelsSet = new Set();
+          
+          let tempRoundMap = new Map();
+          bookRecordsUpToRound
+            .filter(row => getNormalizedRound(row) === r && row[8])
+            .forEach(row => {
+              const prev = tempRoundMap.get(row[8]);
+              const prevAbs = prev && String(prev[9]).trim() === "미응시";
+              const curAbs = String(row[9]).trim() === "미응시";
+              if (!prev || (prevAbs && !curAbs)) tempRoundMap.set(row[8], row);
+            });
+          
+          Array.from(tempRoundMap.values()).forEach(row => {
+            const subj = row[8];
+            radarLabelsSet.add(subj); 
+            radarDataByRound.scores[subj] = parseFloat(row[74]) || 0;
+            radarDataByRound.banAvgs[subj] = row[75] || 0;
+            radarDataByRound.totalAvgs[subj] = row[77] || 0;
+          });
+
+          const radarLabels = Array.from(radarLabelsSet);
+          if (radarLabels.length === 0) return;
+
+          const canvasId = `radarChart_${rIdx}`;
+          const radarBox = document.createElement("div");
+          radarBox.className = "radar-box" + (validRadarRounds.length > 1 ? " has-radar-tabs" : "") + (rIdx === 0 ? " active-mobile-radar" : "");
+          radarBox.innerHTML = `<div class="radar-title">${formatRoundLabel(r)} 성적분포도</div><div class="radar-chart-container"><canvas id="${canvasId}"></canvas></div>`;
+          radarContainer.appendChild(radarBox);
+
+          const ctxR = document.getElementById(canvasId);
+          const rScoresArr = radarLabels.map(subj => radarDataByRound.scores[subj] || 0);
+          const rBanArr = radarLabels.map(subj => radarDataByRound.banAvgs[subj] || 0);
+          const rTotalArr = radarLabels.map(subj => radarDataByRound.totalAvgs[subj] || 0);
+          let rChart;
+          if (radarLabels.length < 3) {
+            rChart = new Chart(ctxR, {
+              type: 'bar',
+              data: {
+                labels: radarLabels,
+                datasets: [
+                  { label: '득점', data: rScoresArr, backgroundColor: 'rgba(37, 99, 235, 0.88)', borderRadius: 4, barPercentage: 0.65 },
+                  { label: '반평균', data: rBanArr, backgroundColor: 'rgba(55, 65, 81, 0.72)', borderRadius: 4, barPercentage: 0.65 },
+                  { label: avgColLabel, data: rTotalArr, backgroundColor: 'rgba(156, 163, 175, 0.72)', borderRadius: 4, barPercentage: 0.65 }
+                ]
+              },
+              options: {
+                indexAxis: 'y',
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 8, usePointStyle: true, font: { size: 11, weight: '600' } } } },
+                scales: {
+                  x: { min: 0, max: 100, grid: { color: '#eaecf0' }, ticks: { stepSize: 50, font: { size: 10 } } },
+                  y: { grid: { display: false }, ticks: { color: '#111827', font: { size: 11.5, weight: '700' } } }
+                }
+              }
+            });
+          } else {
+            rChart = new Chart(ctxR, {
+              type: 'radar',
+              data: {
+                labels: radarLabels,
+                datasets: [
+                  { label: '득점', data: rScoresArr, borderColor: '#2563eb', backgroundColor: 'rgba(37, 99, 235, 0.14)', borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#2563eb' },
+                  { label: '반평균', data: rBanArr, borderColor: '#374151', backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [4, 4], pointRadius: 2.5, pointBackgroundColor: '#374151' },
+                  { label: avgColLabel, data: rTotalArr, borderColor: '#9ca3af', backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [3, 3], pointRadius: 2, pointBackgroundColor: '#9ca3af' }
+                ]
+              },
+              options: {
+                responsive: true, maintainAspectRatio: false,
+                layout: { padding: { left: 10, right: 10, top: 4, bottom: 4 } },
+                plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 8, usePointStyle: true, font: { size: 11, weight: '600' } } } },
+                scales: {
+                  r: {
+                    min: 0, max: 100, ticks: { display: false },
+                    grid: { color: '#eaecf0' }, angleLines: { color: '#eaecf0' },
+                    pointLabels: { color: '#111827', font: { size: 11.5, weight: '700' } }
+                  }
+                }
+              }
+            });
+          }
+          radarChartInstances.push(rChart);
+        });
+      }
+
+      function switchMobileTypeTab(idx, mode) {
+        const btnY = document.getElementById(`btnTypeYear_${idx}`);
+        const btnC = document.getElementById(`btnTypeCumul_${idx}`);
+        const pY = document.getElementById(`panelTypeYear_${idx}`);
+        const pC = document.getElementById(`panelTypeCumul_${idx}`);
+        if (!btnY || !btnC || !pY || !pC) return;
+        const isYear = (mode === 'year');
+        btnY.classList.toggle("active", isYear);
+        btnC.classList.toggle("active", !isYear);
+        pY.classList.toggle("active-mobile-tab", isYear);
+        pC.classList.toggle("active-mobile-tab", !isYear);
+      }
+
+      function switchMobileRadarTab(activeIdx) {
+        const btns = document.querySelectorAll("#mobileRadarTabs .mradar-btn");
+        const boxes = document.querySelectorAll("#radarContainer .radar-box.has-radar-tabs");
+        btns.forEach((b, i) => b.classList.toggle("active", i === activeIdx));
+        boxes.forEach((bx, i) => bx.classList.toggle("active-mobile-radar", i === activeIdx));
+        requestAnimationFrame(() => {
+          radarChartInstances.forEach(c => c.resize());
+        });
+      }
+
+      function selectMobileSubject(idx) {
+        currentSubjectPage = idx + 1;
+        renderPaginationUI();
+      }
+
+      function syncMobileSubjectTabActive() {
+        const tabs = document.querySelectorAll("#mobileSubjectTabs .msub-tab");
+        tabs.forEach((t, idx) => {
+          t.classList.toggle("active", idx === (currentSubjectPage - 1));
+        });
+      }
+
+      function renderPaginationUI() {
+        const blocks = document.querySelectorAll(".paginated-item");
+        const totalPages = Math.ceil(totalSubjectItems / ITEMS_PER_PAGE);
+        const container = document.getElementById("paginationContainer");
+        syncMobileSubjectTabActive();
+
+        if (totalSubjectItems <= ITEMS_PER_PAGE) {
+          container.innerHTML = "";
+          blocks.forEach(b => b.style.display = "block");
+          return; 
+        }
+
+        blocks.forEach((block, idx) => {
+          block.style.display = (idx >= (currentSubjectPage - 1) * ITEMS_PER_PAGE && idx < currentSubjectPage * ITEMS_PER_PAGE) ? "block" : "none";
+        });
+
+        requestAnimationFrame(() => {
+          lineChartInstances.forEach(chart => chart.resize());
+        });
+
+        container.innerHTML = `<button class="page-btn" onclick="changeSubjectPage(-1)" ${currentSubjectPage === 1 ? 'disabled' : ''}>◀ 이전</button><span class="page-info">${currentSubjectPage} / ${totalPages}</span><button class="page-btn" onclick="changeSubjectPage(1)" ${currentSubjectPage === totalPages ? 'disabled' : ''}>다음 ▶</button>`;
+      }
+
+      function changeSubjectPage(step) {
+        const totalPages = Math.ceil(totalSubjectItems / ITEMS_PER_PAGE);
+        currentSubjectPage = Math.max(1, Math.min(totalPages, currentSubjectPage + step));
+        renderPaginationUI(); 
+        const scrollTarget = (document.getElementById('mobileSubjectTabs').children.length > 0)
+          ? document.getElementById('mobileSubjectTabs')
+          : document.getElementById('rHeaderSub');
+        scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      window.addEventListener("resize", function() {
+        requestAnimationFrame(() => {
+          lineChartInstances.forEach(c => c.resize());
+          radarChartInstances.forEach(c => c.resize());
+        });
+      });
+    </script>
+  </body>
+</html>

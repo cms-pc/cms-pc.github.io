@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+  <script src="../cms-ext-shim.js?v=20261201074025" data-ext-app="erp"></script>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>CMS평촌 - 나의 주간 시간표 · 보강영상 조회</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #f8fafc;
+        font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      #unifiedStuttFrame {
+        border: none;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        display: block;
+      }
+      .ext-open-pill {
+        position: fixed;
+        right: 12px;
+        bottom: 12px;
+        z-index: 50;
+        background: rgba(15, 23, 42, 0.78);
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 6px 11px;
+        border-radius: 999px;
+        backdrop-filter: blur(6px);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+      }
+      .ext-open-pill:hover { background: rgba(37, 99, 235, 0.92); }
+    </style>
+  </head>
+  <body data-initial-erp=""><script>(function(){try{var e=new URLSearchParams(location.search).get("erp");if(e)document.body.setAttribute("data-initial-erp",e);}catch(_){}})();</script>
+    <iframe id="unifiedStuttFrame" title="CMS 평촌 나의 주간 시간표 및 보강영상 조회" allow="clipboard-write"></iframe>
+    <a id="directStuttLink" class="ext-open-pill" target="_top" rel="noopener">전체 화면으로 열기 ↗</a>
+    <script>
+      (function () {
+        var base = "https://script.google.com/macros/s/AKfycbySbnvHNJoO18RIu8ZrRd7MQxJflIXaMgQNiKn0nEi9nB8NNo3NdlgaghYThL26MAbh/exec?mode=stutt&student=1";
+        var initErp = (document.body.getAttribute("data-initial-erp") || "").trim();
+        if (initErp) {
+          base += "&erp=" + encodeURIComponent(initErp);
+        }
+        var frame = document.getElementById("unifiedStuttFrame");
+        var link = document.getElementById("directStuttLink");
+        frame.src = base;
+        link.href = base;
+
+        if (typeof google !== "undefined" && google.script && google.script.url && typeof google.script.url.getLocation === "function") {
+          google.script.url.getLocation(function (loc) {
+            if (!loc || !loc.parameter) return;
+            var erp = String(loc.parameter.erp || "").trim();
+            if (erp && !initErp) {
+              var next = base + "&erp=" + encodeURIComponent(erp);
+              frame.src = next;
+              link.href = next;
+            }
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

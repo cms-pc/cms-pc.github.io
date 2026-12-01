@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html>
+  <head>
+  <script src="../cms-ext-shim.js?v=20261201074025" data-ext-app="erp"></script>
+  <title>CMS평촌 - 출석 관리 시스템</title>
+    <base target="_top">
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <style>
+      :root {
+        --bg-page: #f4f5f7;
+        --bg-card: #ffffff;
+        --bg-subtle: #f9fafb;
+        --border-line: #eaecf0;
+        --border-ctrl: #d0d5dd;
+        --ink-primary: #111827;
+        --ink-secondary: #374151;
+        --ink-tertiary: #6b7280;
+        --ink-muted: #9ca3af;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --accent-soft: #eff6ff;
+        --accent-border: #dbeafe;
+        --danger: #dc2626;
+        --danger-soft: #fef2f2;
+        --danger-border: #fecaca;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        padding: 16px 20px 36px;
+        background-color: var(--bg-page);
+        color: var(--ink-primary);
+        margin: 0;
+        -webkit-font-smoothing: antialiased;
+        font-variant-numeric: tabular-nums;
+      }
+      .header-box {
+        background: var(--bg-card);
+        padding: 16px 20px;
+        border-radius: 12px;
+        border: 1px solid var(--border-line);
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+        margin-bottom: 12px;
+      }
+      .header-top {
+        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+        padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border-line);
+      }
+      .header-eyebrow {
+        display: inline-block; font-size: 11px; font-weight: 800; color: var(--accent);
+        background: var(--accent-soft); border: 1px solid var(--accent-border);
+        padding: 2px 8px; border-radius: 5px; letter-spacing: 0.04em; margin-bottom: 4px;
+      }
+      .filter-row { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px 12px; }
+      .input-group { display: flex; flex-direction: column; margin: 0; }
+      label { font-weight: 700; display: block; margin-bottom: 5px; font-size: 11.5px; color: var(--ink-tertiary); }
+      select, input {
+        padding: 0 11px;
+        border: 1px solid var(--border-ctrl);
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        font-family: inherit;
+        height: 36px;
+        background: #ffffff;
+        color: var(--ink-primary);
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      select:hover, input:hover { border-color: #9ca3af; }
+      select:focus, input:focus { outline: none; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+      .btn {
+        padding: 0 16px; height: 36px; border: 1px solid transparent; border-radius: 8px; cursor: pointer;
+        font-weight: 700; font-size: 13px; font-family: inherit; transition: all 0.15s;
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+      }
+      .btn-dark { background-color: var(--ink-primary); color: #ffffff; border-color: var(--ink-primary); }
+      .btn-dark:hover { background-color: #1f2937; }
+      .btn-primary { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
+      .btn-primary:hover { background-color: var(--accent-hover); }
+
+      .attend-summary-strip {
+        display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+        background: var(--bg-card); border: 1px solid var(--border-line); border-left: 3px solid var(--accent);
+        border-radius: 10px; padding: 9px 16px; margin-bottom: 12px;
+      }
+      .att-metrics { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+      .att-metric {
+        display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600;
+        color: var(--ink-secondary); padding-right: 14px; border-right: 1px solid var(--border-line);
+      }
+      .att-metric:last-child { border-right: none; padding-right: 0; }
+      .att-metric strong { font-weight: 800; color: var(--ink-primary); }
+      .att-metric.is-absent strong { color: var(--danger); }
+      .att-metric.is-accent strong { color: var(--accent); }
+      
+      .table-card {
+        overflow-x: auto; background: var(--bg-card); border-radius: 12px;
+        border: 1px solid var(--border-line); box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+      }
+      table { width: 100%; min-width: max-content; border-collapse: collapse; background: white; white-space: nowrap; }
+      th, td { border-bottom: 1px solid #f2f4f7; border-right: 1px solid #f2f4f7; padding: 6px 8px; text-align: center; vertical-align: middle; font-size: 12.5px; height: 32px; }
+      th:last-child, td:last-child { border-right: none; }
+      th { background-color: var(--bg-subtle); color: var(--ink-secondary); font-weight: 700; padding: 7px 8px; line-height: 1.25; border-bottom: 1px solid var(--border-line); }
+      tbody tr:hover td { background-color: #f9fafb; }
+      
+      .attendance-select { width: 60px; height: 26px; padding: 0px 2px; font-weight: 700; border-radius: 6px; border: 1px solid var(--border-ctrl); text-align: center; font-size: 11.5px; cursor: pointer; transition: all 0.15s; }
+      .attendance-select option { background-color: white; color: #111827; } 
+      
+      .batch-select { width: 60px; height: 22px; font-size: 10.5px; border: 1px solid var(--accent-border); border-radius: 5px; background-color: var(--accent-soft); cursor: pointer; color: var(--accent-hover); font-weight: 700; padding: 0 2px; margin-bottom: 3px; }
+      .batch-select:hover { background-color: #dbeafe; border-color: #93c5fd; }
+      
+      .subject-cell { font-weight: 700; color: var(--ink-secondary); background-color: #fcfcfd; min-width: 46px; font-size: 12px; }
+      .count-text { display: block; font-size: 11px; color: var(--accent); font-weight: 700; margin-top: 2px; }
+      
+      .remark-input { width: 100%; box-sizing: border-box; border: 1px solid var(--border-ctrl); border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 500; text-align: left; height: 28px; background: #fff; }
+      .remark-input:focus { border-color: var(--accent); outline: none; }
+
+      #loadingOverlay {
+        display: none; position: fixed; inset: 0;
+        background: rgba(15, 23, 42, 0.02);
+        z-index: 9999; flex-direction: column; justify-content: flex-start; align-items: center; padding: 14px 16px 20px;
+      }
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      @keyframes cmsHudDropIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+      .cms-hud-card {
+        width: min(448px, calc(100vw - 28px)); box-sizing: border-box;
+        padding: 11.5px 16px 10.5px; border-radius: 15px;
+        background: linear-gradient(180deg, #0c192c 0%, #081220 100%);
+        border: 1px solid rgba(56, 189, 248, 0.44);
+        box-shadow: 0 16px 36px -6px rgba(2, 8, 23, 0.50), 0 0 0 1px rgba(14, 165, 233, 0.14), inset 0 1px 0 rgba(148, 163, 184, 0.08);
+        color: #f8fafc; text-align: left;
+        animation: cmsHudDropIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .cms-hud-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+      .cms-hud-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+      .cms-hud-ring { width: 16.5px; height: 16.5px; flex-shrink: 0; animation: spin 0.84s linear infinite; }
+      .cms-hud-badge {
+        display: inline-flex; align-items: center; justify-content: center;
+        padding: 3px 9px; border-radius: 999px;
+        background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 34%, #0d9488 72%, #10b981 100%);
+        color: #fff; font-size: 11px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; flex-shrink: 0;
+      }
+      .cms-hud-title { font-size: 13px; font-weight: 800; color: #f8fafc; letter-spacing: -0.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+      .cms-hud-right { display: flex; align-items: baseline; gap: 8px; flex-shrink: 0; }
+      .cms-hud-stage { font-size: 11.5px; font-weight: 700; color: #7194b8; letter-spacing: -0.02em; white-space: nowrap; }
+      .cms-hud-pct { font-size: 14.5px; font-weight: 800; color: #38bdf8; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; min-width: 35px; text-align: right; line-height: 1; }
+      .cms-hud-track { width: 100%; height: 6px; border-radius: 999px; background: #1e2d42; overflow: hidden; }
+      .cms-hud-fill { width: 0%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #93c5fd 0%, #38bdf8 48%, #10b981 100%); box-shadow: 0 0 10px rgba(56, 189, 248, 0.32); transition: width 0.08s linear; }
+      
+      .col-erp { width: 76px; min-width: 76px; max-width: 76px; color: var(--ink-tertiary); font-weight: 600; }
+      .col-name { width: 76px; min-width: 76px; max-width: 76px; font-weight: 800; color: var(--ink-primary); }
+
+      .sticky-1 { position: sticky; left: 0px; z-index: 10; background-color: white !important; }
+      .sticky-2 { position: sticky; left: 92px; z-index: 10; background-color: white !important; border-right: 1px solid var(--border-ctrl) !important; }
+      th.sticky-1, th.sticky-2 { z-index: 11; background-color: var(--bg-subtle) !important; }
+    </style>
+  </head>
+  <body>
+
+    <div id="loadingOverlay">
+      <div class="cms-hud-card">
+        <div class="cms-hud-top">
+          <div class="cms-hud-left">
+            <svg class="cms-hud-ring" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="22 57" stroke-dashoffset="0"/>
+              <circle cx="12" cy="12" r="9" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 57" stroke-dashoffset="-14"/>
+              <circle cx="12" cy="12" r="9" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="19 57" stroke-dashoffset="-20"/>
+            </svg>
+            <span class="cms-hud-badge" id="attHudBadge">불러오는 중</span>
+            <span class="cms-hud-title" id="attHudTitle">출결 명단을 불러오는 중입니다...</span>
+          </div>
+          <div class="cms-hud-right">
+            <span class="cms-hud-stage" id="attHudStage">연결 준비</span>
+            <span class="cms-hud-pct" id="attHudPct">0%</span>
+          </div>
+        </div>
+        <div class="cms-hud-track"><div class="cms-hud-fill" id="attHudFill"></div></div>
+      </div>
+    </div>
+
+    <div class="header-box">
+      <div class="header-top">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="header-eyebrow" style="margin-bottom:0;">출결 관리</span>
+          <h3 style="margin:0; font-size:17.5px; font-weight:800; color:#111827; letter-spacing:-0.03em;">수업 출결 관리 시스템</h3>
+        </div>
+        <button class="btn btn-primary" onclick="saveAttendance()">출석부 기록 저장</button>
+      </div>
+      <div class="filter-row">
+        <div class="input-group">
+          <label>학년도</label>
+          <select id="year" onchange="onYearChange()">
+            <option value="2026">2026</option>
+            <option value="2027" selected>2027</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>대분류</label>
+          <select id="trackSel" onchange="onTrackChange()"><option value="">로딩중...</option></select>
+        </div>
+        <div class="input-group">
+          <label>중분류</label>
+          <select id="gyeyeol" onchange="onGyeyeolChange()"><option value="">대분류 선택</option></select>
+        </div>
+        <div class="input-group">
+          <label>과정</label>
+          <select id="course" onchange="onCourseChange()" style="min-width: 175px;"><option value="">중분류를 먼저 선택하세요</option></select>
+        </div>
+        <div class="input-group">
+          <label>반</label>
+          <select id="ban"><option value="">중분류를 먼저 선택하세요</option></select>
+        </div>
+        <div class="input-group">
+          <label>수업일자</label>
+          <input type="date" id="datePicker" onchange="onDatePickerChange()">
+        </div>
+        <div class="input-group">
+          <label>주차</label>
+          <input type="text" id="period" readonly style="background:#f9fafb; width:122px; text-align:center; color:#374151;">
+        </div>
+        <button class="btn btn-dark" onclick="loadAttendance()">명단 불러오기</button>
+      </div>
+    </div>
+
+    <div class="attend-summary-strip" id="attendSummaryStrip"></div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2" class="sticky-1 col-erp">ERP_ID</th>
+            <th rowspan="2" class="sticky-2 col-name">이름</th>
+            <th rowspan="2">학교</th> 
+            <th rowspan="2">반</th>
+            <th rowspan="2">출석일자</th>
+            <th colspan="2">1교시</th><th colspan="2">2교시</th><th colspan="2">3교시</th><th colspan="2">4교시</th>
+            <th rowspan="2" style="width: 100%;">특이사항</th> 
+          </tr>
+          <tr>
+            <th>과목</th>
+            <th style="min-width: 66px;">
+              <select class="batch-select" title="1교시 일괄 변경" onchange="batchUpdate(1, this.value); this.value='';">
+                <option value="">일괄▼</option><option value="출석">전체 출석</option><option value="결석">전체 결석</option><option value="지각">전체 지각</option><option value="조퇴">전체 조퇴</option><option value="보강">전체 보강</option><option value="동영상">전체 동영상</option>
+              </select>
+              <div style="margin-top:2px;">출결<span id="count_1" class="count-text"></span></div>
+            </th>
+            
+            <th>과목</th>
+            <th style="min-width: 66px;">
+              <select class="batch-select" title="2교시 일괄 변경" onchange="batchUpdate(2, this.value); this.value='';">
+                <option value="">일괄▼</option><option value="출석">전체 출석</option><option value="결석">전체 결석</option><option value="지각">전체 지각</option><option value="조퇴">전체 조퇴</option><option value="보강">전체 보강</option><option value="동영상">전체 동영상</option>
+              </select>
+              <div style="margin-top:2px;">출결<span id="count_2" class="count-text"></span></div>
+            </th>
+            
+            <th>과목</th>
+            <th style="min-width: 66px;">
+              <select class="batch-select" title="3교시 일괄 변경" onchange="batchUpdate(3, this.value); this.value='';">
+                <option value="">일괄▼</option><option value="출석">전체 출석</option><option value="결석">전체 결석</option><option value="지각">전체 지각</option><option value="조퇴">전체 조퇴</option><option value="보강">전체 보강</option><option value="동영상">전체 동영상</option>
+              </select>
+              <div style="margin-top:2px;">출결<span id="count_3" class="count-text"></span></div>
+            </th>
+            
+            <th>과목</th>
+            <th style="min-width: 66px;">
+              <select class="batch-select" title="4교시 일괄 변경" onchange="batchUpdate(4, this.value); this.value='';">
+                <option value="">일괄▼</option><option value="출석">전체 출석</option><option value="결석">전체 결석</option><option value="지각">전체 지각</option><option value="조퇴">전체 조퇴</option><option value="보강">전체 보강</option><option value="동영상">전체 동영상</option>
+              </select>
+              <div style="margin-top:2px;">출결<span id="count_4" class="count-text"></span></div>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="attendBody">
+          <tr><td colspan="14" style="padding:36px 20px; color:#6b7280; font-size: 13px; font-weight: 500;">상단에서 조건을 선택하고 <strong>명단 불러오기</strong>를 눌러주세요.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <script>
+      let globalCourseTree = {}; 
+      let globalCourseList = [];
+      let globalCourseConfig = {};
+      const attendOptions = ["출석", "결석", "지각", "조퇴", "보강", "동영상"];
+
+      function getTodayIsoStr_() {
+        const now = new Date();
+        return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+      }
+
+      function formatShortPeriod_(sDate, eDate) {
+        const fmt = (str) => {
+          const m = String(str || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+          return m ? `${m[2]}/${m[3]}` : "";
+        };
+        const s = fmt(sDate);
+        const e = fmt(eDate);
+        if (s && e) return `${s}~${e}`;
+        if (s) return `${s}~`;
+        if (e) return `~${e}`;
+        return "";
+      }
+
+      function extractSlotNumClient_(slotKey) {
+        const m = String(slotKey || "").match(/(\d+)/);
+        return m ? (parseInt(m[1], 10) || 0) : 0;
+      }
+
+      const TRACK_ORDER_LIST_ = ["STEP", "창의", "전략"];
+
+      function classifyTrackClient_(gyeyeol) {
+        const s = String(gyeyeol || "").replace(/\s+/g, "");
+        if (!s || s === "계열이동") return "";
+        if (s.includes("창의") || s.includes("창수")) return "창의";
+        if (/^(예비)?S?G(\(|[0-9]|$)/i.test(s) || /STEP/i.test(s) || /KMO/i.test(s)) return "STEP";
+        return "전략";
+      }
+
+      function formatTrackLabel_(track) {
+        if (track === "STEP") return "G";
+        if (track === "창의") return "창의";
+        if (track === "전략") return "전략";
+        return track || "";
+      }
+
+      function formatSubGyeyeolLabel_(gyeyeol) {
+        const g = String(gyeyeol || "").trim();
+        if (!g) return "";
+        if (g === "G") return "G1";
+        if (g === "G(2차)") return "G(2차) · KMO";
+        if (/^전략\((.+)\)$/.test(g)) return g.replace(/^전략\((.+)\)$/, "$1");
+        if (/^창의\((.+)\)$/.test(g)) return g.replace(/^창의\((.+)\)$/, "$1");
+        if (g === "대수기본" || g === "대수심화" || g === "미적심화") return `${g} (1과정)`;
+        return g;
+      }
+
+      function subGyeyeolSortWeight_(gyeyeol) {
+        const g = String(gyeyeol || "").trim();
+        if (g === "G") return 10;
+        const gm = g.match(/^G(\d+)$/i);
+        if (gm) return 10 + (parseInt(gm[1], 10) || 0);
+        if (g === "G(2차)") return 30;
+        if (g === "창의수학") return 40;
+        if (/^전략\(/.test(g)) return 50;
+        if (g === "대수기본" || g === "대수심화" || g === "미적심화") return 80;
+        return 60;
+      }
+
+      function sortSubGyeyeolList_(arr) {
+        return (arr || []).slice().sort((a, b) => {
+          const wa = subGyeyeolSortWeight_(a);
+          const wb = subGyeyeolSortWeight_(b);
+          if (wa !== wb) return wa - wb;
+          return formatSubGyeyeolLabel_(a).localeCompare(formatSubGyeyeolLabel_(b), "ko");
+        });
+      }
+
+      function getCourseEntryClient_(year, gyeyeol, slotKey) {
+        if (!year || !gyeyeol || !slotKey) return null;
+        const yMap = globalCourseConfig[year];
+        if (!yMap) return null;
+        let gMap = yMap[gyeyeol] || null;
+        if (!gMap) {
+          const cleanG = String(gyeyeol).replace(/\s+/g, "");
+          for (let k in yMap) {
+            if (String(k).replace(/\s+/g, "") === cleanG) {
+              gMap = yMap[k];
+              break;
+            }
+          }
+        }
+        if (!gMap) return null;
+        if (gMap[slotKey]) return gMap[slotKey];
+        const targetNum = extractSlotNumClient_(slotKey);
+        if (targetNum > 0) {
+          for (let sk in gMap) {
+            if (gMap[sk] && gMap[sk].slotNum === targetNum) return gMap[sk];
+          }
+        }
+        return null;
+      }
+
+      function getCourseOptionLabel_(year, gyeyeol, slotKey) {
+        const cfg = getCourseEntryClient_(year, gyeyeol, slotKey);
+        if (!cfg) return slotKey;
+        const pTxt = formatShortPeriod_(cfg.startDate, cfg.endDate);
+        return pTxt ? `${cfg.courseName} (${pTxt})` : cfg.courseName;
+      }
+
+      function getGyeyeolListForYear_(year) {
+        const set = new Set();
+        const yTree = globalCourseTree[year] || {};
+        Object.keys(yTree).forEach(slot => {
+          Object.keys(yTree[slot] || {}).forEach(g => {
+            if (g && yTree[slot][g] && yTree[slot][g].length > 0) set.add(g);
+          });
+        });
+        return Array.from(set).sort((a, b) => a.localeCompare(b, "ko"));
+      }
+
+      function getPopulatedSlotsForGyeyeol_(year, gyeyeol) {
+        const yTree = globalCourseTree[year] || {};
+        const baseSlots = Object.keys(yTree).length > 0
+          ? Object.keys(yTree)
+          : (globalCourseList || []);
+        const out = [];
+        baseSlots.forEach(slot => {
+          if (yTree[slot] && yTree[slot][gyeyeol] && yTree[slot][gyeyeol].length > 0) out.push(slot);
+        });
+        out.sort((a, b) => extractSlotNumClient_(a) - extractSlotNumClient_(b));
+        return out;
+      }
+
+      function pickBestSlotForDate_(year, gyeyeol, refDateStr, candidateSlots) {
+        if (!candidateSlots || candidateSlots.length === 0) return "";
+        const dStr = refDateStr || getTodayIsoStr_();
+        let exactMatch = "";
+        let startedMatch = "";
+        let startedBestDate = "";
+
+        for (let i = 0; i < candidateSlots.length; i++) {
+          const slot = candidateSlots[i];
+          const cfg = getCourseEntryClient_(year, gyeyeol, slot);
+          if (!cfg) continue;
+          if (cfg.startDate && cfg.endDate && dStr >= cfg.startDate && dStr <= cfg.endDate) {
+            exactMatch = slot;
+          }
+          if (cfg.startDate && dStr >= cfg.startDate) {
+            if (!startedBestDate || cfg.startDate >= startedBestDate) {
+              startedBestDate = cfg.startDate;
+              startedMatch = slot;
+            }
+          }
+        }
+        if (exactMatch) return exactMatch;
+        if (startedMatch) return startedMatch;
+        return candidateSlots[candidateSlots.length - 1];
+      }
+
+      window.onload = function() {
+        const dpEl = document.getElementById("datePicker");
+        if (dpEl && !dpEl.value) {
+          dpEl.value = getTodayIsoStr_();
+          calculateWeek();
+        }
+        google.script.run.withSuccessHandler(res => {
+          globalCourseTree = res.courseTree || {};
+          globalCourseList = res.courseList || [];
+          globalCourseConfig = res.courseConfig || {};
+
+          const ySel = document.getElementById("year");
+          const dynamicYears = (res.yearList && res.yearList.length > 0)
+            ? res.yearList
+            : Object.keys(globalCourseTree).sort((a, b) => Number(b) - Number(a));
+          if (dynamicYears.length > 0) {
+            ySel.innerHTML = "";
+            dynamicYears.forEach(y => { ySel.innerHTML += `<option value="${y}">${y}</option>`; });
+            ySel.value = dynamicYears[0];
+          }
+          
+          onYearChange();
+        }).getDropdownOptions();
+      };
+
+      // ★ 대분류 · 중분류 · 수업일자 연동 과정 자동 선택 로직
+      function onYearChange() {
+        const y = document.getElementById("year").value;
+        const tSel = document.getElementById("trackSel");
+        if (tSel) tSel.innerHTML = "<option value=''>선택</option>";
+        document.getElementById("gyeyeol").innerHTML = "<option value=''>대분류 선택</option>";
+        document.getElementById("course").innerHTML = "<option value=''>중분류를 먼저 선택하세요</option>";
+        document.getElementById("ban").innerHTML = "<option value=''>중분류를 먼저 선택하세요</option>";
+
+        if (y && tSel) {
+          const gyeyeols = getGyeyeolListForYear_(y);
+          TRACK_ORDER_LIST_.forEach(tr => {
+            if (gyeyeols.some(g => classifyTrackClient_(g) === tr)) {
+              tSel.innerHTML += `<option value="${tr}">${formatTrackLabel_(tr)}</option>`;
+            }
+          });
+        }
+      }
+
+      function onTrackChange() {
+        const y = document.getElementById("year").value;
+        const tSel = document.getElementById("trackSel");
+        const curT = tSel ? tSel.value : "";
+        const gSel = document.getElementById("gyeyeol");
+
+        document.getElementById("course").innerHTML = "<option value=''>중분류를 먼저 선택하세요</option>";
+        document.getElementById("ban").innerHTML = "<option value=''>중분류를 먼저 선택하세요</option>";
+
+        if (!y || !curT) {
+          gSel.innerHTML = "<option value=''>대분류 선택</option>";
+          return;
+        }
+
+        const gyeyeols = sortSubGyeyeolList_(
+          getGyeyeolListForYear_(y).filter(g => classifyTrackClient_(g) === curT)
+        );
+        gSel.innerHTML = "<option value=''>선택</option>";
+        gyeyeols.forEach(g => {
+          gSel.innerHTML += `<option value="${g}">${formatSubGyeyeolLabel_(g)}</option>`;
+        });
+
+        if (gyeyeols.length === 1) {
+          gSel.value = gyeyeols[0];
+          onGyeyeolChange();
+        }
+      }
+
+      function onGyeyeolChange() {
+        const y = document.getElementById("year").value;
+        const g = document.getElementById("gyeyeol").value;
+        const cSel = document.getElementById("course");
+        const bSel = document.getElementById("ban");
+
+        if (!g) {
+          cSel.innerHTML = "<option value=''>중분류를 먼저 선택하세요</option>";
+          bSel.innerHTML = "<option value=''>중분류를 먼저 선택하세요</option>";
+          return;
+        }
+
+        const slots = getPopulatedSlotsForGyeyeol_(y, g);
+        if (slots.length > 0) {
+          cSel.innerHTML = "<option value=''>선택</option>";
+          slots.forEach(sl => {
+            cSel.innerHTML += `<option value="${sl}">${getCourseOptionLabel_(y, g, sl)}</option>`;
+          });
+          const dpVal = document.getElementById("datePicker").value || getTodayIsoStr_();
+          const bestSlot = pickBestSlotForDate_(y, g, dpVal, slots);
+          if (bestSlot) cSel.value = bestSlot;
+          onCourseChange();
+        } else {
+          cSel.innerHTML = "<option value=''>배정 과정 없음</option>";
+          bSel.innerHTML = "<option value=''>배정된 반 없음</option>";
+        }
+      }
+
+      function onCourseChange(preserveBanVal) {
+        const y = document.getElementById("year").value;
+        const g = document.getElementById("gyeyeol").value;
+        const c = document.getElementById("course").value;
+        const bSel = document.getElementById("ban");
+        const prevB = typeof preserveBanVal === "string" ? preserveBanVal : "";
+
+        if (!g) { bSel.innerHTML = "<option value=''>계열을 먼저 선택하세요</option>"; return; }
+        if (!c) { bSel.innerHTML = "<option value=''>과정을 먼저 선택하세요</option>"; return; }
+
+        bSel.innerHTML = "<option value=''>선택</option>";
+        if (y && c && globalCourseTree[y] && globalCourseTree[y][c] && globalCourseTree[y][c][g]) {
+          const bans = globalCourseTree[y][c][g].slice().sort();
+          bans.forEach(b => { bSel.innerHTML += `<option value="${b}">${b}</option>`; });
+          if (prevB && bans.includes(prevB)) bSel.value = prevB;
+        } else {
+          bSel.innerHTML = "<option value=''>배정된 반 없음</option>";
+        }
+      }
+
+      function onDatePickerChange() {
+        calculateWeek();
+        const y = document.getElementById("year").value;
+        const g = document.getElementById("gyeyeol").value;
+        const cSel = document.getElementById("course");
+        const bSel = document.getElementById("ban");
+        if (!y || !g) return;
+        const slots = getPopulatedSlotsForGyeyeol_(y, g);
+        if (slots.length === 0) return;
+        const dpVal = document.getElementById("datePicker").value || getTodayIsoStr_();
+        const bestSlot = pickBestSlotForDate_(y, g, dpVal, slots);
+        if (bestSlot && cSel.value !== bestSlot) {
+          const prevBan = bSel.value;
+          cSel.value = bestSlot;
+          onCourseChange(prevBan);
+        }
+      }
+
+      function onCourseOrYearChange() { onCourseChange(); }
+
+      function calculateWeek() {
+        const dp = document.getElementById("datePicker").value;
+        const periodInput = document.getElementById("period");
+        if(!dp) { periodInput.value = ""; return; }
+        
+        const d = new Date(dp);
+        let day = d.getDay(); 
+        if (day === 0) day = 7; 
+        
+        const thuDate = new Date(d.getTime());
+        thuDate.setDate(thuDate.getDate() + (4 - day));
+        
+        const y = thuDate.getFullYear(); 
+        const m = thuDate.getMonth() + 1; 
+        const w = Math.ceil(thuDate.getDate() / 7);
+        
+        periodInput.value = `${y}년 ${m}월 ${w}주`;
+      }
+
+      function loadAttendance() {
+        const uiData = {
+          year: document.getElementById("year").value, 
+          course: document.getElementById("course").value,
+          period: document.getElementById("period").value,
+          gyeyeol: document.getElementById("gyeyeol").value, 
+          ban: document.getElementById("ban").value,
+          exactDate: document.getElementById("datePicker").value
+        };
+        
+        if(!uiData.course || !uiData.gyeyeol || !uiData.ban || !uiData.exactDate) { 
+          alert("과정, 계열, 반, 수업일자를 모두 선택해주세요."); 
+          return; 
+        }
+
+        showLoading(true, "수업 시간표 및 출석 명단을 불러오는 중...");
+        google.script.run.withSuccessHandler(res => {
+          showLoading(false);
+          if(!res.success) { alert(res.msg); return; }
+          
+          const hasClass = res.timetable.some(sub => sub && sub.trim() !== "" && sub.trim() !== "-");
+          if (res.hasTimetableSheet && !hasClass) {
+            alert("선택하신 날짜는 해당 반의 [정규 수업일]이 아닙니다.\n(시간표에 배정된 과목이 없어 빈칸으로 표시됩니다.)");
+          }
+          renderTable(res.data);
+        }).getWebAttendanceList(uiData);
+      }
+
+      function renderTable(data) {
+        let html = "";
+        if (!data || !Array.isArray(data)) return;
+
+        data.forEach((item) => {
+          if (!item) return;
+          
+          let row = item.row ? item.row : item; 
+          let school = item.school || "";
+          
+          if (!Array.isArray(row) || row.length < 8) return;
+
+          let isNewVersion = (row.length >= 18 || item.school !== undefined);
+          let sub1, sub2, sub3, sub4, remark, banVal, dateVal;
+          let att1, att2, att3, att4;
+          
+          if (isNewVersion) {
+            school = school || row[2] || "";
+            banVal = row[3] || "";
+            dateVal = row[8] || "";
+            sub1 = row[9] || "-";   att1 = row[10];
+            sub2 = row[11] || "-";  att2 = row[12];
+            sub3 = row[13] || "-";  att3 = row[14];
+            sub4 = row[15] || "-";  att4 = row[16];
+            remark = row[17] || "";
+          } else {
+            school = school || "";
+            banVal = row[2] || "";
+            dateVal = row[7] || "";
+            sub1 = row[8] || "-";   att1 = row[9];
+            sub2 = row[10] || "-";  att2 = row[11];
+            sub3 = row[12] || "-";  att3 = row[13];
+            sub4 = row[14] || "-";  att4 = row[15];
+            remark = row[16] || "";
+          }
+
+          html += `<tr>
+            <td class="sticky-1 col-erp">${row[0] || ""}</td>
+            <td class="sticky-2 col-name">${row[1] || ""}</td>
+            <td style="color:#4b5563; font-weight:600;">${school}</td> 
+            <td style="color:#111827; font-weight:700;">${banVal}</td>
+            <td style="color:#6b7280; font-weight:500;">${dateVal}</td>
+            
+            <td class="subject-cell">${sub1 !== "-" ? sub1 : ""}</td><td>${makeSelect(att1, sub1)}</td>
+            <td class="subject-cell">${sub2 !== "-" ? sub2 : ""}</td><td>${makeSelect(att2, sub2)}</td>
+            <td class="subject-cell">${sub3 !== "-" ? sub3 : ""}</td><td>${makeSelect(att3, sub3)}</td>
+            <td class="subject-cell">${sub4 !== "-" ? sub4 : ""}</td><td>${makeSelect(att4, sub4)}</td>
+            
+            <td><input type="text" class="remark-input" value="${remark}" placeholder="특이사항 입력"></td>
+          </tr>`;
+        });
+        
+        document.getElementById("attendBody").innerHTML = html ? html : `<tr><td colspan="14" style="padding:32px 20px; color:#6b7280;">조건에 맞는 데이터가 없습니다.</td></tr>`;
+        updateAttendanceCount(); 
+      }
+
+      function makeSelect(val, subject) {
+        if (!subject || subject.trim() === "" || subject.trim() === "-") return ""; 
+        let actualVal = val ? val : "출석";
+        let colorStyle = getColorStyle(actualVal);
+        let h = `<select class="attendance-select" style="${colorStyle}" onchange="updateSelectColor(this); updateAttendanceCount();">`;
+        attendOptions.forEach(opt => { h += `<option value="${opt}" ${actualVal === opt ? 'selected' : ''}>${opt}</option>`; });
+        h += `</select>`;
+        return h;
+      }
+
+      function getColorStyle(status) {
+        if (status === "출석") return "background-color: #f9fafb; color: #374151; border-color: #d0d5dd;"; 
+        else if (status === "결석") return "background-color: #fef2f2; color: #dc2626; border-color: #fecaca;"; 
+        else if (status === "지각" || status === "조퇴") return "background-color: #fffbeb; color: #b45309; border-color: #fde68a;"; 
+        else if (status === "보강" || status === "동영상") return "background-color: #eff6ff; color: #1d4ed8; border-color: #dbeafe;"; 
+        return "background-color: #ffffff; color: #111827; border-color: #d0d5dd;";
+      }
+
+      function updateSelectColor(selectElement) {
+        const newStyle = getColorStyle(selectElement.value);
+        selectElement.style.cssText = newStyle; 
+        selectElement.style.width = "60px"; selectElement.style.height = "26px"; selectElement.style.padding = "0px 2px";
+        selectElement.style.fontWeight = "700"; selectElement.style.borderRadius = "6px"; selectElement.style.textAlign = "center";
+        selectElement.style.fontSize = "11.5px"; selectElement.style.cursor = "pointer";
+      }
+
+      function batchUpdate(periodIndex, targetValue) {
+        if (!targetValue) return; 
+        
+        const targetColIdx = (periodIndex - 1) * 2 + 6;
+        const rows = document.querySelectorAll("#attendBody tr");
+        
+        rows.forEach(tr => {
+          const td = tr.cells[targetColIdx];
+          if (td) {
+            const selectElem = td.querySelector("select.attendance-select");
+            if (selectElem) {
+              selectElem.value = targetValue;
+              updateSelectColor(selectElem); 
+            }
+          }
+        });
+        updateAttendanceCount(); 
+      }
+
+      function updateAttendanceCount() {
+        const rows = document.querySelectorAll("#attendBody tr");
+        const strip = document.getElementById("attendSummaryStrip");
+        if (rows.length === 0 || (rows.length === 1 && rows[0].cells.length === 1)) {
+          for(let i=1; i<=4; i++) { let el = document.getElementById("count_" + i); if(el) el.innerText = ""; }
+          if (strip) strip.style.display = "none";
+          return;
+        }
+        const totalStudents = rows.length;
+        let absents = [0, 0, 0, 0]; let activeColumns = [false, false, false, false]; 
+        let sumPresent = 0, sumAbsent = 0, sumLate = 0, sumMakeup = 0;
+
+        rows.forEach(tr => {
+          const attIndices = [6, 8, 10, 12]; 
+          let stuHasAbsent = false, stuHasLate = false, stuHasMakeup = false, stuHasAny = false;
+          attIndices.forEach((colIdx, i) => {
+            const td = tr.cells[colIdx];
+            if (td) {
+              const sel = td.querySelector("select");
+              if (sel) {
+                activeColumns[i] = true;
+                stuHasAny = true;
+                const v = sel.value;
+                if (v === "결석") { absents[i]++; stuHasAbsent = true; }
+                else if (v === "지각" || v === "조퇴") stuHasLate = true;
+                else if (v === "보강" || v === "동영상") stuHasMakeup = true;
+              }
+            }
+          });
+          if (stuHasAny) {
+            if (stuHasAbsent) sumAbsent++;
+            else if (stuHasLate) sumLate++;
+            else if (stuHasMakeup) sumMakeup++;
+            else sumPresent++;
+          }
+        });
+
+        for(let i=0; i<4; i++) {
+          let el = document.getElementById("count_" + (i + 1));
+          if(el) { if(activeColumns[i]) { let present = totalStudents - absents[i]; el.innerText = `(${present}/${totalStudents})`; } else { el.innerText = ""; } }
+        }
+        if (strip) {
+          strip.style.display = "flex";
+          strip.innerHTML = `
+            <div class="att-metrics">
+              <span class="att-metric">전체 <strong>${totalStudents}명</strong></span>
+              <span class="att-metric">전원출석 <strong>${sumPresent}명</strong></span>
+              <span class="att-metric ${sumAbsent > 0 ? 'is-absent' : ''}">결석포함 <strong>${sumAbsent}명</strong></span>
+              <span class="att-metric">지각·조퇴 <strong>${sumLate}명</strong></span>
+              <span class="att-metric ${sumMakeup > 0 ? 'is-accent' : ''}">보강·동영상 <strong>${sumMakeup}명</strong></span>
+            </div>
+            <div style="font-size:12px; color:#6b7280; font-weight:500;">교시별 상단 <strong>[일괄▼]</strong> 메뉴로 한 번에 출결을 변경할 수 있습니다.</div>
+          `;
+        }
+      }
+
+      function saveAttendance() {
+        const rows = document.querySelectorAll("#attendBody tr");
+        const allData = [];
+        rows.forEach(tr => {
+          const cells = tr.querySelectorAll("td");
+          if(cells.length < 14) return; 
+          
+          const getSelectVal = (td) => { const sel = td.querySelector("select"); return sel ? sel.value : ""; };
+          const remarkVal = cells[13].querySelector("input").value || ""; 
+          
+          const row = [
+            cells[0].innerText, // ERP_ID
+            cells[1].innerText, // 이름
+            cells[2].innerText, // 학교 
+            cells[3].innerText, // 반
+            document.getElementById("period").value, 
+            document.getElementById("gyeyeol").value, 
+            "교재없음", "0회", 
+            cells[4].innerText, // 출석일자
+            cells[5].innerText !== "-" ? cells[5].innerText : "", getSelectVal(cells[6]),  
+            cells[7].innerText !== "-" ? cells[7].innerText : "", getSelectVal(cells[8]),  
+            cells[9].innerText !== "-" ? cells[9].innerText : "", getSelectVal(cells[10]), 
+            cells[11].innerText !== "-" ? cells[11].innerText : "", getSelectVal(cells[12]),
+            remarkVal
+          ];
+          allData.push(row);
+        });
+        
+        if (allData.length === 0) { alert("기록할 출석 데이터가 없습니다."); return; }
+        const selectedYear = document.getElementById("year").value;
+        showLoading(true, "출결 데이터를 구글 시트에 기록하는 중...");
+        google.script.run.withSuccessHandler(res => { showLoading(false); alert(res.msg); }).saveWebAttendanceData(allData, selectedYear);
+      }
+
+      let attHudTimer = null;
+      let attHudHideTimer = null;
+      function showLoading(show, msg) {
+        clearInterval(attHudTimer);
+        clearTimeout(attHudHideTimer);
+        const ov = document.getElementById("loadingOverlay");
+        if (!ov) return;
+        const bEl = document.getElementById("attHudBadge");
+        const tEl = document.getElementById("attHudTitle");
+        const sEl = document.getElementById("attHudStage");
+        const pEl = document.getElementById("attHudPct");
+        const fEl = document.getElementById("attHudFill");
+        if (show) {
+          const label = msg || "출결 데이터를 처리 중입니다...";
+          const isSave = /저장|기록/.test(label);
+          ov.style.display = "flex";
+          if (tEl) tEl.innerText = label;
+          if (bEl) bEl.innerText = isSave ? "저장 중" : "불러오는 중";
+          let cur = 4;
+          const t0 = Date.now();
+          const setV = (p) => {
+            cur = p;
+            if (sEl) sEl.innerText = p >= 100 ? "완료" : (p >= 84 ? "거의 완료" : (p >= 52 ? (isSave ? "시트 반영" : "화면 구성") : (p >= 18 ? (isSave ? "데이터 전송" : "데이터 수신") : "연결 준비")));
+            if (pEl) pEl.innerText = p + "%";
+            if (fEl) fEl.style.width = p + "%";
+          };
+          setV(4);
+          attHudTimer = setInterval(() => {
+            const el = Date.now() - t0;
+            const u = Math.min(1, el / 1350);
+            const nxt = el <= 1350 ? Math.round(4 + 72 * (1.35 * u - 0.35 * u * u)) : Math.min(94, Math.round(76 + 18 * (1 - Math.exp(-(el - 1350) / 3000))));
+            setV(Math.max(cur, nxt));
+          }, 45);
+        } else {
+          if (sEl) sEl.innerText = "완료";
+          if (pEl) pEl.innerText = "100%";
+          if (fEl) fEl.style.width = "100%";
+          attHudHideTimer = setTimeout(() => { ov.style.display = "none"; }, 110);
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -4,7 +4,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261201072603"></script>
+  <script src="./cms-gas-shim.js?v=20261201074025"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -5631,7 +5631,9 @@
     const INITIAL_WT_EXAM_ID = (document.body && document.body.getAttribute ? document.body.getAttribute("data-initial-wt-exam") : "") || "";
     const INITIAL_WT_CLASS_KEY = (document.body && document.body.getAttribute ? document.body.getAttribute("data-initial-wt-cls") : "") || "";
     const PARENT_HUB_BASE_URL = "https://script.google.com/macros/s/AKfycbwAl0BI3gBhr85Na-zaixCsEBhP2Xyb_rQNeVMMNls-0zTc-4mMQjRTI5Lm--I4rdd0/exec";
-    const PARENT_HUB_EMBED_URL = PARENT_HUB_BASE_URL + "?mode=hub&inportal=1";
+    const PARENT_HUB_EMBED_URL = window.__CMS_STANDALONE_V2__
+      ? "./ext/math/hub.html?mode=hub&inportal=1"
+      : (PARENT_HUB_BASE_URL + "?mode=hub&inportal=1");
     let PARENT_HUB_SOURCE_WIN = null;
     let PARENT_HUB_PREVIEW_STU = { erpId: "", name: "" };
     const IS_TOUCH_DEVICE = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0) || /iPad|iPhone|Android|Surface Duo/i.test(navigator.userAgent);
@@ -7010,9 +7012,50 @@
       return raw.replace(/^https?:\/\//i, "googlesheets://");
     }
 
+    function mapExternalUrlToV2Static_(rawUrl) {
+      if (!window.__CMS_STANDALONE_V2__ || !rawUrl) return rawUrl;
+      try {
+        const u = new URL(rawUrl, window.location.href);
+        const mode = String(u.searchParams.get("mode") || "").trim().toLowerCase();
+        const qs = u.search || "";
+        // Project A: 메인 학원ERP (성적입력 · 출석부 · 반관리 · 시간표)
+        if (rawUrl.indexOf("AKfycbx7QEuEb8iB567wwockrJQSv4-XSJB2Dz09HwrPrtslfclueK8oj1_PPM43hwtZ9CaxCQ") !== -1) {
+          if (mode === "attendance") return "./ext/erp/attendance.html" + qs;
+          if (mode === "manage") return "./ext/erp/manage.html" + (qs ? qs + "&inportal=1" : "?inportal=1");
+          if (mode === "timetable") return "./ext/erp/timetable.html" + qs;
+          if (mode === "stu_tt") return "./ext/erp/stu_timetable.html" + qs;
+          return "./ext/erp/index.html" + qs;
+        }
+        // Project B: CMS수학성적표 (교사용 리포트 · 교사용 피벗 · 학부모 포털)
+        if (rawUrl.indexOf("AKfycbwAl0BI3gBhr85Na-zaixCsEBhP2Xyb_rQNeVMMNls-0zTc-4mMQjRTI5Lm--I4rdd0") !== -1) {
+          if (mode === "teacher") return "./ext/math/teacher.html" + qs;
+          if (mode === "pivot") return "./ext/math/pivot.html" + qs;
+          if (mode === "hub") return "./ext/math/hub.html" + (qs ? qs + "&inportal=1" : "?inportal=1");
+          return "./ext/math/index.html" + qs;
+        }
+        // Project D: 과학성적표 (교사 · 피벗 · 출석부 · 반관리 · 성적입력 · 문제은행)
+        if (rawUrl.indexOf("AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA") !== -1 ||
+            rawUrl.indexOf("cholonglim.github.io") !== -1) {
+          const pth = String(u.pathname || "").toLowerCase();
+          if (mode === "teacher" || pth.indexOf("/teacher") === 0) return "./ext/science/teacher.html" + qs;
+          if (mode === "pivot" || pth.indexOf("/pivot") === 0) return "./ext/science/pivot.html" + qs;
+          if (mode === "attendance" || pth.indexOf("/att") === 0) return "./ext/science/attendance.html" + qs;
+          if (mode === "manage" || pth.indexOf("/manage") === 0) return "./ext/science/manage.html" + qs;
+          if (mode === "input" || pth.indexOf("/input") === 0) return "./ext/science/input.html" + qs;
+          if (mode === "testbank" || pth.indexOf("/bank") === 0) return "./ext/science/testbank.html" + qs;
+          return "./ext/science/teacher.html" + qs;
+        }
+      } catch (_) {}
+      return rawUrl;
+    }
+
     function getEffectiveExtUrl(lk) {
       if (!lk || !lk.url) return "";
       const rawUrl = String(lk.url).trim();
+      if (window.__CMS_STANDALONE_V2__) {
+        const mapped = mapExternalUrlToV2Static_(rawUrl);
+        if (mapped !== rawUrl) return mapped;
+      }
       // 구글 시트(G반 출석부) 임베드 시 모드별 최적화:
       // - minimal (아이패드 기본): 상단 툴바/메뉴바를 모두 생략하고 본문 표 + 하단 시트탭만 렌더링하여 터치 프레임 드랍 최소화
       // - demo (PC 기본): 상단 드라이브 제목 헤더만 생략하고 서식 툴바 + 수식창 + 하단 시트탭 유지
