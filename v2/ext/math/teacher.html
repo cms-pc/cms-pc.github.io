@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261201095718" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261201095955" data-ext-app="math"></script>
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -1152,8 +1152,15 @@
     </div>
 
     <script>
-      Chart.defaults.font.family = "'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
-      Chart.defaults.color = "#64748b";
+      (function applyChartDefaults_() {
+        const set_ = function() {
+          if (typeof Chart === "undefined" || !Chart.defaults) return;
+          Chart.defaults.font.family = "'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
+          Chart.defaults.color = "#64748b";
+        };
+        if (typeof Chart !== "undefined") set_();
+        else document.addEventListener("DOMContentLoaded", set_, { once: true });
+      })();
 
       let tHierarchy = {}; 
       let globalRecords = []; 

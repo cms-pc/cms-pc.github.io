@@ -12,7 +12,7 @@
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   var AUTH_KEY = "CMS_PORTAL_AUTH_V1";
   var PARTIAL_VERS = {"WeeklyTestView":"20261201_219","NaesinPrepView":"NP_20261201_V26","NaesinOmrView":"NO_20261201_V44","NaesinView":"NS_20261201_V6","NaesinGradeView":"NG_20261201_V3","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261130_V1","StudentTimetableView":"ST_20261130_V1","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
-  var BUILD_TAG = "20261201095718";
+  var BUILD_TAG = "20261201095955";
 
   window.__CMS_STANDALONE_V2__ = true;
   window.__CMS_V2_BUILD__ = BUILD_TAG;
@@ -177,10 +177,16 @@
     } catch (_) {}
   })();
 
-  // 3) 초고속 로컬 캐시 서비스 워커 등록 (재접속·새로고침 0.008초 즉시 부팅!)
+  // 3) 초고속 로컬 캐시 서비스 워커 등록 (고정 ./sw.js + updateViaCache:"none"으로 구버전 고착 원천 차단!)
   try {
     if ("serviceWorker" in navigator && location.protocol === "https:") {
-      navigator.serviceWorker.register("./sw.js?v=" + encodeURIComponent(BUILD_TAG)).catch(function () {});
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (r) {
+          var u = (r.active && r.active.scriptURL) || (r.installing && r.installing.scriptURL) || "";
+          if (u.indexOf("/v2/sw.js?") !== -1) r.unregister().catch(function () {});
+        });
+      }).catch(function () {});
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(function () {});
     }
   } catch (_) {}
 

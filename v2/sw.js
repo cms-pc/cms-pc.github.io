@@ -1,5 +1,5 @@
-/* CMS 평촌 V2 초고속 정적 캐시 서비스 워커 (Build 20261201095718) */
-const CACHE_NAME = "cms-v2-sw-20261201095718";
+/* CMS 평촌 V2 초고속 정적 캐시 서비스 워커 (Build 20261201095955) */
+const CACHE_NAME = "cms-v2-sw-20261201095955";
 const CACHE_PREFIX = "cms-v2-sw-";
 
 self.addEventListener("install", (event) => {
@@ -26,7 +26,32 @@ self.addEventListener("fetch", (event) => {
   if (!url.pathname.startsWith("/v2/")) return;
   if (url.pathname.endsWith("/sw.js")) return;
 
-  // Stale-While-Revalidate: 로컬 SSD 캐시 4ms 즉시 반환 + 백그라운드 최신본 자동 갱신
+  // HTML 문서: Network-First(1.5초 초과/오프라인 시 로컬 캐시 즉시 폴백)로 구HTML 고착 원천 차단!
+  // JS/partials(.gz.b64): Stale-While-Revalidate로 4ms 즉시 반환!
+  const isHtml = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith(".html");
+  if (isHtml) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) => {
+        const net = fetch(req)
+          .then((resp) => {
+            if (resp && resp.ok && resp.status === 200) {
+              cache.put(req, resp.clone()).catch(() => {});
+            }
+            return resp;
+          })
+          .catch(() => null);
+        return cache.match(req, { ignoreSearch: false }).then((cached) => {
+          if (!cached) return net.then((r) => r || new Response("Offline", { status: 503 }));
+          return Promise.race([
+            net.then((r) => r || cached),
+            new Promise((resolve) => setTimeout(() => resolve(cached), 900))
+          ]);
+        });
+      })
+    );
+    return;
+  }
+
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) =>
       cache.match(req, { ignoreSearch: false }).then((cached) => {
