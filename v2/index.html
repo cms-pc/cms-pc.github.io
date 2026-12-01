@@ -4,7 +4,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261201063346"></script>
+  <script src="./cms-gas-shim.js?v=20261201065017"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -5032,6 +5032,7 @@
     const __CMS_WARMED_WS__ = {};
     window.cmsWarmWorkspace_ = function(wsKey) {
       if (!wsKey || INITIAL_STUDENT_READONLY || __CMS_WARMED_WS__[wsKey]) return;
+      if (window.__CMS_STANDALONE_V2__ && !localStorage.getItem("CMS_V2_TOKEN_V1")) return;
       __CMS_WARMED_WS__[wsKey] = true;
       try {
         if (wsKey === "naesin_today" || wsKey === "naesinomr") {
@@ -5084,16 +5085,19 @@
 
     function cmsScheduleSmartIdlePrefetch_() {
       if (INITIAL_STUDENT_READONLY || window.__CMS_IDLE_PREFETCH_STARTED__) return;
+      if (window.__CMS_STANDALONE_V2__ && !localStorage.getItem("CMS_V2_TOKEN_V1")) return;
       window.__CMS_IDLE_PREFETCH_STARTED__ = true;
       const queue = ["naesin_today", "naesin", "gatt", "weeklytest", "naesinprep", "naesingrade"];
+      const stepDelay = window.__CMS_STANDALONE_V2__ ? 900 : 1800;
+      const startDelay = window.__CMS_STANDALONE_V2__ ? 700 : 2200;
       let idx = 0;
       const step_ = function() {
         if (idx >= queue.length) return;
         const k = queue[idx++];
         window.cmsWarmWorkspace_(k);
-        setTimeout(step_, 1800);
+        setTimeout(step_, stepDelay);
       };
-      setTimeout(step_, 2200);
+      setTimeout(step_, startDelay);
     }
 
     // 공용 워크스페이스 전역 상태(지연 로드 모듈 간 마운트 순서 무관 참조 보장)
@@ -5586,11 +5590,15 @@
       if (cb) __NO_W__.push(cb);
       if (__NO_LD__) return;
       __NO_LD__ = true;
-      const preWrap = document.getElementById("naesinOmrWorkspaceWrap");
-      if (preWrap && !preWrap.innerHTML.trim() && typeof cmsBuildInlineHudHtml === "function") {
-        preWrap.innerHTML = cmsBuildInlineHudHtml("CMS내신교재 채점 · OMR 스튜디오 불러오는 중...", "연결 중", 1500);
-      }
+      let noHudTimer_ = setTimeout(function() {
+        if (!__NO_LD__) return;
+        const preWrap = document.getElementById("naesinOmrWorkspaceWrap");
+        if (preWrap && !preWrap.innerHTML.trim() && typeof cmsBuildInlineHudHtml === "function") {
+          preWrap.innerHTML = cmsBuildInlineHudHtml("CMS내신교재 채점 · OMR 스튜디오 불러오는 중...", "연결 중", 1500);
+        }
+      }, 180);
       const mount_ = function(raw) {
+        clearTimeout(noHudTimer_);
         const s1 = raw.indexOf("<" + "style>"), s2 = raw.indexOf("</" + "style>", s1), j1 = raw.indexOf("<" + "script>", s2), j2 = raw.lastIndexOf("</" + "script>");
         if (s1 < 0 || s2 < 0 || j1 < 0 || j2 < 0) return false;
         const st = document.createElement("style"); st.textContent = raw.slice(s1 + 7, s2); document.head.appendChild(st);
@@ -5599,6 +5607,7 @@
         return typeof ensureNaesinOmrLoaded === "function";
       };
       const done_ = function(ok) {
+        clearTimeout(noHudTimer_);
         __NO_LD__ = false;
         const w = document.getElementById("naesinOmrWorkspaceWrap");
         if (ok && w && STATE.workspace === "naesinomr") { w.classList.add("active"); w.style.display = ""; }
@@ -6822,7 +6831,10 @@
             console.error("Portal render error:", renderErr);
           }
           if (force) toast("최신 데이터 반영 완료");
-          if (!force) triggerPostBootIdleWarmup_();
+          if (!force && !res._v2PreLoginStub) {
+            triggerPostBootIdleWarmup_();
+            cmsScheduleSmartIdlePrefetch_();
+          }
         })
         .withFailureHandler(function(err) {
           cmsStopBtnLoader(syncTok, true);
@@ -10435,6 +10447,9 @@
             fetchData(false);
           } else if (PORTAL) {
             render();
+          }
+          if (window.__CMS_STANDALONE_V2__) {
+            cmsScheduleSmartIdlePrefetch_();
           }
 
           if (typeof toast === "function") {

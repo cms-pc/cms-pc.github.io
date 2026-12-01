@@ -8,10 +8,11 @@
   "use strict";
 
   var GAS_API_URL = "https://script.google.com/macros/s/AKfycbySbnvHNJoO18RIu8ZrRd7MQxJflIXaMgQNiKn0nEi9nB8NNo3NdlgaghYThL26MAbh/exec";
+  var EDGE_API_URL = "";
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   var AUTH_KEY = "CMS_PORTAL_AUTH_V1";
   var PARTIAL_VERS = {"WeeklyTestView":"20261201_219","NaesinPrepView":"NP_20261201_V26","NaesinOmrView":"NO_20261201_V44","NaesinView":"NS_20261201_V6","NaesinGradeView":"NG_20261201_V3","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261130_V1","StudentTimetableView":"ST_20261130_V1","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
-  var BUILD_TAG = "20261201063346";
+  var BUILD_TAG = "20261201065017";
 
   window.__CMS_STANDALONE_V2__ = true;
   window.__CMS_V2_BUILD__ = BUILD_TAG;
@@ -65,8 +66,8 @@
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
 
-  function postGas(payload) {
-    return fetch(GAS_API_URL, {
+  function postSingleUrl(url, payload) {
+    return fetch(url, {
       method: "POST",
       mode: "cors",
       redirect: "follow",
@@ -81,6 +82,16 @@
         return json;
       });
     });
+  }
+
+  function postGas(payload) {
+    if (EDGE_API_URL) {
+      return postSingleUrl(EDGE_API_URL, payload).catch(function (edgeErr) {
+        console.warn("[V2] Edge API fallback -> GAS:", edgeErr && edgeErr.message ? edgeErr.message : edgeErr);
+        return postSingleUrl(GAS_API_URL, payload);
+      });
+    }
+    return postSingleUrl(GAS_API_URL, payload);
   }
 
   function handleAuthExpired() {
