@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-  <script src="../cms-ext-shim.js?v=20261201074025" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261201080706" data-ext-app="math"></script>
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -2005,13 +2005,15 @@
         if (badgeEl) badgeEl.innerText = inferHudBadge_(curMsg);
       }
 
+      let progressDelayTimer = null;
+
       function showProgress(msg, opKey, fallbackMs, milestones) {
         clearInterval(progressTimer);
         clearTimeout(progressHideTimer);
+        clearTimeout(progressDelayTimer);
 
         const overlay = document.getElementById("loadingOverlay");
         const textEl = document.getElementById("loadingText");
-        if (overlay) overlay.style.display = "flex";
         if (textEl && msg) textEl.innerText = msg;
 
         progressState.active = true;
@@ -2024,6 +2026,15 @@
           : [];
 
         renderProgressVisual_(0, true);
+        if (overlay) {
+          if (window.__CMS_STANDALONE_V2__) {
+            progressDelayTimer = setTimeout(function() {
+              if (progressState.active && overlay) overlay.style.display = "flex";
+            }, 160);
+          } else {
+            overlay.style.display = "flex";
+          }
+        }
 
         progressTimer = setInterval(function() {
           const elapsed = Date.now() - progressState.startMs;
@@ -2058,12 +2069,13 @@
       function hideProgress(isSuccess) {
         clearInterval(progressTimer);
         clearTimeout(progressHideTimer);
+        clearTimeout(progressDelayTimer);
         progressState.active = false;
 
         const overlay = document.getElementById("loadingOverlay");
         if (!overlay) return;
 
-        if (isSuccess) {
+        if (isSuccess && overlay.style.display === "flex") {
           if (!progressState.emaRecorded && progressState.opKey && progressState.startMs > 0) {
             recordAdaptiveRpcMs_(progressState.opKey, Date.now() - progressState.startMs);
             progressState.emaRecorded = true;
@@ -2327,6 +2339,31 @@
         loadedPivotKey = "";
       }
 
+      const pivotPrefetchInFlight_ = new Set();
+      function prefetchSiblingPivotBooks_(y, g, skipBook) {
+        if (!window.__CMS_STANDALONE_V2__ || !y || !g || !globalOptions[y] || !Array.isArray(globalOptions[y][g])) return;
+        const siblings = globalOptions[y][g].filter(function(bk) {
+          if (!bk || bk === skipBook) return false;
+          const mk = `${y}__${g}__${bk}`;
+          return !pivotDataMemCache.has(mk) && !pivotPrefetchInFlight_.has(mk);
+        });
+        siblings.forEach(function(bk, idx) {
+          const mk = `${y}__${g}__${bk}`;
+          pivotPrefetchInFlight_.add(mk);
+          setTimeout(function() {
+            google.script.run
+              .withSuccessHandler(function(res) {
+                pivotPrefetchInFlight_.delete(mk);
+                if (res && res.success) {
+                  pivotDataMemCache.set(mk, Array.isArray(res.data) ? res.data : []);
+                }
+              })
+              .withFailureHandler(function() { pivotPrefetchInFlight_.delete(mk); })
+              .getTeacherPivotData(y, g, bk);
+          }, 120 * idx);
+        });
+      }
+
       function fetchData() {
         const reqSeq = ++pivotFetchReqSeq_;
         const y = document.getElementById("selYear").value;
@@ -2345,6 +2382,7 @@
           loadedPivotKey = memKey;
           hideProgress(false);
           populateBanDropdown();
+          prefetchSiblingPivotBooks_(y, g, b);
           return;
         }
 
@@ -2376,6 +2414,7 @@
                   globalData = rows;
                   loadedPivotKey = memKey;
                   populateBanDropdown();
+                  prefetchSiblingPivotBooks_(y, g, b);
                 } catch (renderErr) {
                   console.error("populateBanDropdown error:", renderErr);
                 } finally {

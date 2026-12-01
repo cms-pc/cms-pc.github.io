@@ -7,7 +7,7 @@
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   window.__CMS_STANDALONE_V2__ = true;
   window.__CMS_EXT_APP__ = APP_NAME;
-  window.__CMS_V2_BUILD__ = "20261201074025";
+  window.__CMS_V2_BUILD__ = "20261201080706";
 
   function getToken() {
     try { return String(localStorage.getItem(TOKEN_KEY) || "").trim(); } catch (_) { return ""; }
