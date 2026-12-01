@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="CMS V2">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>CMS 평촌 · 초고속 교사 포털 V2</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("CMS_V2_THEME") || "light";
+        if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css?v=20261201_1">
+</head>
+<body>
+  <div id="v2App" class="v2-app">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="v2SbBackdrop" class="v2-sb-backdrop" onclick="V2.closeMobileMenu()"></div>
+
+    <!-- Persistent Slim Sidebar -->
+    <aside id="v2Sidebar" class="v2-sidebar" aria-label="주 메뉴">
+      <div class="v2-sb-brand">
+        <div class="v2-brand-mark">⚡</div>
+        <div class="v2-brand-txt">
+          <div class="v2-brand-title">CMS 평촌 <span class="v2-badge-v2">V2</span></div>
+          <div class="v2-brand-sub">초고속 네이티브 포털</div>
+        </div>
+        <button type="button" class="v2-icon-btn v2-mobile-only" onclick="V2.closeMobileMenu()" aria-label="메뉴 닫기">✕</button>
+      </div>
+
+      <nav class="v2-sb-nav">
+        <div class="v2-sb-group-lbl">브리핑 · 시간표</div>
+        <button type="button" class="v2-nav-btn" data-view="briefing" onclick="V2.switchView('briefing')">
+          <span class="v2-nav-ic">📅</span>
+          <span class="v2-nav-lbl">오늘 브리핑 · 시간표</span>
+        </button>
+
+        <div class="v2-sb-group-lbl">중등 내신 (초고속 네이티브)</div>
+        <button type="button" class="v2-nav-btn" data-view="today" onclick="V2.switchView('today')">
+          <span class="v2-nav-ic">📋</span>
+          <span class="v2-nav-lbl">오늘 수업 · 출결·진도</span>
+          <span class="v2-nav-pill">핵심</span>
+        </button>
+        <button type="button" class="v2-nav-btn" data-view="schedule" onclick="V2.switchView('schedule')">
+          <span class="v2-nav-ic">🗓</span>
+          <span class="v2-nav-lbl">일정 · 분반 · 배부</span>
+        </button>
+        <button type="button" class="v2-nav-btn" data-view="grades" onclick="V2.switchView('grades')">
+          <span class="v2-nav-ic">📊</span>
+          <span class="v2-nav-lbl">학교 시험 성적</span>
+        </button>
+
+        <div class="v2-sb-group-lbl">연동 스튜디오 (원클릭 열기)</div>
+        <button type="button" class="v2-nav-btn v2-nav-ext" onclick="V2.openDirectOmrScanner(this)">
+          <span class="v2-nav-ic">📷</span>
+          <span class="v2-nav-lbl">OMR 직통 카메라 스캐너</span>
+          <span class="v2-ext-arr">↗</span>
+        </button>
+        <a class="v2-nav-btn v2-nav-ext" href="https://cms-pc.github.io/naesin/" target="_blank" rel="noopener">
+          <span class="v2-nav-ic">✨</span>
+          <span class="v2-nav-lbl">기출 · 예상 · 오답 인쇄</span>
+          <span class="v2-ext-arr">↗</span>
+        </a>
+        <a class="v2-nav-btn v2-nav-ext" href="https://cms-pc.github.io/wt/" target="_blank" rel="noopener">
+          <span class="v2-nav-ic">📝</span>
+          <span class="v2-nav-lbl">주간테스트 · AI 채점</span>
+          <span class="v2-ext-arr">↗</span>
+        </a>
+        <a class="v2-nav-btn v2-nav-ext" href="https://cms-pc.github.io/gatt/" target="_blank" rel="noopener">
+          <span class="v2-nav-ic">✅</span>
+          <span class="v2-nav-lbl">G반 정규 출석부</span>
+          <span class="v2-ext-arr">↗</span>
+        </a>
+      </nav>
+
+      <div class="v2-sb-foot">
+        <a class="v2-foot-link" href="https://cms-pc.github.io/" target="_blank" rel="noopener" title="기존 Google Apps Script 전체 포털로 열기">
+          <span>🔄 기존 포털(전체 메뉴)</span>
+          <span>↗</span>
+        </a>
+        <div class="v2-foot-meta">
+          <span id="v2FootUser">로그인 대기</span>
+          <button type="button" class="v2-link-btn" onclick="V2.logout()">로그아웃</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Stage -->
+    <div class="v2-main-col">
+      <!-- Slim 48px Topbar -->
+      <header class="v2-topbar">
+        <div class="v2-top-left">
+          <button type="button" class="v2-icon-btn v2-mobile-only" onclick="V2.openMobileMenu()" aria-label="메뉴 열기">☰</button>
+          <div class="v2-crumb">
+            <span id="v2CrumbCat" class="v2-crumb-cat">중등 내신</span>
+            <span class="v2-crumb-sep">/</span>
+            <strong id="v2CrumbCur" class="v2-crumb-cur">오늘 수업 · 출결·진도</strong>
+          </div>
+          <span id="v2SyncPill" class="v2-sync-pill is-idle" title="로컬 캐시 및 시트 동기화 상태">준비됨</span>
+        </div>
+
+        <div class="v2-top-right">
+          <span id="v2QueueBadge" class="v2-queue-badge" style="display:none;">저장 중...</span>
+          <button type="button" id="v2RefreshBtn" class="v2-btn v2-btn-ghost sm" onclick="V2.refreshActiveView(true)" title="구글 시트에서 최신 데이터 즉시 새로고침">
+            <span id="v2RefreshIc">↻</span>
+            <span class="v2-hide-xs">새로고침</span>
+          </button>
+          <button type="button" id="v2ThemeBtn" class="v2-icon-btn" onclick="V2.toggleTheme()" title="라이트 / 다크 모드 전환" aria-label="테마 전환">☾</button>
+          <div id="v2UserChip" class="v2-user-chip" onclick="V2.openProfileMenu()" title="로그인 계정">
+            <span class="v2-user-dot"></span>
+            <span id="v2UserLabel">선생님</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Workspace Canvas -->
+      <main id="v2Stage" class="v2-stage" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- Slide-over Quick Grading Drawer Mount -->
+  <div id="v2DrawerRoot"></div>
+
+  <!-- Login Overlay -->
+  <div id="v2LoginGate" class="v2-login-gate" style="display:none;" role="dialog" aria-modal="true" aria-label="CMS 평촌 V2 로그인">
+    <div class="v2-login-card">
+      <div class="v2-login-head">
+        <div class="v2-login-logo">⚡</div>
+        <div>
+          <h1 class="v2-login-title">CMS 평촌 초고속 포털 V2</h1>
+          <p class="v2-login-desc">기존 포털 비밀번호 그대로 로그인하면 30일간 자동 유지됩니다.</p>
+        </div>
+      </div>
+
+      <div class="v2-login-tabs" role="tablist">
+        <button type="button" id="v2TabTeacher" class="v2-login-tab active" onclick="V2.setLoginMode('teacher')">👤 선생님 로그인</button>
+        <button type="button" id="v2TabAdmin" class="v2-login-tab" onclick="V2.setLoginMode('admin')">🔐 관리자 로그인</button>
+      </div>
+
+      <form id="v2LoginForm" onsubmit="V2.submitLogin(event)">
+        <div id="v2TeacherField" class="v2-field">
+          <label for="v2TeacherSel">선생님 이름</label>
+          <select id="v2TeacherSel" class="v2-inp">
+            <option value="">목록 불러오는 중...</option>
+          </select>
+          <input type="text" id="v2TeacherCustom" class="v2-inp" style="display:none; margin-top:6px;" placeholder="선생님 성함 직접 입력">
+        </div>
+
+        <div class="v2-field">
+          <label id="v2PinLbl" for="v2PinInp">비밀번호</label>
+          <input type="password" id="v2PinInp" class="v2-inp" placeholder="초기 비밀번호: 1111" autocomplete="current-password" required>
+        </div>
+
+        <div id="v2LoginErr" class="v2-login-err" style="display:none;"></div>
+
+        <button type="submit" id="v2LoginSubmit" class="v2-btn v2-btn-pri v2-btn-lg" style="width:100%;">
+          ⚡ 초고속 V2 시작하기
+        </button>
+      </form>
+
+      <div class="v2-login-foot">
+        기존 구글 시트와 100% 실시간 양방향 연동 · 기존 포털에 영향 없음
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="v2Toast" class="v2-toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js?v=20261201_1"></script>
+</body>
+</html>

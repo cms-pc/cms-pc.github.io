@@ -1,0 +1,18 @@
+{
+  "name": "CMS 평촌 교사 포털 V2",
+  "short_name": "CMS V2",
+  "description": "iframe 없는 차세대 초고속 CMS 평촌 교사 브리핑 · 내신 출결 · 진도 · 채점 앱",
+  "start_url": "/v2/",
+  "scope": "/v2/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
