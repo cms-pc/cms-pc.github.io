@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="ko" data-theme="light">
 <head>
+  <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
+  <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261201080953"></script>
+  <script src="./cms-gas-shim.js?v=20261201082207"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -18,7 +21,7 @@
   <link rel="dns-prefetch" href="https://script.google.com">
   <link rel="dns-prefetch" href="https://script.googleusercontent.com">
   <link rel="dns-prefetch" href="https://docs.google.com">
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" / media="print" onload="this.media='all'"><noscript><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" /></noscript>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap" media="print" onload="this.media='all'" />
   <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
@@ -5088,8 +5091,8 @@
       if (window.__CMS_STANDALONE_V2__ && !localStorage.getItem("CMS_V2_TOKEN_V1")) return;
       window.__CMS_IDLE_PREFETCH_STARTED__ = true;
       const queue = ["naesin_today", "naesin", "gatt", "weeklytest", "naesinprep", "naesingrade"];
-      const stepDelay = window.__CMS_STANDALONE_V2__ ? 900 : 1800;
-      const startDelay = window.__CMS_STANDALONE_V2__ ? 700 : 2200;
+      const stepDelay = window.__CMS_STANDALONE_V2__ ? 220 : 1800;
+      const startDelay = window.__CMS_STANDALONE_V2__ ? 200 : 2200;
       let idx = 0;
       const step_ = function() {
         if (idx >= queue.length) return;
@@ -6616,7 +6619,7 @@
       if (anchor && anchor.classList) anchor.classList.remove("cms-btn-busy");
 
       const stillVisibleAnchor = cmsRepositionBtnLoader_();
-      if (immediate || !stillVisibleAnchor) {
+      if (immediate || !stillVisibleAnchor || window.__CMS_STANDALONE_V2__) {
         cmsClearBtnLoaderDom_();
         return;
       }
@@ -7818,6 +7821,7 @@
     function updateExtLoadingOverlay() {
       const ov = document.getElementById("extLoadingOverlay");
       if (!ov) return;
+      if (ov._hudDelayTimer) { clearTimeout(ov._hudDelayTimer); ov._hudDelayTimer = null; }
       if (STATE.workspace === "portal" || STATE.workspace === "portal_admin" || STATE.workspace === "naesin" || STATE.workspace === "naesingrade" || STATE.workspace === "schoolvac" || STATE.workspace === "naesinprep" || STATE.workspace === "naesinomr" || STATE.workspace === "gatt" || STATE.workspace === "stutt" || STATE.workspace === "parenthub_stutt" || STATE.workspace === "weeklytest") {
         if (ov._hudHideTimer) { clearTimeout(ov._hudHideTimer); ov._hudHideTimer = null; }
         ov._hudClosing = false;
@@ -7827,18 +7831,47 @@
       }
       const meta = getExtLinkMeta_(STATE.workspace);
       const isLoaded = meta ? Boolean(STATE.frameLoaded[meta.key]) : true;
+      const isLocalV2Ext = Boolean(window.__CMS_STANDALONE_V2__ && meta && String(meta.embedUrl || "").indexOf("./ext/") === 0);
       if (!isLoaded && meta) {
         const wasSame = ov.classList.contains("show") && ov._hudMetaKey === meta.key && !ov._hudClosing;
         ov._hudMetaKey = meta.key;
-        ov.classList.add("show");
-        if (!wasSame) {
-          cmsStartHudBox(ov, meta.name + " 화면 연결 및 데이터 불러오는 중...", 1850, "연결 중");
+        const showNow_ = function() {
+          if (STATE.frameLoaded[meta.key]) return;
+          const curMeta = getExtLinkMeta_(STATE.workspace);
+          if (!curMeta || curMeta.key !== meta.key) return;
+          ov.classList.add("show");
+          if (!wasSame) {
+            cmsStartHudBox(ov, meta.name + " 화면 연결 및 데이터 불러오는 중...", isLocalV2Ext ? 650 : 1850, "연결 중");
+          }
+        };
+        if (isLocalV2Ext && !wasSame) {
+          ov._hudDelayTimer = setTimeout(function() {
+            ov._hudDelayTimer = null;
+            showNow_();
+          }, 220);
+        } else {
+          showNow_();
         }
       } else if (ov.classList.contains("show")) {
         cmsFinishHudBox(ov, function() {
           ov._hudMetaKey = "";
           ov.classList.remove("show");
-        }, false);
+        }, Boolean(window.__CMS_STANDALONE_V2__));
+      }
+    }
+
+    function markExtFrameReady_(frame, meta) {
+      if (!frame || !meta) return;
+      STATE.frameLoaded[meta.key] = true;
+      if (frame._cmsAnchorBtnId) {
+        const bEl = document.getElementById(frame._cmsAnchorBtnId);
+        if (bEl && bEl.classList) bEl.classList.remove("cms-btn-busy");
+      }
+      updateExtLoadingOverlay();
+      if (typeof frame._cmsOnReadyCb === "function") {
+        const cb = frame._cmsOnReadyCb;
+        frame._cmsOnReadyCb = null;
+        try { cb(); } catch (_) {}
       }
     }
 
@@ -7865,13 +7898,9 @@
 
         const targetUrl = meta.embedUrl || meta.url;
         frame._cmsAnchorBtnId = meta.btnId || "";
+        frame._cmsExtMeta = meta;
         frame.onload = function() {
-          STATE.frameLoaded[meta.key] = true;
-          if (frame._cmsAnchorBtnId) {
-            const bEl = document.getElementById(frame._cmsAnchorBtnId);
-            if (bEl && bEl.classList) bEl.classList.remove("cms-btn-busy");
-          }
-          updateExtLoadingOverlay();
+          markExtFrameReady_(frame, meta);
           if (isGoogleSheetsUrl(meta.url)) {
             nudgeIframeLayout(frame);
             setTimeout(function() { nudgeIframeLayout(frame); }, 450);
@@ -7882,12 +7911,16 @@
               } else {
                 syncErpAttendanceCatalogNow_();
               }
-            }, 450);
+            }, window.__CMS_STANDALONE_V2__ ? 120 : 450);
           }
         };
-        requestAnimationFrame(function() {
+        if (window.__CMS_STANDALONE_V2__ && String(targetUrl).indexOf("./ext/") === 0) {
           frame.src = targetUrl;
-        });
+        } else {
+          requestAnimationFrame(function() {
+            frame.src = targetUrl;
+          });
+        }
       } else if (makeActive) {
         if (!STATE.frameLoaded[meta.key]) {
           frame._cmsAnchorBtnId = meta.btnId || "";
@@ -7973,15 +8006,16 @@
         const nextOnce = function() {
           if (advanced) return;
           advanced = true;
-          setTimeout(function() { stepNextIdleFrame_(cursor + 1); }, 950);
+          setTimeout(function() { stepNextIdleFrame_(cursor + 1); }, window.__CMS_STANDALONE_V2__ ? 220 : 950);
         };
+        fr._cmsOnReadyCb = nextOnce;
         fr.addEventListener("load", nextOnce, { once: true });
-        setTimeout(nextOnce, 5500);
+        setTimeout(nextOnce, window.__CMS_STANDALONE_V2__ ? 2000 : 5500);
       }
 
       setTimeout(function() {
         stepNextIdleFrame_(0);
-      }, 1900);
+      }, window.__CMS_STANDALONE_V2__ ? 380 : 1900);
     }
 
     window.addEventListener("resize", function() {
@@ -8116,6 +8150,16 @@
     window.addEventListener("message", function(ev) {
       const d = ev && ev.data;
       if (!d || typeof d !== "object") return;
+      if (d.type === "CMS_EXT_READY" && ev.source) {
+        const frames = document.querySelectorAll("#extWorkspaceWrap iframe.ext-iframe");
+        for (let i = 0; i < frames.length; i++) {
+          if (frames[i].contentWindow === ev.source && frames[i]._cmsExtMeta) {
+            markExtFrameReady_(frames[i], frames[i]._cmsExtMeta);
+            break;
+          }
+        }
+        return;
+      }
       if (d.type === "CMS_ERP_ATT_ACK") {
         if (ev.source) ERP_SCORE_SOURCE_WIN = ev.source;
         if (PENDING_ERP_ATT_OPEN && (!d.reqId || PENDING_ERP_ATT_OPEN.reqId === d.reqId)) {

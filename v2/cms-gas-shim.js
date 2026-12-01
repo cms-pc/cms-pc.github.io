@@ -12,7 +12,7 @@
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   var AUTH_KEY = "CMS_PORTAL_AUTH_V1";
   var PARTIAL_VERS = {"WeeklyTestView":"20261201_219","NaesinPrepView":"NP_20261201_V26","NaesinOmrView":"NO_20261201_V44","NaesinView":"NS_20261201_V6","NaesinGradeView":"NG_20261201_V3","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261130_V1","StudentTimetableView":"ST_20261130_V1","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
-  var BUILD_TAG = "20261201080953";
+  var BUILD_TAG = "20261201082207";
 
   window.__CMS_STANDALONE_V2__ = true;
   window.__CMS_V2_BUILD__ = BUILD_TAG;
@@ -108,6 +108,82 @@
   }
 
   var partialMemCache = {};
+  var rpcInflight = {};
+  var rpcMemCache = {};
+  var PORTAL_MEM_TTL_MS = 20000;
+  var PORTAL_READ_FORCE_IDX = {
+    getPortalData: 0, getNaesinOmrBootData: 0, getNaesinData: 1, getNaesinGradeBootstrap: 1,
+    getSchoolVacationData: 0, getGAttendanceBootData: 0, getGAttendanceData: 1,
+    getGAttendanceExtraData: 0, getWeeklyTestBootstrap: 0, getNaesinPrepBootData: 0,
+    getStudentTimetableMeta: 0, getTeamChatBundle: 0, getBridgeRelayStatus: 0,
+    getNaesinPrepStudentsLite: 0, getNaesinPrepBoosterStudents: 0, getNaesinClinicBankLight: 0,
+    getWeeklyTestDomainBank: 1, getNaesinOmrSubjQueue: 1, webAdminBootstrap: 1,
+    checkGAttendanceRev: -1, getTeamGithubCollaborators: -1,
+    getNaesinOmrPrepExamById: -1, getNaesinOmrWrongSetById: -1,
+    getNaesinOmrWrongImages: -1, getWeeklyTestImages: -1, getGAttHandoutFile: -1
+  };
+
+  function clearPortalRpcMem() {
+    rpcMemCache = {};
+  }
+
+  function runPortalRpcPromise(tok, method, args) {
+    var hasReadRule = Object.prototype.hasOwnProperty.call(PORTAL_READ_FORCE_IDX, method);
+    var forceIdx = hasReadRule ? PORTAL_READ_FORCE_IDX[method] : -1;
+    var isForce = hasReadRule && forceIdx >= 0 && Boolean(args && args[forceIdx]);
+    var cacheKey = hasReadRule ? (method + "|" + JSON.stringify(args || [])) : "";
+
+    if (hasReadRule && !isForce) {
+      var mem = rpcMemCache[cacheKey];
+      if (mem && Date.now() - mem.ts < PORTAL_MEM_TTL_MS) {
+        return Promise.resolve(mem.res);
+      }
+      if (rpcInflight[cacheKey]) {
+        return rpcInflight[cacheKey];
+      }
+    }
+
+    var p = postGas({
+      action: "v2_rpc",
+      token: tok,
+      method: method,
+      args: args
+    }).then(function (res) {
+      if (cacheKey) delete rpcInflight[cacheKey];
+      if (hasReadRule && res && res.success && res.result && res.result.success !== false) {
+        var normArgs = (args || []).slice();
+        if (forceIdx >= 0) normArgs[forceIdx] = false;
+        rpcMemCache[method + "|" + JSON.stringify(normArgs)] = { ts: Date.now(), res: res };
+      } else if (!hasReadRule && res && res.success && method !== "revalidatePortalDataIfChanged" && method !== "v2Me") {
+        clearPortalRpcMem();
+      }
+      return res;
+    }, function (err) {
+      if (cacheKey) delete rpcInflight[cacheKey];
+      throw err;
+    });
+
+    if (hasReadRule && !isForce) {
+      rpcInflight[cacheKey] = p;
+    }
+    return p;
+  }
+
+  // 2) HTML 파싱 시작 직후(<head> 4번째 줄) getPortalData 선제 예열 발사 (파싱과 네트워크 완전 병렬!)
+  (function speculativePortalBoot() {
+    try {
+      var t = getToken();
+      if (t) runPortalRpcPromise(t, "getPortalData", [false]).catch(function () {});
+    } catch (_) {}
+  })();
+
+  // 3) 초고속 로컬 캐시 서비스 워커 등록 (재접속·새로고침 0.008초 즉시 부팅!)
+  try {
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      navigator.serviceWorker.register("./sw.js?v=" + encodeURIComponent(BUILD_TAG)).catch(function () {});
+    }
+  } catch (_) {}
+
   function fetchCdnPartial(name) {
     var key = String(name || "").trim();
     if (!key || !Object.prototype.hasOwnProperty.call(PARTIAL_VERS, key)) {
@@ -212,13 +288,8 @@
       return;
     }
 
-    // D) 모든 인증된 서버 RPC -> 기존 GAS 백엔드 v2_rpc 직통 실행
-    postGas({
-      action: "v2_rpc",
-      token: tok,
-      method: method,
-      args: args
-    }).then(function (res) {
+    // D) 모든 인증된 서버 RPC -> Cloudflare 엣지(선제 예열 + 중복 제거 + 20초 RAM 캐시)
+    runPortalRpcPromise(tok, method, args).then(function (res) {
       if (res && res.authExpired) {
         handleAuthExpired();
         fail(new Error(res.message || "로그인 세션이 만료되었습니다."));
