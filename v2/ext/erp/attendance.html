@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261201093755" data-ext-app="erp"></script>
+  <script src="../cms-ext-shim.js?v=20261201095718" data-ext-app="erp"></script>
   <title>CMS평촌 - 출석 관리 시스템</title>
     <base target="_top">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -159,7 +159,25 @@
       .sticky-1 { position: sticky; left: 0px; z-index: 10; background-color: white !important; }
       .sticky-2 { position: sticky; left: 92px; z-index: 10; background-color: white !important; border-right: 1px solid var(--border-ctrl) !important; }
       th.sticky-1, th.sticky-2 { z-index: 11; background-color: var(--bg-subtle) !important; }
+
+      /* CMS Precision UI 4.0 — Apple + Linear 통합 디자인 & 다크모드 */
+      :root { --bg-page: #f6f7f9; --bg-card: #ffffff; --bg-subtle: #f8f9fb; --border-subtle: rgba(15, 23, 42, 0.072); --border-ctrl: rgba(15, 23, 42, 0.13); }
+      .cms-hud-card { background: rgba(15, 23, 42, 0.88) !important; backdrop-filter: saturate(180%) blur(20px); border: 1px solid rgba(255, 255, 255, 0.14) !important; }
+      .cms-hud-track { height: 4px !important; background: rgba(255, 255, 255, 0.12) !important; }
+      .cms-hud-fill { background: linear-gradient(90deg, #60a5fa 0%, #3b82f6 60%, #38bdf8 100%) !important; }
+      [data-theme="dark"] {
+        --bg-page: #090b10; --bg-card: #111520; --bg-subtle: #161b28;
+        --border-subtle: rgba(255, 255, 255, 0.075); --border-ctrl: rgba(255, 255, 255, 0.14);
+        --ink-primary: #f1f5f9; --ink-secondary: #cbd5e1; --ink-tertiary: #94a3b8;
+      }
+      [data-theme="dark"] body { background: #090b10; color: #f1f5f9; }
+      [data-theme="dark"] .header-box, [data-theme="dark"] .table-wrapper { background: #111520 !important; border-color: rgba(255,255,255,0.08) !important; }
+      [data-theme="dark"] select, [data-theme="dark"] input { background: #161b28 !important; color: #f1f5f9 !important; border-color: rgba(255,255,255,0.14) !important; }
+      [data-theme="dark"] .sticky-1, [data-theme="dark"] .sticky-2 { background-color: #111520 !important; }
+      [data-theme="dark"] th.sticky-1, [data-theme="dark"] th.sticky-2, [data-theme="dark"] th { background-color: #161b28 !important; color: #94a3b8 !important; border-color: rgba(255,255,255,0.08) !important; }
+      [data-theme="dark"] td { background-color: #111520 !important; color: #e2e8f0 !important; border-color: rgba(255,255,255,0.065) !important; }
     </style>
+    <script>(function(){try{var t=localStorage.getItem("CMS_MIN_THEME");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(_){}window.addEventListener("message",function(e){if(e&&e.data&&e.data.type==="CMS_THEME_SYNC"&&(e.data.theme==="dark"||e.data.theme==="light"))document.documentElement.setAttribute("data-theme",e.data.theme);});})();</script>
   </head>
   <body>
 

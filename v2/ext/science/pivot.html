@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261201093755" data-ext-app="science"></script>
+  <script src="../cms-ext-shim.js?v=20261201095718" data-ext-app="science"></script>
   <title>CMS 과학 피벗 분석</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -290,7 +290,14 @@
     </div>
 
     <script>
-      Chart.defaults.font.family = "'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
+      (function applySciChartDefaults_() {
+        const setD = function() {
+          if (typeof Chart === "undefined" || !Chart.defaults) return;
+          Chart.defaults.font.family = "'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
+        };
+        if (typeof Chart !== "undefined") setD();
+        else document.addEventListener("DOMContentLoaded", setD, { once: true });
+      })();
       const SSR_CONFIG = {"centerName":"CMS 영재관","reportSubtitle":"과학 성적표","loginSubtitle":"학부모 및 학생 전용 과학 성적 분석 시스템","initialPwHint":"최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.","passCutScore":70,"hiddenSheets":[]} || {};
       const BASE_URL = "./router.html" || "";
       let appConfig = Object.assign({ centerName: "CMS 영재관", reportSubtitle: "과학 성적표" }, SSR_CONFIG);
@@ -860,8 +867,8 @@
         XLSX.writeFile(wb, safeName + ".xlsx");
       }
 
-      // 세션 유지 무깜빡임 부팅 (모든 변수·함수 선언 완료 후 스크립트 최하단 실행)
-      (function bootPivotSession_() {
+      // 세션 유지 무깜빡임 부팅 (defer chart.js 로드 후 실행 보장)
+      function bootPivotSession_() {
         const auth = readSavedTeacherAuth_();
         if (!auth) {
           document.getElementById("loginBox").style.display = "block";
@@ -880,7 +887,12 @@
         }
         document.getElementById("bootCard").style.display = "block";
         loadTeacherData(false, false);
-      })();
+      }
+      if (typeof Chart === "undefined" && document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootPivotSession_, { once: true });
+      } else {
+        bootPivotSession_();
+      }
     </script>
   </body>
 </html>

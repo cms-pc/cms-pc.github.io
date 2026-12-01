@@ -120,16 +120,28 @@
       return;
     }
 
+    var isDark = false;
+    try {
+      var savedTheme = localStorage.getItem("CMS_MIN_THEME");
+      isDark = savedTheme ? (savedTheme === "dark") : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    } catch (_) {}
+    var bgHex = isDark ? "#090b10" : "#f6f7f9";
+    var fgHex = isDark ? "#f1f5f9" : "#0f172a";
+    var subHex = isDark ? "#8b9bb4" : "#64748b";
+    var trackHex = isDark ? "rgba(255,255,255,0.10)" : "rgba(15,23,42,0.08)";
+
     var css = document.createElement("style");
     css.textContent = [
-      "html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; background:#f8fafc; font-family:-apple-system,BlinkMacSystemFont,'Pretendard',sans-serif; }",
-      "#cmsShellFrame { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; background:#f8fafc; -webkit-overflow-scrolling:touch; }",
-      "#cmsShellSplash { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:#f8fafc; color:#334155; transition:opacity .16s ease; }",
+      "html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; background:" + bgHex + "; font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Pretendard',sans-serif; -webkit-font-smoothing:antialiased; }",
+      "#cmsShellFrame { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; background:" + bgHex + "; -webkit-overflow-scrolling:touch; }",
+      "#cmsShellSplash { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:" + bgHex + "; color:" + fgHex + "; transition:opacity .18s cubic-bezier(0.16,1,0.3,1); }",
       "#cmsShellSplash.hide { opacity:0; pointer-events:none; }",
-      ".cms-sp-ring { width:34px; height:34px; border-radius:50%; border:3px solid #e2e8f0; border-top-color:#2563eb; animation:cmsSp .75s linear infinite; }",
-      "@keyframes cmsSp { to { transform:rotate(360deg); } }",
-      ".cms-sp-t { font-size:13.5px; font-weight:700; color:#0f172a; letter-spacing:-0.01em; }",
-      ".cms-sp-s { font-size:11.5px; color:#64748b; }"
+      ".cms-sp-mark { width:44px; height:44px; border-radius:12px; background:" + (isDark ? "linear-gradient(145deg,#2563eb 0%,#1d4ed8 100%)" : "linear-gradient(145deg,#0f172a 0%,#334155 100%)") + "; color:#fff; font-size:15px; font-weight:800; letter-spacing:-0.04em; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 1px 0 rgba(255,255,255,0.22), 0 10px 24px -6px rgba(15,23,42,0.28); }",
+      ".cms-sp-t { font-size:14.5px; font-weight:700; color:" + fgHex + "; letter-spacing:-0.025em; }",
+      ".cms-sp-bar { width:148px; height:3px; border-radius:99px; background:" + trackHex + "; overflow:hidden; position:relative; }",
+      ".cms-sp-bar::after { content:''; position:absolute; inset:0 auto 0 0; width:46%; border-radius:99px; background:linear-gradient(90deg,#3b82f6,#60a5fa); animation:cmsSpSlide 1.15s cubic-bezier(0.4,0,0.2,1) infinite; }",
+      "@keyframes cmsSpSlide { 0% { transform:translateX(-110%); } 100% { transform:translateX(260%); } }",
+      ".cms-sp-s { font-size:11.5px; color:" + subHex + "; letter-spacing:-0.01em; }"
     ].join("\n");
     (document.head || document.documentElement).appendChild(css);
 
@@ -139,9 +151,10 @@
       var splash = document.createElement("div");
       splash.id = "cmsShellSplash";
       splash.innerHTML =
-        '<div class="cms-sp-ring"></div>' +
+        '<div class="cms-sp-mark">CMS</div>' +
         '<div class="cms-sp-t">' + resolved.title + '</div>' +
-        '<div class="cms-sp-s">CMS 평촌 시스템 불러오는 중...</div>';
+        '<div class="cms-sp-bar"></div>' +
+        '<div class="cms-sp-s">시스템 연결 중...</div>';
 
       var iframe = document.createElement("iframe");
       iframe.id = "cmsShellFrame";

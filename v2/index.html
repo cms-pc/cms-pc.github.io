@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261201093755"></script>
+  <script src="./cms-gas-shim.js?v=20261201095718"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -4326,6 +4326,217 @@
       .portal-login-overlay, .portal-acct-menu, .portal-auth-modal { display: none !important; }
     }
 
+    /* =================================================================
+       CMS Precision UI 4.0 — Apple + Linear Enterprise Polish Layer
+       · 46px 글래스 탑바 우측 잘림 원천 차단 (통일 28px 컴팩트 컨트롤)
+       · Apple Sonoma / Linear 깊이감 · 마이크로 액센트 · Dynamic Island HUD
+       ================================================================= */
+    :root {
+      --bg: #f6f7f9;
+      --sb-bg: #f1f3f6;
+      --surface: #ffffff;
+      --surface-sub: #f8f9fb;
+      --surface-pill: #eceff3;
+      --glass: rgba(255, 255, 255, 0.80);
+      --line: rgba(15, 23, 42, 0.068);
+      --line-strong: rgba(15, 23, 42, 0.115);
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.028), 0 6px 20px -8px rgba(15, 23, 42, 0.055);
+      --shadow-hero: 0 1px 2px rgba(15, 23, 42, 0.03), 0 10px 28px -10px rgba(15, 23, 42, 0.075);
+      --shadow-pop: 0 18px 44px -8px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      --radius-lg: 14px;
+    }
+    [data-theme="dark"] {
+      --bg: #090b10;
+      --sb-bg: #0d1017;
+      --sb-hover: rgba(255, 255, 255, 0.055);
+      --sb-active-bg: #161c28;
+      --sb-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.065), 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.085);
+      --surface: #111520;
+      --surface-sub: #161b28;
+      --surface-pill: rgba(148, 163, 184, 0.11);
+      --glass: rgba(11, 14, 21, 0.80);
+      --line: rgba(255, 255, 255, 0.072);
+      --line-strong: rgba(255, 255, 255, 0.13);
+      --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 22px rgba(0, 0, 0, 0.36);
+      --shadow-pop: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 24px 56px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.09);
+    }
+
+    /* 탑바: Apple macOS 프로스트 글래스 + 28px 정밀 균형 + 우측 잘림 원천 방지 */
+    .top-nav {
+      background: var(--glass);
+      backdrop-filter: saturate(190%) blur(20px);
+      -webkit-backdrop-filter: saturate(190%) blur(20px);
+      border-bottom: 1px solid var(--line);
+    }
+    .top-nav-inner {
+      padding: 0 16px;
+      gap: 10px;
+    }
+    .nav-actions {
+      flex-wrap: nowrap !important;
+      gap: 5px;
+      flex-shrink: 0;
+      min-width: 0;
+    }
+    .nav-actions .circle-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border-color: var(--line);
+      background: transparent;
+    }
+    .nav-actions .circle-btn:hover {
+      background: var(--sb-hover);
+      border-color: var(--line-strong);
+    }
+    .nav-actions .pill-control,
+    .nav-actions .cms-br-pill,
+    .nav-actions .cms-wtauto-pill,
+    .nav-actions .tc-nav-btn,
+    .nav-actions .admin-entry-pill,
+    .nav-actions .cms-undo-group,
+    .nav-actions .ql-ext-btn {
+      height: 28px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      letter-spacing: -0.015em;
+      border-color: var(--line-strong);
+      box-shadow: 0 1px 1px rgba(15, 23, 42, 0.025);
+    }
+    .nav-actions .pill-control { padding: 0 8px; gap: 5px; }
+    .nav-actions .pill-select { font-size: 11.5px; }
+    .nav-actions .search-input {
+      height: 28px;
+      width: 136px;
+      border-radius: 7px;
+      font-size: 12px;
+      background: var(--surface-sub);
+      border-color: var(--line);
+    }
+    .nav-actions .search-input:focus {
+      width: 186px;
+      background: var(--surface);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    /* 되돌리기: 기본 아이콘 세그먼트 [↶|↷]로 68px 절약 (실행 취소 가능 시 카운터 뱃지 자동 표시) */
+    #cmsGlobalUndoBtn > span.cms-hide-sm { display: none !important; }
+    .cms-undo-group { padding: 0 2px; border-radius: 7px; }
+    .cms-undo-btn { height: 24px; padding: 0 6px; border-radius: 5px; }
+
+    /* 상태 캡슐(자동채점 · AI 서버): 차분한 Apple 글래스 + 긴 텍스트 안전 말줄임 */
+    .nav-actions .cms-wtauto-pill,
+    .nav-actions .cms-br-pill {
+      padding: 0 8.5px;
+      border-radius: 999px;
+      max-width: 126px;
+      overflow: hidden;
+      font-weight: 600;
+    }
+    .nav-actions .cms-wtauto-pill span:last-child,
+    .nav-actions .cms-br-pill span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .nav-actions .tc-nav-btn { padding: 0 8.5px; gap: 5px; }
+    .nav-actions .ql-ext-btn {
+      padding: 0 8.5px;
+      background: var(--surface);
+      color: var(--text-2);
+      font-weight: 600;
+    }
+    .nav-actions .ql-ext-btn:hover {
+      background: var(--surface-sub);
+      color: var(--text-1);
+    }
+    .nav-actions .nav-v-sep { height: 15px; margin: 0 2px; background: var(--line-strong); }
+
+    /* 외부 성적/내신 등 비-브리핑 화면에서는 브리핑 전용 '집중' 토글 숨겨 탑바 여유 확보 */
+    body:not(.cms-ws-portal) #focusBtn { display: none !important; }
+    @media (max-width: 1380px) {
+      #tcNavOpenBtn > span.cms-hide-sm { display: none !important; }
+      .live-status { display: none; }
+    }
+
+    /* 좌측 사이드바: Apple Squircle 로고 + Linear 좌측 코발트 액센트 + 정밀 리듬 */
+    .cms-sb-logo {
+      border-radius: 7.5px;
+      background: linear-gradient(150deg, #0f172a 0%, #334155 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+    [data-theme="dark"] .cms-sb-logo {
+      background: linear-gradient(150deg, #2563eb 0%, #1d4ed8 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 8px rgba(37, 99, 235, 0.35);
+    }
+    .cms-sb-cmd-btn {
+      height: 30px;
+      border-radius: 8px;
+      border-color: var(--line-strong);
+      background: var(--surface);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .cms-sb-item {
+      height: 30px;
+      border-radius: 7.5px;
+      font-size: 12.6px;
+      padding: 0 9px;
+    }
+    .cms-sb-item.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 2.5px;
+      border-radius: 0 3px 3px 0;
+      background: var(--blue);
+    }
+    .cms-sb-sec-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-4);
+      padding: 5px 9px 2px;
+    }
+
+    /* 메인 표면·카드·팝오버: 부드러운 곡률 & 정밀 2중 그림자 */
+    .brief-strip, .spotlight-card, .surface-card, .tt-card {
+      border-radius: 14px;
+      border-color: var(--line);
+      box-shadow: var(--shadow-card);
+    }
+    .cms-cmd-dialog, .cms-br-menu, .cms-folder-pop-menu, .portal-acct-menu {
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-radius: 13px;
+      box-shadow: var(--shadow-pop);
+    }
+
+    /* 로딩 HUD: Apple Dynamic Island 옵시디언 글래스 톤으로 통일 */
+    .cms-hud-card {
+      background: rgba(15, 23, 42, 0.88) !important;
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 20px 44px -10px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+      border-radius: 14px !important;
+    }
+    .cms-hud-badge {
+      background: rgba(59, 130, 246, 0.22) !important;
+      color: #93c5fd !important;
+      border: 1px solid rgba(96, 165, 250, 0.30);
+      box-shadow: none !important;
+    }
+    .cms-hud-track {
+      height: 4px !important;
+      background: rgba(255, 255, 255, 0.12) !important;
+    }
+    .cms-hud-fill {
+      background: linear-gradient(90deg, #60a5fa 0%, #3b82f6 60%, #38bdf8 100%) !important;
+      box-shadow: 0 0 8px rgba(59, 130, 246, 0.45) !important;
+    }
+
     @media print {
       body { background: #fff !important; color: #000 !important; font-size: 11px; }
       .quick-launch-wrap, .view-dock, .nav-actions, .hero-controls { display: none !important; }
@@ -6681,10 +6892,22 @@
       document.getElementById("linksPopover").classList.remove("open");
     }
 
+    function broadcastThemeToExtFrames_(t) {
+      const theme = (t === "dark") ? "dark" : "light";
+      try {
+        document.querySelectorAll("#extWorkspaceWrap iframe.ext-iframe").forEach(function(fr) {
+          if (fr && fr.contentWindow) {
+            try { fr.contentWindow.postMessage({ type: "CMS_THEME_SYNC", theme: theme }, "*"); } catch (_) {}
+          }
+        });
+      } catch (_) {}
+    }
+
     function applyTheme(t) {
       STATE.theme = t;
       document.documentElement.setAttribute("data-theme", t);
       localStorage.setItem("CMS_MIN_THEME", t);
+      broadcastThemeToExtFrames_(t);
     }
 
     function toggleTheme() {
@@ -7878,6 +8101,9 @@
         if (bEl && bEl.classList) bEl.classList.remove("cms-btn-busy");
       }
       updateExtLoadingOverlay();
+      if (frame && frame.contentWindow) {
+        try { frame.contentWindow.postMessage({ type: "CMS_THEME_SYNC", theme: STATE.theme || "light" }, "*"); } catch (_) {}
+      }
       if (typeof frame._cmsOnReadyCb === "function") {
         const cb = frame._cmsOnReadyCb;
         frame._cmsOnReadyCb = null;
