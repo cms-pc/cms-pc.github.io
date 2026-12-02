@@ -2126,7 +2126,7 @@
         bn.innerHTML = '<span>✍️ ' + esc_(item.name) + ' · 객관식 ' + graded.correct + '/' + graded.solved + ' + 서술형 ' + subjPendingNos.length + '문항 필기 보관함 전송!</span><span style="font-size:11px;">포털 하이드로젠 채점 대기</span>';
       } else if (isWrongRetest) {
         bn.style.background = "rgba(109, 40, 217, 0.95)";
-        bn.innerHTML = '<span>🎯 ' + esc_(item.name) + ' 오답 재채점 (' + esc_(formatRanges_(ranges)) + '번) · <strong>해결 ' + graded.correct + '/' + graded.solved + ' (' + graded.acc + '%)</strong></span><span style="font-size:11px; opacity:0.9;">오답해결 자동반영</span>';
+        bn.innerHTML = '<span>🎯 ' + esc_(item.name) + ' 오답 재채점 (' + esc_(formatRanges_(ranges)) + '번) · <strong>해결 ' + graded.correct + '/' + graded.solved + ' (' + graded.acc + '%)</strong></span><span style="font-size:11px; opacity:0.9;">원본 보존 · 오답칸 기록</span>';
       } else {
         bn.style.background = "rgba(5, 150, 105, 0.94)";
         bn.innerHTML = '<span>✓ ' + esc_(item.name) + ' · ' + esc_(meta.shortLbl) + ' (' + esc_(formatRanges_(ranges)) + '번) · <strong>' + graded.correct + '/' + graded.solved + ' (' + graded.acc + '%)</strong>' + (item.rangeMarked ? ' [구간체크]' : '') + '</span><span style="font-size:11px; opacity:0.9;">다음 종이를 비추세요</span>';
@@ -2173,20 +2173,21 @@
       if (!okSave) return;
     }
 
-    // 🎯 오답노트 재채점 OMR 저장 경로
+    // 🎯 오답노트 재채점 OMR 저장 경로 (원본 틀린 문항은 절대 변경하지 않고 오답칸에만 독립 기록!)
     if (item.isWrongRetest && item.wrongSetId) {
+      const wrSc = item.seasonCode || S.seasonCode || "2026_2_FINAL";
       item.saving = true;
       renderRight_();
       try {
         const res = await postApi_({
-          api: "naesinOmrSaveWrongRetest", tok: S.tok, seasonCode: S.seasonCode, teacher: S.teacher,
+          api: "naesinOmrSaveWrongRetest", tok: S.tok, seasonCode: wrSc, teacher: S.teacher,
           setId: item.wrongSetId, erpId: stu.erpId, name: stu.name, school: stu.school, naesinBan: stu.naesinBan,
           slotAnswers: filterAnsToRanges_(item.answers, ranges), ranges: ranges, method: item.method || "직통오답OMR재채점"
         });
         item.saving = false;
         if (res && res.success) {
           item.saved = true; item.qrMissing = false;
-          if (!silent) showTopToast_(res.message || ("🎯 " + stu.name + " 오답 재채점 반영 완료!"), "ok");
+          if (!silent) showTopToast_(res.message || ("🎯 " + stu.name + " 오답칸 저장 완료 (원본 오답 보존)!"), "ok");
         } else { showTopToast_("재채점 저장 실패: " + ((res && res.message) || "오류"), "warn"); }
       } catch (err) {
         item.saving = false;
@@ -2586,7 +2587,7 @@
         const isMixedPend = g.subjTotal > 0 && g.subjTotal < g.rangeCount && g.subjSolved === 0 && g.solved > 0 && g.ungradedSubj > 0;
         const hasPend = (Array.isArray(q.subjPendingNos) && q.subjPendingNos.length > 0) || isMixedPend;
         const qDenom = (isMixedPend && (g.solved + g.ungradedSubj) >= g.rangeCount) ? g.rangeCount : g.solved;
-        const stTxt = q.saving ? '☁️ 저장 중...' : (q.qrMissing ? '⚠️ QR미인식·미저장' : (hasPend ? ('✍️ 서술형 ' + Math.max(isMixedPend ? g.ungradedSubj : 0, (q.subjPendingNos || []).length) + '문항 대기') : (q.saved ? (q.isWrongRetest ? '✓ 오답해결 반영' : '✓ 출석부 저장됨') : '● 미저장')));
+        const stTxt = q.saving ? '☁️ 저장 중...' : (q.qrMissing ? '⚠️ QR미인식·미저장' : (hasPend ? ('✍️ 서술형 ' + Math.max(isMixedPend ? g.ungradedSubj : 0, (q.subjPendingNos || []).length) + '문항 대기') : (q.saved ? (q.isWrongRetest ? '✓ 오답칸 저장됨(원본보존)' : '✓ 출석부 저장됨') : '● 미저장')));
         const stClr = q.qrMissing ? '#f87171' : (hasPend ? '#a5b4fc' : (q.saved ? '#34d399' : '#fbbf24'));
         const isMQ = /_M($|_)/i.test(String(q.seasonCode || ""));
         const trkBadge = '<span style="font-size:9.5px; font-weight:800; padding:1px 5px; border-radius:99px; margin-right:4px; background:' + (isMQ ? 'rgba(5,150,105,0.28); color:#6ee7b7;' : 'rgba(37,99,235,0.28); color:#93c5fd;') + '">' + (isMQ ? 'M반' : 'G반') + '</span>';
@@ -2610,7 +2611,7 @@
       const actItemsMap = (act.seasonCode && S.trackCache && S.trackCache[act.seasonCode] && S.trackCache[act.seasonCode].itemsBySec) || S.itemsBySec;
       const secMaxN = (act.isWrongRetest ? getWrongSetVirtualItems_(act.wrongSetId).length : (actItemsMap[act.secKey] || S.itemsBySec[act.secKey] || []).length) || act.toNo || 20;
       h += '<div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--line);">' +
-        (act.qrMissing ? '<div style="margin-bottom:8px; padding:8px 10px; border-radius:9px; background:rgba(239,68,68,0.18); border:1px solid rgba(248,113,113,0.45); font-size:11.5px; font-weight:800; color:#fecaca;">⚠️ QR 코드가 읽히지 않아 오저장을 자동 차단했습니다. 아래에서 학생·교재를 직접 고른 뒤 [💾 저장]하거나 다시 스캔해 주세요.</div>' : (act.isWrongRetest ? '<div style="margin-bottom:8px; padding:8px 10px; border-radius:9px; background:rgba(124,58,237,0.22); border:1px solid rgba(196,181,253,0.45); font-size:11.5px; font-weight:800; color:#ede9fe;">🎯 오답 재채점 모드 — 맞춘 문항은 원래 교재 파트에서 자동 해결되며, 남은 오답만 다음 오답노트에 포함됩니다.</div>' : '')) +
+        (act.qrMissing ? '<div style="margin-bottom:8px; padding:8px 10px; border-radius:9px; background:rgba(239,68,68,0.18); border:1px solid rgba(248,113,113,0.45); font-size:11.5px; font-weight:800; color:#fecaca;">⚠️ QR 코드가 읽히지 않아 오저장을 자동 차단했습니다. 아래에서 학생·교재를 직접 고른 뒤 [💾 저장]하거나 다시 스캔해 주세요.</div>' : (act.isWrongRetest ? '<div style="margin-bottom:8px; padding:8px 10px; border-radius:9px; background:rgba(124,58,237,0.22); border:1px solid rgba(196,181,253,0.45); font-size:11.5px; font-weight:800; color:#ede9fe;">🎯 오답 재채점 모드 — 원본 교재의 틀린 기록은 절대 바꾸지 않고 그대로 보존하며, 회차별 오답 칸에만 독립 기록(이수/정답률 합산)됩니다.</div>' : '')) +
         '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:8px;">' +
           '<div><div style="font-size:13.5px; font-weight:900;">🔍 ' + esc_(act.name) + ' · ' + esc_(rngTxt) + '번</div>' +
           '<div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">' + (act.isWrongRetest ? '해결 ' : '맞음 ') + '<strong style="color:#34d399;">' + g.correct + '</strong> · ' + (act.isWrongRetest ? '재오답 ' : '틀림 ') + '<strong style="color:#f87171;">' + g.wrong + '</strong> · 채점 ' + g.solved + '/' + g.rangeCount + (g.subjTotal > 0 ? (' (객' + (g.rangeCount - g.subjTotal) + '+서' + g.subjTotal + ')') : '') + ((g.subjTotal > 0 && g.subjTotal < g.rangeCount && g.subjSolved === 0 && g.solved > 0 && g.ungradedSubj > 0) ? (' · <strong style="color:#fbbf24;">⚠️서술형 ' + g.ungradedSubj + ' 미채점</strong>') : (' · 정답률 <strong style="color:#38bdf8;">' + g.acc + '%</strong>')) + '</div></div>' +
@@ -2622,7 +2623,7 @@
             (!act.isWrongRetest ? ('<select class="sel" style="height:28px; max-width:165px;" onchange="reassignSec_(\'' + esc_(act.id) + '\', this.value)">' +
               S.sections.concat(S.prepSections || []).map(function(sec) { return '<option value="' + esc_(sec.key) + '"' + (sec.key === act.secKey ? ' selected' : '') + '>' + esc_(sec.title) + '</option>'; }).join("") +
             '</select>') : '') +
-            '<button type="button" class="btn em sm" onclick="saveItem_(\'' + esc_(act.id) + '\', false)">' + (act.isWrongRetest ? '💾 오답해결 반영' : '💾 저장') + '</button>' +
+            '<button type="button" class="btn em sm" onclick="saveItem_(\'' + esc_(act.id) + '\', false)">' + (act.isWrongRetest ? '💾 오답칸 저장 (원본보존)' : '💾 저장') + '</button>' +
             '<button type="button" class="btn sm" style="background:rgba(220,38,38,0.28); border-color:rgba(248,113,113,0.55); color:#fecaca; font-weight:900;" onclick="deleteItem_(\'' + esc_(act.id) + '\')" title="잘못 찍은 사진 및 자동 저장 기록 즉시 삭제">✕ 삭제</button>' +
           '</div>' +
         '</div>' +
