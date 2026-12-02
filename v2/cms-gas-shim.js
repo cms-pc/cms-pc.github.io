@@ -12,7 +12,7 @@
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   var AUTH_KEY = "CMS_PORTAL_AUTH_V1";
   var PARTIAL_VERS = {"WeeklyTestView":"20261201_219","NaesinPrepView":"NP_20261202_V28","NaesinOmrView":"NO_20261202_V48","NaesinView":"NS_20261202_V7","NaesinGradeView":"NG_20261201_V3","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261130_V1","StudentTimetableView":"ST_20261130_V1","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
-  var BUILD_TAG = "20261202061547";
+  var BUILD_TAG = "20261202062718";
 
   window.__CMS_STANDALONE_V2__ = true;
   window.__CMS_V2_BUILD__ = BUILD_TAG;
@@ -116,7 +116,7 @@
     getSchoolVacationData: 0, getGAttendanceBootData: 0, getGAttendanceData: 1,
     getGAttendanceExtraData: 0, getWeeklyTestBootstrap: 0, getNaesinPrepBootData: 0,
     getStudentTimetableMeta: 0, getTeamChatBundle: 0, getBridgeRelayStatus: 0,
-    getNaesinPrepStudentsLite: 0, getNaesinPrepBoosterStudents: 0, getNaesinClinicBankLight: 0,
+    getNaesinPrepStudentsLite: 0, getNaesinPrepBoosterStudents: -1, getNaesinClinicBankLight: 0,
     getWeeklyTestDomainBank: 1, getNaesinOmrSubjQueue: 1, webAdminBootstrap: 1,
     checkGAttendanceRev: -1, getTeamGithubCollaborators: -1,
     getNaesinOmrPrepExamById: -1, getNaesinOmrWrongSetById: -1,
