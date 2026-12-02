@@ -240,7 +240,11 @@
 <div class="app-shell">
   <header class="topbar">
     <div class="brand">
-      <span>📷 CMS 직통 실시간 OMR 스캐너 <small style="opacity:0.75; font-size:10px; font-weight:700;">v2.7</small></span>
+      <span>📷 CMS 직통 실시간 OMR 스캐너 <small style="opacity:0.75; font-size:10px; font-weight:700;">v2.8</small></span>
+      <span style="display:inline-flex; gap:3px; padding:2px; border-radius:999px; background:rgba(15,23,42,0.75); border:1px solid var(--line);">
+        <button type="button" id="trkBtnG" class="btn sm" style="padding:3px 9px; border-radius:999px; font-size:11px;" onclick="switchScannerTrack_('2026_2_FINAL')">G반(중2)</button>
+        <button type="button" id="trkBtnM" class="btn sm" style="padding:3px 9px; border-radius:999px; font-size:11px;" onclick="switchScannerTrack_('2026_2_FINAL_M')">M반(중1)</button>
+      </span>
       <span id="seasonBadge" class="pill">iframe 없음 · 전 기기 지원</span>
       <span id="syncBadge" class="pill ok" style="display:none;">출석부 실시간 연동</span>
     </div>
@@ -302,6 +306,7 @@
     autoSave: true,
     soundOn: true,
     allowBlankQr: false,
+    trackCache: {},
     queue: [],
     activeId: ""
   };
@@ -545,8 +550,9 @@
     return uniq.join(",");
   }
 
-  function gradeLocal_(secKey, amap, rangesOrFrom, toNo) {
-    const items = S.itemsBySec[secKey] || [];
+  function gradeLocal_(secKey, amap, rangesOrFrom, toNo, optSeasonCode) {
+    const itemsMap = (optSeasonCode && S.trackCache && S.trackCache[optSeasonCode] && S.trackCache[optSeasonCode].itemsBySec) || S.itemsBySec;
+    const items = itemsMap[secKey] || S.itemsBySec[secKey] || [];
     const mapObj = amap || {};
     const ranges = Array.isArray(rangesOrFrom)
       ? rangesOrFrom
@@ -1488,7 +1494,8 @@
         const pLum = estimateRowPaperLum_(sl.col, sl.cy);
         const scores = [];
         for (let b = 0; b < 5; b++) scores.push({ b: b, bx: OMR_COL_X[sl.col][b], sc: measureDark_(OMR_COL_X[sl.col][b], sl.cy, iRad, pLum) });
-        const picked = pickMarkedBubbles_(scores, it.t);
+        const effTypeV2 = (it.t === "multi" || String(it.a || "").indexOf(",") !== -1) ? "multi" : it.t;
+        const picked = pickMarkedBubbles_(scores, effTypeV2);
         const val = picked.val, isWarn = picked.isWarn, marked = picked.marked;
         if (val) answers[String(it.n)] = val;
         if (isWarn) warnCount++;
@@ -1568,7 +1575,8 @@
       const paperLum = estimateRowPaperLum_(col, cy);
       const scores = [];
       for (let b = 0; b < optCnt; b++) scores.push({ b: b, bx: OMR_COL_X[col][b], sc: measureDark_(OMR_COL_X[col][b], cy, innerRad, paperLum) });
-      const picked = pickMarkedBubbles_(scores, it.t);
+      const effTypeV1 = (it.t === "multi" || String(it.a || "").indexOf(",") !== -1) ? "multi" : it.t;
+      const picked = pickMarkedBubbles_(scores, effTypeV1);
       const val = picked.val, isWarn = picked.isWarn, marked = picked.marked;
       if (val) answers[String(it.n)] = val;
       if (isWarn) warnCount++;
@@ -1589,6 +1597,7 @@
     const thumb = document.createElement("canvas");
     thumb.width = 400; thumb.height = 560;
     thumb.getContext("2d").drawImage(prevCv, 0, 0, 400, 560);
+    const needAltTrackRef = Boolean(qrFound && !(qrMeta && qrMeta.isBlankCard) && erpId && !getStu_(erpId));
     return {
       qrFound: qrFound,
       isBlankCard: Boolean(qrMeta && qrMeta.isBlankCard),
@@ -1598,8 +1607,8 @@
       isPrepExam: isPrepExam,
       prepSetId: prepSetId,
       missingPrepSet: missingPrepSet,
-      warpedCanvasRef: (missingWrongSet || missingPrepSet) ? warpedCanvas : null,
-      qrMetaRef: (missingWrongSet || missingPrepSet) ? qrMeta : null,
+      warpedCanvasRef: (missingWrongSet || missingPrepSet || needAltTrackRef) ? warpedCanvas : null,
+      qrMetaRef: (missingWrongSet || missingPrepSet || needAltTrackRef) ? qrMeta : null,
       erpId: erpId, secKey: secKey,
       fromNo: effFromNo, toNo: effToNo, ranges: ranges, rangeMarked: rangeMarked,
       answers: answers, subjCrops: subjCrops, subjPendingNos: subjPendingNos,
@@ -2029,6 +2038,38 @@
     const isWrongRetest = Boolean(parsed.isWrongRetest && parsed.wrongSetId);
     const qrMissing = !parsed.qrFound && !S.allowBlankQr;
     const isBlankCard = Boolean(parsed.isBlankCard);
+    // ★ G반(중2) ↔ M반(중1) 자동 감지·전환: 현재 계열에 없는 학생 ID(예: M반 2114338)가 찍히면
+    //    반대 계열 캐시(0ms) 또는 서버에서 즉시 확인 후 해당 학년 정답표로 원본 OMR 재판독!
+    if (!qrMissing && !isBlankCard && parsed.erpId && !getStu_(parsed.erpId) && parsed.warpedCanvasRef && !parsed._retriedAltTrack) {
+      const altSc = /_M($|_)/i.test(String(S.seasonCode || "")) ? "2026_2_FINAL" : "2026_2_FINAL_M";
+      const altLbl = altSc === "2026_2_FINAL_M" ? "M반(중1)" : "G반(중2)";
+      let altBoot = S.trackCache && S.trackCache[altSc];
+      if (!altBoot) {
+        showTopToast_("🔄 " + altLbl + " 학생(" + parsed.erpId + ") 확인 중... 해당 학년 정답표로 전환합니다", "info");
+        try {
+          const uAlt = S.apiUrl + (S.apiUrl.indexOf("?") >= 0 ? "&" : "?") + "api=naesinOmrBoot&tok=" + encodeURIComponent(S.tok) + "&seasonCode=" + encodeURIComponent(altSc);
+          const respAlt = await fetch(uAlt, { redirect: "follow" });
+          const rAlt = await respAlt.json();
+          if (rAlt && rAlt.success && Array.isArray(rAlt.students)) {
+            S.trackCache[altSc] = rAlt;
+            altBoot = rAlt;
+          }
+        } catch (_) {}
+      }
+      const hitAlt = altBoot && Array.isArray(altBoot.students) && altBoot.students.some(function(s) {
+        return String(s.erpId || "").trim() === String(parsed.erpId || "").trim();
+      });
+      if (hitAlt) {
+        applyTrackBoot_(altBoot, true);
+        const re = readWarpedOmrCanvas_({ canvas: parsed.warpedCanvasRef, qrMeta: parsed.qrMetaRef });
+        re._retriedAltTrack = true;
+        showTopToast_("✓ " + altLbl + " 자동 전환 완료 · 정확한 " + altLbl + " 정답표로 채점합니다!", "ok");
+        onOmrParsed_(re, method);
+        return;
+      }
+      parsed._retriedAltTrack = true;
+    }
+
     // 절대 QR 미인식 시 임의의 기본 학생으로 덮어쓰지 않음!
     const stu = qrMissing
       ? null
@@ -2045,6 +2086,7 @@
     const hasPendSubj = subjPendingNos.length > 0;
     const item = {
       id: "D_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5),
+      seasonCode: S.seasonCode || "2026_2_FINAL",
       erpId: stu ? stu.erpId : "",
       name: stu ? stu.name : (qrMissing ? "⚠️ QR 미인식 (학생·교재 선택)" : (isBlankCard ? "공용 OMR (학생 선택)" : ("⚠️ 미등록 ID(" + parsed.erpId + ")"))),
       school: stu ? stu.school : "",
@@ -2064,7 +2106,7 @@
       ocrMsg: hasPendSubj ? ("서술형 단답 " + subjPendingNos.length + "문항 확인 필요") : "",
       graded: graded,
       method: isWrongRetest ? "직통오답OMR재채점" : method, previewUrl: parsed.previewUrl || "",
-      warnCount: parsed.warnCount || 0, saved: false, saving: false,
+      warnCount: parsed.warnCount || 0, saved: false, saving: false, _deleteAfterSave: false,
       savedKey: null
     };
     const exIdx = S.queue.findIndex(function(q) {
@@ -2166,12 +2208,13 @@
         } catch (_) {}
       }
     }
+    const itemSc = item.seasonCode || S.seasonCode || "2026_2_FINAL";
     item.saving = true;
     renderRight_();
     try {
       const scopedAns = filterAnsToRanges_(item.answers, ranges);
       const res = await postApi_({
-        api: "naesinOmrSave", tok: S.tok, seasonCode: S.seasonCode, teacher: S.teacher,
+        api: "naesinOmrSave", tok: S.tok, seasonCode: itemSc, teacher: S.teacher,
         entries: [{
           erpId: stu.erpId, name: stu.name, school: stu.school, naesinBan: stu.naesinBan,
           secKey: item.secKey, answers: scopedAns,
@@ -2185,6 +2228,14 @@
         item.saved = true;
         item.qrMissing = false;
         item.savedKey = newKey;
+        if (item._deleteAfterSave) {
+          try {
+            await postApi_({ api: "naesinOmrDelete", tok: S.tok, seasonCode: itemSc, erpId: stu.erpId, secKey: item.secKey, clearProgress: true });
+            showTopToast_("🗑️ 잘못 찍은 사진의 자동 저장 기록을 취소·삭제했습니다", "ok");
+          } catch (_) {}
+          renderRight_();
+          return;
+        }
         if (!silent) showTopToast_("✓ " + (res.message || (stu.name + " · " + item.secTitle + " 저장 완료!")), "ok");
       } else {
         showTopToast_("저장 실패: " + ((res && res.message) || "오류"), "warn");
@@ -2199,25 +2250,33 @@
   window.deleteItem_ = async function(id) {
     const item = S.queue.find(function(x) { return x.id === id; });
     if (!item) return;
-    const keyToDel = item.savedKey || (item.erpId ? (item.erpId + "|" + item.secKey) : "");
-    if (keyToDel && item.saved) {
-      const parts = keyToDel.split("|");
-      const st = getStu_(parts[0]);
-      const sec = getSecMeta_(parts[1]);
-      if (!window.confirm("[" + (st ? st.name : item.name) + " · " + sec.title + "] 저장된 채점 기록과 전자 내신출석부 진도 칸을 모두 삭제할까요?")) return;
-      showTopToast_("저장 기록 및 출석부 진도 삭제 중...", "info");
-      try {
-        const res = await postApi_({ api: "naesinOmrDelete", tok: S.tok, seasonCode: S.seasonCode, erpId: parts[0], secKey: parts[1], clearProgress: true });
-        if (res && res.success) {
-          showTopToast_("🗑️ " + (res.message || "삭제 완료!"), "ok");
-        } else {
-          showTopToast_("삭제 알림: " + ((res && res.message) || "기록 없음"), "warn");
-        }
-      } catch (e) { showTopToast_("삭제 오류: " + e.message, "warn"); }
+    const itemSc = item.seasonCode || S.seasonCode || "2026_2_FINAL";
+    if (item.saving) {
+      item._deleteAfterSave = true;
+      S.queue = S.queue.filter(function(x) { return x.id !== id; });
+      if (S.activeId === id) S.activeId = S.queue[0] ? S.queue[0].id : "";
+      renderRight_();
+      showTopToast_("저장 직후 자동 취소·삭제를 예약했습니다", "info");
+      return;
     }
+    const keyToDel = item.savedKey || ((item.saved && item.erpId) ? (item.erpId + "|" + item.secKey) : "");
     S.queue = S.queue.filter(function(x) { return x.id !== id; });
     if (S.activeId === id) S.activeId = S.queue[0] ? S.queue[0].id : "";
     renderRight_();
+    if (keyToDel && (item.saved || item.savedKey) && !item.isWrongRetest) {
+      const parts = keyToDel.split("|");
+      showTopToast_("🗑️ 잘못 찍은 사진 저장 기록 및 출석부 진도 삭제 중...", "info");
+      try {
+        const res = await postApi_({ api: "naesinOmrDelete", tok: S.tok, seasonCode: itemSc, erpId: parts[0], secKey: parts[1], clearProgress: true });
+        if (res && res.success) {
+          showTopToast_("🗑️ 잘못 찍은 사진과 자동 저장된 기록·진도를 삭제했습니다", "ok");
+        } else {
+          showTopToast_("목록에서 제거했습니다 (" + ((res && res.message) || "기록 없음") + ")", "info");
+        }
+      } catch (e) { showTopToast_("삭제 오류: " + e.message, "warn"); }
+    } else {
+      showTopToast_("사진 항목을 제거했습니다", "info");
+    }
   };
 
   window.saveAllUnsaved_ = async function() {
@@ -2522,20 +2581,22 @@
       h += '<div class="q-list">';
       S.queue.forEach(function(q) {
         const rgs = (Array.isArray(q.ranges) && q.ranges.length) ? q.ranges : [[q.fromNo, q.toNo]];
-        const g = q.isWrongRetest ? gradeWrongSetLocal_(q.wrongSetId, q.answers, rgs) : gradeLocal_(q.secKey, q.answers, rgs);
+        const g = q.isWrongRetest ? gradeWrongSetLocal_(q.wrongSetId, q.answers, rgs) : gradeLocal_(q.secKey, q.answers, rgs, null, q.seasonCode);
         q.graded = g;
         const isMixedPend = g.subjTotal > 0 && g.subjTotal < g.rangeCount && g.subjSolved === 0 && g.solved > 0 && g.ungradedSubj > 0;
         const hasPend = (Array.isArray(q.subjPendingNos) && q.subjPendingNos.length > 0) || isMixedPend;
         const qDenom = (isMixedPend && (g.solved + g.ungradedSubj) >= g.rangeCount) ? g.rangeCount : g.solved;
         const stTxt = q.saving ? '☁️ 저장 중...' : (q.qrMissing ? '⚠️ QR미인식·미저장' : (hasPend ? ('✍️ 서술형 ' + Math.max(isMixedPend ? g.ungradedSubj : 0, (q.subjPendingNos || []).length) + '문항 대기') : (q.saved ? (q.isWrongRetest ? '✓ 오답해결 반영' : '✓ 출석부 저장됨') : '● 미저장')));
         const stClr = q.qrMissing ? '#f87171' : (hasPend ? '#a5b4fc' : (q.saved ? '#34d399' : '#fbbf24'));
+        const isMQ = /_M($|_)/i.test(String(q.seasonCode || ""));
+        const trkBadge = '<span style="font-size:9.5px; font-weight:800; padding:1px 5px; border-radius:99px; margin-right:4px; background:' + (isMQ ? 'rgba(5,150,105,0.28); color:#6ee7b7;' : 'rgba(37,99,235,0.28); color:#93c5fd;') + '">' + (isMQ ? 'M반' : 'G반') + '</span>';
         h += '<div class="q-item ' + (act && act.id === q.id ? 'sel ' : '') + (q.saved ? 'saved' : 'unsaved') + '" onclick="selQ_(\'' + esc_(q.id) + '\')">' +
-          '<div><div style="font-size:13px; font-weight:800; color:' + (q.isWrongRetest ? '#c4b5fd' : '#f8fafc') + ';">' + esc_(q.name) + ' <span style="font-size:11px; color:#94a3b8;">' + esc_(q.naesinBan) + '</span></div>' +
+          '<div><div style="font-size:13px; font-weight:800; color:' + (q.isWrongRetest ? '#c4b5fd' : '#f8fafc') + ';">' + trkBadge + esc_(q.name) + ' <span style="font-size:11px; color:#94a3b8;">' + esc_(q.naesinBan) + '</span></div>' +
           '<div style="font-size:11px; color:#94a3b8;">' + esc_(q.secTitle) + ' · ' + esc_(formatRanges_(rgs)) + '번</div></div>' +
           '<div style="display:flex; align-items:center; gap:7px;">' +
             '<div style="text-align:right;"><div style="font-size:13.5px; font-weight:900; color:' + (g.acc >= 80 ? '#34d399' : '#fbbf24') + ';">' + (q.isWrongRetest ? '해결 ' : '') + g.correct + '/' + qDenom + (hasPend ? ' (서술형대기)' : (' (' + g.acc + '%)')) + '</div>' +
             '<div style="font-size:10.5px; color:' + stClr + ';">' + stTxt + '</div></div>' +
-            '<button type="button" class="btn sm" style="padding:4px 7px; background:rgba(220,38,38,0.28); border-color:rgba(248,113,113,0.45); color:#fecaca;" title="저장된 기록 및 출석부 진도 삭제" onclick="event.stopPropagation(); deleteItem_(\'' + esc_(q.id) + '\')">🗑️</button>' +
+            '<button type="button" class="btn sm" style="padding:4px 8px; background:rgba(220,38,38,0.28); border-color:rgba(248,113,113,0.55); color:#fecaca; font-weight:900;" title="잘못 찍은 사진 · 자동 저장된 채점 기록과 출석부 진도까지 즉시 삭제" onclick="event.stopPropagation(); deleteItem_(\'' + esc_(q.id) + '\')">✕</button>' +
           '</div>' +
         '</div>';
       });
@@ -2544,9 +2605,10 @@
 
     if (act) {
       const actRgs = (Array.isArray(act.ranges) && act.ranges.length) ? act.ranges : [[act.fromNo, act.toNo]];
-      const g = act.isWrongRetest ? gradeWrongSetLocal_(act.wrongSetId, act.answers, actRgs) : gradeLocal_(act.secKey, act.answers, actRgs);
+      const g = act.isWrongRetest ? gradeWrongSetLocal_(act.wrongSetId, act.answers, actRgs) : gradeLocal_(act.secKey, act.answers, actRgs, null, act.seasonCode);
       const rngTxt = formatRanges_(actRgs);
-      const secMaxN = (act.isWrongRetest ? getWrongSetVirtualItems_(act.wrongSetId).length : (S.itemsBySec[act.secKey] || []).length) || act.toNo || 20;
+      const actItemsMap = (act.seasonCode && S.trackCache && S.trackCache[act.seasonCode] && S.trackCache[act.seasonCode].itemsBySec) || S.itemsBySec;
+      const secMaxN = (act.isWrongRetest ? getWrongSetVirtualItems_(act.wrongSetId).length : (actItemsMap[act.secKey] || S.itemsBySec[act.secKey] || []).length) || act.toNo || 20;
       h += '<div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--line);">' +
         (act.qrMissing ? '<div style="margin-bottom:8px; padding:8px 10px; border-radius:9px; background:rgba(239,68,68,0.18); border:1px solid rgba(248,113,113,0.45); font-size:11.5px; font-weight:800; color:#fecaca;">⚠️ QR 코드가 읽히지 않아 오저장을 자동 차단했습니다. 아래에서 학생·교재를 직접 고른 뒤 [💾 저장]하거나 다시 스캔해 주세요.</div>' : (act.isWrongRetest ? '<div style="margin-bottom:8px; padding:8px 10px; border-radius:9px; background:rgba(124,58,237,0.22); border:1px solid rgba(196,181,253,0.45); font-size:11.5px; font-weight:800; color:#ede9fe;">🎯 오답 재채점 모드 — 맞춘 문항은 원래 교재 파트에서 자동 해결되며, 남은 오답만 다음 오답노트에 포함됩니다.</div>' : '')) +
         '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:8px;">' +
@@ -2561,7 +2623,7 @@
               S.sections.concat(S.prepSections || []).map(function(sec) { return '<option value="' + esc_(sec.key) + '"' + (sec.key === act.secKey ? ' selected' : '') + '>' + esc_(sec.title) + '</option>'; }).join("") +
             '</select>') : '') +
             '<button type="button" class="btn em sm" onclick="saveItem_(\'' + esc_(act.id) + '\', false)">' + (act.isWrongRetest ? '💾 오답해결 반영' : '💾 저장') + '</button>' +
-            '<button type="button" class="btn sm" style="background:rgba(220,38,38,0.28); border-color:rgba(248,113,113,0.5); color:#fecaca;" onclick="deleteItem_(\'' + esc_(act.id) + '\')">🗑️ 삭제</button>' +
+            '<button type="button" class="btn sm" style="background:rgba(220,38,38,0.28); border-color:rgba(248,113,113,0.55); color:#fecaca; font-weight:900;" onclick="deleteItem_(\'' + esc_(act.id) + '\')" title="잘못 찍은 사진 및 자동 저장 기록 즉시 삭제">✕ 삭제</button>' +
           '</div>' +
         '</div>' +
         '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; padding:7px 9px; border-radius:9px; background:rgba(124,58,237,0.16); border:1px solid rgba(167,139,250,0.35); margin-bottom:8px; font-size:11.5px; font-weight:800;">' +
@@ -2658,50 +2720,106 @@
     const params = new URLSearchParams(hash);
     let api = params.get("api") || "";
     let tok = params.get("tok") || "";
+    let sc = params.get("sc") || "";
     if (api && tok) {
       try {
         sessionStorage.setItem("cms_no_api", api);
         sessionStorage.setItem("cms_no_tok", tok);
+        if (sc) sessionStorage.setItem("cms_no_sc", sc);
         history.replaceState(null, "", location.pathname + location.search);
       } catch (_) {}
     } else {
       try {
         api = sessionStorage.getItem("cms_no_api") || "";
         tok = sessionStorage.getItem("cms_no_tok") || "";
+        sc = sessionStorage.getItem("cms_no_sc") || "";
       } catch (_) {}
     }
     S.apiUrl = api;
     S.tok = tok;
+    S.seasonCode = sc || "2026_2_FINAL";
   }
 
-  window.reloadBootData_ = async function(force) {
+  function syncTrackButtonsUi_() {
+    const isM = /_M($|_)/i.test(String(S.seasonCode || ""));
+    const bg = document.getElementById("trkBtnG");
+    const bm = document.getElementById("trkBtnM");
+    if (bg) {
+      bg.style.background = !isM ? "#2563eb" : "transparent";
+      bg.style.borderColor = !isM ? "#3b82f6" : "transparent";
+      bg.style.color = !isM ? "#fff" : "#94a3b8";
+    }
+    if (bm) {
+      bm.style.background = isM ? "#059669" : "transparent";
+      bm.style.borderColor = isM ? "#10b981" : "transparent";
+      bm.style.color = isM ? "#fff" : "#94a3b8";
+    }
+  }
+
+  function applyTrackBoot_(res, keepCamera) {
+    S.seasonCode = res.seasonCode || S.seasonCode || "2026_2_FINAL";
+    try { sessionStorage.setItem("cms_no_sc", S.seasonCode); } catch (_) {}
+    S.trackCache[S.seasonCode] = res;
+    S.seasonName = res.seasonName || "";
+    S.teacher = res.teacher || S.teacher || "직통OMR스캐너";
+    S.students = res.students || [];
+    S.sections = res.sections || [];
+    S.prepSections = Array.isArray(res.prepSections) ? res.prepSections : [];
+    S.itemsBySec = res.itemsBySec || {};
+    S.results = res.results || [];
+    S.wrongSets = res.wrongSets || {};
+    if (!S.students.some(function(x) { return x.erpId === S.selStudentId; }) && S.students.length) {
+      S.selStudentId = S.students[0].erpId;
+    }
+    const sb = document.getElementById("seasonBadge");
+    const sy = document.getElementById("syncBadge");
+    const isM = /_M($|_)/i.test(String(S.seasonCode || ""));
+    if (sb) sb.textContent = (isM ? "M반(중1) · " : "G반(중2) · ") + S.teacher;
+    if (sy) sy.style.display = "";
+    syncTrackButtonsUi_();
+    if (!keepCamera) renderMain_();
+    else renderRight_();
+  }
+
+  function prefetchAltTrackSilently_() {
+    const altSc = /_M($|_)/i.test(String(S.seasonCode || "")) ? "2026_2_FINAL" : "2026_2_FINAL_M";
+    if (!S.apiUrl || !S.tok || S.trackCache[altSc]) return;
+    const url = S.apiUrl + (S.apiUrl.indexOf("?") >= 0 ? "&" : "?") + "api=naesinOmrBoot&tok=" + encodeURIComponent(S.tok) + "&seasonCode=" + encodeURIComponent(altSc);
+    fetch(url, { redirect: "follow" }).then(function(r) { return r.json(); }).then(function(res) {
+      if (res && res.success && Array.isArray(res.students)) S.trackCache[altSc] = res;
+    }).catch(function() {});
+  }
+
+  window.switchScannerTrack_ = async function(targetSc) {
+    const sc = String(targetSc || "2026_2_FINAL");
+    if (S.seasonCode === sc && S.students && S.students.length) return;
+    S.seasonCode = sc;
+    try { sessionStorage.setItem("cms_no_sc", sc); } catch (_) {}
+    if (S.trackCache[sc]) {
+      applyTrackBoot_(S.trackCache[sc], S.camRunning);
+      showTopToast_("✓ " + (sc === "2026_2_FINAL_M" ? "M반(중1)" : "G반(중2)") + " 정답표·명단으로 전환되었습니다", "ok");
+      return;
+    }
+    showTopToast_("⏳ " + (sc === "2026_2_FINAL_M" ? "M반(중1)" : "G반(중2)") + " 정답표 불러오는 중...", "info");
+    await reloadBootData_(false, S.camRunning);
+  };
+
+  window.reloadBootData_ = async function(force, keepCamera) {
     if (!S.apiUrl || !S.tok) { showLockedScreen_(); return; }
     const pEl = document.getElementById("bootPct"), fEl = document.getElementById("bootFill");
     if (pEl) pEl.textContent = "52%"; if (fEl) fEl.style.width = "52%";
     try {
-      const url = S.apiUrl + (S.apiUrl.indexOf("?") >= 0 ? "&" : "?") + "api=naesinOmrBoot&tok=" + encodeURIComponent(S.tok) + (force ? "&force=1" : "");
+      const sc = S.seasonCode || "2026_2_FINAL";
+      const url = S.apiUrl + (S.apiUrl.indexOf("?") >= 0 ? "&" : "?") + "api=naesinOmrBoot&tok=" + encodeURIComponent(S.tok) + "&seasonCode=" + encodeURIComponent(sc) + (force ? "&force=1" : "");
       const resp = await fetch(url, { redirect: "follow" });
       const res = await resp.json();
       if (!res || !res.success) {
         showLockedScreen_((res && res.message) || "인증 토큰이 만료되었습니다. 포털에서 다시 열어주세요.");
         return;
       }
-      S.seasonCode = res.seasonCode || "2026_2_FINAL";
-      S.seasonName = res.seasonName || "";
-      S.teacher = res.teacher || "직통OMR스캐너";
-      S.students = res.students || [];
-      S.sections = res.sections || [];
-      S.prepSections = Array.isArray(res.prepSections) ? res.prepSections : [];
-      S.itemsBySec = res.itemsBySec || {};
-      S.results = res.results || [];
-      S.wrongSets = res.wrongSets || {};
-      if (!S.selStudentId && S.students.length) S.selStudentId = S.students[0].erpId;
-      const sb = document.getElementById("seasonBadge");
-      const sy = document.getElementById("syncBadge");
-      if (sb) sb.textContent = (S.seasonName || "2026 기말") + " · " + S.teacher;
-      if (sy) sy.style.display = "";
-      renderMain_();
-      showTopToast_("✓ 정답 DB 연결 완료! [▶ 실시간 카메라 켜기]를 눌러 바로 채점하세요.", "ok");
+      applyTrackBoot_(res, Boolean(keepCamera));
+      showTopToast_("✓ " + (/_M($|_)/i.test(String(S.seasonCode)) ? "M반(중1)" : "G반(중2)") + " 정답 DB 연결 완료! (G/M 자동감지 ON)", "ok");
+      setTimeout(prefetchAltTrackSilently_, 400);
     } catch (err) {
       showLockedScreen_("서버 연결 실패: " + (err.message || err));
     }
