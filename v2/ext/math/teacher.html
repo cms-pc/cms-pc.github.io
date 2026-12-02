@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261202094938" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261202095947" data-ext-app="math"></script>
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -1103,6 +1103,7 @@
             <span class="stu-pos-chip" id="stuPosChip">- / -</span>
             <button type="button" class="btn-stu-step" id="btnNextStu" onclick="stepStudent(1)" disabled title="다음 학생 (Alt+▶)">다음 학생 ▶</button>
           </div>
+          <button type="button" class="btn-stu-step" id="btnToggleNaesinReport" style="display:none; border-color:#818cf8; color:#4338ca; background:#eef2ff; font-weight:800;" onclick="toggleTeacherNaesinMode_()" title="정규 성적표와 내신대비 성적표를 전환합니다">📘 내신성적표 보기</button>
           <button type="button" class="btn-print-class-annot" id="btnOpenClassAnnotPrint" onclick="openClassAnnotPrintFromReport_()" title="선택한 반 학생들의 채점·첨삭 시험지를 한 번에 인쇄하거나 PDF로 저장합니다">🖨 반별 시험지 출력</button>
           <button type="button" class="btn-print-top" onclick="window.print()">인쇄</button>
         </div>
@@ -1158,7 +1159,9 @@
         </div>
       </div>
 
-      <div class="report-empty-state">
+      <div id="trNaesinStage" style="display: none; margin-top: 10px;"></div>
+
+      <div class="report-empty-state" id="reportEmptyState">
         상단 필터에서 학년도 · 대분류 · 중분류 · 반 · 학생 · 교재 · 회차를 선택하시면 학생별 상세 성적표가 출력됩니다.
       </div>
     </div>
@@ -1581,11 +1584,12 @@
         studentFetchReqId++;
       }
 
-      const TRACK_ORDER_LIST_ = ["STEP", "창의", "전략"];
+      const TRACK_ORDER_LIST_ = ["STEP", "창의", "전략", "M"];
 
       function classifyTrackClient_(gyeyeol) {
         const s = String(gyeyeol || "").replace(/\s+/g, "");
         if (!s || s === "계열이동") return "";
+        if (/^M(\d|$|\(|반)/i.test(s)) return "M";
         if (s.includes("창의") || s.includes("창수")) return "창의";
         if (/^(예비)?S?G(\(|[0-9]|$)/i.test(s) || /STEP/i.test(s) || /KMO/i.test(s)) return "STEP";
         return "전략";
@@ -1595,12 +1599,14 @@
         if (track === "STEP") return "G";
         if (track === "창의") return "창의";
         if (track === "전략") return "전략";
+        if (track === "M") return "M반";
         return track || "";
       }
 
       function formatSubGyeyeolLabel_(gyeyeol) {
         const g = String(gyeyeol || "").trim();
         if (!g) return "";
+        if (g === "M") return "M반 (중1)";
         if (g === "G") return "G1";
         if (g === "G(2차)") return "G(2차) · KMO";
         if (/^전략\((.+)\)$/.test(g)) return g.replace(/^전략\((.+)\)$/, "$1");
@@ -1617,6 +1623,7 @@
         if (g === "G(2차)") return 30;
         if (g === "창의수학") return 40;
         if (/^전략\(/.test(g)) return 50;
+        if (g === "M") return 55;
         if (g === "대수기본" || g === "대수심화" || g === "미적심화") return 80;
         return 60;
       }
@@ -1630,12 +1637,23 @@
         });
       }
 
+      function trHideNaesinStage_() {
+        const st = document.getElementById("trNaesinStage");
+        const bt = document.getElementById("btnToggleNaesinReport");
+        const em = document.getElementById("reportEmptyState");
+        if (st) st.style.display = "none";
+        if (bt) bt.style.display = "none";
+        if (em) em.style.display = "";
+        trNaesinMode_ = false;
+      }
+
       function onYearChange() {
         const y = document.getElementById("selYear").value;
         resetDropdowns(['selTrack', 'selGyeyeol', 'selBan', 'selStudent', 'selBook', 'selRound']);
         resetStudentCacheState();
         updateStudentNavUI();
         document.getElementById("reportContent").style.display = "none";
+        trHideNaesinStage_();
         if (y && tHierarchy[y]) {
           const selT = document.getElementById("selTrack");
           const allG = Object.keys(tHierarchy[y]);
@@ -1701,7 +1719,8 @@
           updateStudentNavUI();
           if (sortedErpIds.length > 0) {
             document.getElementById("selStudent").value = sortedErpIds[0];
-            const uncachedIds = sortedErpIds.filter(id => !studentRecordsCache.has(id));
+            const anyRegularBooks = sortedErpIds.some(id => students[id] && students[id].books && Object.keys(students[id].books).length > 0);
+            const uncachedIds = anyRegularBooks ? sortedErpIds.filter(id => !studentRecordsCache.has(id)) : [];
             if (uncachedIds.length > 1 && typeof google !== "undefined" && google.script && google.script.run) {
               startClassBatchStudentFetch_(sortedErpIds[0], uncachedIds);
               return;
@@ -1943,6 +1962,14 @@
         }
 
         const hasAutoRound = !!document.getElementById("selRound").value;
+        trNaesinMode_ = false;
+        trLoadNaesinForStudent_(erpId, (y && g && ban && tHierarchy[y][g][ban][erpId]) ? tHierarchy[y][g][ban][erpId] : null, !hasAutoRound);
+        if (!hasAutoRound) {
+          // 정규 성적 데이터가 아직 없는 학생(예: M반)은 내신성적표 패널을 즉시 자동 표시
+          loadedStudentErp = erpId;
+          globalRecords = [];
+          return;
+        }
         if (studentRecordsCache.has(erpId)) {
           loadedStudentErp = erpId;
           globalRecords = studentRecordsCache.get(erpId);
@@ -1952,6 +1979,145 @@
           loadedStudentErp = "";
           globalRecords = [];
           startStudentDataFetch(erpId, hasAutoRound);
+        }
+      }
+
+      const trNaesinCache_ = new Map();
+      let trNaesinMode_ = false;
+      let trNaesinReqSeq_ = 0;
+
+      function trEscNaesin_(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function trRenderNaesinCard_(data, stuMeta, erpId) {
+        const stage = document.getElementById("trNaesinStage");
+        const repEl = document.getElementById("reportContent");
+        const emptyEl = document.getElementById("reportEmptyState");
+        if (!stage) return;
+        const seasons = (data && data.eligible && Array.isArray(data.seasons)) ? data.seasons : [];
+        if (!seasons.length) {
+          const nm = (stuMeta && stuMeta.name) || erpId;
+          const sch = (stuMeta && stuMeta.school) || "";
+          const ban = document.getElementById("selBan") ? document.getElementById("selBan").value : "";
+          stage.innerHTML =
+            '<div style="padding:36px 24px; text-align:center; background:var(--bg-card,#fff); border:1px solid var(--border-subtle,#e2e8f0); border-radius:16px;">' +
+              '<div style="font-size:15px; font-weight:800; color:var(--navy-950,#0f172a); margin-bottom:6px;">' + trEscNaesin_(nm) + (sch ? ' · ' + trEscNaesin_(sch) : '') + (ban ? ' · ' + trEscNaesin_(ban) : '') + '</div>' +
+              '<div style="font-size:13px; color:var(--slate-500,#64748b); line-height:1.65;">아직 등록된 정규 수학 성적 및 내신대비 채점 기록이 없습니다.<br>내신대비 OMR 채점이 완료되거나 정규 성적이 입력되면 이 화면에서 즉시 성적표가 출력됩니다.</div>' +
+            '</div>';
+        } else {
+          const st = seasons[0];
+          const todayStr = new Date().toISOString().slice(0, 10);
+          if (!st.totalSolved) {
+            stage.innerHTML =
+              '<div style="padding:28px 24px; background:var(--bg-card,#fff); border:1px solid var(--border-subtle,#e2e8f0); border-radius:16px;">' +
+                '<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:14px;">' +
+                  '<div><div style="font-size:11px; font-weight:800; color:#4f46e5; letter-spacing:0.06em;">CMS PYEONGCHON · NAESIN REPORT</div>' +
+                  '<h2 style="margin:3px 0 0; font-size:20px; font-weight:900; color:var(--navy-950,#0f172a);">' + trEscNaesin_(st.stu.name) + ' · 내신교재 성취도 리포트 <span style="font-size:12px; font-weight:700; color:#4f46e5; background:#eef2ff; padding:3px 9px; border-radius:99px; margin-left:6px;">' + trEscNaesin_(st.seasonName) + '</span></h2></div>' +
+                  '<span style="font-size:12px; color:#64748b; font-weight:700;">확인일 ' + todayStr + '</span>' +
+                '</div>' +
+                '<div style="padding:22px; text-align:center; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px; color:#475569; font-size:13px; font-weight:600;">내신대비 수강 신청 확인됨 (' + trEscNaesin_(st.stu.school) + ' · ' + trEscNaesin_(st.stu.naesinBan) + ') · OMR 채점 결과가 등록되면 실시간으로 성적표가 반영됩니다.</div>' +
+              '</div>';
+          } else {
+            const tierLbl = st.overallAcc >= 92 ? "최우수 (A+)" : (st.overallAcc >= 84 ? "우수 (A)" : (st.overallAcc >= 72 ? "양호 (B)" : "보완 집중 (C)"));
+            const secRowsHtml = (st.secRows || []).map(function(r) {
+              const wTxt = (r.wrongNos && r.wrongNos.length) ? r.wrongNos.join(", ") : "-";
+              return '<tr>' +
+                '<td style="text-align:left; font-weight:700;">' + trEscNaesin_(r.title) + '</td>' +
+                '<td>' + r.solvedCount + '문항</td>' +
+                '<td style="color:#059669; font-weight:800;">' + r.correctCount + '</td>' +
+                '<td style="color:#e11d48; font-weight:800;">' + r.wrongCount + '</td>' +
+                '<td style="font-weight:800;">' + r.accuracyPct + '%</td>' +
+                '<td style="text-align:left; font-size:11.5px; color:#64748b;">' + trEscNaesin_(wTxt) + '</td>' +
+              '</tr>';
+            }).join("");
+            const unitChips = (st.unitsArr || []).map(function(u) {
+              const col = u.acc >= 90 ? "#059669" : (u.acc >= 80 ? "#d97706" : "#e11d48");
+              return '<div style="padding:8px 12px; border-radius:10px; border:1px solid var(--border-subtle,#e2e8f0); background:var(--bg-subtle,#f8fafc); display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
+                '<span style="font-size:12.5px; font-weight:700; color:var(--navy-950,#0f172a);">' + trEscNaesin_(u.unit) + '</span>' +
+                '<span style="font-size:12.5px; font-weight:800; color:' + col + ';">' + u.acc + '% <span style="font-size:11px; color:#64748b; font-weight:600;">(' + u.correct + '/' + u.solved + ')</span></span>' +
+              '</div>';
+            }).join("");
+            stage.innerHTML =
+              '<div style="background:var(--bg-card,#fff); border:1px solid var(--border-subtle,#e2e8f0); border-radius:16px; padding:22px 24px; box-shadow:0 4px 16px rgba(15,23,42,0.05);">' +
+                '<div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-bottom:16px; border-bottom:2px solid var(--navy-950,#0f172a); margin-bottom:18px;">' +
+                  '<div>' +
+                    '<div style="font-size:11px; font-weight:800; color:#4f46e5; letter-spacing:0.06em;">CMS PYEONGCHON · MIDDLE SCHOOL NAESIN REPORT</div>' +
+                    '<h2 style="margin:4px 0 6px; font-size:22px; font-weight:900; color:var(--navy-950,#0f172a);">내신교재 성취도 리포트 <span style="font-size:12px; font-weight:700; color:#4f46e5; background:#eef2ff; padding:3px 10px; border-radius:99px; vertical-align:middle;">' + trEscNaesin_(st.seasonName) + '</span></h2>' +
+                    '<div style="font-size:13px; color:var(--slate-600,#475569); font-weight:700;">' + trEscNaesin_(st.stu.name) + ' (' + trEscNaesin_(st.stu.erpId) + ') · ' + trEscNaesin_(st.stu.school) + ' · ' + trEscNaesin_(st.stu.naesinBan) + ' · 총 ' + st.totalSolved + '문항 (맞음 ' + st.totalCorrect + ' / 틀림 ' + st.totalWrong + ') · 진도 ' + st.progressPct + '%</div>' +
+                  '</div>' +
+                  '<div style="min-width:140px; padding:12px 18px; border-radius:14px; background:linear-gradient(145deg,#4f46e5,#3730a3); color:#fff; text-align:right;">' +
+                    '<div style="font-size:10px; font-weight:700; opacity:0.8; letter-spacing:0.06em;">OVERALL ACCURACY</div>' +
+                    '<div style="font-size:28px; font-weight:900; line-height:1.15;">' + st.overallAcc + '%</div>' +
+                    '<div style="font-size:11.5px; font-weight:700; opacity:0.92;">' + tierLbl + '</div>' +
+                  '</div>' +
+                '</div>' +
+                (unitChips ? '<div style="margin-bottom:18px;"><div style="font-size:13px; font-weight:800; color:var(--navy-950,#0f172a); margin-bottom:8px;">단원별 성취도</div><div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(195px,1fr)); gap:8px;">' + unitChips + '</div></div>' : '') +
+                '<div style="font-size:13px; font-weight:800; color:var(--navy-950,#0f172a); margin-bottom:8px;">파트별 OMR 채점 내역 (' + (st.secRows || []).length + '개 파트)</div>' +
+                '<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; font-size:12.5px;"><thead><tr><th style="text-align:left;">파트명</th><th>풀이</th><th>맞음</th><th>틀림</th><th>정답률</th><th style="text-align:left;">오답 문항</th></tr></thead><tbody>' + secRowsHtml + '</tbody></table></div>' +
+              '</div>';
+          }
+        }
+        stage.style.display = "block";
+        if (repEl) repEl.style.display = "none";
+        if (emptyEl) emptyEl.style.display = "none";
+      }
+
+      function toggleTeacherNaesinMode_() {
+        const erpId = document.getElementById("selStudent") ? document.getElementById("selStudent").value : "";
+        if (!erpId) return;
+        const btn = document.getElementById("btnToggleNaesinReport");
+        const stage = document.getElementById("trNaesinStage");
+        trNaesinMode_ = !trNaesinMode_;
+        if (btn) btn.textContent = trNaesinMode_ ? "📊 정규 성적표 보기" : "📘 내신성적표 보기";
+        if (trNaesinMode_) {
+          const cached = trNaesinCache_.get(erpId);
+          if (cached) trRenderNaesinCard_(cached, null, erpId);
+        } else {
+          if (stage) stage.style.display = "none";
+          renderSelectedRoundNow();
+        }
+      }
+
+      function trLoadNaesinForStudent_(erpId, stuMeta, autoOpen) {
+        const btn = document.getElementById("btnToggleNaesinReport");
+        const stage = document.getElementById("trNaesinStage");
+        if (btn) btn.style.display = "none";
+        if (stage && !autoOpen) stage.style.display = "none";
+        if (!erpId) return;
+        const applyRes = function(res) {
+          const hasNsn = Boolean(res && res.success && res.eligible && Array.isArray(res.seasons) && res.seasons.length > 0);
+          if (btn) {
+            btn.style.display = (!autoOpen && hasNsn) ? "inline-flex" : "none";
+            btn.textContent = "📘 내신성적표 보기";
+          }
+          if (autoOpen) {
+            trNaesinMode_ = true;
+            trRenderNaesinCard_(res, stuMeta, erpId);
+          }
+        };
+        if (trNaesinCache_.has(erpId)) {
+          applyRes(trNaesinCache_.get(erpId));
+          return;
+        }
+        const seq = ++trNaesinReqSeq_;
+        if (autoOpen && stage) {
+          stage.style.display = "block";
+          stage.innerHTML = '<div style="padding:28px; text-align:center; color:#64748b; font-size:13px; font-weight:700;">내신성적표 데이터를 불러오는 중입니다...</div>';
+        }
+        if (typeof google !== "undefined" && google.script && google.script.run) {
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res && res.success) trNaesinCache_.set(erpId, res);
+              if (seq !== trNaesinReqSeq_) return;
+              if ((document.getElementById("selStudent") && document.getElementById("selStudent").value) !== erpId) return;
+              applyRes(res);
+            })
+            .withFailureHandler(function() {
+              if (seq !== trNaesinReqSeq_) return;
+              if (autoOpen) trRenderNaesinCard_(null, stuMeta, erpId);
+            })
+            .getStudentNaesinReportData(erpId, (stuMeta && stuMeta.name) || "");
         }
       }
 

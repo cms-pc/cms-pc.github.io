@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261202094938" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261202095947" data-ext-app="math"></script>
   <title>CMS평촌 - 학부모·학생 포털</title>
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -99,11 +99,15 @@
         max-width: 320px;
         margin: 0 auto 28px;
       }
+      .ios-app-grid.has-one {
+        grid-template-columns: 1fr;
+        max-width: 190px;
+      }
       .ios-app-grid.has-three {
         gap: 16px 20px;
         margin-bottom: 24px;
       }
-      .ios-app-item.tri-bottom {
+      .ios-app-grid.has-three .ios-app-item.tri-bottom {
         grid-column: 1 / -1;
         justify-self: center;
         width: 156px;
@@ -1376,7 +1380,7 @@
               </svg>
             </span>
             <span class="ios-app-label">주간출석부</span>
-            <span class="ios-app-desc">시간표 · 출결 · 결석 영상링크</span>
+            <span class="ios-app-desc">시간표 · 출결 · 영상·교안 링크</span>
           </button>
 
           <button type="button" class="ios-app-item" id="appBtnReport" onclick="openHubApp('report')">
@@ -1741,6 +1745,10 @@
           school = String((lastRow && lastRow[2]) || "").trim();
           ban = String((lastRow && lastRow[3]) || "").trim();
         }
+        if ((!school || !ban) && currentStudentInfo) {
+          if (!school && currentStudentInfo.school) school = String(currentStudentInfo.school).trim();
+          if (!ban && currentStudentInfo.ban) ban = String(currentStudentInfo.ban).trim();
+        }
         if ((!school || !ban) && isNaesinEligible_()) {
           const s0 = studentNaesinData.seasons[0];
           if (!school && s0 && s0.stu && s0.stu.school && s0.stu.school !== "-") school = s0.stu.school;
@@ -1867,14 +1875,31 @@
         );
       }
 
+      function isRegularReportVisible_() {
+        const hasRecs = Array.isArray(studentGlobalRecords) && studentGlobalRecords.length > 0;
+        if (hasRecs) return true;
+        // M반 학부모는 정규 성적 데이터가 아직 없는 경우 출석부(+영상·교안)와 내신성적표만 깔끔하게 노출
+        if (currentStudentInfo && currentStudentInfo.isMBan) return false;
+        return true;
+      }
+
       function syncNaesinLauncherVisibility_() {
-        const ok = isNaesinEligible_();
+        const okNsn = isNaesinEligible_();
+        const okRep = isRegularReportVisible_();
+        const visCnt = 1 + (okRep ? 1 : 0) + (okNsn ? 1 : 0);
         const grid = document.getElementById("hubIosAppGrid");
+        const repBtn = document.getElementById("appBtnReport");
+        const segRep = document.getElementById("hubSegRepBtn");
         const appBtn = document.getElementById("appBtnNaesin");
         const segBtn = document.getElementById("hubSegNsnBtn");
-        if (grid) grid.classList.toggle("has-three", ok);
-        if (appBtn) appBtn.style.display = ok ? "flex" : "none";
-        if (segBtn) segBtn.style.display = ok ? "inline-block" : "none";
+        if (grid) {
+          grid.classList.toggle("has-one", visCnt === 1);
+          grid.classList.toggle("has-three", visCnt >= 3);
+        }
+        if (repBtn) repBtn.style.display = okRep ? "flex" : "none";
+        if (segRep) segRep.style.display = okRep ? "inline-block" : "none";
+        if (appBtn) appBtn.style.display = okNsn ? "flex" : "none";
+        if (segBtn) segBtn.style.display = okNsn ? "inline-block" : "none";
       }
 
       function backToHubHome() {
@@ -2094,6 +2119,36 @@
 
       function buildParentNaesinReportHtml_(st) {
         const todayStr = new Date().toISOString().slice(0, 10);
+        if (!st || !st.totalSolved) {
+          return '<div class="no-report-sheet">' +
+            '<div class="no-rpt-head">' +
+              '<div class="no-rpt-title-area">' +
+                '<div class="no-rpt-eyebrow">CMS PYEONGCHON · MIDDLE SCHOOL NAESIN REPORT</div>' +
+                '<div class="no-rpt-title-row">' +
+                  '<div class="no-rpt-title-left">' +
+                    '<h2 class="no-rpt-title">내신교재 성취도 리포트</h2>' +
+                    '<span class="no-rpt-subchip">' + escNaesin_((st && st.seasonName) || "내신대비") + '</span>' +
+                  '</div>' +
+                  '<span class="no-rpt-date">확인일 ' + todayStr + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="no-rpt-hero-box">' +
+                '<div class="no-rpt-info-grid">' +
+                  '<div class="no-rpt-info-lbl">학생명</div>' +
+                  '<div class="no-rpt-info-val">' + escNaesin_((st && st.stu && st.stu.name) || "-") + '</div>' +
+                  '<div class="no-rpt-info-lbl">소속 · 반</div>' +
+                  '<div class="no-rpt-info-val sub">' + escNaesin_((st && st.stu && st.stu.school) || "-") + ' · ' + escNaesin_((st && st.stu && st.stu.naesinBan) || "내신대비반") + '</div>' +
+                  '<div class="no-rpt-info-lbl">수강 상태</div>' +
+                  '<div class="no-rpt-info-val sub" style="color:#059669;">내신대비 신청 완료 · 채점 결과 등록 대기 중</div>' +
+                '</div>' +
+              '</div>' +
+              '<div style="padding:26px 20px; text-align:center; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px; color:#475569; font-size:13.5px; font-weight:600; line-height:1.7;">' +
+                '내신대비 OMR 채점 결과가 등록되면 맞은 개수 · 틀린 개수 · 단원별 성취도 레이더 차트가 실시간으로 표시됩니다.<br>' +
+                '<span style="font-size:12px; color:#64748b; font-weight:500;">수업 출결 및 영상·교안 링크는 상단 [주간출석부 · 영상]에서 바로 확인하실 수 있습니다.</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }
         const comment = buildParentNaesinAutoComment_(st);
         const tier = st.overallAcc >= 92
           ? { lbl: "최우수 (A+)", badge: "최우수 성취", cls: "", bCls: "" }

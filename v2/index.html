@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261202094938"></script>
+  <script src="./cms-gas-shim.js?v=20261202095947"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -5478,7 +5478,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261201_219","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261202_V54","NaesinView":"NS_20261202_V9","NaesinGradeView":"NG_20261202_V4","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261202_V3","MAttendanceView":"MA_20261202_V1","StudentTimetableView":"ST_20261130_V1","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261201_219","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261202_V54","NaesinView":"NS_20261202_V9","NaesinGradeView":"NG_20261202_V4","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261202_V3","MAttendanceView":"MA_20261202_V2","StudentTimetableView":"ST_20261202_V2","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -6163,12 +6163,13 @@
       const ssrRaw = window.__SSR_BOOT__;
       window.__SSR_BOOT_STALE__ = Boolean(ssrRaw && ssrRaw.portalStale);
       window.__SSR_BOOT_DIGEST__ = (ssrRaw && ssrRaw.portalDigest) || "";
-      if (ssrRaw && (ssrRaw.portalGz || ssrRaw.gattGz || ssrRaw.naesinGz || ssrRaw.stuttGz) && typeof DecompressionStream !== "undefined") {
+      if (ssrRaw && (ssrRaw.portalGz || ssrRaw.gattGz || ssrRaw.naesinGz || ssrRaw.stuttGz || ssrRaw.mattGz) && typeof DecompressionStream !== "undefined") {
         Promise.all([
           cmsUnpackGzipB64_(ssrRaw.portalGz),
           cmsUnpackGzipB64_(ssrRaw.gattGz),
           cmsUnpackGzipB64_(ssrRaw.naesinGz),
-          cmsUnpackGzipB64_(ssrRaw.stuttGz)
+          cmsUnpackGzipB64_(ssrRaw.stuttGz),
+          cmsUnpackGzipB64_(ssrRaw.mattGz)
         ]).then(function(arr) {
           if (arr[0] && arr[0].success) {
             window.__SSR_BOOT__.portal = arr[0];
@@ -6183,6 +6184,9 @@
           }
           if (arr[3] && arr[3].success && !STUTT_META) {
             STUTT_META = arr[3];
+          }
+          if (arr[4] && arr[4].success && !window.MATT) {
+            window.MATT = arr[4];
           }
           finishBootInit_();
         }).catch(function() {
