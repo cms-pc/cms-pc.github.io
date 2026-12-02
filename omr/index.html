@@ -2140,6 +2140,18 @@
     if (S.autoSave && !qrMissing && !isBlankCard && stu && (graded.solved > 0 || hasPendSubj)) saveItem_(item.id, true);
   }
 
+  function pingEdgeNaesinWarm_(sc) {
+    try {
+      const safeSc = (sc === "2026_2_FINAL_M") ? "2026_2_FINAL_M" : "2026_2_FINAL";
+      fetch("https://cms-edge-api.cms-edge-api.workers.dev", {
+        method: "POST",
+        mode: "cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "omr_saved_ping", seasonCode: safeSc })
+      }).catch(function() {});
+    } catch (_) {}
+  }
+
   async function postApi_(payload) {
     const resp = await fetch(S.apiUrl, {
       method: "POST",
@@ -2147,7 +2159,11 @@
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload)
     });
-    return await resp.json();
+    const json = await resp.json();
+    if (json && json.success && payload && /^(naesinOmrSave|naesinOmrSaveWrongRetest|naesinOmrDelete)$/.test(String(payload.api || ""))) {
+      pingEdgeNaesinWarm_(payload.seasonCode || S.seasonCode);
+    }
+    return json;
   }
 
   window.saveItem_ = async function(id, silent) {
