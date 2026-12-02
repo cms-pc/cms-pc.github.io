@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261202050005"></script>
+  <script src="./cms-gas-shim.js?v=20261202061547"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -1818,6 +1818,51 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .cms-ns-track-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      padding: 3px;
+      margin: 2px 4px 5px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] .cms-ns-track-seg {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .cms-ns-track-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 4px;
+      border-radius: 6.5px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .cms-ns-track-btn:hover { color: var(--text-1); }
+    .cms-ns-track-btn.is-g.active {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+    .cms-ns-track-btn.is-m.active {
+      background: #059669;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.28);
+    }
+    body.cms-sb-collapsed .cms-ns-track-seg {
+      grid-template-columns: 1fr;
+      margin: 2px 2px 4px;
+      padding: 2px;
+    }
+    body.cms-sb-collapsed .cms-ns-track-btn .trk-sub { display: none; }
     .cms-sb-item {
       position: relative;
       width: 100%;
@@ -5427,7 +5472,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261201_219","NaesinPrepView":"NP_20261202_V27","NaesinOmrView":"NO_20261201_V47","NaesinView":"NS_20261201_V6","NaesinGradeView":"NG_20261201_V3","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261130_V1","StudentTimetableView":"ST_20261130_V1","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261201_219","NaesinPrepView":"NP_20261202_V28","NaesinOmrView":"NO_20261202_V48","NaesinView":"NS_20261202_V7","NaesinGradeView":"NG_20261201_V3","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261130_V1","StudentTimetableView":"ST_20261130_V1","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -7501,6 +7546,54 @@
       syncQuickLaunchActiveUI();
     }
 
+    // 중등 내신 듀얼 트랙 전역 관리자: G반(중2 · 2026_2_FINAL) ↔ M반(중1 · 2026_2_FINAL_M)
+    window.CMS_NAESIN_TRACK = (function() {
+      try {
+        const saved = localStorage.getItem("cms_naesin_track_v1");
+        if (saved === "M" || saved === "G") return saved;
+      } catch (_) {}
+      return "G";
+    })();
+    window.cmsGetNaesinTrack_ = function() {
+      return window.CMS_NAESIN_TRACK === "M" ? "M" : "G";
+    };
+    window.cmsGetNaesinSeasonCode_ = function() {
+      return window.CMS_NAESIN_TRACK === "M" ? "2026_2_FINAL_M" : "2026_2_FINAL";
+    };
+    window.cmsSyncNaesinTrackUI_ = function() {
+      const trk = window.cmsGetNaesinTrack_();
+      document.querySelectorAll(".cms-ns-track-btn[data-track]").forEach(function(b) {
+        b.classList.toggle("active", b.getAttribute("data-track") === trk);
+      });
+      if (typeof syncQuickLaunchActiveUI === "function") syncQuickLaunchActiveUI();
+    };
+    window.cmsSetNaesinTrack_ = function(nextTrack, silent) {
+      const trk = String(nextTrack || "G").toUpperCase() === "M" ? "M" : "G";
+      const prev = window.CMS_NAESIN_TRACK;
+      window.CMS_NAESIN_TRACK = trk;
+      try { localStorage.setItem("cms_naesin_track_v1", trk); } catch (_) {}
+      window.cmsSyncNaesinTrackUI_();
+      const sc = window.cmsGetNaesinSeasonCode_();
+      if (!silent && prev !== trk && typeof toast === "function") {
+        toast(trk === "M" ? "🎯 중등 내신 전환: M반 (중1 · 2026년 M반)" : "🎯 중등 내신 전환: G반 (중2 · 영재입시)");
+      }
+      if (typeof window.noSwitchSeasonTrack_ === "function") {
+        const isOmrVis = typeof STATE !== "undefined" && (STATE.workspace === "naesinomr" || STATE.workspace === "naesin_today");
+        window.noSwitchSeasonTrack_(sc, !isOmrVis);
+      }
+      if (typeof NS_STATE !== "undefined" && NS_STATE.seasonCode !== sc) {
+        if (typeof window.onNaesinSeasonChange === "function" && typeof STATE !== "undefined" && STATE.workspace === "naesin") {
+          window.onNaesinSeasonChange(sc, null, true);
+        } else {
+          NS_STATE.seasonCode = sc;
+          if (typeof NAESIN !== "undefined") NAESIN = null;
+        }
+      }
+      if (typeof window.npOnTrackChanged_ === "function") {
+        window.npOnTrackChanged_(trk, sc);
+      }
+    };
+
     window.openNaesinOmrEntry = function(mode, optTab) {
       closeAllQlDropdowns();
       const m = (mode === "today") ? "today" : "omr";
@@ -7673,9 +7766,14 @@
         '</button>' +
       '</div>';
 
-      // 그룹 3: 중등 내신 (실제 수업 업무 흐름순 5대 메뉴 · 중복 0% IA · 호버 0ms 프리워밍)
+      // 그룹 3: 중등 내신 (G반 중2 | M반 중1 1클릭 전환 + 실제 수업 업무 흐름순 5대 메뉴)
+      const curNsTrk = typeof window.cmsGetNaesinTrack_ === "function" ? window.cmsGetNaesinTrack_() : "G";
       html += '<div class="cms-sb-group">' +
         '<div class="cms-sb-sec-label">중등 내신</div>' +
+        '<div class="cms-ns-track-seg" role="group" aria-label="중등 내신 계열 전환">' +
+          '<button type="button" class="cms-ns-track-btn is-g' + (curNsTrk === "G" ? ' active' : '') + '" data-track="G" onclick="cmsSetNaesinTrack_(\'G\')" title="영재입시 G반 · 중2 내신대비 (2026_2_FINAL)">G반<span class="trk-sub"> (중2)</span></button>' +
+          '<button type="button" class="cms-ns-track-btn is-m' + (curNsTrk === "M" ? ' active' : '') + '" data-track="M" onclick="cmsSetNaesinTrack_(\'M\')" title="경시반 2026년 M반 · 중1 내신대비 (2026_2_FINAL_M)">M반<span class="trk-sub"> (중1)</span></button>' +
+        '</div>' +
         '<button type="button" id="qlBtn_naesin_today" class="cms-sb-item" data-ql-item="naesin_today" title="오늘 수업 통합 출석부 · 1·2STEP/오답 진도표 · 즉시 채점" onmouseenter="cmsWarmWorkspace_(\'naesin_today\')" onclick="openNaesinOmrEntry(\'today\')">' +
           '<span class="cms-sb-item-main">' + icCheck + '<span class="cms-sb-label">오늘 수업 · 출결·진도</span></span>' +
         '</button>' +
@@ -7832,27 +7930,27 @@
         crumbCur = gMap[gaTab] || "G반 통합 출석부";
       } else if (isNaesinToday) {
         activeItemKey = "naesin_today";
-        crumbCat = "중등 내신";
+        crumbCat = (typeof window.cmsGetNaesinTrack_ === "function" && window.cmsGetNaesinTrack_() === "M") ? "중등 내신 · M반(중1)" : "중등 내신 · G반(중2)";
         crumbCur = "오늘 수업 · 출결·진도";
       } else if (isNaesinOmr) {
         activeItemKey = "naesinomr";
-        crumbCat = "중등 내신";
+        crumbCat = (typeof window.cmsGetNaesinTrack_ === "function" && window.cmsGetNaesinTrack_() === "M") ? "중등 내신 · M반(중1)" : "중등 내신 · G반(중2)";
         crumbCur = "채점 · OMR · 오답";
       } else if (isNaesinPrep) {
         activeItemKey = "naesinprep";
-        crumbCat = "중등 내신";
+        crumbCat = (typeof window.cmsGetNaesinTrack_ === "function" && window.cmsGetNaesinTrack_() === "M") ? "중등 내신 · M반(중1)" : "중등 내신 · G반(중2)";
         crumbCur = "기출 · 예상문제";
       } else if (isSchoolVac) {
         activeItemKey = "naesin";
-        crumbCat = "중등 내신";
+        crumbCat = (typeof window.cmsGetNaesinTrack_ === "function" && window.cmsGetNaesinTrack_() === "M") ? "중등 내신 · M반(중1)" : "중등 내신 · G반(중2)";
         crumbCur = "일정 · 분반 · 배부 · 학사·방학";
       } else if (isNaesin) {
         activeItemKey = "naesin";
-        crumbCat = "중등 내신";
+        crumbCat = (typeof window.cmsGetNaesinTrack_ === "function" && window.cmsGetNaesinTrack_() === "M") ? "중등 내신 · M반(중1)" : "중등 내신 · G반(중2)";
         crumbCur = "일정 · 분반 · 배부";
       } else if (isNaesinGrade) {
         activeItemKey = "naesingrade";
-        crumbCat = "중등 내신";
+        crumbCat = (typeof window.cmsGetNaesinTrack_ === "function" && window.cmsGetNaesinTrack_() === "M") ? "중등 내신 · M반(중1)" : "중등 내신 · G반(중2)";
         crumbCur = "학교 시험 성적";
       } else if (isWeeklyTest) {
         const isBank = typeof WT_STATE !== "undefined" && WT_STATE.section === "bank";
