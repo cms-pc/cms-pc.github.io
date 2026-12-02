@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261202132700"></script>
+  <script src="./cms-gas-shim.js?v=20261202141205"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -5478,7 +5478,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261202_V56","NaesinView":"NS_20261202_V9","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261202_V5","MAttendanceView":"MA_20261202_V4","StudentTimetableView":"ST_20261202_V4","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261202_V56","NaesinView":"NS_20261202_V9","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261202_V5","MAttendanceView":"MA_20261202_V4","StudentTimetableView":"ST_20261202_V5","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -6163,13 +6163,14 @@
       const ssrRaw = window.__SSR_BOOT__;
       window.__SSR_BOOT_STALE__ = Boolean(ssrRaw && ssrRaw.portalStale);
       window.__SSR_BOOT_DIGEST__ = (ssrRaw && ssrRaw.portalDigest) || "";
-      if (ssrRaw && (ssrRaw.portalGz || ssrRaw.gattGz || ssrRaw.naesinGz || ssrRaw.stuttGz || ssrRaw.mattGz) && typeof DecompressionStream !== "undefined") {
+      if (ssrRaw && (ssrRaw.portalGz || ssrRaw.gattGz || ssrRaw.naesinGz || ssrRaw.stuttGz || ssrRaw.mattGz || ssrRaw.naesinMGz) && typeof DecompressionStream !== "undefined") {
         Promise.all([
           cmsUnpackGzipB64_(ssrRaw.portalGz),
           cmsUnpackGzipB64_(ssrRaw.gattGz),
           cmsUnpackGzipB64_(ssrRaw.naesinGz),
           cmsUnpackGzipB64_(ssrRaw.stuttGz),
-          cmsUnpackGzipB64_(ssrRaw.mattGz)
+          cmsUnpackGzipB64_(ssrRaw.mattGz),
+          cmsUnpackGzipB64_(ssrRaw.naesinMGz)
         ]).then(function(arr) {
           if (arr[0] && arr[0].success) {
             window.__SSR_BOOT__.portal = arr[0];
@@ -6187,6 +6188,9 @@
           }
           if (arr[4] && arr[4].success && !window.MATT) {
             window.MATT = arr[4];
+          }
+          if (arr[5] && arr[5].success && !window.MA_NAESIN_M) {
+            window.MA_NAESIN_M = arr[5];
           }
           finishBootInit_();
         }).catch(function() {
@@ -7812,9 +7816,6 @@
           '<span class="cms-sb-item-main">' + icBook + '<span class="cms-sb-label">회의 · 규정</span></span>' +
           '<span class="cms-sb-badge" id="vtBadgeMeeting" style="display:none;"></span>' +
         '</button>' +
-        '<button type="button" id="qlBtn_stutt" class="cms-sb-item" data-ql-item="stutt" title="학생별 시간표 · 보강영상" onmouseenter="if(typeof prefetchStudentTimetableSilently===\'function\') prefetchStudentTimetableSilently()" onclick="jumpQlPortalSub(\'stutt\')">' +
-          '<span class="cms-sb-item-main">' + icUserClock + '<span class="cms-sb-label">학생별 시간표</span></span>' +
-        '</button>' +
       '</div>';
 
       // 그룹 2: 출석 · 학생
@@ -7825,6 +7826,9 @@
         '</button>' +
         '<button type="button" id="qlBtn_matt" class="cms-sb-item" data-ql-item="matt_main" title="M반 통합 출석부 (출결·과제 A~M·오답 2~0·M내신 연동)" onmouseenter="cmsWarmWorkspace_(\'matt\')" onclick="jumpQlMattSub(\'class\')">' +
           '<span class="cms-sb-item-main">' + icCheck + '<span class="cms-sb-label">M반 통합 출석부</span></span>' +
+        '</button>' +
+        '<button type="button" id="qlBtn_stutt" class="cms-sb-item" data-ql-item="stutt" title="학생별 시간표 · 보강영상 (G반·M반)" onmouseenter="if(typeof prefetchStudentTimetableSilently===\'function\') prefetchStudentTimetableSilently()" onclick="jumpQlPortalSub(\'stutt\')">' +
+          '<span class="cms-sb-item-main">' + icUserClock + '<span class="cms-sb-label">학생별 시간표</span></span>' +
         '</button>' +
         '<button type="button" class="cms-sb-item" data-ql-item="gatt_promote" title="반배정 · 다음 STEP 승급 관리" onclick="jumpQlGattSub(\'promote\')">' +
           '<span class="cms-sb-item-main">' + icSwap + '<span class="cms-sb-label">반배정 · 승급</span></span>' +
@@ -7980,7 +7984,7 @@
 
       if (isStutt) {
         activeItemKey = "stutt";
-        crumbCat = "브리핑 · 일정";
+        crumbCat = "출석 · 학생";
         crumbCur = "학생별 시간표";
       } else if (isPortalAdmin) {
         activeItemKey = "portal_admin";
@@ -8130,10 +8134,10 @@
         { cat: "브리핑 · 일정", title: "주간 시간표", desc: "전 반 요일별 정규 수업 시간표", kw: "주간 시간표 트랙 요일", run: function() { jumpQlPortalSub("weekly"); } },
         { cat: "브리핑 · 일정", title: "월간 일정", desc: "월별 학사 · 시험 · 행사 캘린더", kw: "월간 캘린더 달력 학사", run: function() { jumpQlPortalSub("monthly"); } },
         { cat: "브리핑 · 일정", title: "회의 · 규정", desc: "주간 회의자료 및 학원 운영 규정", kw: "회의 규정 매뉴얼 설명회", run: function() { jumpQlPortalSub("meeting"); } },
-        { cat: "브리핑 · 일정", title: "학생별 시간표 조회", desc: "개인 주간시간표 · 결석 보강영상", kw: "학생 시간표 보강 영상 결석", run: function() { jumpQlPortalSub("stutt"); } },
 
         { cat: "출석 · 학생", title: "G반 수업 출석부", desc: "반별 출결 · 교시별 영상제공 체크", kw: "출석부 g반 출결", run: function() { jumpQlGattSub("class"); } },
         { cat: "출석 · 학생", title: "M반 통합 출석부", desc: "M반 출결 · 과제(A~M) · 오답(2~0) · M내신 연동", kw: "출석부 m반 과제 오답 출결 경시", run: function() { jumpQlMattSub("class"); } },
+        { cat: "출석 · 학생", title: "학생별 시간표 조회", desc: "G반·M반 개인 주간시간표 · 출결 · 보강영상", kw: "학생 시간표 보강 영상 결석 m반 g반", run: function() { jumpQlPortalSub("stutt"); } },
         { cat: "출석 · 학생", title: "M내신 출결 연동", desc: "M반 내신 일별 분반 출결 ⇄ M반 출석부 실시간 동기화", kw: "m내신 m반 내신 출결 연동", run: function() { jumpQlMattSub("naesin"); } },
         { cat: "출석 · 학생", title: "영상링크 · 안내문자", desc: "주차별 수업영상 및 결석 안내문자", kw: "영상 문자 링크 보강", run: function() { jumpQlGattSub("video"); } },
         { cat: "출석 · 학생", title: "독서실 관리", desc: "자습 · 독서실 입퇴실 및 귀가확인", kw: "독서실 자습 입퇴실 귀가", run: function() { jumpQlGattSub("study"); } },
