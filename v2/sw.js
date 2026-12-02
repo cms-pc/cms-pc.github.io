@@ -1,5 +1,5 @@
-/* CMS 평촌 V2 초고속 정적 캐시 서비스 워커 (Build 20261202100728) */
-const CACHE_NAME = "cms-v2-sw-20261202100728";
+/* CMS 평촌 V2 초고속 정적 캐시 서비스 워커 (Build 20261202101839) */
+const CACHE_NAME = "cms-v2-sw-20261202101839";
 const CACHE_PREFIX = "cms-v2-sw-";
 
 self.addEventListener("install", (event) => {
@@ -32,7 +32,7 @@ self.addEventListener("fetch", (event) => {
   if (isHtml) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) => {
-        const net = fetch(req)
+        const net = fetch(req, { cache: "no-cache" })
           .then((resp) => {
             if (resp && resp.ok && resp.status === 200) {
               cache.put(req, resp.clone()).catch(() => {});
@@ -44,7 +44,7 @@ self.addEventListener("fetch", (event) => {
           if (!cached) return net.then((r) => r || new Response("Offline", { status: 503 }));
           return Promise.race([
             net.then((r) => r || cached),
-            new Promise((resolve) => setTimeout(() => resolve(cached), 900))
+            new Promise((resolve) => setTimeout(() => resolve(cached), 1500))
           ]);
         });
       })

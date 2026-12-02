@@ -11,8 +11,8 @@
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   var AUTH_KEY = "CMS_PORTAL_AUTH_V1";
-  var PARTIAL_VERS = {"WeeklyTestView":"20261201_219","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261202_V54","NaesinView":"NS_20261202_V9","NaesinGradeView":"NG_20261202_V4","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261202_V3","MAttendanceView":"MA_20261202_V3","StudentTimetableView":"ST_20261202_V3","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
-  var BUILD_TAG = "20261202100728";
+  var PARTIAL_VERS = {"WeeklyTestView":"20261201_219","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261202_V54","NaesinView":"NS_20261202_V9","NaesinGradeView":"NG_20261202_V4","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261202_V3","MAttendanceView":"MA_20261202_V4","StudentTimetableView":"ST_20261202_V4","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
+  var BUILD_TAG = "20261202101839";
 
   window.__CMS_STANDALONE_V2__ = true;
   window.__CMS_V2_BUILD__ = BUILD_TAG;
@@ -186,7 +186,9 @@
           if (u.indexOf("/v2/sw.js?") !== -1) r.unregister().catch(function () {});
         });
       }).catch(function () {});
-      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(function () {});
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function (reg) {
+        if (reg && typeof reg.update === "function") reg.update().catch(function () {});
+      }).catch(function () {});
     }
   } catch (_) {}
 
