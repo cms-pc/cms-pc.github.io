@@ -11,8 +11,8 @@
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   var AUTH_KEY = "CMS_PORTAL_AUTH_V1";
-  var PARTIAL_VERS = {"WeeklyTestView":"20261201_219","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261202_V51","NaesinView":"NS_20261202_V8","NaesinGradeView":"NG_20261202_V4","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261202_V3","StudentTimetableView":"ST_20261130_V1","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
-  var BUILD_TAG = "20261202080639";
+  var PARTIAL_VERS = {"WeeklyTestView":"20261201_219","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261202_V52","NaesinView":"NS_20261202_V9","NaesinGradeView":"NG_20261202_V4","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261202_V3","MAttendanceView":"MA_20261202_V1","StudentTimetableView":"ST_20261130_V1","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
+  var BUILD_TAG = "20261202085209";
 
   window.__CMS_STANDALONE_V2__ = true;
   window.__CMS_V2_BUILD__ = BUILD_TAG;
@@ -114,11 +114,11 @@
   var PORTAL_READ_FORCE_IDX = {
     getPortalData: 0, getNaesinOmrBootData: 0, getNaesinData: 1, getNaesinGradeBootstrap: 1,
     getSchoolVacationData: 0, getGAttendanceBootData: 0, getGAttendanceData: 1,
-    getGAttendanceExtraData: 0, getWeeklyTestBootstrap: 0, getNaesinPrepBootData: 0,
+    getGAttendanceExtraData: 0, getMAttendanceData: 0, getWeeklyTestBootstrap: 0, getNaesinPrepBootData: 0,
     getStudentTimetableMeta: 0, getTeamChatBundle: 0, getBridgeRelayStatus: 0,
     getNaesinPrepStudentsLite: 0, getNaesinPrepBoosterStudents: -1, getNaesinClinicBankLight: 0,
     getWeeklyTestDomainBank: 1, getNaesinOmrSubjQueue: 1, webAdminBootstrap: 1,
-    checkGAttendanceRev: -1, getTeamGithubCollaborators: -1,
+    checkGAttendanceRev: -1, checkMAttendanceRev: -1, getTeamGithubCollaborators: -1,
     getNaesinOmrPrepExamById: -1, getNaesinOmrWrongSetById: -1,
     getNaesinOmrWrongImages: -1, getWeeklyTestImages: -1, getGAttHandoutFile: -1
   };
