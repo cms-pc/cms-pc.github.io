@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261202093740"></script>
+  <script src="./cms-gas-shim.js?v=20261202094938"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -6104,9 +6104,8 @@
       }
       cmsEnsureHudTicker_();
 
-      const finishBootInit_ = function() {
-        applyPortalAuthToUI_();
-        fetchData(false);
+      window.applyInitialPortalMode_ = function() {
+        if (!INITIAL_PORTAL_MODE) return;
         if (INITIAL_PORTAL_MODE === "naesin" || INITIAL_PORTAL_MODE === "naesin_admin") {
           switchGlobalWorkspace("naesin");
           if (INITIAL_PORTAL_MODE === "naesin_admin" && typeof requestNaesinAdminMode === "function") {
@@ -6138,6 +6137,22 @@
           setTimeout(function() {
             if (typeof openInAppPortalAdmin === "function") openInAppPortalAdmin(true);
           }, 60);
+        }
+      };
+
+      const finishBootInit_ = function() {
+        applyPortalAuthToUI_();
+        fetchData(false);
+        const needV2LoginFirst = Boolean(
+          window.__CMS_STANDALONE_V2__ &&
+          !localStorage.getItem("CMS_V2_TOKEN_V1") &&
+          typeof isPortalLoginBypassed_ === "function" &&
+          !isPortalLoginBypassed_()
+        );
+        if (needV2LoginFirst && INITIAL_PORTAL_MODE) {
+          window.__CMS_V2_DEFER_INIT_MODE__ = true;
+        } else {
+          window.applyInitialPortalMode_();
         }
         syncUrlParameters();
         cmsScheduleSmartIdlePrefetch_();
@@ -7856,11 +7871,14 @@
       html += '</div>';
       html += '</nav>';
 
-      // 4. 사이드바 푸터 (차세대 초고속 직결 · 학부모 포털 · 관리자 스튜디오 · 모바일 촬영채점)
+      // 4. 사이드바 푸터 (초고속 직결 상태 · 학부모 포털 · 관리자 스튜디오 · 모바일 촬영채점)
       const isV2Direct = Boolean(window.__CMS_STANDALONE_V2__);
       html += '<div class="cms-sb-foot">' +
         (isV2Direct
-          ? '<div class="cms-sb-item" style="cursor:default; background:rgba(16,185,129,0.10); border:1px solid rgba(16,185,129,0.28); color:#047857; font-weight:800; margin-bottom:2px;" title="Google iframe 없는 초고속 CDN 직결 모드로 실행 중입니다"><span class="cms-sb-item-main"><span style="font-size:12px;">⚡</span><span class="cms-sb-label">초고속 직결 모드</span></span></div>'
+          ? '<div class="cms-sb-item-row" style="margin-bottom:2px;">' +
+              '<div class="cms-sb-item" style="cursor:default; background:rgba(16,185,129,0.10); border:1px solid rgba(16,185,129,0.28); color:#047857; font-weight:800;" title="구글 iframe 없는 초고속 CDN + Cloudflare 엣지 직결 모드(기본값)로 실행 중입니다"><span class="cms-sb-item-main"><span style="font-size:12px;">⚡</span><span class="cms-sb-label">초고속 직결 (기본)</span></span></div>' +
+              '<span class="cms-sb-micro-acts"><a class="cms-sb-micro-btn" href="/?classic=1" title="비상용 구버전(구글 iframe)으로 열기" style="font-size:10px; width:auto; padding:0 5px;">구버전</a></span>' +
+            '</div>'
           : '<button type="button" id="qlBtn_v2_fast" class="cms-sb-item" onclick="openCmsV2FastPortal_(this)" title="iframe 없는 초고속 직결 포털(100% 동일 UI)로 바로 열기" style="background:linear-gradient(135deg,rgba(37,99,235,0.10),rgba(14,165,233,0.08)); border:1px solid rgba(37,99,235,0.22); color:#1d4ed8; font-weight:800; margin-bottom:2px;"><span class="cms-sb-item-main"><span style="font-size:13px;">⚡</span><span class="cms-sb-label">초고속 직결 열기</span></span></button>') +
         '<button type="button" class="ql-mscan-btn" onclick="openWeeklyTestEntry(\'mscan\',\'\',\'\')" title="모바일 시험지 촬영채점">📷 촬영채점</button>' +
         '<div class="cms-sb-item-row" data-ql-row="parenthub" onmouseenter="warmParentHubFrame()" onmouseleave="cancelWarmExtFrame()">' +
@@ -11021,6 +11039,12 @@
             fetchData(false);
           } else if (PORTAL) {
             render();
+          }
+          if (window.__CMS_V2_DEFER_INIT_MODE__) {
+            window.__CMS_V2_DEFER_INIT_MODE__ = false;
+            if (typeof window.applyInitialPortalMode_ === "function") {
+              setTimeout(function() { window.applyInitialPortalMode_(); }, 40);
+            }
           }
           if (window.__CMS_STANDALONE_V2__) {
             cmsScheduleSmartIdlePrefetch_();

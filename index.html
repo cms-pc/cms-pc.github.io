@@ -3,9 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>
+    (function () {
+      try {
+        var sp = new URLSearchParams(window.location.search || "");
+        var mode = String(sp.get("mode") || "").trim().toLowerCase();
+        var to = String(sp.get("to") || "").trim().toLowerCase();
+        var classic = sp.get("classic") === "1" || sp.get("gas") === "1" || sp.get("direct") === "1";
+        var bypass = classic || sp.get("student") === "1" || mode === "mscan";
+        var V2_TO_MODE = {
+          "": "", "brief": "", "tt": "", "브리핑": "", "시간표": "",
+          "naesin": "naesin", "내신": "naesin",
+          "gatt": "gatt", "g출석": "gatt", "g반출석부": "gatt",
+          "matt": "matt", "m출석": "matt", "m반출석부": "matt",
+          "wt": "weeklytest", "weeklytest": "weeklytest", "주간테스트": "weeklytest",
+          "stutt": "stutt", "학생별시간표": "stutt",
+          "admin": "admin", "관리자": "admin"
+        };
+        if (!bypass && (!to || Object.prototype.hasOwnProperty.call(V2_TO_MODE, to))) {
+          if (to) {
+            sp.delete("to");
+            if (V2_TO_MODE[to] && !sp.get("mode")) sp.set("mode", V2_TO_MODE[to]);
+          }
+          var qs = sp.toString();
+          window.location.replace("/v2/" + (qs ? "?" + qs : "") + (window.location.hash || ""));
+          return;
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="dns-prefetch" href="https://script.google.com">
   <link rel="dns-prefetch" href="https://script.googleusercontent.com">
   <title>CMS 평촌 · 교사 브리핑 & 시간표</title>
@@ -19,6 +50,6 @@
   <script>window.CMS_MOUNT_SHELL("");</script>
 </head>
 <body>
-  <noscript><meta http-equiv="refresh" content="0;url=https://script.google.com/macros/s/AKfycbySbnvHNJoO18RIu8ZrRd7MQxJflIXaMgQNiKn0nEi9nB8NNo3NdlgaghYThL26MAbh/exec"></noscript>
+  <noscript><meta http-equiv="refresh" content="0;url=/v2/"></noscript>
 </body>
 </html>

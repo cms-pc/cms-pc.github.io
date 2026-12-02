@@ -8,25 +8,28 @@
   var SCIENCE = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
 
   var ROUTES = {
-    "":          { title: "CMS 평촌 · 교사 브리핑 & 시간표",       url: PORTAL },
-    "brief":     { title: "CMS 평촌 · 교사 브리핑 & 시간표",       url: PORTAL },
-    "tt":        { title: "CMS 평촌 · 교사 브리핑 & 시간표",       url: PORTAL },
-    "브리핑":    { title: "CMS 평촌 · 교사 브리핑 & 시간표",       url: PORTAL },
-    "시간표":    { title: "CMS 평촌 · 교사 브리핑 & 시간표",       url: PORTAL },
-    "naesin":    { title: "CMS 평촌 · G내신대비 통합 관리",        url: PORTAL + "?mode=naesin" },
-    "내신":      { title: "CMS 평촌 · G내신대비 통합 관리",        url: PORTAL + "?mode=naesin" },
-    "gatt":      { title: "CMS 평촌 · G반 통합 출석부",            url: PORTAL + "?mode=gatt" },
-    "g출석":     { title: "CMS 평촌 · G반 통합 출석부",            url: PORTAL + "?mode=gatt" },
-    "g반출석부": { title: "CMS 평촌 · G반 통합 출석부",            url: PORTAL + "?mode=gatt" },
-    "wt":        { title: "CMS 평촌 · 주간테스트 스튜디오",        url: PORTAL + "?mode=weeklytest" },
-    "weeklytest":{ title: "CMS 평촌 · 주간테스트 스튜디오",        url: PORTAL + "?mode=weeklytest" },
-    "주간테스트":{ title: "CMS 평촌 · 주간테스트 스튜디오",        url: PORTAL + "?mode=weeklytest" },
-    "stutt":     { title: "CMS 평촌 · 학생별 시간표 & 보강영상",   url: PORTAL + "?mode=stutt" },
-    "학생별시간표":{ title: "CMS 평촌 · 학생별 시간표 & 보강영상", url: PORTAL + "?mode=stutt" },
+    "":          { title: "CMS 평촌 · 교사 브리핑 & 시간표",       url: PORTAL,                          v2: true, v2Mode: "" },
+    "brief":     { title: "CMS 평촌 · 교사 브리핑 & 시간표",       url: PORTAL,                          v2: true, v2Mode: "" },
+    "tt":        { title: "CMS 평촌 · 교사 브리핑 & 시간표",       url: PORTAL,                          v2: true, v2Mode: "" },
+    "브리핑":    { title: "CMS 평촌 · 교사 브리핑 & 시간표",       url: PORTAL,                          v2: true, v2Mode: "" },
+    "시간표":    { title: "CMS 평촌 · 교사 브리핑 & 시간표",       url: PORTAL,                          v2: true, v2Mode: "" },
+    "naesin":    { title: "CMS 평촌 · 중등 내신대비 통합 관리",    url: PORTAL + "?mode=naesin",         v2: true, v2Mode: "naesin" },
+    "내신":      { title: "CMS 평촌 · 중등 내신대비 통합 관리",    url: PORTAL + "?mode=naesin",         v2: true, v2Mode: "naesin" },
+    "gatt":      { title: "CMS 평촌 · G반 통합 출석부",            url: PORTAL + "?mode=gatt",           v2: true, v2Mode: "gatt" },
+    "g출석":     { title: "CMS 평촌 · G반 통합 출석부",            url: PORTAL + "?mode=gatt",           v2: true, v2Mode: "gatt" },
+    "g반출석부": { title: "CMS 평촌 · G반 통합 출석부",            url: PORTAL + "?mode=gatt",           v2: true, v2Mode: "gatt" },
+    "matt":      { title: "CMS 평촌 · M반 통합 출석부",            url: PORTAL + "?mode=matt",           v2: true, v2Mode: "matt" },
+    "m출석":     { title: "CMS 평촌 · M반 통합 출석부",            url: PORTAL + "?mode=matt",           v2: true, v2Mode: "matt" },
+    "m반출석부": { title: "CMS 평촌 · M반 통합 출석부",            url: PORTAL + "?mode=matt",           v2: true, v2Mode: "matt" },
+    "wt":        { title: "CMS 평촌 · 주간테스트 스튜디오",        url: PORTAL + "?mode=weeklytest",     v2: true, v2Mode: "weeklytest" },
+    "weeklytest":{ title: "CMS 평촌 · 주간테스트 스튜디오",        url: PORTAL + "?mode=weeklytest",     v2: true, v2Mode: "weeklytest" },
+    "주간테스트":{ title: "CMS 평촌 · 주간테스트 스튜디오",        url: PORTAL + "?mode=weeklytest",     v2: true, v2Mode: "weeklytest" },
+    "stutt":     { title: "CMS 평촌 · 학생별 시간표 & 보강영상",   url: PORTAL + "?mode=stutt",          v2: true, v2Mode: "stutt" },
+    "학생별시간표":{ title: "CMS 평촌 · 학생별 시간표 & 보강영상", url: PORTAL + "?mode=stutt",          v2: true, v2Mode: "stutt" },
     "stu":       { title: "CMS 평촌 · 학생 시간표 조회",           url: PORTAL + "?mode=stutt&student=1" },
     "학생시간표":{ title: "CMS 평촌 · 학생 시간표 조회",           url: PORTAL + "?mode=stutt&student=1" },
-    "admin":     { title: "CMS 평촌 · 포털 관리자 스튜디오",       url: PORTAL + "?mode=admin" },
-    "관리자":    { title: "CMS 평촌 · 포털 관리자 스튜디오",       url: PORTAL + "?mode=admin" },
+    "admin":     { title: "CMS 평촌 · 포털 관리자 스튜디오",       url: PORTAL + "?mode=admin",          v2: true, v2Mode: "admin" },
+    "관리자":    { title: "CMS 평촌 · 포털 관리자 스튜디오",       url: PORTAL + "?mode=admin",          v2: true, v2Mode: "admin" },
     "erp":       { title: "CMS 평촌 · 메인 학원ERP · 성적입력",    url: ERP },
     "input":     { title: "CMS 평촌 · 메인 학원ERP · 성적입력",    url: ERP },
     "성적입력":  { title: "CMS 평촌 · 메인 학원ERP · 성적입력",    url: ERP },
@@ -73,7 +76,24 @@
     }
 
     var entry = ROUTES[key] || ROUTES[""];
+    var classic = params.get("classic") === "1" || params.get("gas") === "1";
     var direct = params.get("direct") === "1";
+    var studentRo = params.get("student") === "1";
+    var reqMode = String(params.get("mode") || "").trim().toLowerCase();
+
+    // 교사 포털 경로는 기본값으로 iframe 없는 초고속 직결 모드(/v2/)로 즉시 진입!
+    // (학생 자가조회 ?student=1, 모바일 촬영채점 ?mode=mscan, 비상 구버전 ?classic=1 은 기존 GAS 쉘 유지)
+    if (entry.v2 && !classic && !direct && !studentRo && reqMode !== "mscan") {
+      if (entry.v2Mode && !params.get("mode")) {
+        params.set("mode", entry.v2Mode);
+      }
+      var v2Qs = params.toString();
+      var v2Url = "/v2/" + (v2Qs ? "?" + v2Qs : "") + (window.location.hash || "");
+      window.location.replace(v2Url);
+      return null;
+    }
+
+    if (classic) { params.delete("classic"); params.delete("gas"); }
     if (direct) params.delete("direct");
 
     var dest = entry.url;
