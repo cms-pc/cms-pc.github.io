@@ -1,5 +1,5 @@
-/* CMS 평촌 V2 초고속 정적 캐시 서비스 워커 (Build 20261203052128) */
-const CACHE_NAME = "cms-v2-sw-20261203052128";
+/* CMS 평촌 V2 초고속 정적 캐시 서비스 워커 (Build 20261203052839) */
+const CACHE_NAME = "cms-v2-sw-20261203052839";
 const CACHE_PREFIX = "cms-v2-sw-";
 
 self.addEventListener("install", (event) => {
