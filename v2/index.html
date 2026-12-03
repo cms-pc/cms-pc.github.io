@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261203124456"></script>
+  <script src="./cms-gas-shim.js?v=20261203124833"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -4010,6 +4010,113 @@
     }
     .qr-cfg-inp:focus { border-color: var(--blue); }
 
+    /* 영재학교 · 과학고 입시실적 위젯 */
+    .adm-year-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .adm-year-chips {
+      display: inline-flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .adm-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 820px) {
+      .adm-grid { grid-template-columns: 1fr; }
+    }
+    .adm-box {
+      border: 1px solid var(--line);
+      background: var(--surface-sub);
+      border-radius: 11px;
+      padding: 13px 14px;
+    }
+    .adm-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .adm-box-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-1);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .adm-total-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid var(--blue-border);
+      white-space: nowrap;
+    }
+    .adm-total-pill.emerald {
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+    [data-theme="dark"] .adm-total-pill.emerald {
+      color: #6ee7b7;
+    }
+    .adm-school-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 7px;
+    }
+    .adm-school-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .adm-school-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .adm-school-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+    .adm-school-cnt {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--blue);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .adm-school-sub {
+      font-size: 10.5px;
+      color: var(--text-3);
+      line-height: 1.35;
+    }
+    .adm-summary-note {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line-strong);
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text-2);
+    }
+
     .empty-msg {
       padding: 28px 16px;
       text-align: center;
@@ -4983,6 +5090,9 @@
             <button id="refBtn_rules" class="ref-tab-btn" onclick="toggleRefDrawer('rules')">
               <span>수업 · 성적 핵심 수칙</span><span class="ref-tab-chev">▾</span>
             </button>
+            <button id="refBtn_admission" class="ref-tab-btn" onclick="toggleRefDrawer('admission')">
+              <span>🏆 영재·과고 입시실적</span><span id="refBadgeAdmission" class="subtle-pill blue" style="display:none; font-size:10.5px; padding:1px 6px;"></span><span class="ref-tab-chev">▾</span>
+            </button>
           </div>
           <div id="refQuickFolderWrap"></div>
         </div>
@@ -5018,6 +5128,17 @@
             </div>
           </div>
           <div id="dailyRulesList" class="clean-list"></div>
+        </div>
+
+        <div id="refPanel_admission" class="ref-drawer-panel">
+          <div class="sc-header">
+            <span class="sc-title">🏆 영재학교 · 과학고 입시실적</span>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="sc-meta" id="dailyAdmMeta">구글 시트 [입시실적] 탭 실시간 연동</span>
+              <button class="step-btn" style="height:26px; font-size:11.5px;" onclick="toggleRefDrawer('')">접기</button>
+            </div>
+          </div>
+          <div id="dailyAdmissionBox"></div>
         </div>
       </div>
     </section>
@@ -6077,6 +6198,7 @@
       focus: localStorage.getItem("CMS_MIN_FOCUS") === "true",
       query: "",
       meetingTab: "ALL",
+      admissionYear: "",
       refDrawer: "",
       showUpcomingExams: false,
       qrTarget: "portal",
@@ -8187,6 +8309,7 @@
 
       items.push({ cat: "도구", title: "관리자 PC AI 브릿지 서버 상태 · 제어", desc: "원격 서술형 채점·AI 작업 서버 연결 확인 및 켜기/끄기", kw: "ai 서버 브릿지 관리자 서술형 원격", run: function() { toggleCmsBridgePopover(); } });
       items.push({ cat: "도구", title: "팀소통 · AI 메신저 열기", desc: "선생님 팀 채팅 및 공동개발 보드", kw: "채팅 메신저 팀소통 ai", run: function() { if (typeof toggleTeamChatDrawer === "function") toggleTeamChatDrawer(); } });
+      items.push({ cat: "브리핑 · 일정", title: "영재학교 · 과학고 입시실적", desc: "학교별 최종·단계별 합격 실적 확인", kw: "입시실적 영재학교 과학고 합격 실적 입결", run: function() { switchView("daily"); STATE.refDrawer = "admission"; syncRefDrawerUI(); const el = document.getElementById("refPanel_admission"); if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } });
       items.push({ cat: "도구", title: "QR 코드 · 간편 접속 주소", desc: "스마트폰/아이패드 QR 스캔 접속", kw: "qr 접속 주소 모바일", run: function() { openQrAccessModal(); } });
       items.push({ cat: "도구", title: "라이트 / 다크 테마 전환", desc: "화면 밝기 테마 즉시 전환", kw: "다크 라이트 테마 야간", run: function() { toggleTheme(); } });
       items.push({ cat: "도구", title: "사이드바 접기 / 펼치기 (⌘B)", desc: "작업 영역 넓히기 · 아이콘 레일 전환", kw: "사이드바 접기 펼치기 넓게", run: function() { toggleCmsSidebarCollapsed(); } });
@@ -9802,13 +9925,93 @@
     }
 
     function syncRefDrawerUI() {
-      ["video", "exam", "rules"].forEach(function(k) {
+      ["video", "exam", "rules", "admission"].forEach(function(k) {
         const btn = document.getElementById("refBtn_" + k);
         const pnl = document.getElementById("refPanel_" + k);
         const isOpen = STATE.refDrawer === k;
         if (btn) btn.classList.toggle("active", isOpen);
         if (pnl) pnl.classList.toggle("open", isOpen);
       });
+    }
+
+    function setAdmissionYear(yr) {
+      STATE.admissionYear = String(yr || "");
+      const dailyBox = document.getElementById("dailyAdmissionBox");
+      if (dailyBox) dailyBox.innerHTML = renderAdmissionResultsHtml_();
+      if (STATE.view === "meeting") renderMeeting();
+    }
+
+    function renderAdmissionResultsHtml_() {
+      const rows = (PORTAL && Array.isArray(PORTAL.admissionResults)) ? PORTAL.admissionResults : [];
+      if (!rows.length) {
+        return '<div class="empty-msg">등록된 입시실적이 없습니다. 관리시트 [입시실적] 탭에 실적을 입력하면 자동으로 표시됩니다.</div>';
+      }
+      const years = [];
+      rows.forEach(function(r) {
+        if (r.year && years.indexOf(r.year) === -1) years.push(r.year);
+      });
+      const activeYear = (STATE.admissionYear && years.indexOf(STATE.admissionYear) !== -1) ? STATE.admissionYear : years[0];
+      const yRows = rows.filter(function(r) { return r.year === activeYear; });
+
+      const giftedRows = yRows.filter(function(r) { return r.category === "영재학교"; });
+      const giftedMeta = yRows.find(function(r) { return r.category === "영재학교_요약"; });
+      const sciRows = yRows.filter(function(r) { return r.category === "과학고"; });
+      const sciMeta = yRows.find(function(r) { return r.category === "과학고_요약"; });
+
+      const giftedSum = giftedRows.reduce(function(acc, r) { return acc + (Number(r.count) || 0); }, 0);
+      const sciSum = sciRows.reduce(function(acc, r) { return acc + (Number(r.count) || 0); }, 0);
+
+      let html = '';
+      if (years.length > 0) {
+        html += '<div class="adm-year-bar">' +
+          '<div class="adm-year-chips">' +
+            years.map(function(yr) {
+              return '<button type="button" class="day-chip' + (yr === activeYear ? ' active' : '') + '" onclick="setAdmissionYear(' + JSON.stringify(yr).replace(/"/g, '&quot;') + ')">' + esc(yr) + '</button>';
+            }).join("") +
+          '</div>' +
+          '<span style="font-size:11px; color:var(--text-3);">시트 [입시실적] 탭에서 언제든 추가·수정 가능</span>' +
+        '</div>';
+      }
+
+      const renderGroupCard_ = function(title, pillTxt, pillCls, items, metaRow) {
+        let out = '<div class="adm-box">' +
+          '<div class="adm-box-head">' +
+            '<span class="adm-box-title">' + esc(title) + '</span>' +
+            '<span class="adm-total-pill' + (pillCls ? ' ' + pillCls : '') + '">' + esc(pillTxt) + '</span>' +
+          '</div>';
+        if (items.length) {
+          out += '<div class="adm-school-grid">' +
+            items.map(function(it) {
+              return '<div class="adm-school-item">' +
+                '<div class="adm-school-top">' +
+                  '<span class="adm-school-name">' + esc(it.school) + '</span>' +
+                  '<span class="adm-school-cnt">' + esc((it.count || 0) + '명') + '</span>' +
+                '</div>' +
+                '<div class="adm-school-sub">' + esc(it.stage || "") + (it.note && it.note !== "27학년도 최종 합격" ? ' · ' + esc(it.note) : '') + '</div>' +
+              '</div>';
+            }).join("") +
+          '</div>';
+        } else {
+          out += '<div class="empty-msg" style="padding:14px 8px;">등록된 학교별 실적이 없습니다</div>';
+        }
+        if (metaRow && metaRow.note) {
+          out += '<div class="adm-summary-note">' + esc(metaRow.note) + '</div>';
+        }
+        out += '</div>';
+        return out;
+      };
+
+      html += '<div class="adm-grid">';
+      if (giftedRows.length || giftedMeta) {
+        const gPill = giftedMeta && giftedMeta.stage ? giftedMeta.stage : ('최종 ' + giftedSum + '명');
+        html += renderGroupCard_("영재학교 합격 실적", gPill, "", giftedRows, giftedMeta);
+      }
+      if (sciRows.length || sciMeta) {
+        const sPill = sciMeta && sciMeta.stage ? sciMeta.stage : ('합격 ' + sciSum + '명');
+        html += renderGroupCard_("과학고 합격 실적", sPill, "emerald", sciRows, sciMeta);
+      }
+      html += '</div>';
+      return html;
     }
 
     // =========================================================================
@@ -10062,6 +10265,25 @@
       document.getElementById("dailyRulesList").innerHTML = (PORTAL.duties.rules || []).map(function(rl) {
         return '<div class="clean-item"><span class="ci-dot ' + (rl.important ? 'alert' : '') + '"></span><div class="ci-content"><div class="ci-title-row"><span class="ci-title">' + esc(rl.title) + '</span><span class="subtle-pill">' + esc(rl.section) + '</span></div><div class="ci-sub">' + esc(rl.content) + '</div></div></div>';
       }).join("");
+
+      const admBox = document.getElementById("dailyAdmissionBox");
+      if (admBox) admBox.innerHTML = renderAdmissionResultsHtml_();
+      const admBadge = document.getElementById("refBadgeAdmission");
+      if (admBadge) {
+        const admRows = (PORTAL && Array.isArray(PORTAL.admissionResults)) ? PORTAL.admissionResults : [];
+        const latestYr = admRows.length ? admRows[0].year : "";
+        const gTot = admRows.filter(function(r) { return r.year === latestYr && r.category === "영재학교"; }).reduce(function(a, b) { return a + (Number(b.count) || 0); }, 0);
+        const sTot = admRows.filter(function(r) { return r.year === latestYr && r.category === "과학고"; }).reduce(function(a, b) { return a + (Number(b.count) || 0); }, 0);
+        const parts = [];
+        if (gTot > 0) parts.push("영재 " + gTot);
+        if (sTot > 0) parts.push("과고 " + sTot);
+        if (parts.length) {
+          admBadge.textContent = parts.join(" · ");
+          admBadge.style.display = "inline-flex";
+        } else {
+          admBadge.style.display = "none";
+        }
+      }
 
       syncRefDrawerUI();
     }
@@ -10458,6 +10680,13 @@
       }
 
       if (t === "ALL" || t === "입시") {
+        const admRows = (PORTAL && Array.isArray(PORTAL.admissionResults)) ? PORTAL.admissionResults : [];
+        if (admRows.length > 0) {
+          html += '<div class="surface-card" style="' + (t === "ALL" ? 'grid-column:1 / -1;' : '') + '">' +
+            '<div class="sc-header"><span class="sc-title">🏆 영재학교 · 과학고 입시실적</span><span class="sc-meta">시트 [입시실적] 실시간 연동</span></div>' +
+            renderAdmissionResultsHtml_() +
+          '</div>';
+        }
         const list = (PORTAL.schedules || []).filter(function(s) {
           return (s.category.indexOf("과고") !== -1 || s.category.indexOf("KMO") !== -1) &&
             (!STATE.query || isHit(s.title) || isHit(s.detail));
