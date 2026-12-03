@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261203052839"></script>
+  <script src="./cms-gas-shim.js?v=20261203053720"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -13296,7 +13296,7 @@
             '<td>' + crvEsc_(it.ban) + '</td>' +
             '<td>' + crvEsc_(it.source) + '</td>' +
             '<td>' + crvEsc_(it.rawAtt) + '</td>' +
-            '<td><span class="crv-tag ' + tagCls(it.erpType) + '">' + crvEsc_(it.erpType) + '</span></td>' +
+            '<td><span class="crv-tag ' + tagCls(it.erpType) + '">' + crvEsc_(it.erpType) + '</span>' + (it.erpMemo ? ' <span style="font-size:11px; color:#0f766e; font-weight:700;">[' + crvEsc_(it.erpMemo) + ']</span>' : '') + '</td>' +
             '<td style="color:var(--text-3,#64748b);">' + crvEsc_(it.rawNote || "") + '</td>' +
           '</tr>';
         }).join("");
