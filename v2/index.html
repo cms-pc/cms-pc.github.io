@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261203131343"></script>
+  <script src="./cms-gas-shim.js?v=20261203132140"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -8713,6 +8713,90 @@
 
     let ERP_SCORE_SOURCE_WIN = null;
     let PENDING_ERP_ATT_OPEN = null;
+    let PARENT_HUB_PREVIEW_TICKET_MEM = null; // { ticket, teacherName, role, ts }
+    let PENDING_PARENTHUB_TARGET_STU = null;  // { erpId, name }
+
+    function postToParentHubFrame_(payload) {
+      if (PARENT_HUB_SOURCE_WIN) {
+        try { PARENT_HUB_SOURCE_WIN.postMessage(payload, "*"); } catch (_) {}
+      }
+      const fr = document.getElementById("extFrame_parenthub");
+      if (fr && fr.contentWindow) {
+        postMessageToFrameTree_(fr.contentWindow, payload, 0);
+      }
+    }
+
+    function deliverParentHubTeacherPreview_(optTargetStu) {
+      try {
+        if (typeof isPortalLoginBypassed_ === "function" && isPortalLoginBypassed_()) return;
+        const auth = (typeof window.getPortalAuthState === "function") ? window.getPortalAuthState() : { loggedIn: false };
+        if (!auth || !auth.loggedIn) return;
+
+        const targetStu = optTargetStu || PENDING_PARENTHUB_TARGET_STU || null;
+        const sendPayload = function(tk, tName, tRole) {
+          if (!tk) return;
+          const msg = {
+            type: "CMS_PORTAL_TEACHER_PREVIEW",
+            ticket: tk,
+            teacherName: tName || auth.teacher || "선생님",
+            role: tRole || auth.role || "teacher",
+            targetErp: (targetStu && targetStu.erpId) ? targetStu.erpId : "",
+            targetName: (targetStu && targetStu.name) ? targetStu.name : ""
+          };
+          postToParentHubFrame_(msg);
+          if (targetStu && targetStu.erpId) PENDING_PARENTHUB_TARGET_STU = null;
+        };
+
+        // 1) 메모리 캐시 (4시간)
+        if (PARENT_HUB_PREVIEW_TICKET_MEM && PARENT_HUB_PREVIEW_TICKET_MEM.ticket && (Date.now() - PARENT_HUB_PREVIEW_TICKET_MEM.ts) < 4 * 3600 * 1000) {
+          sendPayload(PARENT_HUB_PREVIEW_TICKET_MEM.ticket, PARENT_HUB_PREVIEW_TICKET_MEM.teacherName, PARENT_HUB_PREVIEW_TICKET_MEM.role);
+          return;
+        }
+        // 2) GAS 로그인 시 저장된 previewTicket (10시간 이내)
+        try {
+          const rawAuth = localStorage.getItem("CMS_PORTAL_AUTH_V1");
+          if (rawAuth) {
+            const parsed = JSON.parse(rawAuth);
+            if (parsed && parsed.previewTicket && parsed.previewTicketTs && (Date.now() - Number(parsed.previewTicketTs)) < 10 * 3600 * 1000) {
+              PARENT_HUB_PREVIEW_TICKET_MEM = {
+                ticket: parsed.previewTicket,
+                teacherName: parsed.teacher || auth.teacher,
+                role: parsed.role || auth.role,
+                ts: Number(parsed.previewTicketTs)
+              };
+              sendPayload(parsed.previewTicket, parsed.teacher, parsed.role);
+              return;
+            }
+          }
+        } catch (_) {}
+
+        // 3) 서버 발급 (V2: 세션토큰 자동검증 / GAS: 관리자암호·v2Token 검증)
+        if (typeof google === "undefined" || !google.script || !google.script.run) return;
+        const v2Tok = (function() { try { return localStorage.getItem("CMS_V2_TOKEN_V1") || ""; } catch (_) { return ""; } })();
+        const aPin = (auth.role === "admin")
+          ? (function() { try { return sessionStorage.getItem("CMS_PORTAL_ADMIN_PIN") || localStorage.getItem("CMS_PORTAL_ADMIN_PIN") || ""; } catch (_) { return ""; } })()
+          : "";
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success && res.ticket) {
+              PARENT_HUB_PREVIEW_TICKET_MEM = {
+                ticket: res.ticket,
+                teacherName: res.teacherName || auth.teacher,
+                role: res.role || auth.role,
+                ts: Date.now()
+              };
+              sendPayload(res.ticket, res.teacherName, res.role);
+            }
+          })
+          .withFailureHandler(function() {})
+          .issueParentHubPreviewTicket({
+            teacherName: auth.teacher || "",
+            role: auth.role || "teacher",
+            v2Token: v2Tok,
+            adminPin: aPin
+          });
+      } catch (_) {}
+    }
 
     function findErpScoreExtKey_() {
       const links = STATE.validLinks || [];
@@ -8827,6 +8911,19 @@
       }
       if (d.type === "CMS_PARENTHUB_READY") {
         if (ev.source) PARENT_HUB_SOURCE_WIN = ev.source;
+        if (typeof deliverParentHubTeacherPreview_ === "function") {
+          deliverParentHubTeacherPreview_(PENDING_PARENTHUB_TARGET_STU);
+        }
+        return;
+      }
+      if (d.type === "CMS_OPEN_PARENTHUB_STUDENT") {
+        const tErp = String(d.erpId || "").trim();
+        const tName = String(d.name || "").trim();
+        PENDING_PARENTHUB_TARGET_STU = tErp ? { erpId: tErp, name: tName } : null;
+        switchGlobalWorkspace("parenthub");
+        if (typeof deliverParentHubTeacherPreview_ === "function") {
+          setTimeout(function() { deliverParentHubTeacherPreview_(PENDING_PARENTHUB_TARGET_STU); }, 80);
+        }
         return;
       }
       if (d.type === "CMS_PARENTHUB_OPEN_STUTT") {
@@ -9235,6 +9332,9 @@
           });
           ensureExtFrame(STATE.workspace, true);
           updateExtLoadingOverlay();
+          if (STATE.workspace === "parenthub" && typeof deliverParentHubTeacherPreview_ === "function") {
+            setTimeout(function() { deliverParentHubTeacherPreview_(PENDING_PARENTHUB_TARGET_STU); }, 140);
+          }
           if (STATE.workspace === findErpScoreExtKey_() && !PENDING_ERP_ATT_OPEN) {
             setTimeout(syncErpAttendanceCatalogNow_, 120);
           }
@@ -11339,8 +11439,20 @@
             role: res.role === "admin" ? "admin" : "teacher",
             teacher: String(res.teacherName || teacherName || "송예석"),
             loggedInAt: String(res.loggedInAt || ""),
+            previewTicket: String(res.previewTicket || ""),
+            previewTicketTs: res.previewTicket ? Date.now() : 0,
             v: 1
           };
+          if (res.previewTicket) {
+            PARENT_HUB_PREVIEW_TICKET_MEM = {
+              ticket: res.previewTicket,
+              teacherName: authObj.teacher,
+              role: authObj.role,
+              ts: Date.now()
+            };
+          } else {
+            PARENT_HUB_PREVIEW_TICKET_MEM = null;
+          }
           try { localStorage.setItem(PORTAL_AUTH_STORAGE_KEY_, JSON.stringify(authObj)); } catch (_) {}
           try { localStorage.setItem("CMS_MIN_TEACHER", authObj.teacher); } catch (_) {}
           try { localStorage.setItem("CMS_TC_AUTHOR_V1", authObj.teacher); } catch (_) {}
@@ -11441,6 +11553,8 @@
       try { localStorage.removeItem("CMS_PORTAL_ADMIN_PIN"); } catch (_) {}
       try { sessionStorage.removeItem("CMS_PORTAL_ADMIN_PIN"); } catch (_) {}
       try { localStorage.removeItem("CMS_TC_AUTHOR_V1"); } catch (_) {}
+      PARENT_HUB_PREVIEW_TICKET_MEM = null;
+      PENDING_PARENTHUB_TARGET_STU = null;
       switchPortalLoginTab("teacher");
       applyPortalAuthToUI_();
       if (typeof toast === "function") toast("로그아웃되었습니다.");

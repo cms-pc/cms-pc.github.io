@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261203131343" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261203132140" data-ext-app="math"></script>
   <title>CMS평촌 - 학부모·학생 포털</title>
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1476,10 +1476,128 @@
         .no-ans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
 
+      /* ★ 선생님 권한 학부모 포털 미리보기 컨트롤 바 · 학생 선택 카드 · 외부 선생님 로그인 */
+      #teacherPreviewBar {
+        position: sticky; top: 0; z-index: 9500; display: none;
+        background: linear-gradient(95deg, #1e1b4b 0%, #312e81 60%, #1d4ed8 100%);
+        color: #ffffff; border-bottom: 1px solid rgba(255,255,255,0.16);
+        box-shadow: 0 4px 14px rgba(15,23,42,0.18);
+      }
+      body.is-teacher-preview #teacherPreviewBar { display: block; }
+      body.is-teacher-preview.tp-bar-collapsed #teacherPreviewBar { display: none; }
+      .tp-bar-inner {
+        max-width: 1180px; margin: 0 auto; padding: 7px 14px;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      }
+      .tp-bar-left, .tp-bar-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .tp-badge {
+        display: inline-flex; align-items: center; gap: 5px;
+        background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.24);
+        border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 800; color: #ffffff;
+        white-space: nowrap;
+      }
+      .tp-seg {
+        display: inline-flex; background: rgba(15,23,42,0.28); border-radius: 7px; padding: 2px; gap: 2px;
+      }
+      .tp-seg-btn {
+        border: none; background: transparent; color: rgba(255,255,255,0.78);
+        font-family: inherit; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 5px; cursor: pointer;
+      }
+      .tp-seg-btn.active { background: #ffffff; color: #1e1b4b; }
+      .tp-select, .tp-search {
+        height: 28px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.26);
+        background: rgba(255,255,255,0.96); color: #0f172a; font-family: inherit;
+        font-size: 11.5px; font-weight: 700; padding: 0 8px; outline: none;
+      }
+      .tp-search { width: 132px; }
+      .tp-btn {
+        height: 28px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.26);
+        background: rgba(255,255,255,0.12); color: #ffffff; font-family: inherit;
+        font-size: 11px; font-weight: 800; padding: 0 9px; cursor: pointer; white-space: nowrap;
+      }
+      .tp-btn:hover { background: rgba(255,255,255,0.22); }
+      .tp-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+      .tp-btn.danger { background: rgba(239,68,68,0.22); border-color: rgba(254,202,202,0.45); color: #fee2e2; }
+      .tp-btn.danger:hover { background: rgba(239,68,68,0.4); }
+      #tpRestorePill {
+        position: fixed; top: 8px; right: 10px; z-index: 9600; display: none;
+        border: 1px solid rgba(99,102,241,0.4); background: rgba(30,27,75,0.92); color: #ffffff;
+        font-family: inherit; font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
+        box-shadow: 0 4px 12px rgba(15,23,42,0.24); cursor: pointer;
+      }
+      body.is-teacher-preview.tp-bar-collapsed #tpRestorePill { display: inline-flex; align-items: center; gap: 5px; }
+      body.is-teacher-preview:not(.tp-bar-collapsed) .hub-sub-nav { top: var(--tp-bar-h, 44px); }
+
+      .tp-login-divider {
+        margin: 14px 0 10px; border-top: 1px dashed #e2e8f0;
+      }
+      .btn-toggle-tp {
+        width: 100%; background: transparent; border: none; color: #64748b;
+        font-family: inherit; font-size: 12px; font-weight: 700; padding: 4px 0; cursor: pointer;
+      }
+      .btn-toggle-tp:hover { color: #312e81; }
+      .tp-login-box {
+        display: none; margin-top: 10px; padding: 13px 14px; border-radius: 12px;
+        background: #f5f3ff; border: 1px solid #ddd6fe; text-align: left;
+      }
+      .tp-login-box.open { display: block; }
+      .tp-login-title { font-size: 13px; font-weight: 800; color: #312e81; margin-bottom: 4px; }
+      .tp-login-hint { font-size: 11px; font-weight: 600; color: #6366f1; margin-bottom: 10px; line-height: 1.45; }
+      .btn-tp-login {
+        width: 100%; padding: 10px; border: none; border-radius: 9px;
+        background: #312e81; color: #ffffff; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+      }
+      .btn-tp-login:hover { background: #1e1b4b; }
+
+      .tp-picker-card {
+        display: none; width: 100%; max-width: 720px; background: #ffffff;
+        border: 1px solid #e2e8f0; border-radius: 18px; padding: 22px 20px;
+        box-shadow: 0 10px 30px rgba(15,23,42,0.06); text-align: left;
+      }
+      .tp-picker-head {
+        display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;
+      }
+      .tp-picker-title { font-size: 18px; font-weight: 800; color: #0f172a; margin: 0; }
+      .tp-picker-sub { font-size: 12px; font-weight: 600; color: #64748b; margin-top: 4px; }
+      .tp-picker-filters {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+      }
+      .tp-picker-input {
+        flex: 1; min-width: 170px; height: 36px; border: 1.5px solid #cbd5e1; border-radius: 9px;
+        padding: 0 11px; font-family: inherit; font-size: 13px; font-weight: 600; color: #0f172a; outline: none;
+      }
+      .tp-picker-input:focus { border-color: #4f46e5; }
+      .tp-picker-select {
+        height: 36px; border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 0 10px;
+        font-family: inherit; font-size: 12.5px; font-weight: 700; color: #0f172a; background: #ffffff;
+      }
+      .tp-picker-list {
+        max-height: 410px; overflow-y: auto; display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding-right: 2px;
+      }
+      .tp-stu-row {
+        border: 1px solid #e2e8f0; background: #ffffff; border-radius: 10px; padding: 9px 11px;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        cursor: pointer; font-family: inherit; text-align: left; transition: all 0.13s ease;
+      }
+      .tp-stu-row:hover { border-color: #4f46e5; background: #eef2ff; transform: translateY(-1px); }
+      .tp-stu-name { font-size: 13.5px; font-weight: 800; color: #0f172a; }
+      .tp-stu-meta { font-size: 11px; font-weight: 600; color: #64748b; margin-top: 2px; }
+      .tp-track-pill {
+        font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+      }
+      .tp-track-pill.M { background: #ede9fe; color: #6d28d9; }
+      .tp-track-pill.G { background: #dbeafe; color: #1d4ed8; }
+      @media screen and (max-width: 580px) {
+        .tp-picker-list { grid-template-columns: 1fr; }
+        .tp-search { width: 105px; }
+      }
+
       @media print {
         body { background: #fff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .report-container { box-shadow: none; border: none; padding: 10px; max-width: 100%; }
-        .hub-sub-nav, .hub-home-container, .filter-box, .pagination-container, .mobile-subject-tabs, .mobile-type-tabs, .mobile-radar-tabs, .csb-jump-btn, .no-ans-banner, .no-ans-row-btn, .no-ans-round-grid, .no-ans-chip-group, .no-ans-sec-lbl, .no-ans-tb-actions, .no-ans-part-tabs, .no-ans-hint, .no-ans-more-btn, #naesinSolModal { display: none !important; }
+        #teacherPreviewBar, #tpRestorePill, .tp-picker-card, .hub-sub-nav, .hub-home-container, .filter-box, .pagination-container, .mobile-subject-tabs, .mobile-type-tabs, .mobile-radar-tabs, .csb-jump-btn, .no-ans-banner, .no-ans-row-btn, .no-ans-round-grid, .no-ans-chip-group, .no-ans-sec-lbl, .no-ans-tb-actions, .no-ans-part-tabs, .no-ans-hint, .no-ans-more-btn, #naesinSolModal { display: none !important; }
         .hub-center-stage { padding: 0 !important; display: block !important; }
         .type-panel, .radar-box { display: block !important; }
         .overall-signal-banner, .chonggwal-summary-banner, .learning-signal-card, .no-rpt-hero-box, .no-rpt-signal, .no-rpt-block, .no-rpt-radar-card, .no-ans-sol-card { break-inside: avoid; page-break-inside: avoid; }
@@ -1488,6 +1606,31 @@
     </style>
   </head>
   <body data-in-portal="1">
+
+    <!-- ★ 선생님 권한 학부모 포털 미리보기 상단 컨트롤 바 -->
+    <div id="teacherPreviewBar">
+      <div class="tp-bar-inner">
+        <div class="tp-bar-left">
+          <span class="tp-badge" id="tpBarTeacherBadge">👨‍🏫 선생님 미리보기</span>
+          <div class="tp-seg">
+            <button type="button" class="tp-seg-btn active" data-tp-track="ALL" onclick="tpSetTrack_('ALL')">전체</button>
+            <button type="button" class="tp-seg-btn" data-tp-track="M" onclick="tpSetTrack_('M')">M반</button>
+            <button type="button" class="tp-seg-btn" data-tp-track="G" onclick="tpSetTrack_('G')">G반</button>
+          </div>
+          <select id="tpBarBanSel" class="tp-select" onchange="tpOnBarBanChange_()"><option value="ALL">전체 반</option></select>
+          <select id="tpBarStuSel" class="tp-select" style="max-width:190px;" onchange="tpOnBarStuChange_()"><option value="">학생 선택...</option></select>
+          <input type="text" id="tpBarSearch" class="tp-search" placeholder="이름·학교·ERP 검색" oninput="tpOnSearchInput_(this.value)">
+        </div>
+        <div class="tp-bar-right">
+          <button type="button" class="tp-btn" id="tpBtnPrev" onclick="tpStepStudent_(-1)" disabled title="이전 학생">◀ 이전</button>
+          <button type="button" class="tp-btn" id="tpBtnNext" onclick="tpStepStudent_(1)" disabled title="다음 학생">다음 ▶</button>
+          <button type="button" class="tp-btn" onclick="tpShowPickerCard_()">학생 목록</button>
+          <button type="button" class="tp-btn" onclick="tpToggleBarCollapsed_(true)" title="실제 학부모 화면 그대로 보기">바 접기</button>
+          <button type="button" class="tp-btn danger" onclick="exitTeacherPreviewMode_()">종료</button>
+        </div>
+      </div>
+    </div>
+    <button type="button" id="tpRestorePill" onclick="tpToggleBarCollapsed_(false)">👨‍🏫 선생님 바 열기</button>
 
     <div id="loadingOverlay">
       <div class="cms-hud-card">
@@ -1594,6 +1737,45 @@
             <input type="password" id="sNewKeyConfirm" placeholder="새로운 비밀번호 재입력">
           </div>
           <button class="btn-change-pw" onclick="doChangePw()">변경 내용 저장</button>
+        </div>
+
+        <div class="tp-login-divider"></div>
+        <button type="button" class="btn-toggle-tp" onclick="toggleTeacherPreviewLoginBox_()">👨‍🏫 선생님 권한으로 학부모 포털 미리보기 ▼</button>
+        <div class="tp-login-box" id="tpLoginBox">
+          <div class="tp-login-title">선생님 전용 학부모 포털 확인</div>
+          <div class="tp-login-hint">학생 비밀번호 없이 G반·M반 모든 학생의 학부모 화면(성적표·출석부·내신답지)을 그대로 확인할 수 있습니다.<br>교사 포털 개인 PIN · 성적조회 공용 비번 · 관리자 암호 모두 사용 가능합니다.</div>
+          <div class="input-group">
+            <label>선생님 성함</label>
+            <input type="text" id="tpNameInp" placeholder="예: 홍길동 (공용비번 시 생략 가능)">
+          </div>
+          <div class="input-group">
+            <label>선생님 비밀번호</label>
+            <input type="password" id="tpPwInp" placeholder="비밀번호 입력" onkeypress="if(event.key==='Enter') doTeacherPreviewLogin_()">
+          </div>
+          <button type="button" class="btn-tp-login" onclick="doTeacherPreviewLogin_()">선생님 미리보기 시작</button>
+        </div>
+      </div>
+
+      <!-- ★ 선생님 미리보기 학생 선택 카드 -->
+      <div class="tp-picker-card" id="teacherPickerCard">
+        <div class="tp-picker-head">
+          <div>
+            <h2 class="tp-picker-title">👨‍🏫 학부모 포털 미리보기 — 학생 선택</h2>
+            <div class="tp-picker-sub" id="tpPickerSub">학생을 선택하면 학부모·학생에게 보이는 실제 화면을 그대로 확인합니다.</div>
+          </div>
+          <button type="button" class="no-ans-qbtn" onclick="exitTeacherPreviewMode_()" style="border-color:#cbd5e1; color:#475569;">일반 로그인 화면</button>
+        </div>
+        <div class="tp-picker-filters">
+          <div class="no-ans-seg" style="background:#f1f5f9;">
+            <button type="button" class="no-ans-seg-btn active" data-tp-track-card="ALL" onclick="tpSetTrack_('ALL')">전체</button>
+            <button type="button" class="no-ans-seg-btn" data-tp-track-card="M" onclick="tpSetTrack_('M')">M반</button>
+            <button type="button" class="no-ans-seg-btn" data-tp-track-card="G" onclick="tpSetTrack_('G')">G반</button>
+          </div>
+          <select id="tpPickerBanSel" class="tp-picker-select" onchange="tpOnPickerBanChange_()"><option value="ALL">전체 반</option></select>
+          <input type="text" id="tpPickerSearch" class="tp-picker-input" placeholder="이름 · 학교 · 반 · ERP ID로 검색..." oninput="tpOnSearchInput_(this.value)">
+        </div>
+        <div class="tp-picker-list" id="tpPickerList">
+          <div style="grid-column:1/-1; padding:24px; text-align:center; color:#64748b; font-size:13px; font-weight:600;">학생 명단을 불러오는 중입니다...</div>
         </div>
       </div>
 
@@ -2133,11 +2315,21 @@
         mount.appendChild(fr);
       }
 
+      function syncTeacherPreviewBarHeight_() {
+        const bar = document.getElementById("teacherPreviewBar");
+        const collapsed = document.body && document.body.classList.contains("tp-bar-collapsed");
+        const active = document.body && document.body.classList.contains("is-teacher-preview");
+        const h = (active && !collapsed && bar) ? (bar.offsetHeight || 44) : 0;
+        document.documentElement.style.setProperty("--tp-bar-h", h + "px");
+        return h;
+      }
+
       function syncAttendancePaneTop_() {
         const nav = document.getElementById("hubSubNav");
         const pane = document.getElementById("attendanceAppPane");
+        const tpH = syncTeacherPreviewBarHeight_();
         if (!nav || !pane || pane.style.display === "none") return;
-        const h = nav.offsetHeight || 51;
+        const h = (nav.offsetHeight || 51) + tpH;
         pane.style.top = h + "px";
       }
 
@@ -2186,6 +2378,8 @@
         const nsnDash = document.getElementById("naesinDashboard");
         if (nsnDash) nsnDash.style.display = "none";
         document.getElementById("loginBox").style.display = "none";
+        const tpCard = document.getElementById("teacherPickerCard");
+        if (tpCard) tpCard.style.display = "none";
         document.getElementById("hubCenterStage").style.display = "flex";
         document.getElementById("hubHomeBox").style.display = "block";
       }
@@ -3277,12 +3471,400 @@
         else if (ev.key === "ArrowRight") stepNaesinSolModal_(1);
       });
 
+      // =========================================================================
+      // ★ 선생님 권한 학부모 포털 미리보기 컨트롤러
+      // =========================================================================
+      const TP_STORAGE_KEY_ = "CMS_PARENT_TP_V1";
+      let tpState_ = {
+        active: false,
+        ticket: "",
+        teacherName: "",
+        role: "",
+        students: [],
+        track: "ALL",
+        ban: "ALL",
+        query: "",
+        collapsed: false,
+        loadingDir: false
+      };
+
+      function toggleTeacherPreviewLoginBox_() {
+        const box = document.getElementById("tpLoginBox");
+        if (!box) return;
+        box.classList.toggle("open");
+        if (box.classList.contains("open")) {
+          const inp = document.getElementById("tpNameInp");
+          if (inp) setTimeout(function() { inp.focus(); }, 40);
+        }
+      }
+
+      function doTeacherPreviewLogin_() {
+        const name = (document.getElementById("tpNameInp") && document.getElementById("tpNameInp").value || "").trim();
+        const pw = (document.getElementById("tpPwInp") && document.getElementById("tpPwInp").value || "").trim();
+        if (!pw) { alert("선생님 비밀번호를 입력해 주세요."); return; }
+
+        showProgress("선생님 권한을 확인하는 중입니다...", "tp_login", 1200, [
+          { at: 45, msg: "G반 · M반 전체 학생 명단을 준비 중입니다..." }
+        ]);
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideProgress(Boolean(res && res.success));
+            if (res && res.success && res.ticket) {
+              const pwEl = document.getElementById("tpPwInp");
+              if (pwEl) pwEl.value = "";
+              activateTeacherPreviewSession_(res.ticket, res.teacherName, res.role, res.students || null, null);
+            } else {
+              alert((res && res.msg) ? res.msg : "선생님 인증에 실패했습니다.");
+            }
+          })
+          .withFailureHandler(function(err) {
+            hideProgress(false);
+            alert("서버 연결 오류: " + (err && err.message ? err.message : err));
+          })
+          .loginTeacherForParentPreview(name, pw);
+      }
+
+      function activateTeacherPreviewSession_(ticket, teacherName, role, optStudents, optTargetStu) {
+        if (!ticket) return;
+        tpState_.active = true;
+        tpState_.ticket = String(ticket);
+        tpState_.teacherName = String(teacherName || "선생님").trim();
+        tpState_.role = role === "admin" ? "admin" : "teacher";
+        try {
+          sessionStorage.setItem(TP_STORAGE_KEY_, JSON.stringify({
+            ticket: tpState_.ticket,
+            teacherName: tpState_.teacherName,
+            role: tpState_.role
+          }));
+        } catch (_) {}
+
+        if (document.body) document.body.classList.add("is-teacher-preview");
+        const badge = document.getElementById("tpBarTeacherBadge");
+        if (badge) {
+          const roleTag = tpState_.role === "admin" ? "관리자" : "선생님";
+          badge.textContent = "👨‍🏫 " + tpState_.teacherName + " " + roleTag + " 미리보기";
+        }
+        const subEl = document.getElementById("tpPickerSub");
+        if (subEl) {
+          subEl.textContent = tpState_.teacherName + " " + (tpState_.role === "admin" ? "관리자" : "선생님") + " 권한으로 접속 중 · 학생 비밀번호 없이 실제 학부모 화면(출석부·성적표·내신답지)을 그대로 확인합니다.";
+        }
+        syncTeacherPreviewBarHeight_();
+
+        const onDirReady = function(list) {
+          tpState_.students = Array.isArray(list) ? list : [];
+          tpRefreshSelectorsAndList_();
+          if (optTargetStu && optTargetStu.erpId) {
+            tpSelectStudent_(optTargetStu.erpId, optTargetStu.name || "", false);
+          } else if (!currentStudentInfo || !currentStudentInfo.erpId) {
+            tpShowPickerCard_();
+          } else {
+            tpSyncBarSelection_();
+          }
+        };
+
+        if (Array.isArray(optStudents) && optStudents.length > 0) {
+          onDirReady(optStudents);
+          return;
+        }
+        if (tpState_.students.length > 0) {
+          onDirReady(tpState_.students);
+          return;
+        }
+        if (tpState_.loadingDir) return;
+        tpState_.loadingDir = true;
+        if (!currentStudentInfo || !currentStudentInfo.erpId) tpShowPickerCard_();
+
+        google.script.run
+          .withSuccessHandler(function(res) {
+            tpState_.loadingDir = false;
+            if (res && res.success) {
+              if (res.teacherName) {
+                tpState_.teacherName = res.teacherName;
+                if (badge) badge.textContent = "👨‍🏫 " + res.teacherName + " " + (res.role === "admin" ? "관리자" : "선생님") + " 미리보기";
+              }
+              onDirReady(res.students || []);
+            } else if (res && res.authExpired) {
+              exitTeacherPreviewMode_();
+            } else {
+              const listEl = document.getElementById("tpPickerList");
+              if (listEl) listEl.innerHTML = '<div style="grid-column:1/-1; padding:20px; text-align:center; color:#dc2626; font-size:12.5px; font-weight:700;">' + escNaesin_((res && res.msg) || "학생 명단을 불러오지 못했습니다.") + '</div>';
+            }
+          })
+          .withFailureHandler(function() {
+            tpState_.loadingDir = false;
+          })
+          .getTeacherPreviewStudentDirectory(tpState_.ticket);
+      }
+
+      function tpGetFilteredStudents_() {
+        const list = tpState_.students || [];
+        const tr = tpState_.track || "ALL";
+        const bn = tpState_.ban || "ALL";
+        const q = String(tpState_.query || "").trim().toLowerCase();
+        return list.filter(function(s) {
+          if (tr !== "ALL" && s.track !== tr) return false;
+          if (bn !== "ALL" && s.ban !== bn) return false;
+          if (q) {
+            const hay = (s.name + " " + s.ban + " " + s.school + " " + s.erpId).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function tpRefreshSelectorsAndList_() {
+        const all = tpState_.students || [];
+        const tr = tpState_.track || "ALL";
+
+        // 트랙 버튼 활성화 동기화
+        document.querySelectorAll("[data-tp-track]").forEach(function(b) {
+          b.classList.toggle("active", b.getAttribute("data-tp-track") === tr);
+        });
+        document.querySelectorAll("[data-tp-track-card]").forEach(function(b) {
+          b.classList.toggle("active", b.getAttribute("data-tp-track-card") === tr);
+        });
+
+        // 반 목록 추출
+        const banSet = {};
+        const bans = [];
+        all.forEach(function(s) {
+          if (tr !== "ALL" && s.track !== tr) return;
+          if (s.ban && !banSet[s.ban]) {
+            banSet[s.ban] = true;
+            bans.push(s.ban);
+          }
+        });
+        if (tpState_.ban !== "ALL" && !banSet[tpState_.ban]) tpState_.ban = "ALL";
+
+        const banOptHtml = '<option value="ALL">전체 반 (' + bans.length + ')</option>' + bans.map(function(b) {
+          return '<option value="' + escNaesin_(b) + '">' + escNaesin_(b) + '</option>';
+        }).join("");
+        const barBan = document.getElementById("tpBarBanSel");
+        const pickBan = document.getElementById("tpPickerBanSel");
+        if (barBan) { barBan.innerHTML = banOptHtml; barBan.value = tpState_.ban; }
+        if (pickBan) { pickBan.innerHTML = banOptHtml; pickBan.value = tpState_.ban; }
+
+        const filtered = tpGetFilteredStudents_();
+        const curErp = String((currentStudentInfo && currentStudentInfo.erpId) || "");
+        const barStu = document.getElementById("tpBarStuSel");
+        if (barStu) {
+          barStu.innerHTML = '<option value="">학생 선택 (' + filtered.length + '명)</option>' + filtered.map(function(s) {
+            return '<option value="' + escNaesin_(s.erpId) + '">' + escNaesin_("[" + s.ban + "] " + s.name + (s.school ? (" · " + s.school) : "")) + '</option>';
+          }).join("");
+          if (curErp && filtered.some(function(s) { return s.erpId === curErp; })) {
+            barStu.value = curErp;
+          }
+        }
+
+        const idx = curErp ? filtered.findIndex(function(s) { return s.erpId === curErp; }) : -1;
+        const prevBtn = document.getElementById("tpBtnPrev");
+        const nextBtn = document.getElementById("tpBtnNext");
+        if (prevBtn) prevBtn.disabled = !(idx > 0);
+        if (nextBtn) nextBtn.disabled = !(idx >= 0 && idx < filtered.length - 1);
+
+        const listEl = document.getElementById("tpPickerList");
+        if (listEl) {
+          if (!all.length && tpState_.loadingDir) {
+            listEl.innerHTML = '<div style="grid-column:1/-1; padding:24px; text-align:center; color:#64748b; font-size:13px; font-weight:600;">G반 · M반 학생 명단을 불러오는 중입니다...</div>';
+          } else if (!filtered.length) {
+            listEl.innerHTML = '<div style="grid-column:1/-1; padding:24px; text-align:center; color:#94a3b8; font-size:13px; font-weight:600;">검색 조건에 맞는 학생이 없습니다.</div>';
+          } else {
+            listEl.innerHTML = filtered.slice(0, 120).map(function(s) {
+              return '<button type="button" class="tp-stu-row" onclick="tpSelectStudent_(\'' + escNaesin_(s.erpId) + '\', \'' + escNaesin_(s.name) + '\', false)">' +
+                '<div>' +
+                  '<div class="tp-stu-name">' + escNaesin_(s.name) + ' <span style="font-size:11.5px; font-weight:700; color:#475569;">(' + escNaesin_(s.ban || "-") + ')</span></div>' +
+                  '<div class="tp-stu-meta">' + escNaesin_((s.school || "학교 미등록") + " · ERP " + s.erpId) + '</div>' +
+                '</div>' +
+                '<span class="tp-track-pill ' + escNaesin_(s.track) + '">' + escNaesin_(s.track) + '반</span>' +
+              '</button>';
+            }).join("") + (filtered.length > 120
+              ? '<div style="grid-column:1/-1; padding:8px; text-align:center; font-size:11.5px; color:#64748b;">총 ' + filtered.length + '명 중 120명 표시 · 위 검색창에 이름이나 반을 입력해 좁혀보세요.</div>'
+              : '');
+          }
+        }
+        syncTeacherPreviewBarHeight_();
+      }
+
+      function tpSyncBarSelection_() {
+        tpRefreshSelectorsAndList_();
+      }
+
+      function tpSetTrack_(tr) {
+        tpState_.track = tr || "ALL";
+        tpState_.ban = "ALL";
+        tpRefreshSelectorsAndList_();
+      }
+
+      function tpOnBarBanChange_() {
+        const el = document.getElementById("tpBarBanSel");
+        tpState_.ban = el ? el.value : "ALL";
+        tpRefreshSelectorsAndList_();
+      }
+
+      function tpOnPickerBanChange_() {
+        const el = document.getElementById("tpPickerBanSel");
+        tpState_.ban = el ? el.value : "ALL";
+        tpRefreshSelectorsAndList_();
+      }
+
+      function tpOnSearchInput_(val) {
+        tpState_.query = String(val || "");
+        const bEl = document.getElementById("tpBarSearch");
+        const pEl = document.getElementById("tpPickerSearch");
+        if (bEl && bEl.value !== tpState_.query) bEl.value = tpState_.query;
+        if (pEl && pEl.value !== tpState_.query) pEl.value = tpState_.query;
+        tpRefreshSelectorsAndList_();
+      }
+
+      function tpOnBarStuChange_() {
+        const el = document.getElementById("tpBarStuSel");
+        const erp = el ? String(el.value || "").trim() : "";
+        if (!erp) return;
+        const found = (tpState_.students || []).find(function(s) { return s.erpId === erp; });
+        tpSelectStudent_(erp, found ? found.name : "", true);
+      }
+
+      function tpStepStudent_(delta) {
+        const filtered = tpGetFilteredStudents_();
+        const curErp = String((currentStudentInfo && currentStudentInfo.erpId) || "");
+        const idx = filtered.findIndex(function(s) { return s.erpId === curErp; });
+        const nextIdx = idx + delta;
+        if (idx < 0 || nextIdx < 0 || nextIdx >= filtered.length) return;
+        const target = filtered[nextIdx];
+        tpSelectStudent_(target.erpId, target.name, true);
+      }
+
+      function tpToggleBarCollapsed_(collapse) {
+        tpState_.collapsed = Boolean(collapse);
+        if (document.body) document.body.classList.toggle("tp-bar-collapsed", tpState_.collapsed);
+        syncAttendancePaneTop_();
+      }
+
+      function tpShowPickerCard_() {
+        if (document.body) document.body.classList.remove("is-att-mode");
+        document.getElementById("hubSubNav").style.display = "none";
+        document.getElementById("attendanceAppPane").style.display = "none";
+        document.getElementById("dashboard").style.display = "none";
+        const nsnDash = document.getElementById("naesinDashboard");
+        if (nsnDash) nsnDash.style.display = "none";
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("hubHomeBox").style.display = "none";
+        document.getElementById("hubCenterStage").style.display = "flex";
+        const tpCard = document.getElementById("teacherPickerCard");
+        if (tpCard) tpCard.style.display = "block";
+        tpRefreshSelectorsAndList_();
+      }
+
+      function getCurrentParentHubView_() {
+        const nsn = document.getElementById("naesinDashboard");
+        const dash = document.getElementById("dashboard");
+        const att = document.getElementById("attendanceAppPane");
+        if (nsn && nsn.style.display !== "none") return naesinSubMode_ === "answer" ? "naesin_answer" : "naesin";
+        if (dash && dash.style.display !== "none") return "report";
+        if (att && att.style.display !== "none") return "attendance";
+        return "home";
+      }
+
+      function tpSelectStudent_(erpId, optName, preserveView) {
+        if (!tpState_.active || !tpState_.ticket || !erpId) return;
+        const prevView = preserveView ? getCurrentParentHubView_() : "home";
+        const dispName = optName || erpId;
+        showProgress(dispName + " 학생 학부모 화면을 불러오는 중입니다...", "tp_student", 1200, [
+          { at: 45, msg: "정규 성적 · 내신 성적표 · 답지 공개 현황을 조회 중입니다..." }
+        ]);
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success) {
+              currentStudentInfo = res.info;
+              studentGlobalRecords = (res.report && res.report.success && Array.isArray(res.report.records))
+                ? res.report.records
+                : [];
+              studentNaesinData = (res.naesin && res.naesin.success) ? res.naesin : null;
+              resetNaesinAnswerState_();
+              hubReportInitialized = false;
+              hubNaesinInitialized = false;
+              hubPrewarmedErp = "";
+              hubStuttFrameLoaded = false;
+              const mount = document.getElementById("attFrameMount");
+              if (mount) mount.innerHTML = "";
+              advanceProgressStage(90, "학부모 포털 화면을 구성하는 중입니다...");
+              setTimeout(function() {
+                updateHubStudentHeaderUI_();
+                syncNaesinLauncherVisibility_();
+                tpSyncBarSelection_();
+                if (prevView === "naesin_answer" && isNaesinEligible_()) {
+                  openHubApp("naesin");
+                  setTimeout(function() { setNaesinSubMode("answer"); }, 10);
+                } else if (prevView === "naesin" && isNaesinEligible_()) {
+                  openHubApp("naesin");
+                } else if (prevView === "report" && isRegularReportVisible_()) {
+                  openHubApp("report");
+                } else {
+                  backToHubHome();
+                }
+                hideProgress(true);
+                setTimeout(ensureStuttIframeMounted_, 80);
+              }, 20);
+            } else if (res && res.authExpired) {
+              hideProgress(false);
+              alert(res.msg || "선생님 인증이 만료되었습니다.");
+              exitTeacherPreviewMode_();
+            } else {
+              hideProgress(false);
+              alert((res && res.msg) ? res.msg : "학생 정보를 불러오지 못했습니다.");
+            }
+          })
+          .withFailureHandler(function(err) {
+            hideProgress(false);
+            alert("서버 연결 오류: " + (err && err.message ? err.message : err));
+          })
+          .teacherPreviewStudentReport(tpState_.ticket, erpId, optName || "");
+      }
+
+      function exitTeacherPreviewMode_() {
+        tpState_.active = false;
+        tpState_.ticket = "";
+        tpState_.teacherName = "";
+        tpState_.role = "";
+        tpState_.collapsed = false;
+        try { sessionStorage.removeItem(TP_STORAGE_KEY_); } catch (_) {}
+        if (document.body) {
+          document.body.classList.remove("is-teacher-preview");
+          document.body.classList.remove("tp-bar-collapsed");
+        }
+        syncTeacherPreviewBarHeight_();
+        doStudentLogout(true);
+      }
+
+      window.addEventListener("resize", function() {
+        if (tpState_.active) syncAttendancePaneTop_();
+      });
+
+      window.addEventListener("DOMContentLoaded", function() {
+        if (!IN_PORTAL_EMBED) {
+          try {
+            const saved = sessionStorage.getItem(TP_STORAGE_KEY_);
+            if (saved) {
+              const obj = JSON.parse(saved);
+              if (obj && obj.ticket) {
+                activateTeacherPreviewSession_(obj.ticket, obj.teacherName, obj.role, null, null);
+              }
+            }
+          } catch (_) {}
+        }
+      });
+
       window.addEventListener("message", function(ev) {
         const d = ev && ev.data;
         if (!d) return;
         if (d.type === "CMS_STUTT_BOOTED") {
           hubStuttFrameLoaded = true;
           stopAttFrameHud_();
+          return;
+        }
+        if (d.type === "CMS_PORTAL_TEACHER_PREVIEW" && d.ticket) {
+          const targetStu = d.targetErp ? { erpId: String(d.targetErp), name: String(d.targetName || "") } : null;
+          activateTeacherPreviewSession_(d.ticket, d.teacherName, d.role, null, targetStu);
           return;
         }
         if (d.type !== "CMS_PARENTHUB_NAV") return;
@@ -3447,7 +4029,7 @@
         return base || s;
       }
 
-      function doStudentLogout() {
+      function doStudentLogout(forceExitPreview) {
         if (document.body) document.body.classList.remove("is-att-mode");
         studentGlobalRecords = [];
         currentStudentInfo = {};
@@ -3471,7 +4053,13 @@
         const nsnDash = document.getElementById("naesinDashboard");
         if (nsnDash) nsnDash.style.display = "none";
         document.getElementById("hubCenterStage").style.display = "flex";
-        document.getElementById("loginBox").style.display = "block";
+        if (tpState_.active && !forceExitPreview) {
+          tpShowPickerCard_();
+        } else {
+          const tpCard = document.getElementById("teacherPickerCard");
+          if (tpCard) tpCard.style.display = "none";
+          document.getElementById("loginBox").style.display = "block";
+        }
       }
 
       const STUDENT_TRACK_ORDER_ = ["STEP", "창의", "전략"];

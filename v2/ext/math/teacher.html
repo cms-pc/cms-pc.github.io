@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261203131343" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261203132140" data-ext-app="math"></script>
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -1104,6 +1104,7 @@
             <button type="button" class="btn-stu-step" id="btnNextStu" onclick="stepStudent(1)" disabled title="다음 학생 (Alt+▶)">다음 학생 ▶</button>
           </div>
           <button type="button" class="btn-stu-step" id="btnToggleNaesinReport" style="display:none; border-color:#818cf8; color:#4338ca; background:#eef2ff; font-weight:800;" onclick="toggleTeacherNaesinMode_()" title="정규 성적표와 내신대비 성적표를 전환합니다">📘 내신성적표 보기</button>
+          <button type="button" class="btn-stu-step" id="btnOpenParentHubPreview" style="display:none; border-color:#a5b4fc; color:#312e81; background:#f5f3ff; font-weight:800;" onclick="openParentHubPreviewFromTeacher_()" title="선택한 학생의 학부모·학생 포털 화면을 선생님 권한으로 그대로 확인합니다">👁️ 학부모 포털 보기</button>
           <button type="button" class="btn-print-class-annot" id="btnOpenClassAnnotPrint" onclick="openClassAnnotPrintFromReport_()" title="선택한 반 학생들의 채점·첨삭 시험지를 한 번에 인쇄하거나 PDF로 저장합니다">🖨 반별 시험지 출력</button>
           <button type="button" class="btn-print-top" onclick="window.print()">인쇄</button>
         </div>
@@ -1933,6 +1934,8 @@
         resetDropdowns(['selBook', 'selRound']);
         document.getElementById("reportContent").style.display = "none";
         updateStudentNavUI();
+        const ppBtn = document.getElementById("btnOpenParentHubPreview");
+        if (ppBtn) ppBtn.style.display = erpId ? "inline-flex" : "none";
 
         if (!erpId) {
           resetStudentCacheState();
@@ -2118,6 +2121,40 @@
               if (autoOpen) trRenderNaesinCard_(null, stuMeta, erpId);
             })
             .getStudentNaesinReportData(erpId, (stuMeta && stuMeta.name) || "");
+        }
+      }
+
+      function openParentHubPreviewFromTeacher_() {
+        const y = document.getElementById("selYear") && document.getElementById("selYear").value;
+        const g = document.getElementById("selGyeyeol") && document.getElementById("selGyeyeol").value;
+        const ban = document.getElementById("selBan") && document.getElementById("selBan").value;
+        const erpId = document.getElementById("selStudent") && document.getElementById("selStudent").value;
+        if (!erpId) {
+          alert("먼저 조회할 학생을 선택해 주세요.");
+          return;
+        }
+        const stuMeta = (y && g && ban && tHierarchy[y] && tHierarchy[y][g] && tHierarchy[y][g][ban])
+          ? tHierarchy[y][g][ban][erpId]
+          : null;
+        const stuName = (stuMeta && stuMeta.name) ? stuMeta.name : "";
+        let sent = false;
+        if (window.parent && window.parent !== window) {
+          try {
+            let w = window.parent;
+            let guard = 0;
+            while (w && guard < 4) {
+              try {
+                w.postMessage({ type: "CMS_OPEN_PARENTHUB_STUDENT", erpId: String(erpId), name: String(stuName) }, "*");
+                sent = true;
+              } catch (_) {}
+              if (w === w.parent) break;
+              w = w.parent;
+              guard++;
+            }
+          } catch (_) {}
+        }
+        if (!sent) {
+          window.open("https://cms-pc.github.io/score/", "_blank", "noopener");
         }
       }
 
