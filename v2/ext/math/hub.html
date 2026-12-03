@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261203143418" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261203144105" data-ext-app="math"></script>
   <title>CMS평촌 - 학부모·학생 포털</title>
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1602,10 +1602,65 @@
         .tp-search { width: 105px; }
       }
 
+      /* ★ 학부모 · 학생 포털 글씨 크기 조절 (보통 · 크게 · 더 크게 · 매우 크게) */
+      .hub-card-top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .hub-card-top-row .brand-chip { margin-bottom: 0; }
+      .hub-ts-btn {
+        height: 30px;
+        padding: 0 10px;
+        border-radius: 999px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #1e293b;
+        font-size: 11.5px;
+        font-weight: 800;
+        font-family: inherit;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+        transition: all 0.14s ease;
+        flex-shrink: 0;
+      }
+      .hub-ts-btn:hover { background: #f8fafc; border-color: #94a3b8; }
+      .hub-ts-btn.is-scaled {
+        background: #eff6ff;
+        border-color: #93c5fd;
+        color: #1d4ed8;
+      }
+      .hub-ts-toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(12px);
+        background: rgba(15, 23, 42, 0.94);
+        color: #f8fafc;
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-radius: 999px;
+        padding: 8px 16px;
+        font-size: 12.5px;
+        font-weight: 750;
+        box-shadow: 0 10px 26px rgba(2, 6, 23, 0.32);
+        z-index: 11000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.16s ease, transform 0.16s ease;
+        white-space: nowrap;
+      }
+      .hub-ts-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
       @media print {
+        html { zoom: 1 !important; }
         body { background: #fff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .report-container { box-shadow: none; border: none; padding: 10px; max-width: 100%; }
-        #teacherPreviewBar, #tpRestorePill, .tp-picker-card, .hub-sub-nav, .hub-home-container, .filter-box, .pagination-container, .mobile-subject-tabs, .mobile-type-tabs, .mobile-radar-tabs, .csb-jump-btn, .no-ans-banner, .no-ans-row-btn, .no-ans-round-grid, .no-ans-chip-group, .no-ans-sec-lbl, .no-ans-tb-actions, .no-ans-part-tabs, .no-ans-hint, .no-ans-more-btn, #naesinSolModal { display: none !important; }
+        #teacherPreviewBar, #tpRestorePill, .tp-picker-card, .hub-sub-nav, .hub-home-container, .filter-box, .pagination-container, .mobile-subject-tabs, .mobile-type-tabs, .mobile-radar-tabs, .csb-jump-btn, .no-ans-banner, .no-ans-row-btn, .no-ans-round-grid, .no-ans-chip-group, .no-ans-sec-lbl, .no-ans-tb-actions, .no-ans-part-tabs, .no-ans-hint, .no-ans-more-btn, #naesinSolModal, .hub-ts-btn, .hub-ts-toast { display: none !important; }
         .hub-center-stage { padding: 0 !important; display: block !important; }
         .type-panel, .radar-box { display: block !important; }
         .overall-signal-banner, .chonggwal-summary-banner, .learning-signal-card, .no-rpt-hero-box, .no-rpt-signal, .no-rpt-block, .no-rpt-radar-card, .no-ans-sol-card { break-inside: avoid; page-break-inside: avoid; }
@@ -1680,6 +1735,7 @@
             <button type="button" id="hubSegNsnBtn" class="hub-seg-btn" style="display:none;" onclick="openHubApp('naesin')">내신대비</button>
           </div>
           <a id="hubOpenStuttNewTab" class="btn-hub-ext-link" href="#" target="_blank" rel="noopener" style="display:none;" title="주간출석부·보강영상을 새 탭에서 크게 열기">새 창 ↗</a>
+          <button type="button" class="hub-ts-btn" data-hub-ts-btn="1" onclick="cycleHubTextScale_()" title="글씨 크기 조절 (보통 · 크게 · 더 크게 · 매우 크게)">가 크게</button>
           <button type="button" class="btn-hub-logout-ghost" onclick="doStudentLogout()">로그아웃</button>
         </div>
       </div>
@@ -1714,7 +1770,10 @@
 
     <main id="hubCenterStage" class="hub-center-stage">
       <div class="login-container" id="loginBox">
-        <div class="brand-chip">CMS 평촌 입시관</div>
+        <div class="hub-card-top-row">
+          <div class="brand-chip">CMS 평촌 입시관</div>
+          <button type="button" class="hub-ts-btn" data-hub-ts-btn="1" onclick="cycleHubTextScale_()" title="글씨 크기 조절 (보통 · 크게 · 더 크게 · 매우 크게)">가 크게</button>
+        </div>
         <div class="login-title">학부모 · 학생 포털</div>
         <div class="login-subtitle">성적 리포트 · 주간 시간표 · 결석 보강영상 통합 조회</div>
         
@@ -1789,7 +1848,10 @@
 
       <!-- ★ 로그인 직후 나타나는 아이폰 앱 아이콘 홈 화면 -->
       <div class="hub-home-container" id="hubHomeBox">
-        <div class="brand-chip">CMS 평촌 입시관</div>
+        <div class="hub-card-top-row">
+          <div class="brand-chip">CMS 평촌 입시관</div>
+          <button type="button" class="hub-ts-btn" data-hub-ts-btn="1" onclick="cycleHubTextScale_()" title="글씨 크기 조절 (보통 · 크게 · 더 크게 · 매우 크게)">가 크게</button>
+        </div>
         <div class="hub-stu-greeting"><span id="hubWelcomeName">-</span> 학생</div>
         <div class="hub-stu-meta" id="hubWelcomeMeta">ERP ID -</div>
 
@@ -2360,6 +2422,9 @@
         fr.onload = function() {
           hubStuttFrameLoaded = true;
           stopAttFrameHud_();
+          try {
+            if (fr.contentWindow) fr.contentWindow.postMessage({ type: "CMS_TEXT_SCALE_SYNC", scale: hubTextScale_ || 1 }, "*");
+          } catch (_) {}
         };
         fr.src = buildStudentTimetableUrl_(targetErp, currentStudentInfo.name || "");
         mount.appendChild(fr);
@@ -3948,6 +4013,79 @@
         else if (d.target === "report") openHubApp("report");
         else if (d.target === "naesin") openHubApp("naesin");
         else if (d.target === "logout") doStudentLogout();
+      });
+
+      // ★ 학부모 · 학생 포털 글씨 크기 조절 (100% 보통 ➔ 115% 크게 ➔ 128% 더 크게 ➔ 140% 매우 크게)
+      const HUB_TEXT_SCALE_STEPS_ = [
+        { v: 1.0,  lbl: "보통",   btn: "가 크게" },
+        { v: 1.15, lbl: "크게",   btn: "가 115%" },
+        { v: 1.28, lbl: "더 크게", btn: "가 128%" },
+        { v: 1.4,  lbl: "매우 크게", btn: "가 140%" }
+      ];
+      let hubTextScale_ = (function() {
+        try {
+          const v = parseFloat(localStorage.getItem("CMS_TEXT_SCALE_V1") || "1");
+          return (isFinite(v) && v >= 0.9 && v <= 1.45) ? v : 1;
+        } catch (_) { return 1; }
+      })();
+      let hubTsToastTimer_ = null;
+
+      function showHubTsToast_(msg) {
+        let el = document.getElementById("hubTsToast");
+        if (!el) {
+          el = document.createElement("div");
+          el.id = "hubTsToast";
+          el.className = "hub-ts-toast";
+          document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(hubTsToastTimer_);
+        hubTsToastTimer_ = setTimeout(function() { el.classList.remove("show"); }, 1800);
+      }
+
+      function applyHubTextScale_(rawScale, silent) {
+        let s = parseFloat(rawScale);
+        if (!isFinite(s)) s = 1;
+        s = Math.max(0.9, Math.min(1.4, Math.round(s * 100) / 100));
+        hubTextScale_ = s;
+        const pct = Math.round(s * 100);
+        document.documentElement.style.zoom = (pct === 100) ? "" : String(s);
+        document.documentElement.style.setProperty("--cms-zoom", String(s));
+        try { localStorage.setItem("CMS_TEXT_SCALE_V1", String(s)); } catch (_) {}
+        const matched = HUB_TEXT_SCALE_STEPS_.find(function(x) { return Math.abs(x.v - s) < 0.03; });
+        document.querySelectorAll("[data-hub-ts-btn]").forEach(function(btn) {
+          btn.classList.toggle("is-scaled", pct !== 100);
+          btn.textContent = (pct === 100) ? "가 크게" : ("가 " + pct + "%");
+        });
+        try {
+          const stFr = document.getElementById("hubStuttIframe");
+          if (stFr && stFr.contentWindow) stFr.contentWindow.postMessage({ type: "CMS_TEXT_SCALE_SYNC", scale: s }, "*");
+        } catch (_) {}
+        requestAnimationFrame(function() {
+          if (typeof syncAttendancePaneTop_ === "function") syncAttendancePaneTop_();
+          try {
+            if (Array.isArray(lineChartInstances)) lineChartInstances.forEach(function(c) { if (c && c.resize) c.resize(); });
+            if (Array.isArray(radarChartInstances)) radarChartInstances.forEach(function(c) { if (c && c.resize) c.resize(); });
+          } catch (_) {}
+        });
+        if (!silent) {
+          showHubTsToast_("🔤 글씨 크기: " + pct + "% (" + (matched ? matched.lbl : (pct + "%")) + ")");
+        }
+      }
+
+      function cycleHubTextScale_() {
+        let idx = HUB_TEXT_SCALE_STEPS_.findIndex(function(x) { return Math.abs(x.v - hubTextScale_) < 0.03; });
+        const nextIdx = (idx === -1) ? 1 : ((idx + 1) % HUB_TEXT_SCALE_STEPS_.length);
+        applyHubTextScale_(HUB_TEXT_SCALE_STEPS_[nextIdx].v, false);
+      }
+
+      applyHubTextScale_(hubTextScale_, true);
+      window.addEventListener("message", function(ev) {
+        const d = ev && ev.data;
+        if (d && d.type === "CMS_TEXT_SCALE_SYNC" && d.scale != null) {
+          applyHubTextScale_(d.scale, true);
+        }
       });
 
       function doStudentLogin() {

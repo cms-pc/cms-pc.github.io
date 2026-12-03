@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261203143418"></script>
+  <script src="./cms-gas-shim.js?v=20261203144105"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -4979,7 +4979,136 @@
     [data-theme="dark"] .wt-compare-col { background: #1b2130; border-color: rgba(255, 255, 255, 0.10); color: #e2e8f0; }
     [data-theme="dark"] .no-card[style*="linear-gradient"] { background: #1b2130 !important; border-color: rgba(129, 140, 248, 0.32) !important; }
 
+    /* ★ 전역 글씨 · 화면 크기 조절 (작게 · 보통 · 크게 · 더 크게 · 매우 크게) */
+    .cms-ts-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .cms-ts-btn {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--text-1);
+      font-size: 11.5px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .cms-ts-btn:hover { background: var(--surface-pill); border-color: var(--text-3); }
+    .cms-ts-btn.is-scaled {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+      color: var(--blue);
+    }
+    .cms-ts-pop {
+      display: none;
+      position: absolute;
+      top: calc(100% + 7px);
+      right: 0;
+      width: 248px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      box-shadow: 0 14px 36px -8px rgba(15, 23, 42, 0.22);
+      padding: 12px;
+      z-index: 1200;
+      color: var(--text-1);
+    }
+    .cms-ts-pop.open { display: block; animation: viewIn 0.12s ease; }
+    .cms-ts-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+    }
+    .cms-ts-title { font-size: 12px; font-weight: 800; color: var(--text-1); }
+    .cms-ts-reset {
+      border: none;
+      background: transparent;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+      font-family: inherit;
+    }
+    .cms-ts-reset:hover { text-decoration: underline; }
+    .cms-ts-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 9px;
+      background: var(--surface-sub);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 4px;
+    }
+    .cms-ts-step-btn {
+      width: 44px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--text-1);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .cms-ts-step-btn:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); }
+    .cms-ts-step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .cms-ts-cur {
+      flex: 1;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 850;
+      color: var(--blue);
+      font-variant-numeric: tabular-nums;
+    }
+    .cms-ts-presets {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .cms-ts-preset {
+      padding: 6px 2px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--surface-sub);
+      color: var(--text-2);
+      font-size: 10.5px;
+      font-weight: 750;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: center;
+      line-height: 1.25;
+      transition: all 0.12s ease;
+    }
+    .cms-ts-preset:hover { border-color: var(--blue); color: var(--blue); }
+    .cms-ts-preset.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+    .cms-ts-hint {
+      font-size: 10.5px;
+      color: var(--text-3);
+      line-height: 1.4;
+      text-align: center;
+    }
+
     @media print {
+      html { zoom: 1 !important; }
       body { background: #fff !important; color: #000 !important; font-size: 11px; }
       .quick-launch-wrap, .view-dock, .nav-actions, .hero-controls { display: none !important; }
       .top-nav { position: static; border-bottom: 1px solid #ccc; }
@@ -5115,10 +5244,16 @@
           <span id="tcNavUnreadBadge" class="tc-nav-badge">0</span>
         </button>
 
-        <!-- QR 간편 접속 & 다크모드 -->
+        <!-- QR 간편 접속 · 글씨 크기 · 다크모드 -->
         <button type="button" class="circle-btn cms-hide-sm" onclick="openQrAccessModal()" title="스마트폰·태블릿 QR 접속 및 짧은 주소">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z"/></svg>
         </button>
+        <div id="cmsTextScaleWrap" class="cms-ts-wrap" onclick="event.stopPropagation()">
+          <button type="button" class="cms-ts-btn" id="textScaleBtn" onclick="toggleTextScalePopover(event)" title="글씨 · 화면 크기 조절 (크게 보기)">
+            <span id="textScaleBtnLbl">가</span>
+          </button>
+          <div id="cmsTextScalePop" class="cms-ts-pop" onclick="event.stopPropagation()"></div>
+        </div>
         <button class="circle-btn" id="themeBtn" onclick="toggleTheme()" title="라이트 / 다크 전환">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
@@ -6477,10 +6612,17 @@
       showUpcomingExams: false,
       qrTarget: "portal",
       qrIncludeTeacher: true,
-      theme: INITIAL_STUDENT_READONLY ? "light" : (localStorage.getItem("CMS_MIN_THEME") || "light")
+      theme: INITIAL_STUDENT_READONLY ? "light" : (localStorage.getItem("CMS_MIN_THEME") || "light"),
+      textScale: (function() {
+        try {
+          const v = parseFloat(localStorage.getItem("CMS_TEXT_SCALE_V1") || "1");
+          return (isFinite(v) && v >= 0.85 && v <= 1.5) ? v : 1;
+        } catch (_) { return 1; }
+      })()
     };
 
     applyTheme(STATE.theme);
+    applyTextScale(STATE.textScale, true);
 
     window.addEventListener("DOMContentLoaded", function() {
       if (INITIAL_STUDENT_READONLY && document.body && document.body.classList) {
@@ -7465,6 +7607,133 @@
     function toggleTheme() {
       applyTheme(STATE.theme === "dark" ? "light" : "dark");
     }
+
+    // =========================================================================
+    // 전역 글씨 · 화면 크기 조절 엔진 (작게 90% · 보통 100% · 크게 112% · 더 크게 125% · 매우 크게 140%)
+    // =========================================================================
+    const CMS_TEXT_SCALE_PRESETS_ = [
+      { v: 0.9,  lbl: "작게",  pct: "90%" },
+      { v: 1.0,  lbl: "보통",  pct: "100%" },
+      { v: 1.12, lbl: "크게",  pct: "112%" },
+      { v: 1.25, lbl: "더크게", pct: "125%" },
+      { v: 1.4,  lbl: "최대",  pct: "140%" }
+    ];
+
+    function broadcastTextScaleToExtFrames_(scale) {
+      try {
+        document.querySelectorAll("#extWorkspaceWrap iframe.ext-iframe").forEach(function(fr) {
+          if (fr && fr.contentWindow) {
+            try { fr.contentWindow.postMessage({ type: "CMS_TEXT_SCALE_SYNC", scale: scale }, "*"); } catch (_) {}
+          }
+        });
+      } catch (_) {}
+    }
+
+    function renderTextScalePop_() {
+      const pop = document.getElementById("cmsTextScalePop");
+      if (!pop) return;
+      const cur = Number(STATE.textScale || 1);
+      const curPct = Math.round(cur * 100);
+      const curItem = CMS_TEXT_SCALE_PRESETS_.find(function(x) { return Math.abs(x.v - cur) < 0.02; });
+      const idx = CMS_TEXT_SCALE_PRESETS_.findIndex(function(x) { return Math.abs(x.v - cur) < 0.02; });
+      const canDec = idx > 0 || (idx === -1 && cur > 0.9);
+      const canInc = (idx >= 0 && idx < CMS_TEXT_SCALE_PRESETS_.length - 1) || (idx === -1 && cur < 1.4);
+
+      pop.innerHTML =
+        '<div class="cms-ts-head">' +
+          '<span class="cms-ts-title">🔤 글씨 · 화면 크기 조절</span>' +
+          '<button type="button" class="cms-ts-reset" onclick="applyTextScale(1)">기본값(100%)</button>' +
+        '</div>' +
+        '<div class="cms-ts-stepper">' +
+          '<button type="button" class="cms-ts-step-btn" ' + (canDec ? '' : 'disabled') + ' onclick="stepTextScale(-1)" title="글씨 작게">가-</button>' +
+          '<span class="cms-ts-cur">' + curPct + '%' + (curItem ? (' · ' + curItem.lbl) : '') + '</span>' +
+          '<button type="button" class="cms-ts-step-btn" ' + (canInc ? '' : 'disabled') + ' onclick="stepTextScale(1)" title="글씨 크게">가+</button>' +
+        '</div>' +
+        '<div class="cms-ts-presets">' +
+          CMS_TEXT_SCALE_PRESETS_.map(function(p) {
+            const on = Math.abs(p.v - cur) < 0.02;
+            return '<button type="button" class="cms-ts-preset' + (on ? ' active' : '') + '" onclick="applyTextScale(' + p.v + ')">' +
+              '<div>' + p.lbl + '</div><div style="font-size:9.5px; opacity:0.85;">' + p.pct + '</div>' +
+            '</button>';
+          }).join("") +
+        '</div>' +
+        '<div class="cms-ts-hint">모든 탭·채팅·성적표에 자동 저장됩니다<br>(인쇄 시에는 100% 원래 크기로 유지)</div>';
+    }
+
+    function syncTextScaleBtnUi_() {
+      const cur = Number(STATE.textScale || 1);
+      const curPct = Math.round(cur * 100);
+      const btn = document.getElementById("textScaleBtn");
+      const lbl = document.getElementById("textScaleBtnLbl");
+      if (btn) btn.classList.toggle("is-scaled", curPct !== 100);
+      if (lbl) lbl.textContent = (curPct === 100) ? "가" : ("가 " + curPct + "%");
+      renderTextScalePop_();
+    }
+
+    function applyTextScale(rawScale, silent) {
+      let s = parseFloat(rawScale);
+      if (!isFinite(s)) s = 1;
+      s = Math.max(0.9, Math.min(1.4, Math.round(s * 100) / 100));
+      STATE.textScale = s;
+      const pct = Math.round(s * 100);
+      document.documentElement.style.zoom = (pct === 100) ? "" : String(s);
+      document.documentElement.style.setProperty("--cms-zoom", String(s));
+      document.documentElement.setAttribute("data-text-scale", String(pct));
+      try { localStorage.setItem("CMS_TEXT_SCALE_V1", String(s)); } catch (_) {}
+      syncTextScaleBtnUi_();
+      broadcastTextScaleToExtFrames_(s);
+      if (typeof syncExtWorkspaceBounds === "function") {
+        requestAnimationFrame(syncExtWorkspaceBounds);
+      }
+      if (!silent && typeof toast === "function") {
+        const hit = CMS_TEXT_SCALE_PRESETS_.find(function(x) { return Math.abs(x.v - s) < 0.02; });
+        toast("🔤 글씨 크기: " + pct + "%" + (hit ? (" (" + hit.lbl + ")") : ""));
+      }
+    }
+
+    function stepTextScale(delta) {
+      const cur = Number(STATE.textScale || 1);
+      let idx = CMS_TEXT_SCALE_PRESETS_.findIndex(function(x) { return Math.abs(x.v - cur) < 0.02; });
+      if (idx === -1) {
+        idx = CMS_TEXT_SCALE_PRESETS_.findIndex(function(x) { return x.v >= cur; });
+        if (idx === -1) idx = CMS_TEXT_SCALE_PRESETS_.length - 1;
+      }
+      const nextIdx = Math.max(0, Math.min(CMS_TEXT_SCALE_PRESETS_.length - 1, idx + (delta > 0 ? 1 : -1)));
+      applyTextScale(CMS_TEXT_SCALE_PRESETS_[nextIdx].v);
+    }
+
+    function toggleTextScalePopover(ev) {
+      if (ev) ev.stopPropagation();
+      const pop = document.getElementById("cmsTextScalePop");
+      if (!pop) return;
+      const opening = !pop.classList.contains("open");
+      if (typeof closePortalAccountMenu_ === "function") closePortalAccountMenu_();
+      const brMenu = document.getElementById("cmsBridgePopMenu");
+      if (brMenu) brMenu.classList.remove("open");
+      if (opening) {
+        renderTextScalePop_();
+        pop.classList.add("open");
+      } else {
+        pop.classList.remove("open");
+      }
+    }
+
+    document.addEventListener("click", function() {
+      const pop = document.getElementById("cmsTextScalePop");
+      if (pop) pop.classList.remove("open");
+    });
+    document.addEventListener("keydown", function(ev) {
+      if (ev.key === "Escape") {
+        const pop = document.getElementById("cmsTextScalePop");
+        if (pop) pop.classList.remove("open");
+      }
+    });
+    window.addEventListener("message", function(ev) {
+      const d = ev && ev.data;
+      if (d && d.type === "CMS_TEXT_SCALE_SYNC" && d.scale != null) {
+        applyTextScale(d.scale, true);
+      }
+    });
 
     function togglePopover(e) {
       e.stopPropagation();
@@ -8682,12 +8951,16 @@
       const sbW = isDesk ? (qlWrap && qlWrap.offsetWidth ? qlWrap.offsetWidth : (document.body && document.body.classList && document.body.classList.contains("cms-sb-collapsed") ? 58 : 226)) : 0;
       const topH = (topNav && topNav.offsetHeight) ? topNav.offsetHeight : 46;
       extWrap.style.top = topH + "px";
-      extWrap.style.height = "calc(100vh - " + topH + "px)";
-      extWrap.style.width = "calc(100vw - " + sbW + "px)";
+      extWrap.style.bottom = "0px";
+      extWrap.style.height = "auto";
       if (extWrap.classList && extWrap.classList.contains("active")) {
         extWrap.style.left = sbW + "px";
+        extWrap.style.right = "0px";
+        extWrap.style.width = "auto";
       } else {
         extWrap.style.left = "";
+        extWrap.style.right = "";
+        extWrap.style.width = "";
       }
     }
 
@@ -8755,6 +9028,8 @@
       items.push({ cat: "도구", title: "팀소통 · AI 메신저 열기", desc: "선생님 팀 채팅 및 공동개발 보드", kw: "채팅 메신저 팀소통 ai", run: function() { if (typeof toggleTeamChatDrawer === "function") toggleTeamChatDrawer(); } });
       items.push({ cat: "브리핑 · 일정", title: "영재학교 · 과학고 입시실적", desc: "학교별 최종·단계별 합격 실적 전용 화면", kw: "입시실적 영재학교 과학고 합격 실적 입결", run: function() { jumpQlPortalSub("admission"); } });
       items.push({ cat: "도구", title: "QR 코드 · 간편 접속 주소", desc: "스마트폰/아이패드 QR 스캔 접속", kw: "qr 접속 주소 모바일", run: function() { openQrAccessModal(); } });
+      items.push({ cat: "도구", title: "글씨 크기 크게 보기 (112% · 125% · 140%)", desc: "앱 전체 글씨·화면을 한 단계 크게 확대", kw: "글씨 크기 크게 확대 폰트 보기 zoom", run: function() { stepTextScale(1); } });
+      items.push({ cat: "도구", title: "글씨 크기 기본값(100%) 복원", desc: "글씨 크기를 원래 100%로 되돌리기", kw: "글씨 크기 기본 보통 원래 100%", run: function() { applyTextScale(1); } });
       items.push({ cat: "도구", title: "라이트 / 다크 테마 전환", desc: "화면 밝기 테마 즉시 전환", kw: "다크 라이트 테마 야간", run: function() { toggleTheme(); } });
       items.push({ cat: "도구", title: "사이드바 접기 / 펼치기 (⌘B)", desc: "작업 영역 넓히기 · 아이콘 레일 전환", kw: "사이드바 접기 펼치기 넓게", run: function() { toggleCmsSidebarCollapsed(); } });
       items.push({ cat: "도구", title: "시트 최신 데이터 새로고침", desc: "구글 시트 실시간 동기화", kw: "새로고침 동기화 시트", run: function() { refreshData(); } });
@@ -8921,6 +9196,7 @@
       updateExtLoadingOverlay();
       if (frame && frame.contentWindow) {
         try { frame.contentWindow.postMessage({ type: "CMS_THEME_SYNC", theme: STATE.theme || "light" }, "*"); } catch (_) {}
+        try { frame.contentWindow.postMessage({ type: "CMS_TEXT_SCALE_SYNC", scale: STATE.textScale || 1 }, "*"); } catch (_) {}
       }
       if (typeof frame._cmsOnReadyCb === "function") {
         const cb = frame._cmsOnReadyCb;

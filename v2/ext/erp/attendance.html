@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261203143418" data-ext-app="erp"></script>
+  <script src="../cms-ext-shim.js?v=20261203144105" data-ext-app="erp"></script>
   <title>CMS평촌 - 출석 관리 시스템</title>
     <base target="_top">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -177,7 +177,8 @@
       [data-theme="dark"] th.sticky-1, [data-theme="dark"] th.sticky-2, [data-theme="dark"] th { background-color: #21283a !important; color: #94a3b8 !important; border-color: rgba(255,255,255,0.08) !important; }
       [data-theme="dark"] td { background-color: #1b2130 !important; color: #e2e8f0 !important; border-color: rgba(255,255,255,0.07) !important; }
     </style>
-    <script>(function(){try{var t=localStorage.getItem("CMS_MIN_THEME");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(_){}window.addEventListener("message",function(e){if(e&&e.data&&e.data.type==="CMS_THEME_SYNC"&&(e.data.theme==="dark"||e.data.theme==="light"))document.documentElement.setAttribute("data-theme",e.data.theme);});})();</script>
+    <style>@media print{html{zoom:1!important;}}</style>
+    <script>(function(){function applySc(v){var s=parseFloat(v);if(!isFinite(s)||s<0.85||s>1.5)return;document.documentElement.style.zoom=(Math.round(s*100)===100)?"":String(s);}try{var t=localStorage.getItem("CMS_MIN_THEME");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);applySc(localStorage.getItem("CMS_TEXT_SCALE_V1"));}catch(_){}window.addEventListener("message",function(e){if(!e||!e.data)return;if(e.data.type==="CMS_THEME_SYNC"&&(e.data.theme==="dark"||e.data.theme==="light"))document.documentElement.setAttribute("data-theme",e.data.theme);if(e.data.type==="CMS_TEXT_SCALE_SYNC"&&e.data.scale!=null)applySc(e.data.scale);});})();</script>
   </head>
   <body>
 
