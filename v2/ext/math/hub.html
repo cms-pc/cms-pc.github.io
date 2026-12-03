@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261203133719" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261203134110" data-ext-app="math"></script>
   <title>CMS평촌 - 학부모·학생 포털</title>
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -375,7 +375,15 @@
       #loadingOverlay {
         display: none; position: fixed; inset: 0;
         background: transparent; pointer-events: none;
-        z-index: 9999; flex-direction: column; justify-content: flex-start; align-items: center; padding: 14px 16px 20px;
+        z-index: 10500; flex-direction: column; justify-content: flex-start; align-items: center; padding: 14px 16px 20px;
+      }
+      .cms-hud-inline-wrap {
+        display: flex; justify-content: center; align-items: center;
+        padding: 26px 12px; width: 100%; box-sizing: border-box;
+      }
+      .cms-hud-inline-wrap.compact { padding: 14px 8px; }
+      .cms-hud-card.inline {
+        width: min(420px, 100%); box-shadow: 0 12px 26px -6px rgba(2, 8, 23, 0.36);
       }
       @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
       @keyframes cmsHudDropIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
@@ -2024,6 +2032,9 @@
         const s = String(msg || "");
         if (/저장|변경/.test(s)) return "저장 중";
         if (/인증|로그인|확인/.test(s)) return "인증 중";
+        if (/해설|문제/.test(s)) return "해설 로딩";
+        if (/답지|정답/.test(s)) return "답지 로딩";
+        if (/명단/.test(s)) return "명단 로딩";
         if (/분석|산출|백분위|성취도|차트|계산/.test(s)) return "분석 중";
         return "불러오는 중";
       }
@@ -2033,9 +2044,43 @@
         const s = String(msg || "");
         if (n >= 100) return "완료";
         if (n >= 84) return "거의 완료";
-        if (n >= 52) return /인증|로그인/.test(s) ? "권한 확인" : "성적 분석";
+        if (n >= 52) {
+          if (/인증|로그인/.test(s)) return "권한 확인";
+          if (/해설|문제/.test(s)) return "이미지 수신";
+          if (/답지|정답/.test(s)) return "답지 구성";
+          if (/명단/.test(s)) return "명단 정리";
+          return "성적 분석";
+        }
         if (n >= 18) return "데이터 수신";
         return "연결 준비";
+      }
+
+      function buildInlineCmsHudHtml_(msg, optBadge, compact) {
+        const pct = Math.max(8, Math.min(96, Math.round(progressState.displayPct || 12)));
+        const badge = optBadge || inferHudBadge_(msg);
+        const stage = stageLabelFromPct_(pct, msg);
+        return '<div class="cms-hud-inline-wrap' + (compact ? ' compact' : '') + '">' +
+          '<div class="cms-hud-card inline">' +
+            '<div class="cms-hud-top">' +
+              '<div class="cms-hud-left">' +
+                '<svg class="cms-hud-ring" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+                  '<circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="22 57" stroke-dashoffset="0"/>' +
+                  '<circle cx="12" cy="12" r="9" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 57" stroke-dashoffset="-14"/>' +
+                  '<circle cx="12" cy="12" r="9" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="19 57" stroke-dashoffset="-20"/>' +
+                '</svg>' +
+                '<span class="cms-hud-badge">' + escNaesin_(badge) + '</span>' +
+                '<div class="loading-text">' + escNaesin_(msg || "불러오는 중입니다...") + '</div>' +
+              '</div>' +
+              '<div class="cms-hud-right">' +
+                '<span class="cms-hud-stage" data-cms-inline-stage="1">' + escNaesin_(stage) + '</span>' +
+                '<div class="progress-text" data-cms-inline-pct="1">' + pct + '%</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="progress-container">' +
+              '<div class="progress-fill" data-cms-inline-fill="1" style="width:' + pct + '%;"></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
       }
 
       function renderProgressVisual_(pctVal, instantReset) {
@@ -2057,9 +2102,14 @@
             progFillEl.style.width = clamped + "%";
           }
         }
+        const stageTxt = stageLabelFromPct_(clamped, curMsg);
         if (progTextEl) progTextEl.innerText = clamped + "%";
-        if (stageEl) stageEl.innerText = stageLabelFromPct_(clamped, curMsg);
+        if (stageEl) stageEl.innerText = stageTxt;
         if (badgeEl) badgeEl.innerText = inferHudBadge_(curMsg);
+        // 페이지·모달 내부의 인라인 CMS 진행률 HUD에도 1:1 실시간 숫자 동기화
+        document.querySelectorAll("[data-cms-inline-pct]").forEach(function(el) { el.textContent = clamped + "%"; });
+        document.querySelectorAll("[data-cms-inline-fill]").forEach(function(el) { el.style.width = clamped + "%"; });
+        document.querySelectorAll("[data-cms-inline-stage]").forEach(function(el) { el.textContent = stageTxt; });
       }
 
       function showProgress(msg, opKey, fallbackMs, milestones) {
@@ -2990,14 +3040,21 @@
         }
 
         naesinAnsUi_.loadingRound = true;
+        showProgress((roundMeta.title || roundMeta.label || "회차") + " 불러오는 중입니다...", "naesin_ans", 950, [
+          { at: 48, msg: "정답표와 내 채점 기록을 정리하는 중입니다..." }
+        ]);
         renderNaesinAnswerStage_(st);
         const erpId = (st.stu && st.stu.erpId) || (currentStudentInfo && currentStudentInfo.erpId) || "";
         const stuName = (st.stu && st.stu.name) || (currentStudentInfo && currentStudentInfo.name) || "";
         google.script.run
           .withSuccessHandler(function(res) {
-            if (naesinAnsUi_.seasonCode !== st.seasonCode || naesinAnsUi_.roundId !== roundId) return;
+            if (naesinAnsUi_.seasonCode !== st.seasonCode || naesinAnsUi_.roundId !== roundId) {
+              hideProgress(false);
+              return;
+            }
             naesinAnsUi_.loadingRound = false;
             if (res && res.success) {
+              hideProgress(true);
               naesinAnsSheetCache_[cacheKey] = res;
               // 요청한 파트가 잠긴 경우 ALL로 안전 폴백
               if (naesinAnsUi_.activePart !== "ALL") {
@@ -3007,11 +3064,13 @@
               renderNaesinAnswerStage_(st);
               if (naesinAnsUi_.viewMode === "sol") ensureVisibleNaesinSolsLoaded_(st);
             } else {
+              hideProgress(false);
               naesinAnsUi_.errorMsg = (res && res.msg) ? res.msg : "답지를 불러오지 못했습니다.";
               renderNaesinAnswerStage_(st);
             }
           })
           .withFailureHandler(function(err) {
+            hideProgress(false);
             if (naesinAnsUi_.seasonCode !== st.seasonCode || naesinAnsUi_.roundId !== roundId) return;
             naesinAnsUi_.loadingRound = false;
             naesinAnsUi_.errorMsg = "서버 연결 오류: " + (err && err.message ? err.message : err);
@@ -3079,11 +3138,15 @@
         if (!missing.length || naesinAnsUi_.loadingSolBatch) return;
         naesinAnsUi_.loadingSolBatch = true;
         const batch = missing.slice(0, 20);
+        showProgress("원본 교재 해설 이미지 (" + batch.length + "문항) 불러오는 중...", "naesin_sol_batch", 1450, [
+          { at: 46, msg: "고화질 해설 이미지를 수신하는 중입니다..." }
+        ]);
         const erpId = (st.stu && st.stu.erpId) || (currentStudentInfo && currentStudentInfo.erpId) || "";
         const stuName = (st.stu && st.stu.name) || (currentStudentInfo && currentStudentInfo.name) || "";
         google.script.run
           .withSuccessHandler(function(res) {
             naesinAnsUi_.loadingSolBatch = false;
+            hideProgress(true);
             if (res && res.success && res.solutions) {
               Object.keys(res.solutions).forEach(function(k) {
                 naesinSolImgCache_[k] = res.solutions[k];
@@ -3101,6 +3164,7 @@
           })
           .withFailureHandler(function() {
             naesinAnsUi_.loadingSolBatch = false;
+            hideProgress(false);
           })
           .getStudentNaesinSolutionImages(erpId, st.seasonCode, batch, stuName, false);
       }
@@ -3202,7 +3266,7 @@
         }
 
         if (naesinAnsUi_.loadingRound) {
-          h += '<div class="no-ans-sheet-box"><div style="padding:36px 16px; text-align:center; color:#475569; font-size:13px; font-weight:700;">선택한 회차의 전체 답지를 불러오는 중입니다...</div></div>';
+          h += '<div class="no-ans-sheet-box">' + buildInlineCmsHudHtml_("선택한 회차의 전체 답지를 불러오는 중입니다...", "답지 로딩") + '</div>';
           h += '</div>';
           host.innerHTML = h;
           return;
@@ -3328,7 +3392,7 @@
                   ? '<img class="no-ans-sol-img" src="' + solUrl + '" alt="' + it.n + '번 해설" loading="lazy">'
                   : (solUrl === "__NONE__"
                     ? '<div style="padding:14px; font-size:12px; color:#94a3b8;">등록된 해설 이미지가 없습니다.</div>'
-                    : '<div style="padding:16px; font-size:12px; color:#64748b; font-weight:600;">해설 이미지를 불러오는 중입니다...</div>')) +
+                    : buildInlineCmsHudHtml_("원본 교재 해설 이미지 불러오는 중...", "해설 로딩", true))) +
               '</div>' +
             '</div>';
           });
@@ -3419,7 +3483,7 @@
               ? '<img class="no-ans-sol-img" src="' + probUrl + '" alt="' + it.n + '번 문제">'
               : (probUrl === "__NONE__"
                 ? '<div style="padding:12px; text-align:center; font-size:12px; color:#94a3b8;">등록된 문제 이미지가 없습니다.</div>'
-                : '<div style="padding:18px; text-align:center; font-size:12.5px; color:#64748b; font-weight:600;">문제 이미지를 불러오는 중입니다...</div>')) +
+                : buildInlineCmsHudHtml_("교재 원문 문제 이미지 불러오는 중...", "문제 로딩", true))) +
           '</div>';
         }
         bh += '<div>' +
@@ -3428,7 +3492,7 @@
             ? '<img class="no-ans-sol-img" src="' + solUrl + '" alt="' + it.n + '번 해설">'
             : (solUrl === "__NONE__"
               ? '<div style="padding:16px; text-align:center; font-size:12.5px; color:#94a3b8;">등록된 해설 이미지가 없습니다.</div>'
-              : '<div style="padding:26px; text-align:center; font-size:12.5px; color:#64748b; font-weight:600;">원본 교재 해설을 불러오는 중입니다...</div>')) +
+              : buildInlineCmsHudHtml_("원본 교재 해설 이미지 불러오는 중...", "해설 로딩", true))) +
         '</div>';
         if (bodyEl) bodyEl.innerHTML = bh;
 
@@ -3437,8 +3501,14 @@
           const wantProb = Boolean(naesinSolModalCtx_.showProb);
           const erpId = (st.stu && st.stu.erpId) || (currentStudentInfo && currentStudentInfo.erpId) || "";
           const stuName = (st.stu && st.stu.name) || (currentStudentInfo && currentStudentInfo.name) || "";
+          showProgress(
+            wantProb ? (it.n + "번 문제 및 원본 해설 불러오는 중...") : (it.n + "번 원본 교재 해설 불러오는 중..."),
+            "naesin_sol_one",
+            750
+          );
           google.script.run
             .withSuccessHandler(function(res) {
+              hideProgress(true);
               if (res && res.success) {
                 if (res.solutions && res.solutions[wantKey]) naesinSolImgCache_[wantKey] = res.solutions[wantKey];
                 else if (!naesinSolImgCache_[wantKey]) naesinSolImgCache_[wantKey] = "__NONE__";
@@ -3454,6 +3524,7 @@
               if (cur && cur.item && cur.item.k === wantKey) renderNaesinSolModal_();
             })
             .withFailureHandler(function() {
+              hideProgress(false);
               const cur = (naesinSolModalCtx_.list || [])[naesinSolModalCtx_.idx];
               if (cur && cur.item && cur.item.k === wantKey && bodyEl) {
                 bodyEl.innerHTML = '<div style="padding:24px; text-align:center; color:#dc2626; font-size:12.5px; font-weight:700;">해설 이미지를 불러오지 못했습니다. 다시 시도해 주세요.</div>';
@@ -3572,26 +3643,31 @@
         }
         if (tpState_.loadingDir) return;
         tpState_.loadingDir = true;
+        showProgress("G반 · M반 전체 학생 명단을 불러오는 중입니다...", "tp_dir", 1000);
         if (!currentStudentInfo || !currentStudentInfo.erpId) tpShowPickerCard_();
 
         google.script.run
           .withSuccessHandler(function(res) {
             tpState_.loadingDir = false;
             if (res && res.success) {
+              hideProgress(true);
               if (res.teacherName) {
                 tpState_.teacherName = res.teacherName;
                 if (badge) badge.textContent = "👨‍🏫 " + res.teacherName + " " + (res.role === "admin" ? "관리자" : "선생님") + " 미리보기";
               }
               onDirReady(res.students || []);
             } else if (res && res.authExpired) {
+              hideProgress(false);
               exitTeacherPreviewMode_();
             } else {
+              hideProgress(false);
               const listEl = document.getElementById("tpPickerList");
               if (listEl) listEl.innerHTML = '<div style="grid-column:1/-1; padding:20px; text-align:center; color:#dc2626; font-size:12.5px; font-weight:700;">' + escNaesin_((res && res.msg) || "학생 명단을 불러오지 못했습니다.") + '</div>';
             }
           })
           .withFailureHandler(function() {
             tpState_.loadingDir = false;
+            hideProgress(false);
           })
           .getTeacherPreviewStudentDirectory(tpState_.ticket);
       }
@@ -3665,7 +3741,7 @@
         const listEl = document.getElementById("tpPickerList");
         if (listEl) {
           if (!all.length && tpState_.loadingDir) {
-            listEl.innerHTML = '<div style="grid-column:1/-1; padding:24px; text-align:center; color:#64748b; font-size:13px; font-weight:600;">G반 · M반 학생 명단을 불러오는 중입니다...</div>';
+            listEl.innerHTML = '<div style="grid-column:1/-1;">' + buildInlineCmsHudHtml_("G반 · M반 전체 학생 명단을 불러오는 중입니다...", "명단 로딩") + '</div>';
           } else if (!filtered.length) {
             listEl.innerHTML = '<div style="grid-column:1/-1; padding:24px; text-align:center; color:#94a3b8; font-size:13px; font-weight:600;">검색 조건에 맞는 학생이 없습니다.</div>';
           } else {
