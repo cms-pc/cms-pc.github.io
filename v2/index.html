@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261203045820"></script>
+  <script src="./cms-gas-shim.js?v=20261203051140"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -5478,7 +5478,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261202_V56","NaesinView":"NS_20261202_V9","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261203_V1","MAttendanceView":"MA_20261203_V1","StudentTimetableView":"ST_20261202_V5","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261202_V56","NaesinView":"NS_20261202_V9","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261203_V1","MAttendanceView":"MA_20261203_V2","StudentTimetableView":"ST_20261202_V5","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -13031,6 +13031,18 @@
           </label>
         </div>
 
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:9px 12px; border-radius:10px; border:1px solid rgba(16,185,129,0.3); background:rgba(16,185,129,0.06); font-size:12.5px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong>⚡ 전 교사 출석 체크 시 자동 연동</strong>
+            <select id="crvAutoModeSelect" class="crv-select" style="height:28px; font-size:12px;" onchange="crvChangeAutoMode_(this.value)">
+              <option value="fill_and_save">자동 입력 + 자동 저장 (무인)</option>
+              <option value="fill_only">자동 입력만 (저장 전 확인)</option>
+              <option value="off">끄기 (수동 버튼만 사용)</option>
+            </select>
+          </div>
+          <span id="crvAutoLastText" style="font-size:11.5px; color:var(--text-3,#475569);">어느 선생님이든 G반·M반·내신 출석 체크 시 20초 뒤 자동 일괄 반영</span>
+        </div>
+
         <div id="crvSetupPanel" style="display:none; padding:10px 12px; border-radius:10px; border:1px dashed var(--border, #94a3b8); background:var(--surface-2, #f8fafc); font-size:12px;">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
             <strong>Windows 자동화 워커(`C:\dev\creverse-att-worker\config.json`) 1회 연결 설정</strong>
@@ -13163,6 +13175,22 @@
         p.style.display = (p.style.display === "none" || !p.style.display) ? "block" : "none";
       };
 
+      window.crvChangeAutoMode_ = function(mode) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) {
+              if (typeof toast === "function") toast("자동 연동 모드 변경 실패: " + ((res && res.message) || "관리자 로그인 필요"));
+              return;
+            }
+            const labels = { fill_and_save: "자동 입력 + 자동 저장(무인)", fill_only: "자동 입력만(저장 안 함)", off: "꺼짐(수동만)" };
+            if (typeof toast === "function") toast("✓ 전 교사 출석부 자동 연동 모드: " + (labels[res.autoSyncMode] || res.autoSyncMode));
+          })
+          .withFailureHandler(function(err) {
+            if (typeof toast === "function") toast("변경 오류: " + (err && err.message ? err.message : String(err)));
+          })
+          .setCreverseAutoSyncMode({ mode: mode });
+      };
+
       window.crvLoadWorkerSetup_ = function(rotate) {
         const pre = document.getElementById("crvSetupJsonPre");
         if (pre) pre.textContent = "불러오는 중...";
@@ -13216,6 +13244,18 @@
             }
             CRV_UI.payload = res;
             crvUpdateWorkerPill_(res.worker);
+            const autoSel = document.getElementById("crvAutoModeSelect");
+            if (autoSel && res.autoSyncMode) autoSel.value = res.autoSyncMode;
+            const autoTxt = document.getElementById("crvAutoLastText");
+            if (autoTxt) {
+              const lg = res.lastAutoLog;
+              const waitCnt = (res.dirty && Array.isArray(res.dirty.ready) ? res.dirty.ready.length : 0) + (res.dirty && Array.isArray(res.dirty.waiting) ? res.dirty.waiting.length : 0);
+              if (lg && lg.at) {
+                autoTxt.textContent = "최근 자동반영 " + lg.at + " (" + lg.date + ") · " + (lg.ok ? ("매칭 " + lg.matchedCount + " / 반영 " + lg.updatedCount + (lg.saved ? " · 저장✅" : "")) : ("오류: " + lg.message)) + (waitCnt ? " · 대기중 " + waitCnt + "일" : "");
+              } else if (waitCnt) {
+                autoTxt.textContent = "⏳ 교사 출석 변경 감지됨 (" + waitCnt + "일 대기 · 20초 디바운스 후 자동 반영)";
+              }
+            }
             const sm = res.summary || {};
             document.getElementById("crvKpiTotal").textContent = String(sm.total || 0) + "명";
             document.getElementById("crvKpiAtt").textContent = String(sm.attendance || 0) + "명";
