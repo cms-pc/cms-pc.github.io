@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261202141205"></script>
+  <script src="./cms-gas-shim.js?v=20261203045820"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -5478,7 +5478,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261202_V56","NaesinView":"NS_20261202_V9","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261202_V5","MAttendanceView":"MA_20261202_V4","StudentTimetableView":"ST_20261202_V5","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261202_V56","NaesinView":"NS_20261202_V9","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261203_V1","MAttendanceView":"MA_20261203_V1","StudentTimetableView":"ST_20261202_V5","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -7832,6 +7832,9 @@
         '</button>' +
         '<button type="button" class="cms-sb-item" data-ql-item="gatt_promote" title="반배정 · 다음 STEP 승급 관리" onclick="jumpQlGattSub(\'promote\')">' +
           '<span class="cms-sb-item-main">' + icSwap + '<span class="cms-sb-label">반배정 · 승급</span></span>' +
+        '</button>' +
+        '<button type="button" id="qlBtn_creverse_sync" class="cms-sb-item" data-ql-item="creverse_sync" title="교사 포털(G반·M반·내신) 출결을 CREVERSE ERP 출석부(STD9000)에 자동 연동" onclick="if(typeof openCreverseSyncModal===\'function\') openCreverseSyncModal()">' +
+          '<span class="cms-sb-item-main">' + icSwap + '<span class="cms-sb-label">CREVERSE 출석 연동</span></span>' +
         '</button>' +
       '</div>';
 
@@ -12951,6 +12954,421 @@
           if (MON.winOpen) renderLiveWin_();
         }
       }, 1000);
+    })();
+  </script>
+
+  <!-- ===== CREVERSE ERP 출석부(STD9000) 자동 연동 모달 ===== -->
+  <style>
+    .crv-backdrop { position:fixed; inset:0; z-index:9960; background:rgba(15,23,42,0.52); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; padding:16px; }
+    .crv-backdrop.open { display:flex; }
+    .crv-modal { width:min(960px, 100%); max-height:90vh; background:var(--surface, #fff); color:var(--text-1, #0f172a); border:1px solid var(--border, #e2e8f0); border-radius:16px; box-shadow:0 24px 60px rgba(15,23,42,0.28); display:flex; flex-direction:column; overflow:hidden; }
+    .crv-head { padding:14px 18px; border-bottom:1px solid var(--border, #e2e8f0); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .crv-title { font-size:16px; font-weight:800; display:flex; align-items:center; gap:8px; }
+    .crv-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; border:1px solid var(--border, #cbd5e1); background:var(--surface-2, #f8fafc); }
+    .crv-pill.on { border-color:rgba(16,185,129,0.45); background:rgba(16,185,129,0.1); color:#047857; }
+    .crv-pill.off { border-color:rgba(148,163,184,0.45); color:#64748b; }
+    .crv-dot { width:8px; height:8px; border-radius:50%; background:#94a3b8; }
+    .crv-pill.on .crv-dot { background:#10b981; box-shadow:0 0 0 3px rgba(16,185,129,0.2); }
+    .crv-body { padding:14px 18px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; }
+    .crv-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .crv-input, .crv-select { height:34px; padding:0 10px; border-radius:8px; border:1px solid var(--border, #cbd5e1); background:var(--surface, #fff); color:var(--text-1, #0f172a); font-size:13px; font-weight:600; }
+    .crv-btn { height:34px; padding:0 12px; border-radius:8px; border:1px solid var(--border, #cbd5e1); background:var(--surface, #fff); color:var(--text-1, #0f172a); font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    .crv-btn:hover { background:var(--surface-2, #f1f5f9); }
+    .crv-btn:disabled { opacity:0.5; cursor:not-allowed; }
+    .crv-btn.primary { background:#059669; border-color:#059669; color:#fff; }
+    .crv-btn.primary:hover { background:#047857; }
+    .crv-btn.warn { background:#2563eb; border-color:#2563eb; color:#fff; }
+    .crv-btn.warn:hover { background:#1d4ed8; }
+    .crv-kpi-grid { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:8px; }
+    .crv-kpi { padding:10px 12px; border-radius:10px; border:1px solid var(--border, #e2e8f0); background:var(--surface-2, #f8fafc); }
+    .crv-kpi .k { font-size:11px; font-weight:700; color:var(--text-3, #64748b); }
+    .crv-kpi .v { font-size:20px; font-weight:900; margin-top:2px; }
+    .crv-prog { padding:10px 12px; border-radius:10px; border:1px solid rgba(37,99,235,0.28); background:rgba(37,99,235,0.06); display:none; flex-direction:column; gap:6px; }
+    .crv-prog.show { display:flex; }
+    .crv-prog-bar { height:7px; border-radius:999px; background:rgba(148,163,184,0.25); overflow:hidden; }
+    .crv-prog-fill { height:100%; background:linear-gradient(90deg, #2563eb, #10b981); width:0%; transition:width 0.25s ease; }
+    .crv-table-wrap { border:1px solid var(--border, #e2e8f0); border-radius:10px; overflow:auto; max-height:310px; }
+    .crv-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    .crv-table th { position:sticky; top:0; background:var(--surface-2, #f8fafc); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border, #e2e8f0); font-weight:800; color:var(--text-2, #334155); }
+    .crv-table td { padding:7px 10px; border-bottom:1px solid var(--border, #f1f5f9); }
+    .crv-tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:800; }
+    .crv-tag.att { background:rgba(16,185,129,0.14); color:#047857; }
+    .crv-tag.late { background:rgba(245,158,11,0.16); color:#b45309; }
+    .crv-tag.abs { background:rgba(239,68,68,0.14); color:#b91c1c; }
+    .crv-tag.early { background:rgba(99,102,241,0.14); color:#4338ca; }
+    .crv-res-box { border:1px solid var(--border, #e2e8f0); border-radius:10px; padding:12px; background:var(--surface-2, #f8fafc); display:none; flex-direction:column; gap:8px; font-size:12.5px; }
+    .crv-res-box.show { display:flex; }
+    .crv-foot { padding:12px 18px; border-top:1px solid var(--border, #e2e8f0); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:var(--surface-2, #f8fafc); }
+    @media (max-width: 720px) { .crv-kpi-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  </style>
+
+  <div id="crvSyncBackdrop" class="crv-backdrop" onclick="if(event.target===this) closeCreverseSyncModal()">
+    <div class="crv-modal" role="dialog" aria-modal="true" aria-label="CREVERSE ERP 자동 출석 연동">
+      <div class="crv-head">
+        <div class="crv-title">
+          <span>🔄 CREVERSE ERP 출석부(STD9000) 자동 연동</span>
+          <span id="crvWorkerPill" class="crv-pill off"><span class="crv-dot"></span><span id="crvWorkerPillText">워커 확인 중...</span></span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" class="crv-btn" onclick="crvToggleSetupPanel_()">⚙ 워커 연결키</button>
+          <button type="button" class="crv-btn" onclick="closeCreverseSyncModal()">닫기 ✕</button>
+        </div>
+      </div>
+
+      <div class="crv-body">
+        <div class="crv-controls">
+          <input type="date" id="crvDateInput" class="crv-input" onchange="crvLoadPayload_(false)" />
+          <select id="crvTrackSelect" class="crv-select" onchange="crvLoadPayload_(false)">
+            <option value="ALL">전체 수학반 (G반 + M반 + 내신)</option>
+            <option value="G">G반 + G내신만</option>
+            <option value="M">M반 + M내신만</option>
+          </select>
+          <input type="text" id="crvSearchInput" class="crv-input" placeholder="이름 · 반 · ERP_ID 검색" oninput="crvRenderTable_()" style="min-width:175px;" />
+          <button type="button" class="crv-btn" onclick="crvLoadPayload_(true)">↻ 최신 시트 다시 불러오기</button>
+          <label style="display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; margin-left:auto; cursor:pointer;">
+            <input type="checkbox" id="crvOnlyUnfilledChk" checked />
+            <span>이미 채워진 ERP 칸 보호</span>
+          </label>
+        </div>
+
+        <div id="crvSetupPanel" style="display:none; padding:10px 12px; border-radius:10px; border:1px dashed var(--border, #94a3b8); background:var(--surface-2, #f8fafc); font-size:12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <strong>Windows 자동화 워커(`C:\dev\creverse-att-worker\config.json`) 1회 연결 설정</strong>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="crv-btn" style="height:28px; font-size:11.5px;" onclick="crvLoadWorkerSetup_(false)">키 불러오기</button>
+              <button type="button" class="crv-btn" style="height:28px; font-size:11.5px;" onclick="crvCopyWorkerConfig_()">config.json 복사</button>
+            </div>
+          </div>
+          <pre id="crvSetupJsonPre" style="margin:0; padding:8px; border-radius:6px; background:rgba(15,23,42,0.06); overflow:auto; max-height:110px; font-size:11px;">[키 불러오기]를 눌러 관리자 인증 후 연결 설정을 확인하세요.</pre>
+        </div>
+
+        <div class="crv-kpi-grid">
+          <div class="crv-kpi"><div class="k">반영 대상 합계</div><div class="v" id="crvKpiTotal">-</div></div>
+          <div class="crv-kpi"><div class="k">Attendance (출석·내신O)</div><div class="v" style="color:#059669;" id="crvKpiAtt">-</div></div>
+          <div class="crv-kpi"><div class="k">Late (지각·내신X)</div><div class="v" style="color:#d97706;" id="crvKpiLate">-</div></div>
+          <div class="crv-kpi"><div class="k">Absence (결석·내신/)</div><div class="v" style="color:#dc2626;" id="crvKpiAbs">-</div></div>
+          <div class="crv-kpi"><div class="k">Leave Early · 스킵</div><div class="v" style="font-size:15px; line-height:1.4;" id="crvKpiMisc">-</div></div>
+        </div>
+
+        <div id="crvProgBox" class="crv-prog">
+          <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700;">
+            <span id="crvProgText">대기 중...</span>
+            <span id="crvProgPct">0%</span>
+          </div>
+          <div class="crv-prog-bar"><div id="crvProgFill" class="crv-prog-fill"></div></div>
+        </div>
+
+        <div id="crvResultBox" class="crv-res-box"></div>
+
+        <div class="crv-table-wrap">
+          <table class="crv-table">
+            <thead>
+              <tr>
+                <th style="width:92px;">ERP_ID</th>
+                <th style="width:86px;">이름</th>
+                <th style="width:95px;">반</th>
+                <th style="width:125px;">출처</th>
+                <th style="width:95px;">포털 출결</th>
+                <th style="width:115px;">CREVERSE 값</th>
+                <th>특이사항</th>
+              </tr>
+            </thead>
+            <tbody id="crvTableBody">
+              <tr><td colspan="7" style="text-align:center; padding:24px; color:#64748b;">데이터를 불러오는 중입니다...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="crv-foot">
+        <div style="font-size:11.5px; color:var(--text-3, #64748b);">
+          제외 반: <code>[종강]</code> · <code>[오류]</code> · <code>과학</code> 자동 제외 · 수학반 행의 7자리 ERP_ID 기준 1:1 매칭
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="crvBtnPreview" class="crv-btn" onclick="crvRunJob_('preview')">🔍 ERP 매칭 사전 점검 (읽기전용)</button>
+          <button type="button" id="crvBtnFillOnly" class="crv-btn warn" onclick="crvRunJob_('fill_only')">✍️ ERP 입력만 (저장 안 함)</button>
+          <button type="button" id="crvBtnFillSave" class="crv-btn primary" onclick="crvRunJob_('fill_and_save')">🚀 ERP 자동 입력 + 저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const CRV_UI = {
+        payload: null,
+        pollTimer: null,
+        running: false,
+        setupInfo: null
+      };
+
+      function crvEsc_(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function(ch) {
+          return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch];
+        });
+      }
+
+      function crvTodayIso_() {
+        const d = new Date();
+        const kst = new Date(d.getTime() + (9 * 60 + d.getTimezoneOffset()) * 60000);
+        return kst.getFullYear() + "-" + ("0" + (kst.getMonth() + 1)).slice(-2) + "-" + ("0" + kst.getDate()).slice(-2);
+      }
+
+      function crvUpdateWorkerPill_(w) {
+        const pill = document.getElementById("crvWorkerPill");
+        const txt = document.getElementById("crvWorkerPillText");
+        if (!pill || !txt) return;
+        if (w && w.online) {
+          pill.className = "crv-pill on";
+          const erpState = w.std9000Open ? "출석부 준비됨" : (w.erpOpen ? "ERP 실행중(출석부 탭 열기 필요)" : "ERP 미실행");
+          txt.textContent = (w.label || "Windows 워커") + " 온라인 · " + erpState;
+        } else {
+          pill.className = "crv-pill off";
+          txt.textContent = "Windows 워커 오프라인 (start_worker_admin.bat 실행 필요)";
+        }
+      }
+
+      function crvSetBusy_(busy) {
+        CRV_UI.running = busy;
+        ["crvBtnPreview", "crvBtnFillOnly", "crvBtnFillSave"].forEach(function(id) {
+          const el = document.getElementById(id);
+          if (el) el.disabled = busy;
+        });
+      }
+
+      window.openCreverseSyncModal = function(optDate, optTrack) {
+        const bd = document.getElementById("crvSyncBackdrop");
+        if (!bd) return;
+        const dateEl = document.getElementById("crvDateInput");
+        const trackEl = document.getElementById("crvTrackSelect");
+        if (dateEl) dateEl.value = (optDate && /^\d{4}-\d{2}-\d{2}$/.test(optDate)) ? optDate : crvTodayIso_();
+        if (trackEl && optTrack) trackEl.value = optTrack;
+        const resBox = document.getElementById("crvResultBox");
+        if (resBox) { resBox.classList.remove("show"); resBox.innerHTML = ""; }
+        const progBox = document.getElementById("crvProgBox");
+        if (progBox && !CRV_UI.running) progBox.classList.remove("show");
+        bd.classList.add("open");
+        window.crvLoadPayload_(false);
+      };
+
+      window.closeCreverseSyncModal = function() {
+        const bd = document.getElementById("crvSyncBackdrop");
+        if (bd) bd.classList.remove("open");
+        if (CRV_UI.pollTimer) { clearInterval(CRV_UI.pollTimer); CRV_UI.pollTimer = null; }
+      };
+
+      window.crvToggleSetupPanel_ = function() {
+        const p = document.getElementById("crvSetupPanel");
+        if (!p) return;
+        p.style.display = (p.style.display === "none" || !p.style.display) ? "block" : "none";
+      };
+
+      window.crvLoadWorkerSetup_ = function(rotate) {
+        const pre = document.getElementById("crvSetupJsonPre");
+        if (pre) pre.textContent = "불러오는 중...";
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) {
+              if (pre) pre.textContent = "오류: " + ((res && res.message) || "관리자 로그인 후 다시 시도하세요.");
+              return;
+            }
+            CRV_UI.setupInfo = res;
+            const cfg = {
+              gas_url: res.gasUrl,
+              worker_key: res.workerKey,
+              label: "평촌 원장님 Parallels",
+              exclude_keywords: ["[종강]", "[오류]", "과학"],
+              auto_schedule_enabled: false,
+              auto_schedule_times: ["18:10", "20:10", "22:05"],
+              auto_schedule_mode: "fill_only"
+            };
+            if (pre) pre.textContent = JSON.stringify(cfg, null, 2);
+          })
+          .withFailureHandler(function(err) {
+            if (pre) pre.textContent = "오류: " + (err && err.message ? err.message : String(err));
+          })
+          .getCreverseWorkerSetupInfo({ rotate: Boolean(rotate) });
+      };
+
+      window.crvCopyWorkerConfig_ = function() {
+        const pre = document.getElementById("crvSetupJsonPre");
+        if (!pre || !pre.textContent || pre.textContent.charAt(0) !== "{") {
+          if (typeof toast === "function") toast("먼저 [키 불러오기]를 눌러주세요.");
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(pre.textContent).then(function() {
+            if (typeof toast === "function") toast("✓ config.json 내용이 클립보드에 복사되었습니다.");
+          });
+        }
+      };
+
+      window.crvLoadPayload_ = function(forceRefresh) {
+        const dateVal = (document.getElementById("crvDateInput") || {}).value || crvTodayIso_();
+        const trackVal = (document.getElementById("crvTrackSelect") || {}).value || "ALL";
+        const tbody = document.getElementById("crvTableBody");
+        if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px; color:#64748b;">' + crvEsc_(dateVal) + ' 출석부 집계 중...</td></tr>';
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) {
+              if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px; color:#dc2626;">' + crvEsc_((res && res.message) || "집계 실패") + '</td></tr>';
+              return;
+            }
+            CRV_UI.payload = res;
+            crvUpdateWorkerPill_(res.worker);
+            const sm = res.summary || {};
+            document.getElementById("crvKpiTotal").textContent = String(sm.total || 0) + "명";
+            document.getElementById("crvKpiAtt").textContent = String(sm.attendance || 0) + "명";
+            document.getElementById("crvKpiLate").textContent = String(sm.late || 0) + "명";
+            document.getElementById("crvKpiAbs").textContent = String(sm.absence || 0) + "명";
+            document.getElementById("crvKpiMisc").innerHTML =
+              "조퇴 " + (sm.leaveEarly || 0) + " · 미체크 " + (sm.skippedUncheckedCount || 0) + "<br>내신미확정 " + (sm.skippedPendingNaesinCount || 0) + (sm.missingErpIdCount ? " · ID없음 " + sm.missingErpIdCount : "");
+            window.crvRenderTable_();
+          })
+          .withFailureHandler(function(err) {
+            if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px; color:#dc2626;">통신 오류: ' + crvEsc_(err && err.message ? err.message : String(err)) + '</td></tr>';
+          })
+          .getCreverseAttendancePayload(dateVal, { track: trackVal, forceRefresh: Boolean(forceRefresh) });
+      };
+
+      window.crvRenderTable_ = function() {
+        const tbody = document.getElementById("crvTableBody");
+        if (!tbody) return;
+        const items = (CRV_UI.payload && Array.isArray(CRV_UI.payload.items)) ? CRV_UI.payload.items : [];
+        const q = String((document.getElementById("crvSearchInput") || {}).value || "").trim().toLowerCase();
+        const filtered = q ? items.filter(function(it) {
+          return (String(it.erpId || "") + " " + String(it.name || "") + " " + String(it.ban || "") + " " + String(it.source || "")).toLowerCase().indexOf(q) !== -1;
+        }) : items;
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px; color:#64748b;">표시할 출결 데이터가 없습니다.</td></tr>';
+          return;
+        }
+        const tagCls = function(t) {
+          if (t === "Attendance") return "att";
+          if (t === "Late") return "late";
+          if (t === "Absence") return "abs";
+          return "early";
+        };
+        tbody.innerHTML = filtered.map(function(it) {
+          return '<tr>' +
+            '<td style="font-family:monospace; font-weight:700;">' + crvEsc_(it.erpId) + '</td>' +
+            '<td style="font-weight:700;">' + crvEsc_(it.name) + '</td>' +
+            '<td>' + crvEsc_(it.ban) + '</td>' +
+            '<td>' + crvEsc_(it.source) + '</td>' +
+            '<td>' + crvEsc_(it.rawAtt) + '</td>' +
+            '<td><span class="crv-tag ' + tagCls(it.erpType) + '">' + crvEsc_(it.erpType) + '</span></td>' +
+            '<td style="color:var(--text-3,#64748b);">' + crvEsc_(it.rawNote || "") + '</td>' +
+          '</tr>';
+        }).join("");
+      };
+
+      function crvRenderJobResult_(res) {
+        const box = document.getElementById("crvResultBox");
+        if (!box) return;
+        box.classList.add("show");
+        if (!res.ok) {
+          box.innerHTML = '<div style="color:#dc2626; font-weight:800;">❌ 실행 오류: ' + crvEsc_(res.message || "알 수 없는 오류") + '</div>';
+          return;
+        }
+        const r = res.result || {};
+        const unmatchedP = Array.isArray(r.unmatchedPortal) ? r.unmatchedPortal : [];
+        const failedRows = Array.isArray(r.failedRows) ? r.failedRows : [];
+        let html = '<div style="font-weight:800; color:#047857;">✅ ' + crvEsc_(res.message || "완료되었습니다.") + '</div>' +
+          '<div style="display:flex; gap:12px; flex-wrap:wrap; font-weight:700;">' +
+            '<span>ERP 전체행: ' + (r.totalErpRows || 0) + '</span>' +
+            '<span>수학반 매칭: ' + (r.matchedCount || 0) + '</span>' +
+            '<span style="color:#2563eb;">입력(예정/완료): ' + (r.updatedCount || 0) + '</span>' +
+            '<span>이미 동일/보호 스킵: ' + (r.skippedAlreadySetCount || 0) + '</span>' +
+            '<span>비수학(종강·오류·과학) 제외: ' + (r.skippedNonMathCount || 0) + '</span>' +
+            (r.statusBarText ? '<span>상태바: <code>' + crvEsc_(r.statusBarText) + '</code></span>' : '') +
+          '</div>';
+        if (unmatchedP.length) {
+          html += '<div style="color:#b45309;"><strong>⚠ 포털엔 있으나 오늘 ERP 수학반에 없는 학생 (' + unmatchedP.length + '명):</strong> ' +
+            unmatchedP.slice(0, 20).map(function(x) { return crvEsc_(x.name + "(" + x.erpId + ")"); }).join(", ") +
+            (unmatchedP.length > 20 ? " 외 " + (unmatchedP.length - 20) + "명" : "") + '</div>';
+        }
+        if (failedRows.length) {
+          html += '<div style="color:#dc2626;"><strong>❌ 입력 검증 실패 (' + failedRows.length + '건):</strong> ' +
+            failedRows.slice(0, 10).map(function(x) { return crvEsc_(x.name + "(" + x.erpId + "): " + x.reason); }).join(" / ") + '</div>';
+        }
+        box.innerHTML = html;
+      }
+
+      window.crvRunJob_ = function(mode) {
+        if (CRV_UI.running) return;
+        const dateVal = (document.getElementById("crvDateInput") || {}).value || crvTodayIso_();
+        const trackVal = (document.getElementById("crvTrackSelect") || {}).value || "ALL";
+        const onlyUnfilled = Boolean((document.getElementById("crvOnlyUnfilledChk") || {}).checked);
+        const items = (CRV_UI.payload && Array.isArray(CRV_UI.payload.items)) ? CRV_UI.payload.items : null;
+
+        if (mode === "fill_and_save") {
+          const cnt = items ? items.length : 0;
+          if (!confirm(dateVal + " 출결(" + cnt + "명)을 CREVERSE ERP 출석부에 자동 입력하고 [저장]까지 실행할까요?")) return;
+        }
+
+        const progBox = document.getElementById("crvProgBox");
+        const progTxt = document.getElementById("crvProgText");
+        const progPct = document.getElementById("crvProgPct");
+        const progFill = document.getElementById("crvProgFill");
+        const resBox = document.getElementById("crvResultBox");
+        if (resBox) { resBox.classList.remove("show"); resBox.innerHTML = ""; }
+        if (progBox) progBox.classList.add("show");
+        if (progTxt) progTxt.textContent = "작업 요청 전송 중...";
+        if (progPct) progPct.textContent = "5%";
+        if (progFill) progFill.style.width = "5%";
+        crvSetBusy_(true);
+
+        google.script.run
+          .withSuccessHandler(function(enq) {
+            if (!enq || !enq.success) {
+              crvSetBusy_(false);
+              if (progTxt) progTxt.textContent = "요청 실패: " + ((enq && enq.message) || "");
+              return;
+            }
+            crvUpdateWorkerPill_(enq.worker);
+            const jobId = enq.jobId;
+            if (progTxt) progTxt.textContent = "Windows 워커 응답 대기 중... (" + jobId + ")";
+            const startedAt = Date.now();
+            if (CRV_UI.pollTimer) clearInterval(CRV_UI.pollTimer);
+            CRV_UI.pollTimer = setInterval(function() {
+              if (Date.now() - startedAt > 240000) {
+                clearInterval(CRV_UI.pollTimer);
+                CRV_UI.pollTimer = null;
+                crvSetBusy_(false);
+                if (progTxt) progTxt.textContent = "시간 초과: Windows 워커(start_worker_admin.bat)가 실행 중인지 확인해 주세요.";
+                return;
+              }
+              google.script.run
+                .withSuccessHandler(function(st) {
+                  if (!st) return;
+                  crvUpdateWorkerPill_(st.worker);
+                  const pct = Number(st.progressPct || 15);
+                  if (progTxt) progTxt.textContent = st.stage || st.status || "처리 중...";
+                  if (progPct) progPct.textContent = pct + "%";
+                  if (progFill) progFill.style.width = pct + "%";
+                  if (st.status === "DONE" || st.status === "ERROR" || st.status === "EXPIRED") {
+                    clearInterval(CRV_UI.pollTimer);
+                    CRV_UI.pollTimer = null;
+                    crvSetBusy_(false);
+                    crvRenderJobResult_(st);
+                  }
+                })
+                .pollCreverseAttendanceJob(jobId);
+            }, 1800);
+          })
+          .withFailureHandler(function(err) {
+            crvSetBusy_(false);
+            if (progTxt) progTxt.textContent = "전송 오류: " + (err && err.message ? err.message : String(err));
+          })
+          .enqueueCreverseAttendanceJob({
+            date: dateVal,
+            mode: mode,
+            track: trackVal,
+            onlyUnfilled: onlyUnfilled,
+            items: items,
+            requester: (window.CMS_AUTH_USER && window.CMS_AUTH_USER.name) || "관리자"
+          });
+      };
     })();
   </script>
 </body>
