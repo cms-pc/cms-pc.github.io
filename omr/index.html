@@ -550,6 +550,34 @@
     return uniq.join(",");
   }
 
+  function parseMcqAccepted_(corRaw, qType) {
+    const raw = String(corRaw == null ? "" : corRaw).trim();
+    if (!raw) return [];
+    const parts = raw.split(/\s*(?:\||또는|\bor\b)\s*/i);
+    const out = [];
+    for (let i = 0; i < parts.length; i++) {
+      const n = normAns_(parts[i], qType);
+      if (n && out.indexOf(n) === -1) out.push(n);
+    }
+    return out;
+  }
+
+  function matchMcqAns_(stuNorm, corRaw, qType) {
+    if (!stuNorm || stuNorm === "X" || stuNorm === "-") return false;
+    return parseMcqAccepted_(corRaw, qType).indexOf(stuNorm) !== -1;
+  }
+
+  function getMcqHintDigits_(corRaw, qType) {
+    const acc = parseMcqAccepted_(corRaw, qType);
+    const digits = [];
+    acc.forEach(function(a) {
+      a.split(",").forEach(function(d) {
+        if (d && digits.indexOf(d) === -1) digits.push(d);
+      });
+    });
+    return digits;
+  }
+
   function gradeLocal_(secKey, amap, rangesOrFrom, toNo, optSeasonCode) {
     const itemsMap = (optSeasonCode && S.trackCache && S.trackCache[optSeasonCode] && S.trackCache[optSeasonCode].itemsBySec) || S.itemsBySec;
     const items = itemsMap[secKey] || S.itemsBySec[secKey] || [];
@@ -576,7 +604,7 @@
       }
       solved++;
       if (it.t === "subj") subjSolved++;
-      const isOk = it.t === "subj" ? (stu === "O") : (stu === normAns_(it.a, it.t));
+      const isOk = it.t === "subj" ? (stu === "O") : matchMcqAns_(stu, it.a, it.t);
       if (isOk) correct++; else wrong++;
       perItem.push({ n: it.n, t: it.t, cor: it.a, disp: it.d || it.a, stu: stu, stuText: stuText, status: isOk ? "ok" : "bad" });
     });
@@ -621,7 +649,7 @@
       }
       solved++;
       if (it.t === "subj") subjSolved++;
-      const isOk = it.t === "subj" ? (stu === "O") : (stu === normAns_(it.a, it.t));
+      const isOk = it.t === "subj" ? (stu === "O") : matchMcqAns_(stu, it.a, it.t);
       if (isOk) correct++; else wrong++;
       perItem.push({ n: it.n, t: it.t, cor: it.a, disp: it.d || it.a, stu: stu, stuText: stuText, status: isOk ? "ok" : "bad", origLbl: it.origLbl });
     });
@@ -1494,17 +1522,17 @@
         const pLum = estimateRowPaperLum_(sl.col, sl.cy);
         const scores = [];
         for (let b = 0; b < 5; b++) scores.push({ b: b, bx: OMR_COL_X[sl.col][b], sc: measureDark_(OMR_COL_X[sl.col][b], sl.cy, iRad, pLum) });
-        const effTypeV2 = (it.t === "multi" || String(it.a || "").indexOf(",") !== -1) ? "multi" : it.t;
+        const effTypeV2 = (it.t === "multi" || String(it.a || "").indexOf(",") !== -1 || String(it.a || "").indexOf("|") !== -1) ? "multi" : it.t;
         const picked = pickMarkedBubbles_(scores, effTypeV2);
         const val = picked.val, isWarn = picked.isWarn, marked = picked.marked;
         if (val) answers[String(it.n)] = val;
         if (isWarn) warnCount++;
-        const corNorm = normAns_(it.a, it.t);
-        const isOk = val ? (val === corNorm) : false;
+        const corHints = getMcqHintDigits_(it.a, it.t);
+        const isOk = val ? matchMcqAns_(val, it.a, it.t) : false;
         pCtx.lineWidth = 3.5;
         if (val) marked.forEach(function(mk) { pCtx.beginPath(); pCtx.arc(mk.bx, sl.cy, sl.radius + 3, 0, Math.PI * 2); pCtx.strokeStyle = isWarn ? "#f59e0b" : (isOk ? "#10b981" : "#ef4444"); pCtx.stroke(); });
-        if (!isOk && corNorm) {
-          corNorm.split(",").forEach(function(cd) {
+        if (!isOk && corHints.length) {
+          corHints.forEach(function(cd) {
             const ci = Number(cd) - 1;
             if (ci >= 0 && ci < 5) { pCtx.beginPath(); pCtx.arc(OMR_COL_X[sl.col][ci], sl.cy, sl.radius - 2, 0, Math.PI * 2); pCtx.strokeStyle = "#2563eb"; pCtx.lineWidth = 2.5; pCtx.stroke(); }
           });
@@ -1575,18 +1603,18 @@
       const paperLum = estimateRowPaperLum_(col, cy);
       const scores = [];
       for (let b = 0; b < optCnt; b++) scores.push({ b: b, bx: OMR_COL_X[col][b], sc: measureDark_(OMR_COL_X[col][b], cy, innerRad, paperLum) });
-      const effTypeV1 = (it.t === "multi" || String(it.a || "").indexOf(",") !== -1) ? "multi" : it.t;
+      const effTypeV1 = (it.t === "multi" || String(it.a || "").indexOf(",") !== -1 || String(it.a || "").indexOf("|") !== -1) ? "multi" : it.t;
       const picked = pickMarkedBubbles_(scores, effTypeV1);
       const val = picked.val, isWarn = picked.isWarn, marked = picked.marked;
       if (val) answers[String(it.n)] = val;
       if (isWarn) warnCount++;
 
-      const corNorm = normAns_(it.a, it.t);
-      const isOk = val ? (val === corNorm) : false;
+      const corHints = getMcqHintDigits_(it.a, it.t);
+      const isOk = val ? matchMcqAns_(val, it.a, it.t) : false;
       pCtx.lineWidth = 3.5;
       if (val) marked.forEach(function(mk) { pCtx.beginPath(); pCtx.arc(mk.bx, cy, spec.radius + 3, 0, Math.PI * 2); pCtx.strokeStyle = isWarn ? "#f59e0b" : (isOk ? "#10b981" : "#ef4444"); pCtx.stroke(); });
-      if (!isOk && corNorm) {
-        corNorm.split(",").forEach(function(cd) {
+      if (!isOk && corHints.length) {
+        corHints.forEach(function(cd) {
           const ci = Number(cd) - 1;
           if (ci >= 0 && ci < 5) { pCtx.beginPath(); pCtx.arc(OMR_COL_X[col][ci], cy, spec.radius - 2, 0, Math.PI * 2); pCtx.strokeStyle = "#2563eb"; pCtx.lineWidth = 2.5; pCtx.stroke(); }
         });
@@ -2694,7 +2722,7 @@
           return rh;
         }
         const rCls = pi.status === "ok" ? " ok" : (pi.status === "bad" ? " bad" : "");
-        const corSet = normAns_(pi.cor, pi.t).split(",");
+        const corSet = getMcqHintDigits_(pi.cor, pi.t);
         const stuSet = pi.stu ? pi.stu.split(",") : [];
         const opts = ["1","2","3","4","5","X"];
         let rh = '<div class="ans-row' + rCls + '"><span class="ans-no">' + pi.n + '.</span>' +
