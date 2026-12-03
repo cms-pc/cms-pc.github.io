@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261203133521"></script>
+  <script src="./cms-gas-shim.js?v=20261203133719"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -4686,6 +4686,76 @@
       width: 2.5px;
       border-radius: 0 3px 3px 0;
       background: var(--blue);
+    }
+    .cms-sb-item[data-ql-item="portal_admission"] {
+      height: 33px;
+      margin-top: 4px;
+      margin-bottom: 2px;
+      padding: 0 10px;
+      color: #ffffff;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 52%, #4f46e5 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        0 6px 14px -3px rgba(37, 99, 235, 0.48),
+        0 2px 5px -1px rgba(15, 23, 42, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        inset 0 -1px 0 rgba(15, 23, 42, 0.24);
+      text-shadow: 0 1px 1px rgba(15, 23, 42, 0.24);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .cms-sb-item[data-ql-item="portal_admission"] .cms-sb-ico {
+      color: #fde047;
+      filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.35));
+    }
+    .cms-sb-item[data-ql-item="portal_admission"] .cms-sb-badge {
+      background: #ffffff;
+      color: #1d4ed8;
+      font-weight: 900;
+      padding: 0 6px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.26);
+    }
+    .cms-sb-item[data-ql-item="portal_admission"]:hover {
+      background: linear-gradient(135deg, #1e40af 0%, #2563eb 48%, #4338ca 100%);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow:
+        0 9px 20px -3px rgba(37, 99, 235, 0.58),
+        0 3px 6px -1px rgba(15, 23, 42, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.44),
+        inset 0 -1px 0 rgba(15, 23, 42, 0.24);
+    }
+    .cms-sb-item[data-ql-item="portal_admission"]:hover .cms-sb-ico {
+      color: #fef08a;
+    }
+    .cms-sb-item[data-ql-item="portal_admission"].active {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 50%, #4338ca 100%);
+      color: #ffffff;
+      border-color: #fde047;
+      box-shadow:
+        0 0 0 2px rgba(253, 224, 71, 0.42),
+        0 8px 18px -3px rgba(30, 58, 138, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    }
+    .cms-sb-item[data-ql-item="portal_admission"].active::before {
+      background: #fde047;
+      width: 3px;
+    }
+    .cms-sb-item[data-ql-item="portal_admission"].active .cms-sb-ico {
+      color: #fde047;
+    }
+    .cms-sb-item[data-ql-item="portal_admission"].active .cms-sb-badge {
+      background: #fef08a;
+      color: #1e3a8a;
+    }
+    [data-theme="dark"] .cms-sb-item[data-ql-item="portal_admission"] {
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 52%, #6366f1 100%);
+      border-color: rgba(191, 219, 254, 0.38);
+      box-shadow:
+        0 6px 16px -2px rgba(59, 130, 246, 0.55),
+        0 2px 6px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.34);
     }
     .cms-sb-sec-label {
       font-size: 10.5px;
@@ -10009,10 +10079,18 @@
       const admGiftedCnt = admRows
         .filter(function(r) { return r.year === admLatestYr && r.category === "영재학교"; })
         .reduce(function(acc, r) { return acc + (Number(r.count) || 0); }, 0);
+      const admSciCnt = admRows
+        .filter(function(r) { return r.year === admLatestYr && r.category === "과학고"; })
+        .reduce(function(acc, r) { return acc + (Number(r.count) || 0); }, 0);
+      const admTotalCnt = admGiftedCnt + admSciCnt;
       setBadge("vtBadgeDaily", dailyTotal);
       setBadge("vtBadgeMonthly", monthlyTotal);
       setBadge("vtBadgeMeeting", meetingTotal);
-      setBadge("vtBadgeAdmission", admGiftedCnt);
+      setBadge("vtBadgeAdmission", admTotalCnt);
+      const admBadgeEl = document.getElementById("vtBadgeAdmission");
+      if (admBadgeEl && admTotalCnt > 0) {
+        admBadgeEl.title = (admLatestYr ? admLatestYr + " " : "") + "영재학교 " + admGiftedCnt + "명 + 과학고 " + admSciCnt + "명 = 총 " + admTotalCnt + "명";
+      }
     }
 
     function render() {
