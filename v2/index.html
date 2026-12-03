@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261203130855"></script>
+  <script src="./cms-gas-shim.js?v=20261203131343"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -5234,6 +5234,38 @@
       <div id="meetingContent"></div>
     </section>
 
+    <!-- =========================================================
+         5. 영재학교 · 과학고 입시실적 (Admission Results View)
+         ========================================================= -->
+    <section id="view-admission" class="view-pane">
+      <div class="hero-bar">
+        <div>
+          <div class="hero-kicker">Admission Results · Gifted & Science High Schools</div>
+          <h1 class="hero-title">영재학교 · 과학고 입시실적</h1>
+        </div>
+        <div class="hero-controls">
+          <button type="button" class="step-btn" onclick="refreshData(this)" title="구글 시트 [입시실적] 최신 데이터 동기화">시트 새로고침</button>
+          <button type="button" class="step-btn" onclick="jumpQlPortalSub('meeting'); setMeetingTab('입시');" title="과학고 입시 · KMO 일정 함께 보기">입시 일정 보기 →</button>
+        </div>
+      </div>
+
+      <div class="surface-card">
+        <div class="sc-header">
+          <span class="sc-title">🏆 학교별 합격 실적 대시보드</span>
+          <span class="sc-meta" id="admissionViewMeta">구글 시트 [입시실적] 탭 실시간 연동</span>
+        </div>
+        <div id="admissionViewBody"></div>
+      </div>
+
+      <div id="admissionScheduleCard" class="surface-card" style="margin-top:14px; display:none;">
+        <div class="sc-header">
+          <span class="sc-title">과고 · 영재고 입시 주요 일정</span>
+          <span class="sc-meta" id="admissionScheduleMeta"></span>
+        </div>
+        <div id="admissionScheduleBody"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- 상단 빠른 이동 바 유지형 연동 시스템 임베드 화면 (visibility:hidden + contain:strict 기반 초고속 전환) -->
@@ -7892,6 +7924,7 @@
       const icExt = cmsSbSvg_('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 14l3-3 3 2.5L17 9"/>');
       const icParent = cmsSbSvg_('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>');
       const icShield = cmsSbSvg_('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>');
+      const icTrophy = cmsSbSvg_('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>');
 
       let html = '';
 
@@ -7940,6 +7973,10 @@
         '<button type="button" class="cms-sb-item" data-ql-item="portal_meeting" title="회의 · 규정" onclick="jumpQlPortalSub(\'meeting\')">' +
           '<span class="cms-sb-item-main">' + icBook + '<span class="cms-sb-label">회의 · 규정</span></span>' +
           '<span class="cms-sb-badge" id="vtBadgeMeeting" style="display:none;"></span>' +
+        '</button>' +
+        '<button type="button" class="cms-sb-item" data-ql-item="portal_admission" title="영재학교 · 과학고 입시실적" onclick="jumpQlPortalSub(\'admission\')">' +
+          '<span class="cms-sb-item-main">' + icTrophy + '<span class="cms-sb-label">영재·과고 입시실적</span></span>' +
+          '<span class="cms-sb-badge" id="vtBadgeAdmission" style="display:none;"></span>' +
         '</button>' +
       '</div>';
 
@@ -8117,7 +8154,7 @@
         crumbCur = "포털 관리자 스튜디오";
       } else if (isPortal) {
         activeItemKey = "portal_" + (STATE.view || "daily");
-        const vMap = { daily: "오늘 브리핑", weekly: "주간 시간표", monthly: "월간 일정", meeting: "회의 · 규정" };
+        const vMap = { daily: "오늘 브리핑", weekly: "주간 시간표", monthly: "월간 일정", meeting: "회의 · 규정", admission: "영재·과고 입시실적" };
         crumbCat = "브리핑 · 일정";
         crumbCur = vMap[STATE.view] || "오늘 브리핑";
       } else if (isGatt) {
@@ -8309,7 +8346,7 @@
 
       items.push({ cat: "도구", title: "관리자 PC AI 브릿지 서버 상태 · 제어", desc: "원격 서술형 채점·AI 작업 서버 연결 확인 및 켜기/끄기", kw: "ai 서버 브릿지 관리자 서술형 원격", run: function() { toggleCmsBridgePopover(); } });
       items.push({ cat: "도구", title: "팀소통 · AI 메신저 열기", desc: "선생님 팀 채팅 및 공동개발 보드", kw: "채팅 메신저 팀소통 ai", run: function() { if (typeof toggleTeamChatDrawer === "function") toggleTeamChatDrawer(); } });
-      items.push({ cat: "브리핑 · 일정", title: "영재학교 · 과학고 입시실적", desc: "학교별 최종·단계별 합격 실적 확인", kw: "입시실적 영재학교 과학고 합격 실적 입결", run: function() { switchView("daily"); STATE.refDrawer = "admission"; syncRefDrawerUI(); const el = document.getElementById("refPanel_admission"); if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } });
+      items.push({ cat: "브리핑 · 일정", title: "영재학교 · 과학고 입시실적", desc: "학교별 최종·단계별 합격 실적 전용 화면", kw: "입시실적 영재학교 과학고 합격 실적 입결", run: function() { jumpQlPortalSub("admission"); } });
       items.push({ cat: "도구", title: "QR 코드 · 간편 접속 주소", desc: "스마트폰/아이패드 QR 스캔 접속", kw: "qr 접속 주소 모바일", run: function() { openQrAccessModal(); } });
       items.push({ cat: "도구", title: "라이트 / 다크 테마 전환", desc: "화면 밝기 테마 즉시 전환", kw: "다크 라이트 테마 야간", run: function() { toggleTheme(); } });
       items.push({ cat: "도구", title: "사이드바 접기 / 펼치기 (⌘B)", desc: "작업 영역 넓히기 · 아이콘 레일 전환", kw: "사이드바 접기 펼치기 넓게", run: function() { toggleCmsSidebarCollapsed(); } });
@@ -9645,9 +9682,15 @@
           el.style.display = "none";
         }
       }
+      const admRows = (PORTAL && Array.isArray(PORTAL.admissionResults)) ? PORTAL.admissionResults : [];
+      const admLatestYr = admRows.length ? admRows[0].year : "";
+      const admGiftedCnt = admRows
+        .filter(function(r) { return r.year === admLatestYr && r.category === "영재학교"; })
+        .reduce(function(acc, r) { return acc + (Number(r.count) || 0); }, 0);
       setBadge("vtBadgeDaily", dailyTotal);
       setBadge("vtBadgeMonthly", monthlyTotal);
       setBadge("vtBadgeMeeting", meetingTotal);
+      setBadge("vtBadgeAdmission", admGiftedCnt);
     }
 
     function render() {
@@ -9658,10 +9701,15 @@
       else if (STATE.view === "weekly") renderWeekly();
       else if (STATE.view === "monthly") renderMonthly();
       else if (STATE.view === "meeting") renderMeeting();
+      else if (STATE.view === "admission") renderAdmissionView();
     }
 
     function renderSpotlight() {
       const card = document.getElementById("spotlightCard");
+      if (STATE.view === "admission") {
+        if (card) card.classList.remove("visible");
+        return;
+      }
       const activePane = document.getElementById("view-" + STATE.view);
       if (card && activePane) {
         const heroBar = activePane.querySelector(".hero-bar");
@@ -9939,6 +9987,41 @@
       const dailyBox = document.getElementById("dailyAdmissionBox");
       if (dailyBox) dailyBox.innerHTML = renderAdmissionResultsHtml_();
       if (STATE.view === "meeting") renderMeeting();
+      if (STATE.view === "admission") renderAdmissionView();
+    }
+
+    function renderAdmissionView() {
+      const bodyEl = document.getElementById("admissionViewBody");
+      if (bodyEl) bodyEl.innerHTML = renderAdmissionResultsHtml_();
+      const metaEl = document.getElementById("admissionViewMeta");
+      const rows = (PORTAL && Array.isArray(PORTAL.admissionResults)) ? PORTAL.admissionResults : [];
+      if (metaEl) {
+        const years = [];
+        rows.forEach(function(r) { if (r.year && years.indexOf(r.year) === -1) years.push(r.year); });
+        metaEl.textContent = years.length
+          ? ("구글 시트 [입시실적] 실시간 연동 · " + years.join(", "))
+          : "구글 시트 [입시실적] 탭 실시간 연동";
+      }
+
+      const schedCard = document.getElementById("admissionScheduleCard");
+      const schedBody = document.getElementById("admissionScheduleBody");
+      const schedMeta = document.getElementById("admissionScheduleMeta");
+      if (schedCard && schedBody) {
+        const todayIso = (PORTAL && PORTAL.today) ? PORTAL.today : formatDailyIso_(new Date());
+        const list = (PORTAL.schedules || []).filter(function(s) {
+          const c = String(s.category || "");
+          return (c.indexOf("과고") !== -1 || c.indexOf("영재") !== -1) &&
+            (!STATE.query || isHit(s.title) || isHit(s.detail));
+        });
+        if (list.length > 0 && typeof mtgPartitionTimeline_ === "function" && typeof mtgRenderTimelineBody_ === "function") {
+          const parts = mtgPartitionTimeline_(list, todayIso);
+          if (schedMeta) schedMeta.textContent = mtgFormatHeaderMeta_(parts);
+          schedBody.innerHTML = mtgRenderTimelineBody_(parts, { detailKey: "detail", pastLabel: "입시 일정" });
+          schedCard.style.display = "";
+        } else {
+          schedCard.style.display = "none";
+        }
+      }
     }
 
     function renderAdmissionResultsHtml_() {
