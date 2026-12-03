@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261203132808"></script>
+  <script src="./cms-gas-shim.js?v=20261203133521"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -5687,7 +5687,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261203_V59","NaesinView":"NS_20261203_V10","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261203_V2","MAttendanceView":"MA_20261203_V4","StudentTimetableView":"ST_20261202_V5","PortalAdminView":"PA_20261203_V2","TeamChatView":"TC_20261203_V5"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261203_V59","NaesinView":"NS_20261203_V10","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261203_V2","MAttendanceView":"MA_20261203_V4","StudentTimetableView":"ST_20261202_V5","PortalAdminView":"PA_20261203_V3","TeamChatView":"TC_20261203_V5"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -7332,31 +7332,152 @@
       __PORTAL_SWR_DONE__ = true;
       window.__SSR_BOOT_STALE__ = false;
       setTimeout(function() {
-        if (typeof google === "undefined" || !google.script || !google.script.run) return;
-        google.script.run
-          .withSuccessHandler(function(res) {
-            if (!res || !res.success) return;
-            if (res.digest) window.__SSR_BOOT_DIGEST__ = res.digest;
-            if (!res.changed || !res.data || !res.data.success) return;
-            PORTAL = res.data;
-            try { localStorage.setItem(SNAP_STORAGE_KEY, JSON.stringify(PORTAL)); } catch (_) {}
-            try {
-              setupInitialState();
-              render();
-              if ((STATE.workspace === "stutt" || STATE.workspace === "parenthub_stutt") && typeof renderStudentTimetableWorkspace === "function") {
-                renderStudentTimetableWorkspace();
-              }
-            } catch (swrErr) {
-              console.error("SWR portal refresh error:", swrErr);
-            }
-          })
-          .withFailureHandler(function() {})
-          .revalidatePortalDataIfChanged((PORTAL && PORTAL.updatedAt) || "", window.__SSR_BOOT_DIGEST__ || "");
+        cmsRevalidatePortalSilently_(false);
       }, 1100);
+    }
+
+    // =========================================================================
+    // ★ 무중단 실시간 데이터 자동 동기화 엔진 (새로고침 없이 변동사항 자동 반영)
+    //   - 탭 복귀(visibilitychange/focus) 및 35초 주기 경량 변경 감지
+    //   - 포털(오늘 브리핑·주간 시간표·월간 일정·입시실적) / M반 출석부 / 내신 OMR 지원
+    //   - 입력·편집·카메라 스캔 중에는 방해 없이 자동 일시 유예
+    // =========================================================================
+    let __CMS_LIVE_SYNC_STARTED__ = false;
+    let __CMS_LIVE_SYNC_LAST_MS__ = 0;
+    let __CMS_LIVE_SYNC_INFLIGHT__ = false;
+    let __CMS_NO_LAST_SYNC_MS__ = 0;
+
+    function cmsIsUserEditingActive_() {
+      try {
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT" || ae.isContentEditable)) {
+          return true;
+        }
+        if (typeof isPortalAdminDirty === "function" && isPortalAdminDirty()) return true;
+        if (typeof NO_STATE !== "undefined" && NO_STATE) {
+          if (NO_STATE.camStream || NO_STATE.quickDrawer || NO_STATE.wrongSlotModal) return true;
+          if (NO_STATE.tab === "scan" && Array.isArray(NO_STATE.scanQueue) && NO_STATE.scanQueue.some(function(q) { return !q.saved; })) return true;
+        }
+        if (typeof MA_STATE !== "undefined" && MA_STATE && MA_STATE.saveState === "saving") return true;
+      } catch (_) {}
+      return false;
+    }
+
+    function cmsRevalidatePortalSilently_(showNoticeToast) {
+      if (__CMS_LIVE_SYNC_INFLIGHT__ || !PORTAL || PORTAL._v2PreLoginStub) return;
+      if (typeof google === "undefined" || !google.script || !google.script.run) return;
+      if (typeof window.getPortalAuthState === "function" && !window.getPortalAuthState().loggedIn && !(typeof isPortalLoginBypassed_ === "function" && isPortalLoginBypassed_())) return;
+      __CMS_LIVE_SYNC_INFLIGHT__ = true;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          __CMS_LIVE_SYNC_INFLIGHT__ = false;
+          if (!res || !res.success) return;
+          if (res.digest) window.__SSR_BOOT_DIGEST__ = res.digest;
+          if (!res.changed || !res.data || !res.data.success) return;
+          PORTAL = res.data;
+          try { localStorage.setItem(SNAP_STORAGE_KEY, JSON.stringify(PORTAL)); } catch (_) {}
+          try {
+            setupInitialState();
+            render();
+            if ((STATE.workspace === "stutt" || STATE.workspace === "parenthub_stutt") && typeof renderStudentTimetableWorkspace === "function") {
+              renderStudentTimetableWorkspace();
+            }
+            if (showNoticeToast && STATE.workspace === "portal" && typeof toast === "function") {
+              toast("🔄 최신 변동사항이 자동 반영되었습니다");
+            }
+          } catch (swrErr) {
+            console.error("Live portal refresh error:", swrErr);
+          }
+        })
+        .withFailureHandler(function() {
+          __CMS_LIVE_SYNC_INFLIGHT__ = false;
+        })
+        .revalidatePortalDataIfChanged((PORTAL && PORTAL.updatedAt) || "", window.__SSR_BOOT_DIGEST__ || "");
+    }
+
+    function cmsRunLiveDataSyncNow_(fromTabReturn) {
+      if (INITIAL_STUDENT_READONLY) return;
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      if (cmsIsUserEditingActive_()) return;
+      const now = Date.now();
+      const minGap = fromTabReturn ? 8000 : 30000;
+      if (now - __CMS_LIVE_SYNC_LAST_MS__ < minGap) return;
+      __CMS_LIVE_SYNC_LAST_MS__ = now;
+
+      const ws = STATE.workspace || "portal";
+      if (ws === "portal" || ws === "stutt") {
+        cmsRevalidatePortalSilently_(true);
+      } else if (ws === "matt") {
+        if (typeof MATT !== "undefined" && MATT && typeof fetchMAttendanceData === "function" && !(typeof MA_LOADING !== "undefined" && MA_LOADING)) {
+          if (typeof google !== "undefined" && google.script && google.script.run) {
+            google.script.run
+              .withSuccessHandler(function(info) {
+                if (!info || !info.success || !MATT) return;
+                if ((info.rev && info.rev !== MATT.rev) || !info.cacheFresh || info.sheetEdited) {
+                  fetchMAttendanceData(Boolean(info.sheetEdited), null, true);
+                }
+              })
+              .withFailureHandler(function() {})
+              .checkMAttendanceRev();
+          }
+        }
+      } else if (ws === "naesinomr" || ws === "naesin_today") {
+        if (typeof window.ensureNaesinOmrLoaded === "function" && typeof NO_STATE !== "undefined" && NO_STATE && NO_STATE.loaded && !NO_STATE.loading) {
+          if (now - __CMS_NO_LAST_SYNC_MS__ >= 45000) {
+            __CMS_NO_LAST_SYNC_MS__ = now;
+            window.ensureNaesinOmrLoaded(false, null, true, NO_STATE.seasonCode || "");
+          }
+        }
+      }
+    }
+
+    function cmsTryRestoreAutoReloadPlace_() {
+      try {
+        const raw = sessionStorage.getItem("CMS_AUTO_RELOAD_RESTORE_V1");
+        if (!raw) return;
+        sessionStorage.removeItem("CMS_AUTO_RELOAD_RESTORE_V1");
+        const st = JSON.parse(raw);
+        if (!st || !st.ts || (Date.now() - Number(st.ts)) > 25000) return;
+        if (st.selectedDate) STATE.selectedDate = st.selectedDate;
+        if (st.selectedWeek) STATE.selectedWeek = st.selectedWeek;
+        if (st.calYear && st.calMonth) {
+          STATE.calYear = Number(st.calYear);
+          STATE.calMonth = Number(st.calMonth);
+        }
+        if (st.view && st.view !== STATE.view && typeof switchView === "function") {
+          switchView(st.view);
+        } else if (typeof render === "function") {
+          render();
+        }
+        if (st.workspace && st.workspace !== "portal" && typeof switchGlobalWorkspace === "function") {
+          setTimeout(function() { switchGlobalWorkspace(st.workspace); }, 40);
+        }
+        if (typeof toast === "function") {
+          setTimeout(function() { toast("✅ 최신 버전이 자동 적용되었습니다"); }, 350);
+        }
+      } catch (_) {}
+    }
+
+    function cmsStartLiveDataSync_() {
+      if (__CMS_LIVE_SYNC_STARTED__ || INITIAL_STUDENT_READONLY) return;
+      __CMS_LIVE_SYNC_STARTED__ = true;
+      cmsTryRestoreAutoReloadPlace_();
+      document.addEventListener("visibilitychange", function() {
+        if (document.visibilityState === "visible") {
+          cmsRunLiveDataSyncNow_(true);
+        }
+      });
+      window.addEventListener("focus", function() {
+        cmsRunLiveDataSyncNow_(true);
+      });
+      setInterval(function() {
+        cmsRunLiveDataSyncNow_(false);
+      }, 35000);
     }
 
     function triggerPostBootIdleWarmup_() {
       if (INITIAL_STUDENT_READONLY) return;
+      cmsStartLiveDataSync_();
       setTimeout(function() {
         if (STATE.workspace === "portal") {
           if (typeof prefetchGAttendanceSilently === "function") prefetchGAttendanceSilently();

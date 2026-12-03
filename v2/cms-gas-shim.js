@@ -3,6 +3,7 @@
    - 기존 교사공지포털 100% 동일 UI·기능을 Google 4중 iframe 밖에서 직접 구동
    - 지연 뷰 모듈 10종은 CDN(./partials/*.gz.b64)에서 0.02초 즉시 로드
    - 모든 서버 RPC(147종)는 HMAC-SHA256 30일 서명 토큰으로 기존 GAS 백엔드 직통 통신
+   - 무중단 자동 업데이트 감시(version.json) + 미마운트 모듈 핫스왑 + 상태보존 자동적용
    ========================================================================= */
 (function () {
   "use strict";
@@ -11,11 +12,23 @@
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   var AUTH_KEY = "CMS_PORTAL_AUTH_V1";
-  var PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261203_V59","NaesinView":"NS_20261203_V10","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261203_V2","MAttendanceView":"MA_20261203_V4","StudentTimetableView":"ST_20261202_V5","PortalAdminView":"PA_20261203_V2","TeamChatView":"TC_20261203_V5"};
-  var BUILD_TAG = "20261203132808";
+  var PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261203_V59","NaesinView":"NS_20261203_V10","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261203_V2","MAttendanceView":"MA_20261203_V4","StudentTimetableView":"ST_20261202_V5","PortalAdminView":"PA_20261203_V3","TeamChatView":"TC_20261203_V5"};
+  var BUILD_TAG = "20261203133521";
+  var INDEX_HASH = "bd81e2b99c15";
 
   window.__CMS_STANDALONE_V2__ = true;
   window.__CMS_V2_BUILD__ = BUILD_TAG;
+
+  // 자동 업데이트용 캐시버스터 파라미터(?_v=...) 주소창에서 즉시 정리
+  (function stripReloadBusterParam() {
+    try {
+      var sp = new URLSearchParams(window.location.search || "");
+      if (!sp.has("_v")) return;
+      sp.delete("_v");
+      var qs = sp.toString();
+      window.history.replaceState(null, "", window.location.pathname + (qs ? "?" + qs : "") + (window.location.hash || ""));
+    } catch (_) {}
+  })();
 
   // 1) 기존 포털 '⚡ 초고속 직결 열기' 버튼으로 넘어온 자동로그인 해시(#v2tok=...&v2ws=...) 즉시 처리
   (function consumeAutoLoginHash() {
@@ -126,6 +139,7 @@
   function clearPortalRpcMem() {
     rpcMemCache = {};
   }
+  window.__CMS_CLEAR_PORTAL_RPC_MEM__ = clearPortalRpcMem;
 
   function runPortalRpcPromise(tok, method, args) {
     var hasReadRule = Object.prototype.hasOwnProperty.call(PORTAL_READ_FORCE_IDX, method);
@@ -378,4 +392,200 @@
       }
     }, 120);
   });
+
+  // =========================================================================
+  // ★ 무중단 자동 업데이트 감시기 (새 배포 시 F5 새로고침 없이 자동 반영)
+  //   - 미열람 지연 뷰만 변경 시 0-리로드 메모리 핫스왑
+  //   - 활성 화면/핵심 코드 변경 시 작업 방해 없이 상태 보존 후 자동 반영
+  // =========================================================================
+  (function initZeroRefreshAutoUpdater() {
+    var lastCheckMs = 0;
+    var pendingBuildTag = "";
+    var userDeferred = false;
+    var countdownTimer = null;
+    var applying = false;
+
+    function isUserBusyNow() {
+      try {
+        var ae = document.activeElement;
+        if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT" || ae.isContentEditable)) {
+          return true;
+        }
+        if (typeof window.isPortalAdminDirty === "function" && window.isPortalAdminDirty()) return true;
+        if (typeof window.NO_STATE !== "undefined" && window.NO_STATE) {
+          if (window.NO_STATE.camStream || window.NO_STATE.quickDrawer || window.NO_STATE.wrongSlotModal) return true;
+          if (window.NO_STATE.tab === "scan" && Array.isArray(window.NO_STATE.scanQueue) && window.NO_STATE.scanQueue.some(function (q) { return !q.saved; })) return true;
+        }
+        if (typeof window.NG_STATE !== "undefined" && window.NG_STATE && window.NG_STATE.dirtyCells && Object.keys(window.NG_STATE.dirtyCells).length > 0) return true;
+        if (typeof window.GA_SYNC !== "undefined" && window.GA_SYNC && window.GA_SYNC.pendingMap && Object.keys(window.GA_SYNC.pendingMap).length > 0) return true;
+        if (document.querySelector(".portal-auth-modal.open, .modal.open, .pa-modal-backdrop.open")) return true;
+      } catch (_) {}
+      return false;
+    }
+
+    function savePlaceBeforeReload() {
+      try {
+        var st = (typeof window.STATE !== "undefined" && window.STATE) ? window.STATE : null;
+        if (!st) return;
+        sessionStorage.setItem("CMS_AUTO_RELOAD_RESTORE_V1", JSON.stringify({
+          workspace: st.workspace || "portal",
+          view: st.view || "daily",
+          selectedDate: st.selectedDate || "",
+          selectedWeek: st.selectedWeek || "",
+          calYear: st.calYear || 0,
+          calMonth: st.calMonth || 0,
+          ts: Date.now()
+        }));
+      } catch (_) {}
+    }
+
+    function purgeSwCachesAndReload(newTag) {
+      if (applying) return;
+      applying = true;
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+      savePlaceBeforeReload();
+      var doNav = function () {
+        try {
+          var sp = new URLSearchParams(window.location.search || "");
+          sp.set("_v", String(newTag || Date.now()));
+          window.location.replace(window.location.pathname + "?" + sp.toString() + (window.location.hash || ""));
+        } catch (_) {
+          window.location.reload();
+        }
+      };
+      try {
+        if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({ type: "CMS_PURGE_SW_CACHES" });
+        }
+        if ("caches" in window) {
+          caches.keys().then(function (keys) {
+            return Promise.all(keys.filter(function (k) { return k.indexOf("cms-v2-sw-") === 0; }).map(function (k) { return caches.delete(k); }));
+          }).then(function () { setTimeout(doNav, 80); }, function () { setTimeout(doNav, 80); });
+          return;
+        }
+      } catch (_) {}
+      setTimeout(doNav, 80);
+    }
+
+    function ensureUpdateBannerEl() {
+      var el = document.getElementById("cmsAutoUpdatePill");
+      if (el) return el;
+      el = document.createElement("div");
+      el.id = "cmsAutoUpdatePill";
+      el.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:99999;display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:12px;background:#0f172a;color:#ffffff;font-family:inherit;font-size:12.5px;font-weight:700;box-shadow:0 10px 28px rgba(15,23,42,0.28);border:1px solid rgba(148,163,184,0.28);";
+      document.body.appendChild(el);
+      return el;
+    }
+
+    function showUpdatePrompt(newTag, autoCountdown) {
+      if (!document.body) return;
+      var el = ensureUpdateBannerEl();
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+      if (autoCountdown && !userDeferred && !isUserBusyNow()) {
+        var sec = 3;
+        var renderCd = function () {
+          el.innerHTML =
+            '<span>✨ 새 업데이트 감지 · <strong>' + sec + '초</strong> 후 자동 반영</span>' +
+            '<button type="button" id="cmsUpdNowBtn" style="border:none;background:#3b82f6;color:#fff;font-weight:800;font-size:11.5px;padding:4px 9px;border-radius:7px;cursor:pointer;">지금 반영</button>' +
+            '<button type="button" id="cmsUpdLaterBtn" style="border:1px solid rgba(255,255,255,0.25);background:transparent;color:#cbd5e1;font-weight:700;font-size:11.5px;padding:4px 8px;border-radius:7px;cursor:pointer;">보류</button>';
+          var nowB = document.getElementById("cmsUpdNowBtn");
+          var latB = document.getElementById("cmsUpdLaterBtn");
+          if (nowB) nowB.onclick = function () { purgeSwCachesAndReload(newTag); };
+          if (latB) latB.onclick = function () {
+            userDeferred = true;
+            if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+            showUpdatePrompt(newTag, false);
+          };
+        };
+        renderCd();
+        countdownTimer = setInterval(function () {
+          if (isUserBusyNow()) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+            showUpdatePrompt(newTag, false);
+            return;
+          }
+          sec--;
+          if (sec <= 0) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+            purgeSwCachesAndReload(newTag);
+          } else {
+            renderCd();
+          }
+        }, 1000);
+      } else {
+        el.innerHTML =
+          '<span>✨ 새 업데이트 대기 중</span>' +
+          '<button type="button" id="cmsUpdNowBtn" style="border:none;background:#3b82f6;color:#fff;font-weight:800;font-size:11.5px;padding:4px 10px;border-radius:7px;cursor:pointer;">지금 반영</button>';
+        var nowB = document.getElementById("cmsUpdNowBtn");
+        if (nowB) nowB.onclick = function () { purgeSwCachesAndReload(newTag); };
+      }
+    }
+
+    function checkVersionNow(fromVisReturn) {
+      if (applying) return;
+      if (document.visibilityState === "hidden") return;
+      var now = Date.now();
+      if (!fromVisReturn && now - lastCheckMs < 38000) return;
+      if (fromVisReturn && now - lastCheckMs < 10000) return;
+      lastCheckMs = now;
+
+      fetch("./version.json?_t=" + now, { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (info) {
+          if (!info || !info.buildTag) return;
+          if (info.buildTag === BUILD_TAG) return;
+
+          // 1) index.html은 동일하고 아직 안 연 지연 뷰(partial)만 바뀐 경우 -> 0-리로드 무중단 핫스왑!
+          if (INDEX_HASH && info.indexHash && info.indexHash === INDEX_HASH && info.partialVers) {
+            var changedMounted = false;
+            var metaMap = (typeof window.PORTAL_LAZY_META_ === "object" && window.PORTAL_LAZY_META_) ? window.PORTAL_LAZY_META_ : {};
+            Object.keys(info.partialVers).forEach(function (k) {
+              if (PARTIAL_VERS[k] !== info.partialVers[k]) {
+                PARTIAL_VERS[k] = info.partialVers[k];
+                if (metaMap[k] && typeof metaMap[k].isReady === "function" && metaMap[k].isReady()) {
+                  changedMounted = true;
+                }
+              }
+            });
+            if (!changedMounted) {
+              BUILD_TAG = info.buildTag;
+              window.__CMS_V2_BUILD__ = BUILD_TAG;
+              return;
+            }
+          }
+
+          // 2) 활성 화면/핵심 코드 업데이트 -> 백그라운드 SW 갱신 + 상태 보존 자동 반영
+          pendingBuildTag = info.buildTag;
+          try {
+            if ("serviceWorker" in navigator) {
+              navigator.serviceWorker.getRegistration("./").then(function (reg) { if (reg) reg.update().catch(function () {}); }).catch(function () {});
+            }
+          } catch (_) {}
+
+          if (fromVisReturn && !userDeferred && !isUserBusyNow()) {
+            var el = ensureUpdateBannerEl();
+            el.innerHTML = "<span>✨ 최신 버전 자동 반영 중...</span>";
+            setTimeout(function () { purgeSwCachesAndReload(pendingBuildTag); }, 350);
+          } else {
+            showUpdatePrompt(pendingBuildTag, !userDeferred && !isUserBusyNow());
+          }
+        })
+        .catch(function () {});
+    }
+
+    window.__CMS_CHECK_APP_UPDATE__ = checkVersionNow;
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") {
+        if (pendingBuildTag && !userDeferred && !isUserBusyNow()) {
+          purgeSwCachesAndReload(pendingBuildTag);
+        } else {
+          checkVersionNow(true);
+        }
+      }
+    });
+    window.addEventListener("focus", function () { checkVersionNow(true); });
+    setInterval(function () { checkVersionNow(false); }, 45000);
+  })();
 })();
