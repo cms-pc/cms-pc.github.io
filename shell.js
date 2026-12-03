@@ -154,13 +154,21 @@
     css.textContent = [
       "html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; background:" + bgHex + "; font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Pretendard',sans-serif; -webkit-font-smoothing:antialiased; }",
       "#cmsShellFrame { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; background:" + bgHex + "; -webkit-overflow-scrolling:touch; }",
-      "#cmsShellSplash { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:" + bgHex + "; color:" + fgHex + "; transition:opacity .18s cubic-bezier(0.16,1,0.3,1); }",
+      "#cmsShellSplash { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:20px; background:" + bgHex + "; color:" + fgHex + "; transition:opacity .18s cubic-bezier(0.16,1,0.3,1); }",
       "#cmsShellSplash.hide { opacity:0; pointer-events:none; }",
-      ".cms-sp-mark { width:44px; height:44px; border-radius:12px; background:" + (isDark ? "linear-gradient(145deg,#2563eb 0%,#1d4ed8 100%)" : "linear-gradient(145deg,#0f172a 0%,#334155 100%)") + "; color:#fff; font-size:15px; font-weight:800; letter-spacing:-0.04em; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 1px 0 rgba(255,255,255,0.22), 0 10px 24px -6px rgba(15,23,42,0.28); }",
-      ".cms-sp-t { font-size:14.5px; font-weight:700; color:" + fgHex + "; letter-spacing:-0.025em; }",
-      ".cms-sp-bar { width:148px; height:3px; border-radius:99px; background:" + trackHex + "; overflow:hidden; position:relative; }",
-      ".cms-sp-bar::after { content:''; position:absolute; inset:0 auto 0 0; width:46%; border-radius:99px; background:linear-gradient(90deg,#3b82f6,#60a5fa); animation:cmsSpSlide 1.15s cubic-bezier(0.4,0,0.2,1) infinite; }",
-      "@keyframes cmsSpSlide { 0% { transform:translateX(-110%); } 100% { transform:translateX(260%); } }",
+      ".cms-sp-mark { width:46px; height:46px; border-radius:13px; background:" + (isDark ? "linear-gradient(145deg,#2563eb 0%,#1d4ed8 100%)" : "linear-gradient(145deg,#0f172a 0%,#334155 100%)") + "; color:#fff; font-size:15px; font-weight:800; letter-spacing:-0.04em; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 1px 0 rgba(255,255,255,0.22), 0 10px 24px -6px rgba(15,23,42,0.28); }",
+      ".cms-sp-hud { width:min(410px, calc(100vw - 32px)); padding:13px 16px 12px; border-radius:14px; background:linear-gradient(135deg, rgba(15,23,42,0.97) 0%, rgba(17,24,39,0.95) 100%); border:1px solid rgba(56,189,248,0.28); box-shadow:0 18px 40px -12px rgba(2,6,23,0.45), 0 0 0 1px rgba(255,255,255,0.05) inset; color:#f8fafc; }",
+      ".cms-sp-hud-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px; }",
+      ".cms-sp-hud-left { display:flex; align-items:center; gap:8px; min-width:0; flex:1; }",
+      ".cms-sp-hud-ring { width:18px; height:18px; flex:0 0 18px; animation:cmsSpSpin 0.9s linear infinite; filter:drop-shadow(0 0 5px rgba(56,189,248,0.45)); }",
+      "@keyframes cmsSpSpin { to { transform:rotate(360deg); } }",
+      ".cms-sp-hud-badge { flex:0 0 auto; font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:999px; background:linear-gradient(90deg,#0284c7,#059669); color:#fff; letter-spacing:-0.01em; }",
+      ".cms-sp-hud-title { font-size:12.5px; font-weight:700; color:#f1f5f9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }",
+      ".cms-sp-hud-right { display:flex; align-items:center; gap:7px; flex:0 0 auto; }",
+      ".cms-sp-hud-stage { font-size:10.5px; font-weight:700; color:#94a3b8; white-space:nowrap; }",
+      ".cms-sp-hud-pct { font-size:14.5px; font-weight:900; color:#38bdf8; font-variant-numeric:tabular-nums; min-width:38px; text-align:right; letter-spacing:-0.02em; }",
+      ".cms-sp-hud-track { width:100%; height:6px; border-radius:999px; background:rgba(148,163,184,0.22); overflow:hidden; }",
+      ".cms-sp-hud-fill { width:8%; height:100%; border-radius:999px; background:linear-gradient(90deg,#38bdf8 0%,#06b6d4 52%,#10b981 100%); box-shadow:0 0 10px rgba(56,189,248,0.5); transition:width 0.08s linear; }",
       ".cms-sp-s { font-size:11.5px; color:" + subHex + "; letter-spacing:-0.01em; }"
     ].join("\n");
     (document.head || document.documentElement).appendChild(css);
@@ -172,9 +180,46 @@
       splash.id = "cmsShellSplash";
       splash.innerHTML =
         '<div class="cms-sp-mark">CMS</div>' +
-        '<div class="cms-sp-t">' + resolved.title + '</div>' +
-        '<div class="cms-sp-bar"></div>' +
-        '<div class="cms-sp-s">시스템 연결 중...</div>';
+        '<div class="cms-sp-hud">' +
+          '<div class="cms-sp-hud-top">' +
+            '<div class="cms-sp-hud-left">' +
+              '<svg class="cms-sp-hud-ring" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+                '<circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="22 57" stroke-dashoffset="0"/>' +
+                '<circle cx="12" cy="12" r="9" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 57" stroke-dashoffset="-14"/>' +
+                '<circle cx="12" cy="12" r="9" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="19 57" stroke-dashoffset="-20"/>' +
+              '</svg>' +
+              '<span class="cms-sp-hud-badge">연결 중</span>' +
+              '<span class="cms-sp-hud-title">' + resolved.title + '</span>' +
+            '</div>' +
+            '<div class="cms-sp-hud-right">' +
+              '<span class="cms-sp-hud-stage" id="cmsSpStage">연결 준비</span>' +
+              '<span class="cms-sp-hud-pct" id="cmsSpPct">8%</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="cms-sp-hud-track"><div class="cms-sp-hud-fill" id="cmsSpFill"></div></div>' +
+        '</div>' +
+        '<div class="cms-sp-s">잠시만 기다려 주세요 · 화면을 불러오는 중입니다</div>';
+
+      var spPct = 8;
+      var spStart = Date.now();
+      var spClosed = false;
+      var applySpPct = function (v) {
+        spPct = Math.max(spPct, Math.min(100, Math.round(v)));
+        var pctEl = splash.querySelector("#cmsSpPct");
+        var fillEl = splash.querySelector("#cmsSpFill");
+        var stEl = splash.querySelector("#cmsSpStage");
+        if (pctEl) pctEl.textContent = spPct + "%";
+        if (fillEl) fillEl.style.width = spPct + "%";
+        if (stEl) {
+          stEl.textContent = spPct >= 100 ? "완료" : (spPct >= 82 ? "거의 완료" : (spPct >= 46 ? "화면 구성" : (spPct >= 18 ? "데이터 수신" : "연결 준비")));
+        }
+      };
+      var spTimer = setInterval(function () {
+        if (spClosed) return;
+        var el = Date.now() - spStart;
+        var next = 8 + 84 * (1 - Math.exp(-el / 1350));
+        applySpPct(Math.min(92, next));
+      }, 50);
 
       var iframe = document.createElement("iframe");
       iframe.id = "cmsShellFrame";
@@ -185,12 +230,18 @@
       iframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
 
       var hideSplash = function () {
-        if (splash.classList.contains("hide")) return;
-        splash.classList.add("hide");
-        setTimeout(function () { try { splash.remove(); } catch (_) {} }, 180);
+        if (spClosed) return;
+        spClosed = true;
+        clearInterval(spTimer);
+        applySpPct(100);
+        setTimeout(function () {
+          if (splash.classList.contains("hide")) return;
+          splash.classList.add("hide");
+          setTimeout(function () { try { splash.remove(); } catch (_) {} }, 180);
+        }, 90);
       };
       iframe.addEventListener("load", hideSplash);
-      setTimeout(hideSplash, 4000);
+      setTimeout(hideSplash, 4500);
 
       document.body.appendChild(iframe);
       document.body.appendChild(splash);

@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261203134110" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261203135614" data-ext-app="math"></script>
   <title>CMS평촌 - 학부모·학생 포털</title>
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1783,7 +1783,7 @@
           <input type="text" id="tpPickerSearch" class="tp-picker-input" placeholder="이름 · 학교 · 반 · ERP ID로 검색..." oninput="tpOnSearchInput_(this.value)">
         </div>
         <div class="tp-picker-list" id="tpPickerList">
-          <div style="grid-column:1/-1; padding:24px; text-align:center; color:#64748b; font-size:13px; font-weight:600;">학생 명단을 불러오는 중입니다...</div>
+          <div class="cms-hud-inline-wrap" style="grid-column:1/-1;"><div class="cms-hud-card inline"><div class="cms-hud-top"><div class="cms-hud-left"><svg class="cms-hud-ring" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="22 57" stroke-dashoffset="0"/><circle cx="12" cy="12" r="9" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 57" stroke-dashoffset="-14"/><circle cx="12" cy="12" r="9" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="19 57" stroke-dashoffset="-20"/></svg><span class="cms-hud-badge">명단 로딩</span><div class="loading-text">G반 · M반 학생 명단을 불러오는 중입니다...</div></div><div class="cms-hud-right"><span class="cms-hud-stage" data-cms-inline-stage="1">연결 준비</span><div class="progress-text" data-cms-inline-pct="1">6%</div></div></div><div class="progress-container"><div class="progress-fill" data-cms-inline-fill="1" style="width:6%;"></div></div></div></div>
         </div>
       </div>
 
@@ -2056,7 +2056,7 @@
       }
 
       function buildInlineCmsHudHtml_(msg, optBadge, compact) {
-        const pct = Math.max(8, Math.min(96, Math.round(progressState.displayPct || 12)));
+        const pct = Math.max(6, Math.min(96, Math.round(progressState.displayPct || 6)));
         const badge = optBadge || inferHudBadge_(msg);
         const stage = stageLabelFromPct_(pct, msg);
         return '<div class="cms-hud-inline-wrap' + (compact ? ' compact' : '') + '">' +
@@ -2130,7 +2130,7 @@
           ? milestones.map(m => ({ at: m.at, msg: m.msg, done: false }))
           : [];
 
-        renderProgressVisual_(0, true);
+        renderProgressVisual_(6, true);
 
         progressTimer = setInterval(function() {
           const elapsed = Date.now() - progressState.startMs;
