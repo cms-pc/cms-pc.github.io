@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261203125308" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261203130855" data-ext-app="math"></script>
   <title>CMS평촌 - 학부모·학생 포털</title>
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1240,13 +1240,249 @@
         .hub-seg-btn { padding: 5px 7px; font-size: 11px; }
       }
 
+      /* ★ M반 학부모 포털: 내신 답지 · 해설 뷰어 */
+      .no-ans-seg {
+        display: inline-flex; align-items: center; gap: 3px;
+        background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 10px; padding: 3px;
+      }
+      .no-ans-seg-btn {
+        border: none; background: transparent; color: #475569;
+        font-family: inherit; font-size: 12.5px; font-weight: 700;
+        padding: 6px 12px; border-radius: 7px; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease;
+        white-space: nowrap;
+      }
+      .no-ans-seg-btn:hover { color: #0f172a; }
+      .no-ans-seg-btn.active {
+        background: #ffffff; color: #1d4ed8; box-shadow: 0 1px 3px rgba(15,23,42,0.1);
+      }
+      .no-ans-seg-badge {
+        display: inline-block; padding: 1px 6px; border-radius: 999px;
+        font-size: 10.5px; font-weight: 800; background: #dbeafe; color: #1d4ed8;
+      }
+      .no-ans-banner {
+        margin-top: 10px; background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+        border: 1px solid #bfdbfe; border-radius: 11px; padding: 11px 14px;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      }
+      .no-ans-banner-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .no-ans-banner-title { font-size: 13px; font-weight: 800; color: #1e3a8a; }
+      .no-ans-banner-sub { font-size: 11.5px; font-weight: 600; color: #475569; }
+      .no-ans-banner-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .no-ans-qbtn {
+        border: 1px solid #93c5fd; background: #ffffff; color: #1d4ed8;
+        font-family: inherit; font-size: 11.5px; font-weight: 800;
+        padding: 5px 10px; border-radius: 8px; cursor: pointer; transition: all 0.14s ease;
+      }
+      .no-ans-qbtn:hover { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
+      .no-ans-qbtn.primary { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+      .no-ans-qbtn.primary:hover { background: #1d4ed8; }
+      .no-ans-row-btn {
+        display: inline-flex; align-items: center; margin-left: 6px;
+        padding: 1.5px 6px; border-radius: 5px; font-size: 10px; font-weight: 800;
+        border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8;
+        cursor: pointer; vertical-align: middle; font-family: inherit;
+      }
+      .no-ans-row-btn:hover { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+
+      .no-ans-stage {
+        background: #ffffff; border: 1px solid #eaecf0; border-radius: 14px;
+        padding: 18px 20px; box-shadow: 0 2px 10px rgba(15,23,42,0.03);
+      }
+      .no-ans-head {
+        display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+        flex-wrap: wrap; padding-bottom: 13px; margin-bottom: 15px; border-bottom: 1.5px solid #111827;
+      }
+      .no-ans-head-title { font-size: 18px; font-weight: 800; color: #111827; letter-spacing: -0.02em; margin: 0; }
+      .no-ans-head-desc { font-size: 12px; font-weight: 600; color: #64748b; margin-top: 4px; }
+      .no-ans-sec-lbl {
+        font-size: 12px; font-weight: 800; color: #334155; margin: 0 0 8px;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      }
+      .no-ans-round-grid {
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-bottom: 16px;
+      }
+      .no-ans-rcard {
+        border: 1.5px solid #e2e8f0; background: #ffffff; border-radius: 11px;
+        padding: 11px 12px; text-align: left; cursor: pointer; font-family: inherit;
+        display: flex; flex-direction: column; gap: 4px; transition: all 0.15s ease;
+      }
+      .no-ans-rcard.full { border-color: #bfdbfe; background: #f8fbff; }
+      .no-ans-rcard.full:hover { border-color: #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.1); transform: translateY(-1px); }
+      .no-ans-rcard.partial { border-color: #c7d2fe; background: #fafbff; }
+      .no-ans-rcard.partial:hover { border-color: #4f46e5; }
+      .no-ans-rcard.locked { border-color: #e5e7eb; background: #f8fafc; opacity: 0.72; cursor: not-allowed; }
+      .no-ans-rcard.active {
+        border-color: #1d4ed8 !important; background: #eff6ff !important;
+        box-shadow: 0 0 0 2.5px rgba(37,99,235,0.18);
+      }
+      .no-ans-rcard-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+      .no-ans-rcard-nm { font-size: 14px; font-weight: 800; color: #0f172a; }
+      .no-ans-rcard.locked .no-ans-rcard-nm { color: #64748b; }
+      .no-ans-rpill {
+        font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+      }
+      .no-ans-rpill.full { background: #dcfce7; color: #15803d; }
+      .no-ans-rpill.partial { background: #e0e7ff; color: #4338ca; }
+      .no-ans-rpill.locked { background: #e2e8f0; color: #64748b; }
+      .no-ans-rcard-sub { font-size: 11px; font-weight: 600; color: #64748b; }
+      .no-ans-rcard-meta { font-size: 11px; font-weight: 700; color: #2563eb; margin-top: 2px; }
+      .no-ans-rcard.locked .no-ans-rcard-meta { color: #94a3b8; }
+
+      .no-ans-chip-group { margin-bottom: 14px; }
+      .no-ans-chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+      .no-ans-chip {
+        border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b;
+        font-family: inherit; font-size: 11.5px; font-weight: 700;
+        padding: 5px 10px; border-radius: 8px; cursor: pointer; transition: all 0.14s ease;
+        display: inline-flex; align-items: center; gap: 4px;
+      }
+      .no-ans-chip.full { border-color: #93c5fd; background: #f8fbff; color: #1e40af; }
+      .no-ans-chip.full:hover { background: #eff6ff; border-color: #2563eb; }
+      .no-ans-chip.active { background: #2563eb !important; color: #ffffff !important; border-color: #2563eb !important; }
+      .no-ans-chip.locked { background: #f8fafc; color: #94a3b8; border-color: #e2e8f0; cursor: not-allowed; }
+      .no-ans-lock-toggle {
+        border: none; background: transparent; color: #64748b; font-size: 11px; font-weight: 700;
+        cursor: pointer; text-decoration: underline; font-family: inherit; padding: 0;
+      }
+
+      .no-ans-sheet-box {
+        border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff; overflow: hidden; margin-top: 12px;
+      }
+      .no-ans-toolbar {
+        background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 12px 14px;
+        display: flex; flex-direction: column; gap: 9px;
+      }
+      .no-ans-tb-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      }
+      .no-ans-tb-title { font-size: 15px; font-weight: 800; color: #0f172a; }
+      .no-ans-tb-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .no-ans-mode-btn {
+        border: 1px solid #cbd5e1; background: #ffffff; color: #334155;
+        font-family: inherit; font-size: 11.5px; font-weight: 700;
+        padding: 5px 10px; border-radius: 7px; cursor: pointer;
+      }
+      .no-ans-mode-btn.active { background: #1e293b; color: #ffffff; border-color: #1e293b; }
+      .no-ans-mode-btn.wrong-on { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+      .no-ans-part-tabs { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+      .no-ans-ptab {
+        border: 1px solid #e2e8f0; background: #ffffff; color: #475569;
+        font-family: inherit; font-size: 11.5px; font-weight: 700;
+        padding: 5px 10px; border-radius: 999px; cursor: pointer;
+      }
+      .no-ans-ptab.active { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+      .no-ans-ptab.locked { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+
+      .no-ans-body { padding: 14px; }
+      .no-ans-part-hdr {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        padding: 8px 11px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+        margin: 14px 0 9px;
+      }
+      .no-ans-part-hdr:first-child { margin-top: 0; }
+      .no-ans-part-hdr-title { font-size: 13px; font-weight: 800; color: #0f172a; }
+      .no-ans-part-hdr-stat { font-size: 11.5px; font-weight: 700; color: #475569; }
+      .no-ans-hint {
+        font-size: 11.5px; color: #64748b; font-weight: 600; margin: 0 0 10px;
+        display: flex; align-items: center; gap: 6px;
+      }
+      .no-ans-grid {
+        display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px;
+      }
+      .no-ans-cell {
+        border: 1px solid #e2e8f0; border-radius: 9px; background: #ffffff;
+        padding: 8px 9px; cursor: pointer; transition: all 0.13s ease;
+        display: flex; flex-direction: column; gap: 4px; text-align: left; font-family: inherit;
+      }
+      .no-ans-cell:hover { border-color: #2563eb; background: #f8fbff; box-shadow: 0 2px 6px rgba(37,99,235,0.08); }
+      .no-ans-cell.st-ok { border-color: #bbf7d0; background: #f0fdf4; }
+      .no-ans-cell.st-wrong { border-color: #fecaca; background: #fef2f2; }
+      .no-ans-cell.is-subj { grid-column: 1 / -1; }
+      .no-ans-cell-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+      .no-ans-qno { font-size: 11.5px; font-weight: 800; color: #64748b; }
+      .no-ans-badge {
+        font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; white-space: nowrap;
+      }
+      .no-ans-badge.ok { background: #dcfce7; color: #15803d; }
+      .no-ans-badge.wrong { background: #fee2e2; color: #dc2626; }
+      .no-ans-badge.subj { background: #ede9fe; color: #6d28d9; }
+      .no-ans-val {
+        font-size: 14px; font-weight: 800; color: #0f172a; line-height: 1.35; word-break: break-word;
+      }
+      .no-ans-cell.is-subj .no-ans-val { font-size: 13px; font-weight: 700; }
+      .no-ans-my { font-size: 10.5px; font-weight: 700; color: #dc2626; }
+      .no-ans-sol-hint { font-size: 10px; font-weight: 700; color: #2563eb; margin-top: auto; }
+
+      .no-ans-sol-list { display: flex; flex-direction: column; gap: 11px; }
+      .no-ans-sol-card {
+        border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; background: #ffffff;
+      }
+      .no-ans-sol-card.st-wrong { border-color: #fca5a5; }
+      .no-ans-sol-card-head {
+        background: #f8fafc; padding: 8px 12px; border-bottom: 1px solid #e2e8f0;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      }
+      .no-ans-sol-card-body { padding: 10px 12px; text-align: center; background: #ffffff; }
+      .no-ans-sol-img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 6px; }
+      .no-ans-more-btn {
+        width: 100%; margin-top: 12px; padding: 10px 14px; border-radius: 9px;
+        border: 1.5px solid #93c5fd; background: #eff6ff; color: #1d4ed8;
+        font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+      }
+      .no-ans-more-btn:hover { background: #dbeafe; }
+
+      /* 문항 해설 라이트박스 모달 */
+      #naesinSolModal {
+        position: fixed; inset: 0; z-index: 9990; background: rgba(15,23,42,0.62);
+        backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 14px;
+      }
+      #naesinSolModal.open { display: flex; }
+      .no-sol-modal-card {
+        width: 100%; max-width: 680px; max-height: 90vh; background: #ffffff;
+        border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+        box-shadow: 0 20px 50px rgba(15,23,42,0.28);
+      }
+      .no-sol-modal-head {
+        padding: 12px 16px; background: #0f172a; color: #ffffff;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      }
+      .no-sol-modal-title { font-size: 14.5px; font-weight: 800; }
+      .no-sol-modal-close {
+        border: none; background: rgba(255,255,255,0.14); color: #ffffff;
+        width: 30px; height: 30px; border-radius: 8px; font-size: 16px; cursor: pointer;
+      }
+      .no-sol-modal-meta {
+        padding: 10px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        font-size: 12.5px; font-weight: 700; color: #1e293b;
+      }
+      .no-sol-modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; background: #ffffff; }
+      .no-sol-modal-sec-lbl {
+        font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase;
+        margin: 0 0 6px; padding-bottom: 4px; border-bottom: 1px solid #f1f5f9;
+      }
+      .no-sol-modal-foot {
+        padding: 10px 14px; border-top: 1px solid #e2e8f0; background: #f8fafc;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      }
+
+      @media screen and (max-width: 820px) {
+        .no-ans-round-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .no-ans-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      }
+      @media screen and (max-width: 520px) {
+        .no-ans-stage { padding: 14px 12px; }
+        .no-ans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+
       @media print {
         body { background: #fff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .report-container { box-shadow: none; border: none; padding: 10px; max-width: 100%; }
-        .hub-sub-nav, .hub-home-container, .filter-box, .pagination-container, .mobile-subject-tabs, .mobile-type-tabs, .mobile-radar-tabs, .csb-jump-btn { display: none !important; }
+        .hub-sub-nav, .hub-home-container, .filter-box, .pagination-container, .mobile-subject-tabs, .mobile-type-tabs, .mobile-radar-tabs, .csb-jump-btn, .no-ans-banner, .no-ans-row-btn, .no-ans-round-grid, .no-ans-chip-group, .no-ans-sec-lbl, .no-ans-tb-actions, .no-ans-part-tabs, .no-ans-hint, .no-ans-more-btn, #naesinSolModal { display: none !important; }
         .hub-center-stage { padding: 0 !important; display: block !important; }
         .type-panel, .radar-box { display: block !important; }
-        .overall-signal-banner, .chonggwal-summary-banner, .learning-signal-card, .no-rpt-hero-box, .no-rpt-signal, .no-rpt-block, .no-rpt-radar-card { break-inside: avoid; page-break-inside: avoid; }
+        .overall-signal-banner, .chonggwal-summary-banner, .learning-signal-card, .no-rpt-hero-box, .no-rpt-signal, .no-rpt-block, .no-rpt-radar-card, .no-ans-sol-card { break-inside: avoid; page-break-inside: avoid; }
         .no-rpt-body { grid-template-columns: minmax(0, 1.58fr) minmax(240px, 1fr) !important; gap: 14px !important; }
       }
     </style>
@@ -1474,18 +1710,39 @@
       </div>
     </div>
 
-      <!-- ★ 내신대비 성적표 (학기별 · 중간/기말별 리포트 스테이지) -->
+      <!-- ★ 내신대비 성적표 (학기별 · 중간/기말별 리포트 스테이지 + M반 내신 답지·해설) -->
       <div class="report-container" id="naesinDashboard" style="display: none;">
         <div class="filter-box">
           <span class="filter-label">내신대비 시험 선택</span>
           <select id="selNaesinTerm" class="styled-select" onchange="onNaesinTermChange()"><option value="">학기 선택</option></select>
           <select id="selNaesinExam" class="styled-select" onchange="onNaesinExamChange()"><option value="">중간 · 기말 선택</option></select>
+          <div id="naesinSubModeSeg" class="no-ans-seg" style="display:none;">
+            <button type="button" id="btnNaesinModeReport" class="no-ans-seg-btn active" onclick="setNaesinSubMode('report')">📊 성적 리포트</button>
+            <button type="button" id="btnNaesinModeAnswer" class="no-ans-seg-btn" onclick="setNaesinSubMode('answer')">📖 내신 답지 · 해설 <span id="naesinAnsOpenBadge" class="no-ans-seg-badge" style="display:none;"></span></button>
+          </div>
           <div class="report-util-actions">
             <button type="button" class="btn-util" onclick="backToHubHome()">← 홈</button>
             <button type="button" class="btn-util btn-util-print" onclick="window.print()">인쇄</button>
           </div>
         </div>
         <div id="naesinReportHost"></div>
+        <div id="naesinAnswerHost" style="display: none;"></div>
+      </div>
+      <!-- ★ M반 내신 문항 해설 확대 모달 -->
+      <div id="naesinSolModal" onclick="if (event.target === this) closeNaesinSolModal_();">
+        <div class="no-sol-modal-card" role="dialog" aria-modal="true">
+          <div class="no-sol-modal-head">
+            <div class="no-sol-modal-title" id="naesinSolModalTitle">문항 해설</div>
+            <button type="button" class="no-sol-modal-close" onclick="closeNaesinSolModal_()" aria-label="닫기">✕</button>
+          </div>
+          <div class="no-sol-modal-meta" id="naesinSolModalMeta"></div>
+          <div class="no-sol-modal-body" id="naesinSolModalBody"></div>
+          <div class="no-sol-modal-foot">
+            <button type="button" class="no-ans-mode-btn" id="btnNaesinSolPrev" onclick="stepNaesinSolModal_(-1)">← 이전 문항</button>
+            <button type="button" class="no-ans-mode-btn" id="btnNaesinSolProbToggle" onclick="toggleNaesinSolModalProb_()">📄 문제도 함께 보기</button>
+            <button type="button" class="no-ans-mode-btn" id="btnNaesinSolNext" onclick="stepNaesinSolModal_(1)">다음 문항 →</button>
+          </div>
+        </div>
       </div>
     </main>
 
@@ -1504,6 +1761,24 @@
       let currentStudentInfo = {};
       let studentNaesinData = null;
       let hubNaesinInitialized = false;
+      let currentNaesinSeason_ = null;
+      let naesinSubMode_ = "report"; // "report" | "answer"
+      let naesinAnsSheetCache_ = {};
+      let naesinSolImgCache_ = {};
+      let naesinProbImgCache_ = {};
+      let naesinAnsUi_ = {
+        seasonCode: "",
+        roundId: "",
+        activePart: "ALL",
+        viewMode: "grid", // "grid" | "sol"
+        wrongOnly: false,
+        solShownCount: 15,
+        showLocked2Step: false,
+        loadingRound: false,
+        loadingSolBatch: false,
+        errorMsg: ""
+      };
+      let naesinSolModalCtx_ = { list: [], idx: 0, showProb: false, loading: false };
       
       let radarChartInstances = [];
       let lineChartInstances = [];
@@ -2056,6 +2331,35 @@
         onNaesinExamChange();
       }
 
+      function isM1AnswerEnabled_(st) {
+        return Boolean(st && st.bookKey === "M1" && st.answerAccess && Array.isArray(st.answerAccess.rounds));
+      }
+
+      function syncNaesinSubModeUi_(st) {
+        const seg = document.getElementById("naesinSubModeSeg");
+        const repHost = document.getElementById("naesinReportHost");
+        const ansHost = document.getElementById("naesinAnswerHost");
+        const btnRep = document.getElementById("btnNaesinModeReport");
+        const btnAns = document.getElementById("btnNaesinModeAnswer");
+        const badge = document.getElementById("naesinAnsOpenBadge");
+        const enabled = isM1AnswerEnabled_(st);
+        if (seg) seg.style.display = enabled ? "inline-flex" : "none";
+        if (!enabled) naesinSubMode_ = "report";
+        if (badge) {
+          const cnt = (enabled && st.answerAccess) ? Number(st.answerAccess.unlockedRoundCount || 0) : 0;
+          if (cnt > 0) {
+            badge.textContent = cnt + "개 공개";
+            badge.style.display = "inline-block";
+          } else {
+            badge.style.display = "none";
+          }
+        }
+        if (btnRep) btnRep.classList.toggle("active", naesinSubMode_ !== "answer");
+        if (btnAns) btnAns.classList.toggle("active", naesinSubMode_ === "answer");
+        if (repHost) repHost.style.display = (naesinSubMode_ === "answer") ? "none" : "block";
+        if (ansHost) ansHost.style.display = (naesinSubMode_ === "answer") ? "block" : "none";
+      }
+
       function onNaesinExamChange() {
         const examSel = document.getElementById("selNaesinExam");
         const host = document.getElementById("naesinReportHost");
@@ -2063,11 +2367,100 @@
         const code = examSel.value;
         const seasons = (studentNaesinData && Array.isArray(studentNaesinData.seasons)) ? studentNaesinData.seasons : [];
         const st = seasons.find(function(s) { return s.seasonCode === code; }) || seasons[0] || null;
+        currentNaesinSeason_ = st;
         if (!st) {
+          syncNaesinSubModeUi_(null);
           host.innerHTML = '<div class="hub-report-empty" style="display:block;">표시할 내신대비 성적표가 없습니다.</div>';
           return;
         }
+        if (naesinAnsUi_.seasonCode !== st.seasonCode) {
+          naesinAnsUi_.seasonCode = st.seasonCode;
+          naesinAnsUi_.roundId = "";
+          naesinAnsUi_.activePart = "ALL";
+          naesinAnsUi_.wrongOnly = false;
+          naesinAnsUi_.solShownCount = 15;
+          naesinAnsUi_.errorMsg = "";
+        }
         host.innerHTML = buildParentNaesinReportHtml_(st);
+        syncNaesinSubModeUi_(st);
+        if (naesinSubMode_ === "answer" && isM1AnswerEnabled_(st)) {
+          renderNaesinAnswerStage_(st);
+        }
+      }
+
+      function pickDefaultM1AnswerRoundId_(st) {
+        if (!isM1AnswerEnabled_(st)) return "";
+        const rounds = st.answerAccess.rounds || [];
+        // 1순위: 완료된 최신 1STEP 회차 -> 2순위: 진행 중 1STEP -> 3순위: 완료된 2STEP/특이 회차
+        const s1Full = rounds.filter(function(r) { return r.group === "1STEP" && r.status === "full"; });
+        if (s1Full.length) return s1Full[s1Full.length - 1].id;
+        const s1Part = rounds.filter(function(r) { return r.group === "1STEP" && r.status === "partial"; });
+        if (s1Part.length) return s1Part[s1Part.length - 1].id;
+        const anyOpen = rounds.find(function(r) { return r.status !== "locked"; });
+        return anyOpen ? anyOpen.id : "";
+      }
+
+      function setNaesinSubMode(mode, optRoundId, optPartKey) {
+        const st = currentNaesinSeason_;
+        if (!st) return;
+        if (mode === "answer" && !isM1AnswerEnabled_(st)) return;
+        naesinSubMode_ = (mode === "answer") ? "answer" : "report";
+        syncNaesinSubModeUi_(st);
+        if (naesinSubMode_ === "answer") {
+          const targetRid = optRoundId || naesinAnsUi_.roundId || pickDefaultM1AnswerRoundId_(st);
+          if (targetRid) {
+            loadNaesinAnswerRound_(st, targetRid, optPartKey || "");
+          } else {
+            renderNaesinAnswerStage_(st);
+          }
+          try {
+            const topEl = document.getElementById("naesinDashboard");
+            if (topEl) topEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          } catch (_) {}
+        }
+      }
+
+      function openNaesinSecAnswer_(secKey) {
+        const st = currentNaesinSeason_;
+        if (!isM1AnswerEnabled_(st)) return;
+        const rid = (st.answerAccess.secToRoundId && st.answerAccess.secToRoundId[secKey]) || "";
+        if (!rid) {
+          setNaesinSubMode("answer");
+          return;
+        }
+        setNaesinSubMode("answer", rid, secKey);
+      }
+
+      function buildParentNaesinAnswerBannerHtml_(st) {
+        if (!isM1AnswerEnabled_(st)) return "";
+        const acc = st.answerAccess;
+        const rounds = acc.rounds || [];
+        const s1Open = rounds.filter(function(r) { return r.group === "1STEP" && r.status !== "locked"; });
+        const totalOpen = Number(acc.unlockedRoundCount || 0);
+        if (totalOpen <= 0) {
+          return '<div class="no-ans-banner" style="background:#f8fafc; border-color:#e2e8f0;">' +
+            '<div class="no-ans-banner-left">' +
+              '<div class="no-ans-banner-title" style="color:#334155;">📖 M반 내신 교재 답지 · 해설</div>' +
+              '<div class="no-ans-banner-sub">회차별 OMR 채점이 완료되면 해당 회차의 전체 정답표와 원본 해설이 자동으로 공개됩니다.</div>' +
+            '</div>' +
+            '<div class="no-ans-banner-btns">' +
+              '<button type="button" class="no-ans-qbtn" onclick="setNaesinSubMode(\'answer\')">공개 현황 보기</button>' +
+            '</div>' +
+          '</div>';
+        }
+        let btns = "";
+        s1Open.forEach(function(r) {
+          const lbl = r.status === "full" ? (r.label + " 전체 답지") : (r.label + " (" + r.donePartCount + "/" + r.totalPartCount + ")");
+          btns += '<button type="button" class="no-ans-qbtn" onclick="setNaesinSubMode(\'answer\', \'' + escNaesin_(r.id) + '\')">🔓 ' + escNaesin_(lbl) + '</button>';
+        });
+        btns += '<button type="button" class="no-ans-qbtn primary" onclick="setNaesinSubMode(\'answer\')">전체 답지 · 해설 보기 →</button>';
+        return '<div class="no-ans-banner">' +
+          '<div class="no-ans-banner-left">' +
+            '<div class="no-ans-banner-title">📖 M반 내신 답지 · 해설 (' + totalOpen + '개 회차 공개 중)</div>' +
+            '<div class="no-ans-banner-sub">완료된 회차의 전체 정답표와 문항별 원본 교재 해설을 바로 확인하실 수 있습니다.</div>' +
+          '</div>' +
+          '<div class="no-ans-banner-btns">' + btns + '</div>' +
+        '</div>';
       }
 
       function buildParentNaesinAutoComment_(st) {
@@ -2146,6 +2539,7 @@
                 '내신대비 OMR 채점 결과가 등록되면 맞은 개수 · 틀린 개수 · 단원별 성취도 레이더 차트가 실시간으로 표시됩니다.<br>' +
                 '<span style="font-size:12px; color:#64748b; font-weight:500;">수업 출결 및 영상·교안 링크는 상단 [주간출석부 · 영상]에서 바로 확인하실 수 있습니다.</span>' +
               '</div>' +
+              buildParentNaesinAnswerBannerHtml_(st) +
             '</div>' +
           '</div>';
         }
@@ -2203,6 +2597,7 @@
           '</div>' +
           '<div class="no-rpt-sig-desc">' + escNaesin_(comment) + '</div>' +
         '</div>';
+        h += buildParentNaesinAnswerBannerHtml_(st);
         h += '</div>';
 
         h += '<div class="no-rpt-body">';
@@ -2223,10 +2618,14 @@
         if (!st.secRows.length) {
           h += '<tr><td colspan="6" style="padding:20px; color:#9ca3af;">채점된 내역이 없습니다.</td></tr>';
         } else {
+          const unlockedSecMap = (isM1AnswerEnabled_(st) && st.answerAccess.unlockedSecMap) ? st.answerAccess.unlockedSecMap : null;
           st.secRows.forEach(function(r) {
             const wNos = Array.isArray(r.wrongNos) ? r.wrongNos : [];
+            const ansBtnHtml = (unlockedSecMap && unlockedSecMap[r.secKey])
+              ? '<button type="button" class="no-ans-row-btn" onclick="openNaesinSecAnswer_(\'' + escNaesin_(r.secKey) + '\')">답지</button>'
+              : '';
             h += '<tr>' +
-              '<td style="text-align:left; padding-left:10px; font-weight:700; color:#111827;">' + escNaesin_(r.title) + '</td>' +
+              '<td style="text-align:left; padding-left:10px; font-weight:700; color:#111827;">' + escNaesin_(r.title) + ansBtnHtml + '</td>' +
               '<td style="color:#6b7280; font-size:11px;">' + escNaesin_(r.rangeStr) + '</td>' +
               '<td style="font-weight:800; color:#111827;">' + r.correctCount + '</td>' +
               '<td style="font-weight:800; color:' + (r.wrongCount > 0 ? '#dc2626' : '#9ca3af') + ';">' + r.wrongCount + '</td>' +
@@ -2320,6 +2719,564 @@
         return h;
       }
 
+      // =========================================================================
+      // ★ M반 학부모 포털: 회차별 내신 답지 · 원본 교재 해설 뷰어 컨트롤러
+      // =========================================================================
+      function resetNaesinAnswerState_() {
+        currentNaesinSeason_ = null;
+        naesinSubMode_ = "report";
+        naesinAnsSheetCache_ = {};
+        naesinSolImgCache_ = {};
+        naesinProbImgCache_ = {};
+        naesinAnsUi_ = {
+          seasonCode: "",
+          roundId: "",
+          activePart: "ALL",
+          viewMode: "grid",
+          wrongOnly: false,
+          solShownCount: 15,
+          showLocked2Step: false,
+          loadingRound: false,
+          loadingSolBatch: false,
+          errorMsg: ""
+        };
+        naesinSolModalCtx_ = { list: [], idx: 0, showProb: false, loading: false };
+        closeNaesinSolModal_();
+        const ansHost = document.getElementById("naesinAnswerHost");
+        if (ansHost) {
+          ansHost.innerHTML = "";
+          ansHost.style.display = "none";
+        }
+        const seg = document.getElementById("naesinSubModeSeg");
+        if (seg) seg.style.display = "none";
+      }
+
+      function getActiveNaesinAnsSheet_() {
+        const st = currentNaesinSeason_;
+        if (!st || !naesinAnsUi_.roundId) return null;
+        return naesinAnsSheetCache_[st.seasonCode + "|" + naesinAnsUi_.roundId] || null;
+      }
+
+      function getFilteredNaesinAnsEntries_(sheet) {
+        if (!sheet || !Array.isArray(sheet.parts)) return [];
+        const out = [];
+        const partFilter = naesinAnsUi_.activePart || "ALL";
+        const wrongOnly = Boolean(naesinAnsUi_.wrongOnly);
+        sheet.parts.forEach(function(pt) {
+          if (!pt.unlocked) return;
+          if (partFilter !== "ALL" && pt.secKey !== partFilter) return;
+          (pt.items || []).forEach(function(it) {
+            if (wrongOnly && it.st !== "wrong") return;
+            out.push({ part: pt, item: it });
+          });
+        });
+        return out;
+      }
+
+      function loadNaesinAnswerRound_(st, roundId, optPartKey) {
+        if (!isM1AnswerEnabled_(st) || !roundId) return;
+        const roundMeta = (st.answerAccess.rounds || []).find(function(r) { return r.id === roundId; }) || null;
+        if (!roundMeta || roundMeta.status === "locked") {
+          alert("해당 회차의 채점이 완료되면 전체 답지와 해설이 자동으로 공개됩니다.");
+          return;
+        }
+        naesinAnsUi_.seasonCode = st.seasonCode;
+        naesinAnsUi_.roundId = roundId;
+        naesinAnsUi_.activePart = optPartKey || "ALL";
+        naesinAnsUi_.wrongOnly = false;
+        naesinAnsUi_.solShownCount = 15;
+        naesinAnsUi_.errorMsg = "";
+
+        const cacheKey = st.seasonCode + "|" + roundId;
+        if (naesinAnsSheetCache_[cacheKey]) {
+          naesinAnsUi_.loadingRound = false;
+          renderNaesinAnswerStage_(st);
+          if (naesinAnsUi_.viewMode === "sol") ensureVisibleNaesinSolsLoaded_(st);
+          return;
+        }
+
+        naesinAnsUi_.loadingRound = true;
+        renderNaesinAnswerStage_(st);
+        const erpId = (st.stu && st.stu.erpId) || (currentStudentInfo && currentStudentInfo.erpId) || "";
+        const stuName = (st.stu && st.stu.name) || (currentStudentInfo && currentStudentInfo.name) || "";
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (naesinAnsUi_.seasonCode !== st.seasonCode || naesinAnsUi_.roundId !== roundId) return;
+            naesinAnsUi_.loadingRound = false;
+            if (res && res.success) {
+              naesinAnsSheetCache_[cacheKey] = res;
+              // 요청한 파트가 잠긴 경우 ALL로 안전 폴백
+              if (naesinAnsUi_.activePart !== "ALL") {
+                const okPt = (res.parts || []).some(function(p) { return p.secKey === naesinAnsUi_.activePart && p.unlocked; });
+                if (!okPt) naesinAnsUi_.activePart = "ALL";
+              }
+              renderNaesinAnswerStage_(st);
+              if (naesinAnsUi_.viewMode === "sol") ensureVisibleNaesinSolsLoaded_(st);
+            } else {
+              naesinAnsUi_.errorMsg = (res && res.msg) ? res.msg : "답지를 불러오지 못했습니다.";
+              renderNaesinAnswerStage_(st);
+            }
+          })
+          .withFailureHandler(function(err) {
+            if (naesinAnsUi_.seasonCode !== st.seasonCode || naesinAnsUi_.roundId !== roundId) return;
+            naesinAnsUi_.loadingRound = false;
+            naesinAnsUi_.errorMsg = "서버 연결 오류: " + (err && err.message ? err.message : err);
+            renderNaesinAnswerStage_(st);
+          })
+          .getStudentNaesinAnswerSheet(erpId, st.seasonCode, roundId, stuName);
+      }
+
+      function selectNaesinAnsRound_(roundId) {
+        const st = currentNaesinSeason_;
+        if (!st) return;
+        loadNaesinAnswerRound_(st, roundId, "ALL");
+      }
+
+      function selectNaesinAnsPart_(secKey) {
+        const st = currentNaesinSeason_;
+        if (!st) return;
+        naesinAnsUi_.activePart = secKey || "ALL";
+        naesinAnsUi_.solShownCount = 15;
+        renderNaesinAnswerStage_(st);
+        if (naesinAnsUi_.viewMode === "sol") ensureVisibleNaesinSolsLoaded_(st);
+      }
+
+      function setNaesinAnsViewMode_(mode) {
+        const st = currentNaesinSeason_;
+        if (!st) return;
+        naesinAnsUi_.viewMode = (mode === "sol") ? "sol" : "grid";
+        naesinAnsUi_.solShownCount = 15;
+        renderNaesinAnswerStage_(st);
+        if (naesinAnsUi_.viewMode === "sol") ensureVisibleNaesinSolsLoaded_(st);
+      }
+
+      function toggleNaesinAnsWrongOnly_() {
+        const st = currentNaesinSeason_;
+        if (!st) return;
+        naesinAnsUi_.wrongOnly = !naesinAnsUi_.wrongOnly;
+        naesinAnsUi_.solShownCount = 15;
+        renderNaesinAnswerStage_(st);
+        if (naesinAnsUi_.viewMode === "sol") ensureVisibleNaesinSolsLoaded_(st);
+      }
+
+      function toggleNaesinLocked2Step_() {
+        const st = currentNaesinSeason_;
+        if (!st) return;
+        naesinAnsUi_.showLocked2Step = !naesinAnsUi_.showLocked2Step;
+        renderNaesinAnswerStage_(st);
+      }
+
+      function loadMoreNaesinAnsSols_() {
+        const st = currentNaesinSeason_;
+        if (!st) return;
+        naesinAnsUi_.solShownCount = (naesinAnsUi_.solShownCount || 15) + 15;
+        renderNaesinAnswerStage_(st);
+        ensureVisibleNaesinSolsLoaded_(st);
+      }
+
+      function ensureVisibleNaesinSolsLoaded_(st) {
+        const sheet = getActiveNaesinAnsSheet_();
+        if (!sheet || !st) return;
+        const entries = getFilteredNaesinAnsEntries_(sheet).slice(0, naesinAnsUi_.solShownCount || 15);
+        const missing = [];
+        entries.forEach(function(e) {
+          if (e.item && e.item.k && !naesinSolImgCache_[e.item.k]) missing.push(e.item.k);
+        });
+        if (!missing.length || naesinAnsUi_.loadingSolBatch) return;
+        naesinAnsUi_.loadingSolBatch = true;
+        const batch = missing.slice(0, 20);
+        const erpId = (st.stu && st.stu.erpId) || (currentStudentInfo && currentStudentInfo.erpId) || "";
+        const stuName = (st.stu && st.stu.name) || (currentStudentInfo && currentStudentInfo.name) || "";
+        google.script.run
+          .withSuccessHandler(function(res) {
+            naesinAnsUi_.loadingSolBatch = false;
+            if (res && res.success && res.solutions) {
+              Object.keys(res.solutions).forEach(function(k) {
+                naesinSolImgCache_[k] = res.solutions[k];
+              });
+            }
+            batch.forEach(function(k) {
+              if (!naesinSolImgCache_[k]) naesinSolImgCache_[k] = "__NONE__";
+            });
+            if (currentNaesinSeason_ && currentNaesinSeason_.seasonCode === st.seasonCode && naesinSubMode_ === "answer") {
+              renderNaesinAnswerStage_(st);
+              if (missing.length > batch.length) {
+                setTimeout(function() { ensureVisibleNaesinSolsLoaded_(st); }, 40);
+              }
+            }
+          })
+          .withFailureHandler(function() {
+            naesinAnsUi_.loadingSolBatch = false;
+          })
+          .getStudentNaesinSolutionImages(erpId, st.seasonCode, batch, stuName, false);
+      }
+
+      function renderNaesinAnswerStage_(st) {
+        const host = document.getElementById("naesinAnswerHost");
+        if (!host) return;
+        if (!isM1AnswerEnabled_(st)) {
+          host.innerHTML = "";
+          return;
+        }
+        const acc = st.answerAccess;
+        const rounds = acc.rounds || [];
+        const s1Rounds = rounds.filter(function(r) { return r.group === "1STEP"; });
+        const s2Mock = rounds.filter(function(r) { return r.group === "2STEP_MOCK"; });
+        const s2Adv = rounds.filter(function(r) { return r.group === "2STEP_ADV"; });
+        const specRounds = rounds.filter(function(r) { return r.group === "SPEC"; });
+
+        let h = '<div class="no-ans-stage">';
+        h += '<div class="no-ans-head">' +
+          '<div>' +
+            '<h2 class="no-ans-head-title">📖 M반 내신 교재 답지 · 해설</h2>' +
+            '<div class="no-ans-head-desc">' + escNaesin_(st.stu.name) + ' 학생 (' + escNaesin_(st.stu.school) + ' · ' + escNaesin_(st.stu.naesinBan) + ') · 완료된 회차의 전체 정답표와 원본 해설을 확인할 수 있습니다.</div>' +
+          '</div>' +
+          '<button type="button" class="no-ans-qbtn" onclick="setNaesinSubMode(\'report\')">← 성적 리포트로</button>' +
+        '</div>';
+
+        // 1) 1STEP 1~4회차 카드
+        h += '<div class="no-ans-sec-lbl"><span>1STEP 회차별 전체 답지 (1~4회차)</span><span style="font-weight:600; color:#64748b;">회차 완료 시 전체 문항 자동 공개</span></div>';
+        h += '<div class="no-ans-round-grid">';
+        s1Rounds.forEach(function(r) {
+          const isAct = (naesinAnsUi_.roundId === r.id);
+          const pillTxt = r.status === "full"
+            ? "🔓 전체 공개"
+            : (r.status === "partial" ? ("⏳ " + r.donePartCount + "/" + r.totalPartCount + " 진행중") : "🔒 미완료");
+          const metaTxt = r.status === "full"
+            ? ("전체 " + r.itemCount + "문항 열람 가능")
+            : (r.status === "partial" ? ("채점 완료 " + r.donePartCount + "개 파트 열람") : "채점 완료 후 자동 공개");
+          h += '<button type="button" class="no-ans-rcard ' + r.status + (isAct ? ' active' : '') + '" onclick="selectNaesinAnsRound_(\'' + escNaesin_(r.id) + '\')">' +
+            '<div class="no-ans-rcard-top">' +
+              '<span class="no-ans-rcard-nm">1STEP ' + escNaesin_(r.label) + '</span>' +
+              '<span class="no-ans-rpill ' + r.status + '">' + pillTxt + '</span>' +
+            '</div>' +
+            '<div class="no-ans-rcard-sub">' + escNaesin_(r.sub) + '</div>' +
+            '<div class="no-ans-rcard-meta">' + metaTxt + '</div>' +
+          '</button>';
+        });
+        h += '</div>';
+
+        // 2) 2STEP 모의고사 · 단원심화
+        const s2All = s2Mock.concat(s2Adv);
+        const s2Open = s2All.filter(function(r) { return r.status !== "locked"; });
+        const s2Locked = s2All.filter(function(r) { return r.status === "locked"; });
+        h += '<div class="no-ans-chip-group">';
+        h += '<div class="no-ans-sec-lbl">' +
+          '<span>2STEP 실전 모의고사 · 단원심화 (' + s2Open.length + '/' + s2All.length + '회 공개)</span>' +
+          (s2Locked.length
+            ? '<button type="button" class="no-ans-lock-toggle" onclick="toggleNaesinLocked2Step_()">' + (naesinAnsUi_.showLocked2Step ? '미응시 회차 접기 ▲' : ('미응시 ' + s2Locked.length + '개 보기 ▼')) + '</button>'
+            : '') +
+        '</div>';
+        h += '<div class="no-ans-chip-wrap">';
+        if (!s2Open.length && !naesinAnsUi_.showLocked2Step) {
+          h += '<span style="font-size:12px; color:#94a3b8; font-weight:600;">아직 채점된 2STEP 모의고사 · 심화 회차가 없습니다. 응시·채점 완료 시 회차별 전체 답지가 자동으로 열립니다.</span>';
+        }
+        s2Open.forEach(function(r) {
+          const isAct = (naesinAnsUi_.roundId === r.id);
+          h += '<button type="button" class="no-ans-chip full' + (isAct ? ' active' : '') + '" onclick="selectNaesinAnsRound_(\'' + escNaesin_(r.id) + '\')">🔓 ' + escNaesin_(r.label) + '</button>';
+        });
+        if (naesinAnsUi_.showLocked2Step) {
+          s2Locked.forEach(function(r) {
+            h += '<button type="button" class="no-ans-chip locked" onclick="selectNaesinAnsRound_(\'' + escNaesin_(r.id) + '\')">🔒 ' + escNaesin_(r.label) + '</button>';
+          });
+        }
+        h += '</div></div>';
+
+        // 3) 특이진도 (해당 학생만 노출)
+        if (specRounds.length) {
+          h += '<div class="no-ans-chip-group">';
+          h += '<div class="no-ans-sec-lbl"><span>📌 특이진도 · 정비례와 반비례 답지</span></div>';
+          h += '<div class="no-ans-chip-wrap">';
+          specRounds.forEach(function(r) {
+            const isAct = (naesinAnsUi_.roundId === r.id);
+            const icon = r.status === "locked" ? "🔒 " : (r.status === "partial" ? "⏳ " : "🔓 ");
+            h += '<button type="button" class="no-ans-chip ' + (r.status === "locked" ? "locked" : "full") + (isAct ? ' active' : '') + '" onclick="selectNaesinAnsRound_(\'' + escNaesin_(r.id) + '\')">' + icon + escNaesin_(r.label) + '</button>';
+          });
+          h += '</div></div>';
+        }
+
+        // 4) 선택된 회차 답지 본문
+        if (!naesinAnsUi_.roundId) {
+          h += '<div style="padding:32px 18px; text-align:center; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px; color:#475569; font-size:13px; font-weight:600; line-height:1.7;">' +
+            (acc.unlockedRoundCount > 0
+              ? '위에서 확인하고 싶은 회차를 선택하시면 전체 정답표와 원본 교재 해설이 표시됩니다.'
+              : '아직 채점 완료된 회차가 없습니다.<br><span style="font-size:12px; color:#64748b; font-weight:500;">예를 들어 1STEP 1회차 채점이 완료되면 1회차 전체 답지와 해설이 즉시 공개됩니다.</span>') +
+          '</div>';
+          h += '</div>';
+          host.innerHTML = h;
+          return;
+        }
+
+        if (naesinAnsUi_.loadingRound) {
+          h += '<div class="no-ans-sheet-box"><div style="padding:36px 16px; text-align:center; color:#475569; font-size:13px; font-weight:700;">선택한 회차의 전체 답지를 불러오는 중입니다...</div></div>';
+          h += '</div>';
+          host.innerHTML = h;
+          return;
+        }
+
+        if (naesinAnsUi_.errorMsg) {
+          h += '<div class="no-ans-sheet-box"><div style="padding:28px 16px; text-align:center; color:#dc2626; font-size:13px; font-weight:700;">' + escNaesin_(naesinAnsUi_.errorMsg) + '</div></div>';
+          h += '</div>';
+          host.innerHTML = h;
+          return;
+        }
+
+        const sheet = getActiveNaesinAnsSheet_();
+        if (!sheet) {
+          h += '</div>';
+          host.innerHTML = h;
+          return;
+        }
+
+        const unlockedParts = (sheet.parts || []).filter(function(p) { return p.unlocked; });
+        let totalItemCnt = 0;
+        let totalWrongCnt = 0;
+        unlockedParts.forEach(function(p) {
+          totalItemCnt += (p.items || []).length;
+          (p.items || []).forEach(function(it) { if (it.st === "wrong") totalWrongCnt++; });
+        });
+
+        h += '<div class="no-ans-sheet-box">';
+        h += '<div class="no-ans-toolbar">';
+        h += '<div class="no-ans-tb-row">' +
+          '<div class="no-ans-tb-title">' + escNaesin_(sheet.round.title) + ' <span style="font-size:12px; font-weight:700; color:#2563eb;">(' + totalItemCnt + '문항)</span></div>' +
+          '<div class="no-ans-tb-actions">' +
+            '<button type="button" class="no-ans-mode-btn' + (naesinAnsUi_.viewMode === "grid" ? ' active' : '') + '" onclick="setNaesinAnsViewMode_(\'grid\')">📋 빠른 정답표</button>' +
+            '<button type="button" class="no-ans-mode-btn' + (naesinAnsUi_.viewMode === "sol" ? ' active' : '') + '" onclick="setNaesinAnsViewMode_(\'sol\')">📖 해설 포함 보기</button>' +
+            (totalWrongCnt > 0
+              ? '<button type="button" class="no-ans-mode-btn' + (naesinAnsUi_.wrongOnly ? ' wrong-on' : '') + '" onclick="toggleNaesinAnsWrongOnly_()">❌ 내 오답만 (' + totalWrongCnt + ')</button>'
+              : '') +
+            '<button type="button" class="no-ans-mode-btn" onclick="window.print()">🖨️ 인쇄</button>' +
+          '</div>' +
+        '</div>';
+
+        if ((sheet.parts || []).length > 1) {
+          h += '<div class="no-ans-part-tabs">';
+          h += '<button type="button" class="no-ans-ptab' + (naesinAnsUi_.activePart === "ALL" ? ' active' : '') + '" onclick="selectNaesinAnsPart_(\'ALL\')">전체 (' + totalItemCnt + ')</button>';
+          (sheet.parts || []).forEach(function(pt) {
+            if (pt.unlocked) {
+              const isAct = (naesinAnsUi_.activePart === pt.secKey);
+              h += '<button type="button" class="no-ans-ptab' + (isAct ? ' active' : '') + '" onclick="selectNaesinAnsPart_(\'' + escNaesin_(pt.secKey) + '\')">' + escNaesin_(pt.shortLbl) + ' (' + (pt.items || []).length + ')</button>';
+            } else {
+              h += '<button type="button" class="no-ans-ptab locked" onclick="alert(\'[' + escNaesin_(pt.shortLbl) + '] 파트 채점이 완료되면 공개됩니다.\')">🔒 ' + escNaesin_(pt.shortLbl) + '</button>';
+            }
+          });
+          h += '</div>';
+        }
+        h += '</div>'; // toolbar
+
+        h += '<div class="no-ans-body">';
+        const allFiltered = getFilteredNaesinAnsEntries_(sheet);
+        if (!allFiltered.length) {
+          h += '<div style="padding:28px 12px; text-align:center; color:#64748b; font-size:13px; font-weight:600;">표시할 문항이 없습니다.</div>';
+        } else if (naesinAnsUi_.viewMode === "grid") {
+          h += '<div class="no-ans-hint">💡 각 문항 칸을 누르면 <strong>원본 교재 풀이·해설</strong>을 바로 크게 볼 수 있습니다.</div>';
+          const visibleParts = unlockedParts.filter(function(pt) {
+            return naesinAnsUi_.activePart === "ALL" || pt.secKey === naesinAnsUi_.activePart;
+          });
+          visibleParts.forEach(function(pt) {
+            const pItems = (pt.items || []).filter(function(it) {
+              return !naesinAnsUi_.wrongOnly || it.st === "wrong";
+            });
+            if (!pItems.length) return;
+            const statTxt = pt.graded
+              ? ('내 채점: ' + pt.correctCount + '/' + pt.solvedCount + ' (' + pt.accuracyPct + '%)')
+              : ('전체 ' + pt.totalCount + '문항');
+            h += '<div class="no-ans-part-hdr">' +
+              '<span class="no-ans-part-hdr-title">' + escNaesin_(pt.title) + '</span>' +
+              '<span class="no-ans-part-hdr-stat">' + escNaesin_(statTxt) + '</span>' +
+            '</div>';
+            h += '<div class="no-ans-grid">';
+            pItems.forEach(function(it) {
+              const isSubj = (it.t === "subj") || String(it.d || "").length > 14;
+              const stCls = it.st === "ok" ? " st-ok" : (it.st === "wrong" ? " st-wrong" : "");
+              let badgeHtml = "";
+              if (it.st === "ok") badgeHtml = '<span class="no-ans-badge ok">✓ 정답</span>';
+              else if (it.st === "wrong") badgeHtml = '<span class="no-ans-badge wrong">✗ 오답</span>';
+              else if (it.t === "subj") badgeHtml = '<span class="no-ans-badge subj">서술형</span>';
+              h += '<button type="button" class="no-ans-cell' + stCls + (isSubj ? ' is-subj' : '') + '" onclick="openNaesinSolModal_(\'' + escNaesin_(it.k) + '\')">' +
+                '<div class="no-ans-cell-top">' +
+                  '<span class="no-ans-qno">' + it.n + '번</span>' +
+                  badgeHtml +
+                '</div>' +
+                '<div class="no-ans-val">' + escNaesin_(it.d || "-") + '</div>' +
+                (it.st === "wrong" && it.my ? ('<div class="no-ans-my">내 답: ' + escNaesin_(it.my) + '</div>') : '') +
+                '<div class="no-ans-sol-hint">해설 보기 ↗</div>' +
+              '</button>';
+            });
+            h += '</div>';
+          });
+        } else {
+          // 해설 포함 보기 모드 (15문항 단위 지연 로딩)
+          const shownLimit = naesinAnsUi_.solShownCount || 15;
+          const slice = allFiltered.slice(0, shownLimit);
+          h += '<div class="no-ans-hint">📖 원본 교재 해설 이미지가 순서대로 표시됩니다. (문항을 누르면 문제와 함께 크게 볼 수 있습니다)</div>';
+          h += '<div class="no-ans-sol-list">';
+          slice.forEach(function(entry) {
+            const pt = entry.part;
+            const it = entry.item;
+            const solUrl = naesinSolImgCache_[it.k];
+            const stCls = it.st === "wrong" ? " st-wrong" : "";
+            let badgeHtml = "";
+            if (it.st === "ok") badgeHtml = '<span class="no-ans-badge ok">✓ 정답</span>';
+            else if (it.st === "wrong") badgeHtml = '<span class="no-ans-badge wrong">✗ 오답' + (it.my ? (' · 내 답 ' + escNaesin_(it.my)) : '') + '</span>';
+            h += '<div class="no-ans-sol-card' + stCls + '">' +
+              '<div class="no-ans-sol-card-head">' +
+                '<div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">' +
+                  '<strong style="font-size:13px; color:#0f172a;">' + escNaesin_(pt.shortLbl) + ' ' + it.n + '번</strong>' +
+                  '<span style="font-size:12.5px; font-weight:800; color:#1d4ed8;">정답: ' + escNaesin_(it.d || "-") + '</span>' +
+                  badgeHtml +
+                '</div>' +
+                '<button type="button" class="no-ans-row-btn" style="margin-left:0;" onclick="openNaesinSolModal_(\'' + escNaesin_(it.k) + '\')">크게 · 문제 보기</button>' +
+              '</div>' +
+              '<div class="no-ans-sol-card-body">' +
+                (solUrl && solUrl !== "__NONE__"
+                  ? '<img class="no-ans-sol-img" src="' + solUrl + '" alt="' + it.n + '번 해설" loading="lazy">'
+                  : (solUrl === "__NONE__"
+                    ? '<div style="padding:14px; font-size:12px; color:#94a3b8;">등록된 해설 이미지가 없습니다.</div>'
+                    : '<div style="padding:16px; font-size:12px; color:#64748b; font-weight:600;">해설 이미지를 불러오는 중입니다...</div>')) +
+              '</div>' +
+            '</div>';
+          });
+          h += '</div>';
+          if (allFiltered.length > slice.length) {
+            const rem = allFiltered.length - slice.length;
+            h += '<button type="button" class="no-ans-more-btn" onclick="loadMoreNaesinAnsSols_()">다음 해설 더 보기 (' + Math.min(15, rem) + '문항 추가 · 남은 ' + rem + '문항)</button>';
+          }
+        }
+        h += '</div>'; // body
+        h += '</div>'; // sheet-box
+        h += '</div>'; // stage
+        host.innerHTML = h;
+      }
+
+      function openNaesinSolModal_(itemKey) {
+        const sheet = getActiveNaesinAnsSheet_();
+        if (!sheet) return;
+        const list = getFilteredNaesinAnsEntries_(sheet);
+        let idx = list.findIndex(function(e) { return e.item && e.item.k === itemKey; });
+        if (idx < 0) return;
+        naesinSolModalCtx_ = { list: list, idx: idx, showProb: false, loading: false };
+        const modal = document.getElementById("naesinSolModal");
+        if (modal) modal.classList.add("open");
+        renderNaesinSolModal_();
+      }
+
+      function closeNaesinSolModal_() {
+        const modal = document.getElementById("naesinSolModal");
+        if (modal) modal.classList.remove("open");
+      }
+
+      function stepNaesinSolModal_(delta) {
+        const list = naesinSolModalCtx_.list || [];
+        if (!list.length) return;
+        const next = naesinSolModalCtx_.idx + delta;
+        if (next < 0 || next >= list.length) return;
+        naesinSolModalCtx_.idx = next;
+        renderNaesinSolModal_();
+      }
+
+      function toggleNaesinSolModalProb_() {
+        naesinSolModalCtx_.showProb = !naesinSolModalCtx_.showProb;
+        renderNaesinSolModal_();
+      }
+
+      function renderNaesinSolModal_() {
+        const st = currentNaesinSeason_;
+        const list = naesinSolModalCtx_.list || [];
+        const entry = list[naesinSolModalCtx_.idx];
+        if (!st || !entry) return;
+        const pt = entry.part;
+        const it = entry.item;
+
+        const titleEl = document.getElementById("naesinSolModalTitle");
+        const metaEl = document.getElementById("naesinSolModalMeta");
+        const bodyEl = document.getElementById("naesinSolModalBody");
+        const prevBtn = document.getElementById("btnNaesinSolPrev");
+        const nextBtn = document.getElementById("btnNaesinSolNext");
+        const probBtn = document.getElementById("btnNaesinSolProbToggle");
+
+        if (titleEl) titleEl.textContent = pt.title + " · " + it.n + "번";
+        if (prevBtn) prevBtn.disabled = (naesinSolModalCtx_.idx <= 0);
+        if (nextBtn) nextBtn.disabled = (naesinSolModalCtx_.idx >= list.length - 1);
+        if (probBtn) {
+          probBtn.textContent = naesinSolModalCtx_.showProb ? "📄 문제 숨기기" : "📄 문제도 함께 보기";
+          probBtn.classList.toggle("active", Boolean(naesinSolModalCtx_.showProb));
+        }
+
+        let stBadge = '<span style="color:#64748b; font-size:11.5px;">단원: ' + escNaesin_(it.u) + '</span>';
+        if (it.st === "ok") stBadge += ' <span class="no-ans-badge ok">✓ 정답</span>';
+        else if (it.st === "wrong") stBadge += ' <span class="no-ans-badge wrong">✗ 오답' + (it.my ? (' (내 답 ' + escNaesin_(it.my) + ')') : '') + '</span>';
+
+        if (metaEl) {
+          metaEl.innerHTML = '<span>정답: <strong style="color:#1d4ed8; font-size:14px;">' + escNaesin_(it.d || "-") + '</strong></span><span>' + stBadge + '</span>';
+        }
+
+        const solUrl = naesinSolImgCache_[it.k];
+        const probUrl = naesinProbImgCache_[it.k];
+        const needSol = !solUrl;
+        const needProb = Boolean(naesinSolModalCtx_.showProb) && !probUrl;
+
+        let bh = "";
+        if (naesinSolModalCtx_.showProb) {
+          bh += '<div style="margin-bottom:14px;">' +
+            '<div class="no-sol-modal-sec-lbl">교재 원문 문제</div>' +
+            (probUrl && probUrl !== "__NONE__"
+              ? '<img class="no-ans-sol-img" src="' + probUrl + '" alt="' + it.n + '번 문제">'
+              : (probUrl === "__NONE__"
+                ? '<div style="padding:12px; text-align:center; font-size:12px; color:#94a3b8;">등록된 문제 이미지가 없습니다.</div>'
+                : '<div style="padding:18px; text-align:center; font-size:12.5px; color:#64748b; font-weight:600;">문제 이미지를 불러오는 중입니다...</div>')) +
+          '</div>';
+        }
+        bh += '<div>' +
+          '<div class="no-sol-modal-sec-lbl">공식 교재 풀이 · 해설</div>' +
+          (solUrl && solUrl !== "__NONE__"
+            ? '<img class="no-ans-sol-img" src="' + solUrl + '" alt="' + it.n + '번 해설">'
+            : (solUrl === "__NONE__"
+              ? '<div style="padding:16px; text-align:center; font-size:12.5px; color:#94a3b8;">등록된 해설 이미지가 없습니다.</div>'
+              : '<div style="padding:26px; text-align:center; font-size:12.5px; color:#64748b; font-weight:600;">원본 교재 해설을 불러오는 중입니다...</div>')) +
+        '</div>';
+        if (bodyEl) bodyEl.innerHTML = bh;
+
+        if (needSol || needProb) {
+          const wantKey = it.k;
+          const wantProb = Boolean(naesinSolModalCtx_.showProb);
+          const erpId = (st.stu && st.stu.erpId) || (currentStudentInfo && currentStudentInfo.erpId) || "";
+          const stuName = (st.stu && st.stu.name) || (currentStudentInfo && currentStudentInfo.name) || "";
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res && res.success) {
+                if (res.solutions && res.solutions[wantKey]) naesinSolImgCache_[wantKey] = res.solutions[wantKey];
+                else if (!naesinSolImgCache_[wantKey]) naesinSolImgCache_[wantKey] = "__NONE__";
+                if (wantProb) {
+                  if (res.problems && res.problems[wantKey]) naesinProbImgCache_[wantKey] = res.problems[wantKey];
+                  else if (!naesinProbImgCache_[wantKey]) naesinProbImgCache_[wantKey] = "__NONE__";
+                }
+              } else {
+                if (!naesinSolImgCache_[wantKey]) naesinSolImgCache_[wantKey] = "__NONE__";
+                if (wantProb && !naesinProbImgCache_[wantKey]) naesinProbImgCache_[wantKey] = "__NONE__";
+              }
+              const cur = (naesinSolModalCtx_.list || [])[naesinSolModalCtx_.idx];
+              if (cur && cur.item && cur.item.k === wantKey) renderNaesinSolModal_();
+            })
+            .withFailureHandler(function() {
+              const cur = (naesinSolModalCtx_.list || [])[naesinSolModalCtx_.idx];
+              if (cur && cur.item && cur.item.k === wantKey && bodyEl) {
+                bodyEl.innerHTML = '<div style="padding:24px; text-align:center; color:#dc2626; font-size:12.5px; font-weight:700;">해설 이미지를 불러오지 못했습니다. 다시 시도해 주세요.</div>';
+              }
+            })
+            .getStudentNaesinSolutionImages(erpId, st.seasonCode, [wantKey], stuName, wantProb);
+        }
+      }
+
+      document.addEventListener("keydown", function(ev) {
+        const modal = document.getElementById("naesinSolModal");
+        if (!modal || !modal.classList.contains("open")) return;
+        if (ev.key === "Escape") closeNaesinSolModal_();
+        else if (ev.key === "ArrowLeft") stepNaesinSolModal_(-1);
+        else if (ev.key === "ArrowRight") stepNaesinSolModal_(1);
+      });
+
       window.addEventListener("message", function(ev) {
         const d = ev && ev.data;
         if (!d) return;
@@ -2353,6 +3310,7 @@
                 ? res.report.records
                 : [];
               studentNaesinData = (res.naesin && res.naesin.success) ? res.naesin : null;
+              resetNaesinAnswerState_();
               hubReportInitialized = false;
               hubNaesinInitialized = false;
               advanceProgressStage(90, "홈 화면을 구성하는 중입니다...");
@@ -2494,6 +3452,7 @@
         studentGlobalRecords = [];
         currentStudentInfo = {};
         studentNaesinData = null;
+        resetNaesinAnswerState_();
         hubReportInitialized = false;
         hubNaesinInitialized = false;
         hubPrewarmedErp = "";
