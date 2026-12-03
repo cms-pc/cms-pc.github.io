@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261203135614"></script>
+  <script src="./cms-gas-shim.js?v=20261203141252"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -4122,6 +4122,101 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
+      text-align: left;
+      font-family: inherit;
+      width: 100%;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.12s ease, background 0.14s ease;
+    }
+    .adm-school-item.is-clickable {
+      cursor: pointer;
+    }
+    .adm-school-item.is-clickable:hover {
+      border-color: var(--blue);
+      box-shadow: 0 3px 10px -2px rgba(37, 99, 235, 0.18);
+      transform: translateY(-1px);
+    }
+    .adm-school-item.is-open {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      box-shadow: 0 0 0 1.5px rgba(37, 99, 235, 0.22);
+    }
+    .adm-school-hint {
+      margin-top: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .adm-roster-panel {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--blue-border);
+      background: var(--surface);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      animation: viewIn 0.14s ease;
+    }
+    .adm-roster-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .adm-roster-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-1);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .adm-roster-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .adm-stu-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-sub);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+    .adm-stu-idx {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--blue);
+      font-variant-numeric: tabular-nums;
+    }
+    .adm-roster-all-block {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .adm-roster-all-row {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+    }
+    .adm-roster-all-sch {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--blue);
+      min-width: 112px;
     }
     .adm-school-top {
       display: flex;
@@ -6358,6 +6453,8 @@
       query: "",
       meetingTab: "ALL",
       admissionYear: "",
+      admissionOpenByCat: {},
+      admissionShowAll: false,
       refDrawer: "",
       showUpcomingExams: false,
       qrTarget: "portal",
@@ -10382,12 +10479,36 @@
       });
     }
 
-    function setAdmissionYear(yr) {
-      STATE.admissionYear = String(yr || "");
+    function rerenderAdmissionWidgets_() {
       const dailyBox = document.getElementById("dailyAdmissionBox");
       if (dailyBox) dailyBox.innerHTML = renderAdmissionResultsHtml_();
       if (STATE.view === "meeting") renderMeeting();
-      if (STATE.view === "admission") renderAdmissionView();
+      if (STATE.view === "admission") {
+        const bodyEl = document.getElementById("admissionViewBody");
+        if (bodyEl) bodyEl.innerHTML = renderAdmissionResultsHtml_();
+      }
+    }
+
+    function setAdmissionYear(yr) {
+      STATE.admissionYear = String(yr || "");
+      STATE.admissionOpenByCat = {};
+      rerenderAdmissionWidgets_();
+    }
+
+    function toggleAdmSchoolRoster(cat, school) {
+      if (!STATE.admissionOpenByCat || typeof STATE.admissionOpenByCat !== "object") {
+        STATE.admissionOpenByCat = {};
+      }
+      STATE.admissionShowAll = false;
+      const cur = STATE.admissionOpenByCat[cat] || "";
+      STATE.admissionOpenByCat[cat] = (cur === school) ? "" : school;
+      rerenderAdmissionWidgets_();
+    }
+
+    function toggleAdmAllRosters() {
+      STATE.admissionShowAll = !STATE.admissionShowAll;
+      if (STATE.admissionShowAll) STATE.admissionOpenByCat = {};
+      rerenderAdmissionWidgets_();
     }
 
     function renderAdmissionView() {
@@ -10445,6 +10566,7 @@
       const sciSum = sciRows.reduce(function(acc, r) { return acc + (Number(r.count) || 0); }, 0);
 
       let html = '';
+      const hasAnyRoster = yRows.some(function(r) { return Array.isArray(r.students) && r.students.length > 0; });
       if (years.length > 0) {
         html += '<div class="adm-year-bar">' +
           '<div class="adm-year-chips">' +
@@ -10452,11 +10574,18 @@
               return '<button type="button" class="day-chip' + (yr === activeYear ? ' active' : '') + '" onclick="setAdmissionYear(' + JSON.stringify(yr).replace(/"/g, '&quot;') + ')">' + esc(yr) + '</button>';
             }).join("") +
           '</div>' +
-          '<span style="font-size:11px; color:var(--text-3);">시트 [입시실적] 탭에서 언제든 추가·수정 가능</span>' +
+          '<div style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+            (hasAnyRoster
+              ? '<button type="button" class="step-btn" style="height:26px; font-size:11.5px; padding:0 10px;" onclick="toggleAdmAllRosters()">' + (STATE.admissionShowAll ? '전체 명단 접기 ▲' : '전체 명단 펼치기 ▼') + '</button>'
+              : '') +
+            '<span style="font-size:11px; color:var(--text-3);">학교 카드를 누르면 합격자 명단이 표시됩니다</span>' +
+          '</div>' +
         '</div>';
       }
 
-      const renderGroupCard_ = function(title, pillTxt, pillCls, items, metaRow) {
+      const openMap = (STATE.admissionOpenByCat && typeof STATE.admissionOpenByCat === "object") ? STATE.admissionOpenByCat : {};
+      const renderGroupCard_ = function(catKey, title, pillTxt, pillCls, items, metaRow) {
+        const openSch = STATE.admissionShowAll ? "" : String(openMap[catKey] || "");
         let out = '<div class="adm-box">' +
           '<div class="adm-box-head">' +
             '<span class="adm-box-title">' + esc(title) + '</span>' +
@@ -10465,15 +10594,56 @@
         if (items.length) {
           out += '<div class="adm-school-grid">' +
             items.map(function(it) {
-              return '<div class="adm-school-item">' +
+              const stus = Array.isArray(it.students) ? it.students : [];
+              const hasStu = stus.length > 0;
+              const isOpen = hasStu && openSch === it.school;
+              const clickAttr = hasStu
+                ? ' onclick="toggleAdmSchoolRoster(' + JSON.stringify(catKey).replace(/"/g, '&quot;') + ', ' + JSON.stringify(it.school).replace(/"/g, '&quot;') + ')" title="클릭하여 ' + esc(it.school) + ' 합격자 명단 보기"'
+                : '';
+              return '<button type="button" class="adm-school-item' + (hasStu ? ' is-clickable' : '') + (isOpen ? ' is-open' : '') + '"' + clickAttr + '>' +
                 '<div class="adm-school-top">' +
                   '<span class="adm-school-name">' + esc(it.school) + '</span>' +
                   '<span class="adm-school-cnt">' + esc((it.count || 0) + '명') + '</span>' +
                 '</div>' +
                 '<div class="adm-school-sub">' + esc(it.stage || "") + (it.note && it.note !== "27학년도 최종 합격" ? ' · ' + esc(it.note) : '') + '</div>' +
-              '</div>';
+                (hasStu ? '<div class="adm-school-hint">' + (isOpen ? '명단 닫기 ▲' : '명단 보기 ▾') + '</div>' : '') +
+              '</button>';
             }).join("") +
           '</div>';
+
+          if (STATE.admissionShowAll) {
+            const withStus = items.filter(function(it) { return Array.isArray(it.students) && it.students.length > 0; });
+            if (withStus.length) {
+              out += '<div class="adm-roster-all-block">' +
+                withStus.map(function(it) {
+                  return '<div class="adm-roster-all-row">' +
+                    '<span class="adm-roster-all-sch">' + esc(it.school) + ' (' + it.students.length + ')</span>' +
+                    '<div class="adm-roster-chips">' +
+                      it.students.map(function(nm, idx) {
+                        return '<span class="adm-stu-chip"><span class="adm-stu-idx">' + (idx + 1) + '</span>' + esc(nm) + '</span>';
+                      }).join("") +
+                    '</div>' +
+                  '</div>';
+                }).join("") +
+              '</div>';
+            }
+          } else if (openSch) {
+            const sel = items.find(function(it) { return it.school === openSch; });
+            const stus = (sel && Array.isArray(sel.students)) ? sel.students : [];
+            if (sel && stus.length) {
+              out += '<div class="adm-roster-panel">' +
+                '<div class="adm-roster-head">' +
+                  '<span class="adm-roster-title">' + esc(sel.school) + ' 합격자 명단 <span class="subtle-pill blue">' + stus.length + '명 · ' + esc(sel.stage || "합격") + '</span></span>' +
+                  '<button type="button" class="step-btn" style="height:24px; font-size:11px; padding:0 8px;" onclick="toggleAdmSchoolRoster(' + JSON.stringify(catKey).replace(/"/g, '&quot;') + ', ' + JSON.stringify(sel.school).replace(/"/g, '&quot;') + ')">닫기</button>' +
+                '</div>' +
+                '<div class="adm-roster-chips">' +
+                  stus.map(function(nm, idx) {
+                    return '<span class="adm-stu-chip"><span class="adm-stu-idx">' + (idx + 1) + '</span>' + esc(nm) + '</span>';
+                  }).join("") +
+                '</div>' +
+              '</div>';
+            }
+          }
         } else {
           out += '<div class="empty-msg" style="padding:14px 8px;">등록된 학교별 실적이 없습니다</div>';
         }
@@ -10487,11 +10657,11 @@
       html += '<div class="adm-grid">';
       if (giftedRows.length || giftedMeta) {
         const gPill = giftedMeta && giftedMeta.stage ? giftedMeta.stage : ('최종 ' + giftedSum + '명');
-        html += renderGroupCard_("영재학교 합격 실적", gPill, "", giftedRows, giftedMeta);
+        html += renderGroupCard_("영재학교", "영재학교 합격 실적", gPill, "", giftedRows, giftedMeta);
       }
       if (sciRows.length || sciMeta) {
         const sPill = sciMeta && sciMeta.stage ? sciMeta.stage : ('합격 ' + sciSum + '명');
-        html += renderGroupCard_("과학고 합격 실적", sPill, "emerald", sciRows, sciMeta);
+        html += renderGroupCard_("과학고", "과학고 합격 실적", sPill, "emerald", sciRows, sciMeta);
       }
       html += '</div>';
       return html;
