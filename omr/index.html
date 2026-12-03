@@ -240,7 +240,7 @@
 <div class="app-shell">
   <header class="topbar">
     <div class="brand">
-      <span>📷 CMS 직통 실시간 OMR 스캐너 <small style="opacity:0.75; font-size:10px; font-weight:700;">v2.8</small></span>
+      <span>📷 CMS 직통 실시간 OMR 스캐너 <small style="opacity:0.75; font-size:10px; font-weight:700;">v3.0</small></span>
       <span style="display:inline-flex; gap:3px; padding:2px; border-radius:999px; background:rgba(15,23,42,0.75); border:1px solid var(--line);">
         <button type="button" id="trkBtnG" class="btn sm" style="padding:3px 9px; border-radius:999px; font-size:11px;" onclick="switchScannerTrack_('2026_2_FINAL')">G반(중2)</button>
         <button type="button" id="trkBtnM" class="btn sm" style="padding:3px 9px; border-radius:999px; font-size:11px;" onclick="switchScannerTrack_('2026_2_FINAL_M')">M반(중1)</button>
@@ -700,7 +700,18 @@
     return [b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], 1];
   }
 
-  function detectFourCornerMarkers_(imgData, w, h, diagOut) {
+  function isQrMirrored_(loc) {
+    if (!loc || !loc.topLeftCorner || !loc.topRightCorner || !loc.bottomLeftCorner) return false;
+    const v1x = loc.topRightCorner.x - loc.topLeftCorner.x;
+    const v1y = loc.topRightCorner.y - loc.topLeftCorner.y;
+    const v2x = loc.bottomLeftCorner.x - loc.topLeftCorner.x;
+    const v2y = loc.bottomLeftCorner.y - loc.topLeftCorner.y;
+    return (v1x * v2y - v1y * v2x) < 0;
+  }
+
+  // ★ V2 다중 패스 · 사분면 보장 · 직교성 검증 Top-K 후보 사각형 탐지기
+  function detectCandidateQuads_(imgData, w, h, diagOut, maxQuads) {
+    const kLimit = Math.max(1, maxQuads || 8);
     const n = w * h;
     const gray = new Uint8Array(n);
     const d = imgData.data;
@@ -720,17 +731,42 @@
       for (let x = 0; x < w; x++) { rowSum += gray[yOff + x]; integ[iCur + x + 1] = integ[iPrev + x + 1] + rowSum; }
     }
 
-    const rad = Math.max(14, Math.round(Math.min(w, h) / 10));
     const bin = new Uint8Array(n);
     const visited = new Uint8Array(n);
     const qx = new Int32Array(n), qy = new Int32Array(n);
-    const minArea = Math.max(10, Math.floor(n * 0.00008));
+    const minArea = Math.max(10, Math.floor(n * 0.00007));
     const maxArea = Math.floor(n * 0.038);
+    const radStd = Math.max(14, Math.round(Math.min(w, h) / 10));
+    const radTight = Math.max(10, Math.round(Math.min(w, h) / 20));
 
     function dist_(p, q) { return Math.hypot(p.x - q.x, p.y - q.y); }
     function cross_(o, a, b) { return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x); }
+    function absCos_(c, a, b) {
+      const v1x = a.x - c.x, v1y = a.y - c.y, v2x = b.x - c.x, v2y = b.y - c.y;
+      const den = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y);
+      return den > 1e-6 ? Math.abs((v1x * v2x + v1y * v2y) / den) : 1;
+    }
 
-    function runPass_(maxG, ratioK, globalCut) {
+    const pool = [];
+    function pushQuad_(quad, score, is3Corner) {
+      const avgS = (dist_(quad[0], quad[1]) + dist_(quad[0], quad[2])) * 0.5;
+      const dupTol = Math.max(14, avgS * 0.13);
+      for (let i = 0; i < pool.length; i++) {
+        const ex = pool[i].quad;
+        let same = true;
+        for (let c = 0; c < 4; c++) {
+          if (Math.hypot(ex[c].x - quad[c].x, ex[c].y - quad[c].y) > dupTol) { same = false; break; }
+        }
+        if (same) {
+          if (score > pool[i].score) { pool[i].quad = quad; pool[i].score = score; pool[i].is3Corner = is3Corner; }
+          return;
+        }
+      }
+      pool.push({ quad: quad, score: score, is3Corner: is3Corner });
+    }
+
+    function runPass_(maxG, ratioK, globalCut, radUse) {
+      const rad = radUse || radStd;
       for (let y = 0; y < h; y++) {
         const y0 = Math.max(0, y - rad), y1 = Math.min(h - 1, y + rad), yOff = y * w;
         for (let x = 0; x < w; x++) {
@@ -768,7 +804,6 @@
           if (aspect < 0.45 || aspect > 2.2) continue;
           const fill = area / (bw * bh);
           if (fill < 0.56) continue;
-          // 속이 빈 QR 파인더 패턴(내부 70% 채움 ~0.36) 제외, 꽉 찬 코너 마커(~0.95) 통과 (형광등 반사 대응 0.58)
           const inX0 = minX + Math.floor(bw * 0.16), inX1 = maxX - Math.floor(bw * 0.16);
           const inY0 = minY + Math.floor(bh * 0.16), inY1 = maxY - Math.floor(bh * 0.16);
           let inDark = 0, inTot = 0;
@@ -785,25 +820,41 @@
           if (by1 < h) for (let sx = sxS; sx <= sxE; sx += 2) { borderTot++; borderDark += bin[by1 * w + sx]; }
           if (bx0 >= 0) for (let sy = syS; sy <= syE; sy += 2) { borderTot++; borderDark += bin[sy * w + bx0]; }
           if (bx1 < w) for (let sy = syS; sy <= syE; sy += 2) { borderTot++; borderDark += bin[sy * w + bx1]; }
-          if (borderTot > 0 && (borderDark / borderTot) > 0.70) continue;
-          squares.push({ x: sumX / area, y: sumY / area, area: area, size: Math.sqrt(area), sqScore: fill * (1 - Math.min(0.5, Math.abs(aspect - 1) * 0.5)) });
+          if (borderTot > 0 && (borderDark / borderTot) > 0.72) continue;
+          squares.push({ x: sumX / area, y: sumY / area, area: area, size: Math.sqrt(area), fill: fill, sqScore: fill * (1 - Math.min(0.5, Math.abs(aspect - 1) * 0.5)) });
         }
       }
       if (diagOut && (!diagOut.squares || squares.length > diagOut.squares.length)) diagOut.squares = squares.slice(0, 16);
-      if (squares.length < 3) return null;
+      if (squares.length < 3) return 0;
+
       squares.sort(function(a, b) { return (b.area * b.sqScore) - (a.area * a.sqScore); });
-      const cands = squares.slice(0, 36), m = cands.length;
-      let bestQuad = null, bestScore = -1;
+      const pickedSet = new Set();
+      const cands = [];
+      function addCand_(sq) { if (!pickedSet.has(sq)) { pickedSet.add(sq); cands.push(sq); } }
+      for (let i = 0; i < Math.min(18, squares.length); i++) addCand_(squares[i]);
+      const qCounts = [0, 0, 0, 0];
+      const hw = w * 0.5, hh = h * 0.5;
+      for (let i = 0; i < squares.length && cands.length < 38; i++) {
+        const sq = squares[i];
+        const qi = (sq.x >= hw ? 1 : 0) + (sq.y >= hh ? 2 : 0);
+        if (qCounts[qi] < 5) { qCounts[qi]++; addCand_(sq); }
+      }
+      const m = cands.length;
+      const beforePoolLen = pool.length;
+
       if (m >= 4) {
         for (let i = 0; i < m - 3; i++) {
           for (let j = i + 1; j < m - 2; j++) {
-            if (Math.max(cands[i].size, cands[j].size) / Math.min(cands[i].size, cands[j].size) > 2.3) continue;
+            if (Math.max(cands[i].size, cands[j].size) / Math.min(cands[i].size, cands[j].size) > 2.2) continue;
             for (let k = j + 1; k < m - 1; k++) {
               const sMin3 = Math.min(cands[i].size, cands[j].size, cands[k].size);
               const sMax3 = Math.max(cands[i].size, cands[j].size, cands[k].size);
-              if (sMax3 / sMin3 > 2.3) continue;
+              if (sMax3 / sMin3 > 2.2) continue;
               for (let l = k + 1; l < m; l++) {
-                if (Math.max(sMax3, cands[l].size) / Math.min(sMin3, cands[l].size) > 2.35) continue;
+                const sMin = Math.min(sMin3, cands[l].size);
+                const sMax = Math.max(sMax3, cands[l].size);
+                const sizeSpread = sMax / sMin;
+                if (sizeSpread > 2.25) continue;
                 const pts = [cands[i], cands[j], cands[k], cands[l]];
                 const cx = (pts[0].x + pts[1].x + pts[2].x + pts[3].x) / 4;
                 const cy = (pts[0].y + pts[1].y + pts[2].y + pts[3].y) / 4;
@@ -818,35 +869,41 @@
                 if (new Set([tl, tr, br, bl]).size !== 4) continue;
                 const topW = dist_(tl, tr), botW = dist_(bl, br), leftH = dist_(tl, bl), rightH = dist_(tr, br);
                 if (Math.min(topW, botW, leftH, rightH) < Math.min(w, h) * 0.14) continue;
-                if (Math.max(topW, botW) / Math.min(topW, botW) > 1.75) continue;
-                if (Math.max(leftH, rightH) / Math.min(leftH, rightH) > 1.75) continue;
+                if (Math.max(topW, botW) / Math.min(topW, botW) > 1.65) continue;
+                if (Math.max(leftH, rightH) / Math.min(leftH, rightH) > 1.65) continue;
+                const k0 = absCos_(tl, tr, bl), k1 = absCos_(tr, tl, br);
+                const k2 = absCos_(bl, tl, br), k3 = absCos_(br, tr, bl);
+                const maxCos = Math.max(k0, k1, k2, k3);
+                if (maxCos > 0.50) continue;
+                const avgCos = (k0 + k1 + k2 + k3) * 0.25;
                 const avgW = (topW + botW) / 2, avgH = (leftH + rightH) / 2;
                 const shortS = Math.min(avgW, avgH), longS = Math.max(avgW, avgH);
                 const ratioErr = Math.abs((shortS / longS) - 0.689);
-                if (ratioErr > 0.34) continue;
+                if (ratioErr > 0.30) continue;
                 const avgSz = (pts[0].size + pts[1].size + pts[2].size + pts[3].size) / 4;
                 const relM = avgSz / shortS;
-                if (relM < 0.020 || relM > 0.17) continue;
+                if (relM < 0.022 || relM > 0.165) continue;
                 const orient = avgW <= avgH ? "portrait" : "landscape";
                 const fb = (pts[0].sqScore + pts[1].sqScore + pts[2].sqScore + pts[3].sqScore) / 4;
-                const sc = avgW * avgH * fb * (1 - ratioErr * 0.9) * Math.max(0.25, 1 - Math.abs(relM - 0.070) * 2.4);
-                if (sc > bestScore) { bestScore = sc; bestQuad = orient === "portrait" ? [tl, tr, bl, br] : [bl, tl, br, tr]; }
+                const orthoBonus = Math.max(0.2, 1 - avgCos * 1.45 - maxCos * 0.45);
+                const sizeBonus = Math.max(0.35, 1 - (sizeSpread - 1) * 0.35);
+                const markerBonus = Math.max(0.25, 1 - Math.abs(relM - 0.072) * 2.8);
+                const sc = avgW * avgH * fb * orthoBonus * sizeBonus * (1 - ratioErr * 1.1) * markerBonus;
+                pushQuad_(orient === "portrait" ? [tl, tr, bl, br] : [bl, tl, br, tr], sc, false);
               }
             }
           }
         }
       }
-      // ★ 3코너 자동 복원: 손가락·그림자·빛반사로 1개 코너가 가려졌을 때 나머지 3개 직각 코너로 4번째 자동 합성!
-      if (!bestQuad && m >= 3) {
-        const c3 = cands.slice(0, 16), m3 = c3.length;
-        let best3Score = -1;
+      if (m >= 3) {
+        const c3 = cands.slice(0, 18), m3 = c3.length;
         for (let i = 0; i < m3 - 2; i++) {
           for (let j = i + 1; j < m3 - 1; j++) {
             for (let k = j + 1; k < m3; k++) {
               const tri = [c3[i], c3[j], c3[k]];
               const sMin = Math.min(tri[0].size, tri[1].size, tri[2].size);
               const sMax = Math.max(tri[0].size, tri[1].size, tri[2].size);
-              if (sMax / sMin > 1.85) continue;
+              if (sMax / sMin > 1.70) continue;
               const avgSz = (tri[0].size + tri[1].size + tri[2].size) / 3;
               for (let vi = 0; vi < 3; vi++) {
                 const C = tri[vi], A = tri[(vi + 1) % 3], B = tri[(vi + 2) % 3];
@@ -855,12 +912,12 @@
                 const shortS = Math.min(d1, d2), longS = Math.max(d1, d2);
                 if (shortS < Math.min(w, h) * 0.22) continue;
                 const cosA = (v1x * v2x + v1y * v2y) / (d1 * d2);
-                if (Math.abs(cosA) > 0.28) continue;
+                if (Math.abs(cosA) > 0.24) continue;
                 const ratioErr = Math.abs((shortS / longS) - 0.689);
-                if (ratioErr > 0.16) continue;
+                if (ratioErr > 0.14) continue;
                 const relM = avgSz / shortS;
-                if (relM < 0.032 || relM > 0.13) continue;
-                const P4 = { x: A.x + B.x - C.x, y: A.y + B.y - C.y, size: avgSz, sqScore: 0.7 };
+                if (relM < 0.035 || relM > 0.125) continue;
+                const P4 = { x: A.x + B.x - C.x, y: A.y + B.y - C.y, size: avgSz, sqScore: 0.72 };
                 if (P4.x < -w * 0.08 || P4.x > w * 1.08 || P4.y < -h * 0.08 || P4.y > h * 1.08) continue;
                 const pts = [A, B, C, P4];
                 const tl = pts.reduce(function(a, b) { return (a.x + a.y) < (b.x + b.y) ? a : b; });
@@ -870,26 +927,32 @@
                 if (new Set([tl, tr, br, bl]).size !== 4) continue;
                 const avgW = (dist_(tl, tr) + dist_(bl, br)) / 2, avgH = (dist_(tl, bl) + dist_(tr, br)) / 2;
                 const orient = avgW <= avgH ? "portrait" : "landscape";
-                const sc3 = shortS * longS * (1 - Math.abs(cosA) * 1.5) * (1 - ratioErr * 2.0) * ((tri[0].sqScore + tri[1].sqScore + tri[2].sqScore) / 3);
-                if (sc3 > best3Score) { best3Score = sc3; bestQuad = orient === "portrait" ? [tl, tr, bl, br] : [bl, tl, br, tr]; }
+                const sc3 = shortS * longS * 0.82 * (1 - Math.abs(cosA) * 1.8) * (1 - ratioErr * 2.2) * ((tri[0].sqScore + tri[1].sqScore + tri[2].sqScore) / 3);
+                pushQuad_(orient === "portrait" ? [tl, tr, bl, br] : [bl, tl, br, tr], sc3, true);
               }
             }
           }
         }
       }
-      return bestQuad;
+      return pool.length - beforePoolLen;
     }
 
-    let found = runPass_(178, 0.80, 0);
-    if (!found) found = runPass_(198, 0.87, 0);
-    if (!found) found = runPass_(216, 0.91, 0);
-    if (!found) found = runPass_(0, 0, Math.min(138, Math.max(70, p25 + 30)));
-    return found;
+    runPass_(182, 0.80, 0, radStd);
+    if (pool.length === 0 || (kLimit > 1 && pool.length < 2)) runPass_(198, 0.86, 0, radTight);
+    if (pool.length === 0) runPass_(224, 0.92, 0, radStd);
+    if (pool.length === 0) runPass_(0, 0, Math.min(156, Math.max(64, p25 + 32)), radStd);
+    pool.sort(function(a, b) { return b.score - a.score; });
+    return pool.slice(0, kLimit).map(function(item) { return item.quad; });
+  }
+
+  function detectFourCornerMarkers_(imgData, w, h, diagOut) {
+    const list = detectCandidateQuads_(imgData, w, h, diagOut, 1);
+    return list.length ? list[0] : null;
   }
 
   // ★ 풀해상도 코너 마커 정밀 재중심화 (<0.5px 초정밀 정렬)
   function snapCornerInPatch_(srcCtx, sw, sh, px, py, estSz, searchMult) {
-    const maxRad = Math.max(72, Math.round(Math.max(sw, sh) * 0.14));
+    const maxRad = Math.max(76, Math.round(Math.max(sw, sh) * 0.16));
     const rad = Math.max(12, Math.min(maxRad, Math.round(estSz * (searchMult || 1.45))));
     const x0 = Math.max(0, Math.floor(px - rad)), y0 = Math.max(0, Math.floor(py - rad));
     const x1 = Math.min(sw - 1, Math.ceil(px + rad)), y1 = Math.min(sh - 1, Math.ceil(py + rad));
@@ -902,13 +965,13 @@
     for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= n * 0.05) { p05 = v; break; } }
     acc = 0;
     for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= n * 0.10) { p90 = v; break; } }
-    if (p90 - p05 < 32) return null;
+    if (p90 - p05 < 28) return null;
     const thr = p05 + (p90 - p05) * 0.45;
     const bin = new Uint8Array(n);
     for (let i = 0; i < n; i++) bin[i] = gray[i] < thr ? 1 : 0;
     const vis = new Uint8Array(n), qx = new Int32Array(n), qy = new Int32Array(n);
-    const minA = Math.max(16, Math.floor(estSz * estSz * 0.28));
-    const maxA = Math.max(minA + 40, Math.floor(estSz * estSz * 2.85));
+    const minA = Math.max(16, Math.floor(estSz * estSz * 0.26));
+    const maxA = Math.max(minA + 40, Math.floor(estSz * estSz * 2.95));
     const tcx = px - x0, tcy = py - y0;
     let best = null, bestD = 1e18;
     for (let y = 1; y < ph - 1; y += 2) {
@@ -961,14 +1024,315 @@
     } catch (_) { return quadFull; }
   }
 
-  // ★ Tier-2 QR-앵커 코너 복원 엔진
-  function detectCornersViaQrAnchor_(srcCanvas) {
+  function parseOmrQrPayload_(rawStr) {
+    if (!rawStr || rawStr.indexOf("CMSOMR|") !== 0) return null;
+    const parts = rawStr.split("|");
+    if (parts.length < 6) return null;
+    if (parts[1] === "W" || parts[1] === "W2" || parts[1] === "W3") {
+      return {
+        isWrongRetest: true, isPrepExam: false,
+        isV2Spacious: parts[1] === "W2" || parts[1] === "W3", isV3Expanded: parts[1] === "W3",
+        erpId: parts[2] === "BLANK" ? "" : String(parts[2] || "").trim(), isBlankCard: parts[2] === "BLANK",
+        setId: String(parts[3] || "").trim().toUpperCase(), secKey: "__WRONG_SET__",
+        fromNo: Number(parts[4]) || 1, toNo: Number(parts[5]) || 20, layout: Number(parts[6]) || 30
+      };
+    }
+    if (parts[1] === "P" || parts[1] === "P2" || parts[1] === "P3") {
+      const pid = String(parts[3] || "").trim();
+      return {
+        isWrongRetest: false, isPrepExam: true,
+        isV2Spacious: parts[1] === "P2" || parts[1] === "P3", isV3Expanded: parts[1] === "P3",
+        erpId: parts[2] === "BLANK" ? "" : String(parts[2] || "").trim(), isBlankCard: parts[2] === "BLANK",
+        prepSetId: pid, secKey: "NP:" + pid,
+        fromNo: Number(parts[4]) || 1, toNo: Number(parts[5]) || 20, layout: Number(parts[6]) || 30
+      };
+    }
+    return {
+      isWrongRetest: false, isPrepExam: false,
+      isV2Spacious: parts[1] === "2" || parts[1] === "3", isV3Expanded: parts[1] === "3",
+      erpId: parts[2] === "BLANK" ? "" : String(parts[2] || "").trim(), isBlankCard: parts[2] === "BLANK",
+      secKey: String(parts[3] || "").trim(),
+      fromNo: Number(parts[4]) || 1, toNo: Number(parts[5]) || 20, layout: Number(parts[6]) || 30
+    };
+  }
+
+  // ★ 6단계 고속 계단식 QR 디코더 (원본 → 반경2언샤프+대비 → 2단 국소적응형 → 흑색번짐 보상 다중Otsu)
+  function decodeQrFromPatchRgba_(rgba, sw, sh, rejectMirrored) {
+    if (typeof window.jsQR !== "function") return null;
+    function accept_(r) {
+      if (!r || !r.data) return null;
+      const p = parseOmrQrPayload_(r.data);
+      if (!p) return null;
+      if (rejectMirrored && r.location && isQrMirrored_(r.location)) return null;
+      return { parsed: p, location: r.location || null };
+    }
+    try {
+      const h1 = accept_(window.jsQR(rgba, sw, sh, { inversionAttempts: "attemptBoth" }));
+      if (h1) return h1;
+    } catch (_) {}
+
+    const pad = 6;
+    const uw = sw * 2 + pad * 2, uh = sh * 2 + pad * 2;
+    const grays = new Uint8Array(uw * uh);
+    grays.fill(255);
+    const hist = new Uint32Array(256);
+    for (let y = 0; y < sh * 2; y++) {
+      const sy = Math.min(sh - 1, Math.max(0, (y + 0.5) * 0.5 - 0.5));
+      const y0 = Math.floor(sy), y1 = Math.min(sh - 1, y0 + 1), wy = sy - y0;
+      const dstRow = (y + pad) * uw + pad;
+      for (let x = 0; x < sw * 2; x++) {
+        const sx = Math.min(sw - 1, Math.max(0, (x + 0.5) * 0.5 - 0.5));
+        const x0 = Math.floor(sx), x1 = Math.min(sw - 1, x0 + 1), wx = sx - x0;
+        const p00 = (y0 * sw + x0) * 4, p10 = (y0 * sw + x1) * 4, p01 = (y1 * sw + x0) * 4, p11 = (y1 * sw + x1) * 4;
+        const g00 = (rgba[p00] * 77 + rgba[p00 + 1] * 150 + rgba[p00 + 2] * 29) >> 8;
+        const g10 = (rgba[p10] * 77 + rgba[p10 + 1] * 150 + rgba[p10 + 2] * 29) >> 8;
+        const g01 = (rgba[p01] * 77 + rgba[p01 + 1] * 150 + rgba[p01 + 2] * 29) >> 8;
+        const g11 = (rgba[p11] * 77 + rgba[p11 + 1] * 150 + rgba[p11 + 2] * 29) >> 8;
+        const gv = Math.round((g00 * (1 - wx) + g10 * wx) * (1 - wy) + (g01 * (1 - wx) + g11 * wx) * wy);
+        grays[dstRow + x] = gv; hist[gv]++;
+      }
+    }
+
+    const work = new Uint8ClampedArray(uw * uh * 4);
+    function runBuf_(grayArr) {
+      for (let i = 0, p = 0; i < grayArr.length; i++, p += 4) {
+        const v = grayArr[i];
+        work[p] = work[p + 1] = work[p + 2] = v; work[p + 3] = 255;
+      }
+      const hit = accept_(window.jsQR(work, uw, uh, { inversionAttempts: "attemptBoth" }));
+      if (hit && hit.location) {
+        const lc = hit.location;
+        hit.location = {
+          topLeftCorner: { x: (lc.topLeftCorner.x - pad) * 0.5, y: (lc.topLeftCorner.y - pad) * 0.5 },
+          topRightCorner: { x: (lc.topRightCorner.x - pad) * 0.5, y: (lc.topRightCorner.y - pad) * 0.5 },
+          bottomLeftCorner: { x: (lc.bottomLeftCorner.x - pad) * 0.5, y: (lc.bottomLeftCorner.y - pad) * 0.5 },
+          bottomRightCorner: { x: (lc.bottomRightCorner.x - pad) * 0.5, y: (lc.bottomRightCorner.y - pad) * 0.5 }
+        };
+      }
+      return hit;
+    }
+
+    const tot = sw * 2 * sh * 2;
+    let acc = 0, lo = 0, hi = 255;
+    for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= tot * 0.03) { lo = v; break; } }
+    acc = 0;
+    for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= tot * 0.03) { hi = v; break; } }
+    const span = Math.max(20, hi - lo);
+
+    const sharp = new Uint8Array(uw * uh);
+    sharp.fill(255);
+    for (let y = 2; y < uh - 2; y++) {
+      const ro = y * uw;
+      for (let x = 2; x < uw - 2; x++) {
+        const c = grays[ro + x];
+        const avg4 = (grays[ro + x - 2] + grays[ro + x + 2] + grays[ro - uw * 2 + x] + grays[ro + uw * 2 + x]) * 0.25;
+        let sv = Math.round(((c + (c - avg4) * 1.65) - lo) * 255 / span);
+        sharp[ro + x] = sv < 0 ? 0 : (sv > 255 ? 255 : sv);
+      }
+    }
+    const h2 = runBuf_(sharp);
+    if (h2) return h2;
+
+    const integ = new Int32Array((uw + 1) * (uh + 1));
+    const iw = uw + 1;
+    for (let y = 0; y < uh; y++) {
+      let rs = 0;
+      const ro = y * uw, iC = (y + 1) * iw, iP = y * iw;
+      for (let x = 0; x < uw; x++) { rs += sharp[ro + x]; integ[iC + x + 1] = integ[iP + x + 1] + rs; }
+    }
+    const adap = new Uint8Array(uw * uh);
+    const aRad = 18;
+    const adapKs = [0.90, 0.80];
+    for (let ki = 0; ki < adapKs.length; ki++) {
+      const kVal = adapKs[ki];
+      for (let y = 0; y < uh; y++) {
+        const y0 = Math.max(0, y - aRad), y1 = Math.min(uh - 1, y + aRad), ro = y * uw;
+        for (let x = 0; x < uw; x++) {
+          const x0 = Math.max(0, x - aRad), x1 = Math.min(uw - 1, x + aRad);
+          const cnt = (x1 - x0 + 1) * (y1 - y0 + 1);
+          const sm = integ[(y1 + 1) * iw + (x1 + 1)] - integ[y0 * iw + (x1 + 1)] - integ[(y1 + 1) * iw + x0] + integ[y0 * iw + x0];
+          adap[ro + x] = (sharp[ro + x] * cnt < sm * kVal) ? 0 : 255;
+        }
+      }
+      const h3 = runBuf_(adap);
+      if (h3) return h3;
+    }
+
+    let sumAll = 0;
+    for (let v = 0; v < 256; v++) sumAll += v * hist[v];
+    let sumB = 0, wB = 0, bestVar = -1, bestT = 128;
+    for (let t = 0; t < 256; t++) {
+      wB += hist[t]; if (!wB) continue;
+      const wF = tot - wB; if (!wF) break;
+      sumB += t * hist[t];
+      const mB = sumB / wB, mF = (sumAll - sumB) / wF;
+      const vb = wB * wF * (mB - mF) * (mB - mF);
+      if (vb > bestVar) { bestVar = vb; bestT = t; }
+    }
+    const thrCuts = [Math.max(40, Math.min(220, bestT - 26)), Math.max(35, Math.min(220, bestT - 52)), Math.max(40, Math.min(230, bestT)), Math.max(50, Math.min(235, bestT + 26))];
+    const tmpBin = new Uint8Array(uw * uh);
+    for (let ti = 0; ti < thrCuts.length; ti++) {
+      const cut = thrCuts[ti];
+      for (let i = 0; i < sharp.length; i++) tmpBin[i] = sharp[i] < cut ? 0 : 255;
+      const h4 = runBuf_(tmpBin);
+      if (h4) return h4;
+    }
+    return null;
+  }
+
+  function tryDecodeQrFromWarped_(cv) {
+    if (typeof window.jsQR !== "function" || !cv) return null;
+    try {
+      const img = cv.getContext("2d", { willReadFrequently: true }).getImageData(554, 16, 170, 172);
+      const hit = decodeQrFromPatchRgba_(img.data, 170, 172, true);
+      return hit ? hit.parsed : null;
+    } catch (_) { return null; }
+  }
+
+  function warpQrBoxOnly_(sData, sw, sh, corners4) {
+    const Hinv = solveHomography_(OMR_CORNERS_STD, corners4);
+    if (!Hinv) return null;
+    const rx0 = 554, ry0 = 16, rw = 170, rh = 172;
+    const od = new Uint8ClampedArray(rw * rh * 4);
+    const h0 = Hinv[0], h1 = Hinv[1], h2 = Hinv[2], h3 = Hinv[3], h4 = Hinv[4], h5 = Hinv[5], h6 = Hinv[6], h7 = Hinv[7], h8 = Hinv[8];
+    for (let y = 0; y < rh; y++) {
+      const wy = ry0 + y, hy1 = h1 * wy + h2, hy4 = h4 * wy + h5, hy7 = h7 * wy + h8;
+      let oPos = y * rw * 4;
+      for (let x = 0; x < rw; x++) {
+        const wx = rx0 + x, denom = h6 * wx + hy7;
+        const sx = (h0 * wx + hy1) / denom, sy = (h3 * wx + hy4) / denom;
+        const ix = sx | 0, iy = sy | 0;
+        if (ix >= 0 && iy >= 0 && ix < sw - 1 && iy < sh - 1) {
+          const fx = sx - ix, fy = sy - iy, o00 = (iy * sw + ix) * 4, o10 = o00 + 4, o01 = o00 + sw * 4, o11 = o01 + 4;
+          const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+          od[oPos] = sData[o00]*w00 + sData[o10]*w10 + sData[o01]*w01 + sData[o11]*w11;
+          od[oPos+1] = sData[o00+1]*w00 + sData[o10+1]*w10 + sData[o01+1]*w01 + sData[o11+1]*w11;
+          od[oPos+2] = sData[o00+2]*w00 + sData[o10+2]*w10 + sData[o01+2]*w01 + sData[o11+2]*w11;
+          od[oPos+3] = 255;
+        } else { od[oPos] = od[oPos+1] = od[oPos+2] = od[oPos+3] = 255; }
+        oPos += 4;
+      }
+    }
+    return { data: od, w: rw, h: rh };
+  }
+
+  function measureQrBoxEdgeDensity_(boxData, bw, bh) {
+    let edges = 0;
+    for (let y = 14; y < bh - 14; y += 3) {
+      const ro = y * bw;
+      for (let x = 14; x < bw - 14; x += 3) {
+        const p = (ro + x) * 4;
+        const l0 = (boxData[p] * 77 + boxData[p + 1] * 150 + boxData[p + 2] * 29) >> 8;
+        const pR = p + 12, pD = p + bw * 12;
+        const lR = (boxData[pR] * 77 + boxData[pR + 1] * 150 + boxData[pR + 2] * 29) >> 8;
+        const lD = (boxData[pD] * 77 + boxData[pD + 1] * 150 + boxData[pD + 2] * 29) >> 8;
+        if (Math.abs(l0 - lR) > 26) edges++;
+        if (Math.abs(l0 - lD) > 26) edges++;
+      }
+    }
+    return edges;
+  }
+
+  function measureQrEdgeDensity_(cv) {
+    const img = cv.getContext("2d", { willReadFrequently: true }).getImageData(572, 32, 144, 144);
+    const d = img.data, w = 144, h = 144;
+    let edges = 0;
+    for (let y = 2; y < h - 2; y += 2) {
+      for (let x = 2; x < w - 2; x += 2) {
+        const p = (y * w + x) * 4;
+        const l0 = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8;
+        const pR = p + 8, pD = p + w * 8;
+        const lR = (d[pR] * 77 + d[pR + 1] * 150 + d[pR + 2] * 29) >> 8;
+        const lD = (d[pD] * 77 + d[pD + 1] * 150 + d[pD + 2] * 29) >> 8;
+        if (Math.abs(l0 - lR) > 36) edges++;
+        if (Math.abs(l0 - lD) > 36) edges++;
+      }
+    }
+    return edges;
+  }
+
+  function resolveOrientedQuadWithQr_(srcCanvas, quad4, optSrcImg, optFastOnly) {
+    if (!srcCanvas || !quad4 || quad4.length !== 4) return null;
+    const sw = srcCanvas.width, sh = srcCanvas.height;
+    const sData = optSrcImg || srcCanvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, sw, sh).data;
+    const q = quad4;
+    const orientations = [
+      [q[0], q[1], q[2], q[3]], [q[3], q[2], q[1], q[0]], [q[2], q[0], q[3], q[1]], [q[1], q[3], q[0], q[2]],
+      [q[1], q[0], q[3], q[2]], [q[2], q[3], q[0], q[1]], [q[0], q[2], q[1], q[3]], [q[3], q[1], q[2], q[0]]
+    ];
+    function checkHitValid_(hit, oq, oi) {
+      if (!hit || !hit.parsed) return null;
+      let alignErr = 0;
+      if (hit.location) {
+        const lc = hit.location;
+        const qcx = (lc.topLeftCorner.x + lc.topRightCorner.x + lc.bottomLeftCorner.x + lc.bottomRightCorner.x) * 0.25 + 554;
+        const qcy = (lc.topLeftCorner.y + lc.topRightCorner.y + lc.bottomLeftCorner.y + lc.bottomRightCorner.y) * 0.25 + 16;
+        const qW = Math.hypot(lc.topRightCorner.x - lc.topLeftCorner.x, lc.topRightCorner.y - lc.topLeftCorner.y);
+        const qH = Math.hypot(lc.bottomLeftCorner.x - lc.topLeftCorner.x, lc.bottomLeftCorner.y - lc.topLeftCorner.y);
+        alignErr = Math.hypot(qcx - 640, qcy - 102) + Math.abs(qW - 144) * 0.9 + Math.abs(qH - 144) * 0.9 + Math.abs(qW - qH) * 1.4;
+        if (qW < 88 || qW > 180 || qH < 88 || qH > 180 || Math.max(qW, qH) / Math.min(qW, qH) > 1.38) return null;
+      }
+      return { quad: oq, qrMeta: hit.parsed, alignErr: alignErr, isMirroredFix: oi >= 4 };
+    }
+    const scoredBoxes = [];
+    for (let oi = 0; oi < orientations.length; oi++) {
+      const oq = orientations[oi];
+      const box = warpQrBoxOnly_(sData, sw, sh, oq);
+      if (!box) continue;
+      const ed = measureQrBoxEdgeDensity_(box.data, box.w, box.h);
+      if (ed < 110) continue;
+      try {
+        const rFast = window.jsQR(box.data, box.w, box.h, { inversionAttempts: "attemptBoth" });
+        if (rFast && rFast.data && !(rFast.location && isQrMirrored_(rFast.location))) {
+          const pFast = parseOmrQrPayload_(rFast.data);
+          const okFast = checkHitValid_(pFast ? { parsed: pFast, location: rFast.location } : null, oq, oi);
+          if (okFast) return okFast;
+        }
+      } catch (_) {}
+      if (ed >= 220) scoredBoxes.push({ oi: oi, oq: oq, box: box, ed: ed });
+    }
+    if (optFastOnly) return null;
+    scoredBoxes.sort(function(a, b) { return b.ed - a.ed; });
+    const topEd = scoredBoxes.length ? scoredBoxes[0].ed : 0;
+    for (let si = 0; si < Math.min(2, scoredBoxes.length); si++) {
+      const sb = scoredBoxes[si];
+      if (si > 0 && sb.ed < topEd * 0.72) break;
+      const hit = decodeQrFromPatchRgba_(sb.box.data, sb.box.w, sb.box.h, true);
+      const okDeep = checkHitValid_(hit, sb.oq, sb.oi);
+      if (okDeep) return okDeep;
+    }
+    return null;
+  }
+
+  function warpAndOrientOmrCanvas_(srcCanvas, quad4, optPreQrMeta) {
+    if (!quad4 || quad4.length !== 4) return null;
+    if (optPreQrMeta) {
+      const wp = warpOmrToStandardCanvas_(srcCanvas, quad4);
+      if (wp) return { canvas: wp, qrMeta: optPreQrMeta };
+    }
+    const resolved = resolveOrientedQuadWithQr_(srcCanvas, quad4);
+    if (resolved) {
+      const wOk = warpOmrToStandardCanvas_(srcCanvas, resolved.quad);
+      if (wOk) return { canvas: wOk, qrMeta: resolved.qrMeta };
+    }
+    const w0 = warpOmrToStandardCanvas_(srcCanvas, quad4);
+    if (!w0) return null;
+    const w180 = warpOmrToStandardCanvas_(srcCanvas, [quad4[3], quad4[2], quad4[1], quad4[0]]);
+    if (w180) {
+      const e0 = measureQrEdgeDensity_(w0), e180 = measureQrEdgeDensity_(w180);
+      if (e180 > e0 * 1.45 && e180 > 180) return { canvas: w180, qrMeta: null };
+    }
+    return { canvas: w0, qrMeta: null };
+  }
+
+  // ★ Tier-2 QR-앵커 코너 복원 엔진 V2
+  function detectCornersViaQrAnchor_(srcCanvas, optReturnObj) {
     if (typeof window.jsQR !== "function" || !srcCanvas) return null;
     try {
       const sw = srcCanvas.width, sh = srcCanvas.height;
       const tryScales = [Math.min(1, 960 / Math.max(sw, sh))];
-      if (Math.max(sw, sh) > 1200) tryScales.push(Math.min(1, 1400 / Math.max(sw, sh)));
-      let qrHit = null, hitScale = 1;
+      if (Math.max(sw, sh) > 1150) tryScales.push(Math.min(1, 1440 / Math.max(sw, sh)));
+      let qrHit = null, qrMetaHit = null, hitScale = 1, offX = 0, offY = 0;
       for (let si = 0; si < tryScales.length && !qrHit; si++) {
         const sc = tryScales[si], tw = Math.round(sw * sc), th = Math.round(sh * sc);
         const tmp = document.createElement("canvas"); tmp.width = tw; tmp.height = th;
@@ -976,7 +1340,8 @@
         tCtx.drawImage(srcCanvas, 0, 0, tw, th);
         const img = tCtx.getImageData(0, 0, tw, th);
         let r = window.jsQR(img.data, tw, th, { inversionAttempts: "attemptBoth" });
-        if (!r || !parseOmrQrPayload_(r.data)) {
+        let parsed = r && parseOmrQrPayload_(r.data);
+        if (!parsed) {
           const d = img.data;
           let lo = 255, hi = 0;
           for (let p = 0; p < d.length; p += 16) { const g = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8; if (g < lo) lo = g; if (g > hi) hi = g; }
@@ -987,18 +1352,38 @@
             d[p] = d[p + 1] = d[p + 2] = st;
           }
           r = window.jsQR(d, tw, th, { inversionAttempts: "attemptBoth" });
+          parsed = r && parseOmrQrPayload_(r.data);
         }
-        if (r && r.location && parseOmrQrPayload_(r.data)) { qrHit = r; hitScale = sc; }
+        if (parsed && r && r.location) { qrHit = r; qrMetaHit = parsed; hitScale = sc; offX = 0; offY = 0; }
       }
-      if (!qrHit || !qrHit.location) return null;
+      if (!qrHit && Math.max(sw, sh) >= 700) {
+        const tw = Math.round(sw * 0.56), th = Math.round(sh * 0.56);
+        const tiles = [[sw - tw, 0], [0, 0], [0, sh - th], [sw - tw, sh - th]];
+        const tCv = document.createElement("canvas");
+        const scT = Math.min(1, 760 / Math.max(tw, th));
+        const cw = Math.round(tw * scT), ch = Math.round(th * scT);
+        tCv.width = cw; tCv.height = ch;
+        const tCtx = tCv.getContext("2d", { willReadFrequently: true });
+        for (let ti = 0; ti < tiles.length && !qrHit; ti++) {
+          tCtx.drawImage(srcCanvas, tiles[ti][0], tiles[ti][1], tw, th, 0, 0, cw, ch);
+          const imgT = tCtx.getImageData(0, 0, cw, ch);
+          const rT = window.jsQR(imgT.data, cw, ch, { inversionAttempts: "attemptBoth" });
+          const pT = rT && parseOmrQrPayload_(rT.data);
+          if (pT && rT && rT.location) { qrHit = rT; qrMetaHit = pT; hitScale = scT; offX = tiles[ti][0]; offY = tiles[ti][1]; }
+        }
+      }
+      if (!qrHit || !qrHit.location || !qrMetaHit) return null;
       const loc = qrHit.location;
       const qrDst = [
-        { x: loc.topLeftCorner.x / hitScale, y: loc.topLeftCorner.y / hitScale },
-        { x: loc.topRightCorner.x / hitScale, y: loc.topRightCorner.y / hitScale },
-        { x: loc.bottomLeftCorner.x / hitScale, y: loc.bottomLeftCorner.y / hitScale },
-        { x: loc.bottomRightCorner.x / hitScale, y: loc.bottomRightCorner.y / hitScale }
+        { x: offX + loc.topLeftCorner.x / hitScale, y: offY + loc.topLeftCorner.y / hitScale },
+        { x: offX + loc.topRightCorner.x / hitScale, y: offY + loc.topRightCorner.y / hitScale },
+        { x: offX + loc.bottomLeftCorner.x / hitScale, y: offY + loc.bottomLeftCorner.y / hitScale },
+        { x: offX + loc.bottomRightCorner.x / hitScale, y: offY + loc.bottomRightCorner.y / hitScale }
       ];
-      const qrStd = [{ x: 572, y: 33 }, { x: 712, y: 33 }, { x: 572, y: 173 }, { x: 712, y: 173 }];
+      const mirrored = isQrMirrored_(loc);
+      const qrStd = mirrored
+        ? [{ x: 712, y: 30 }, { x: 568, y: 30 }, { x: 712, y: 174 }, { x: 568, y: 174 }]
+        : [{ x: 568, y: 30 }, { x: 712, y: 30 }, { x: 568, y: 174 }, { x: 712, y: 174 }];
       const Hqr = solveHomography_(qrStd, qrDst);
       if (!Hqr) return null;
       const pred = OMR_CORNERS_STD.map(function(pt) {
@@ -1008,36 +1393,132 @@
       const estW = Math.hypot(pred[1].x - pred[0].x, pred[1].y - pred[0].y);
       const estSz = Math.max(8, estW * 0.068);
       const ctx = srcCanvas.getContext("2d", { willReadFrequently: true });
-      const snapped = pred.map(function(p) { return snapCornerInPatch_(ctx, sw, sh, p.x, p.y, estSz, 2.8); });
+      const snapped = pred.map(function(p) { return snapCornerInPatch_(ctx, sw, sh, p.x, p.y, estSz, 3.4); });
       let snapCnt = 0; snapped.forEach(function(s) { if (s) snapCnt++; });
-      if (snapCnt < 2) return null;
+      if (snapCnt < 1) return null;
       const finalQ = [0, 1, 2, 3].map(function(i) { return snapped[i] || pred[i]; });
       if (snapCnt === 3) {
         if (!snapped[0]) finalQ[0] = { x: finalQ[1].x + finalQ[2].x - finalQ[3].x, y: finalQ[1].y + finalQ[2].y - finalQ[3].y };
         else if (!snapped[1]) finalQ[1] = { x: finalQ[0].x + finalQ[3].x - finalQ[2].x, y: finalQ[0].y + finalQ[3].y - finalQ[2].y };
         else if (!snapped[2]) finalQ[2] = { x: finalQ[0].x + finalQ[3].x - finalQ[1].x, y: finalQ[0].y + finalQ[3].y - finalQ[1].y };
         else if (!snapped[3]) finalQ[3] = { x: finalQ[1].x + finalQ[2].x - finalQ[0].x, y: finalQ[1].y + finalQ[2].y - finalQ[0].y };
+      } else if (snapCnt === 2 && snapped[0] && snapped[1]) {
+        const vx = snapped[1].x - snapped[0].x, vy = snapped[1].y - snapped[0].y;
+        const hRatio = 1028 / 708, nx = -vy * hRatio, ny = vx * hRatio;
+        const sign = ((pred[2].x - snapped[0].x) * nx + (pred[2].y - snapped[0].y) * ny) >= 0 ? 1 : -1;
+        finalQ[2] = { x: snapped[0].x + sign * nx, y: snapped[0].y + sign * ny };
+        finalQ[3] = { x: snapped[1].x + sign * nx, y: snapped[1].y + sign * ny };
       }
-      return refineQuadOnFullCanvas_(srcCanvas, finalQ);
+      const refined = refineQuadOnFullCanvas_(srcCanvas, finalQ);
+      return optReturnObj ? { quad: refined, qrMeta: qrMetaHit } : refined;
     } catch (_) { return null; }
   }
 
-  function findOmrQuadOnCanvas_(srcCanvas) {
-    if (!srcCanvas || !srcCanvas.width || !srcCanvas.height) return null;
+  // ★ V2 통합 지능형 OMR 스캔 오케스트레이터
+  function scanOmrCanvasSmart_(srcCanvas, opts) {
+    if (!srcCanvas || !srcCanvas.width || !srcCanvas.height) return opts && opts.allowMultiCard ? [] : null;
+    const allowMulti = Boolean(opts && opts.allowMultiCard);
     const sw = srcCanvas.width, sh = srcCanvas.height;
-    let quadFull = null;
-    const tryWidths = [640, 960];
-    for (let ti = 0; ti < tryWidths.length && !quadFull; ti++) {
+    const sData = srcCanvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, sw, sh).data;
+    const verified = [];
+    const seenCardKeys = new Set();
+    let bestFallbackQuad = null;
+    const isWidePotential2Up = allowMulti && (sw > sh * 1.12);
+
+    function testQuadList_(quadList) {
+      const refinedList = [];
+      for (let qi = 0; qi < quadList.length; qi++) {
+        const qf = refineQuadOnFullCanvas_(srcCanvas, quadList[qi]);
+        if (!bestFallbackQuad) bestFallbackQuad = qf;
+        refinedList.push(qf);
+      }
+      const localHits = [];
+      function pushRes_(res) {
+        const q = res.quad;
+        const ac = function(c, a, b) {
+          const v1x = a.x - c.x, v1y = a.y - c.y, v2x = b.x - c.x, v2y = b.y - c.y;
+          const dn = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y);
+          return dn > 1e-6 ? Math.abs((v1x * v2x + v1y * v2y) / dn) : 1;
+        };
+        const avgCos = (ac(q[0], q[1], q[2]) + ac(q[1], q[0], q[3]) + ac(q[2], q[0], q[3]) + ac(q[3], q[1], q[2])) * 0.25;
+        const totalErr = res.alignErr + avgCos * 180;
+        const cx = (q[0].x + q[1].x + q[2].x + q[3].x) * 0.25;
+        const cy = (q[0].y + q[1].y + q[2].y + q[3].y) * 0.25;
+        const cardSig = res.qrMeta.isBlankCard
+          ? ("BLANK|" + res.qrMeta.secKey + "|" + Math.round(cx / Math.max(120, sw * 0.35)) + "|" + Math.round(cy / Math.max(120, sh * 0.35)))
+          : (res.qrMeta.erpId + "|" + res.qrMeta.secKey + "|" + res.qrMeta.fromNo + "|" + res.qrMeta.toNo);
+        localHits.push({ quad: res.quad, qrMeta: res.qrMeta, totalErr: totalErr, cardSig: cardSig });
+        return totalErr;
+      }
+      for (let qi = 0; qi < refinedList.length; qi++) {
+        const resFast = resolveOrientedQuadWithQr_(srcCanvas, refinedList[qi], sData, true);
+        if (resFast && resFast.qrMeta) {
+          const err = pushRes_(resFast);
+          if (!isWidePotential2Up && err < 28) break;
+        }
+      }
+      if (!localHits.length || (isWidePotential2Up && localHits.length < 2)) {
+        for (let qi = 0; qi < Math.min(4, refinedList.length); qi++) {
+          const resDeep = resolveOrientedQuadWithQr_(srcCanvas, refinedList[qi], sData, false);
+          if (resDeep && resDeep.qrMeta) {
+            const err = pushRes_(resDeep);
+            if (!isWidePotential2Up && err < 32) break;
+          }
+        }
+      }
+      localHits.sort(function(a, b) { return a.totalErr - b.totalErr; });
+      for (let hi = 0; hi < localHits.length; hi++) {
+        const h = localHits[hi];
+        if (seenCardKeys.has(h.cardSig)) continue;
+        seenCardKeys.add(h.cardSig);
+        const wCv = warpOmrToStandardCanvas_(srcCanvas, h.quad);
+        if (wCv) {
+          verified.push({ quad: h.quad, warped: { canvas: wCv, qrMeta: h.qrMeta } });
+          if (!isWidePotential2Up) return true;
+        }
+      }
+      return verified.length > 0;
+    }
+
+    const tryWidths = (opts && opts.fastLive) ? [640] : [640, 960];
+    for (let ti = 0; ti < tryWidths.length; ti++) {
       const sc = Math.min(1, tryWidths[ti] / Math.max(sw, sh));
       const ww = Math.round(sw * sc), wh = Math.round(sh * sc);
       const wCv = document.createElement("canvas"); wCv.width = ww; wCv.height = wh;
       const wCtx = wCv.getContext("2d", { willReadFrequently: true });
       wCtx.drawImage(srcCanvas, 0, 0, ww, wh);
-      const q = detectFourCornerMarkers_(wCtx.getImageData(0, 0, ww, wh), ww, wh);
-      if (q) quadFull = q.map(function(p) { return { x: p.x / sc, y: p.y / sc }; });
+      const qSmalls = detectCandidateQuads_(wCtx.getImageData(0, 0, ww, wh), ww, wh, null, isWidePotential2Up ? 8 : 6);
+      if (qSmalls.length) {
+        const qFulls = qSmalls.map(function(q) { return q.map(function(p) { return { x: p.x / sc, y: p.y / sc }; }); });
+        testQuadList_(qFulls);
+        if (verified.length >= 2) break;
+        if (verified.length === 1 && !isWidePotential2Up) break;
+        if (verified.length === 1 && isWidePotential2Up) {
+          const vq = verified[0].quad;
+          const cardSpanX = Math.max(vq[0].x, vq[1].x, vq[2].x, vq[3].x) - Math.min(vq[0].x, vq[1].x, vq[2].x, vq[3].x);
+          if (cardSpanX > sw * 0.58) break;
+        }
+      }
     }
-    if (quadFull) return refineQuadOnFullCanvas_(srcCanvas, quadFull);
-    return detectCornersViaQrAnchor_(srcCanvas);
+    if (!verified.length) {
+      const qrAnc = detectCornersViaQrAnchor_(srcCanvas, true);
+      if (qrAnc && qrAnc.quad) {
+        const wAnc = warpOmrToStandardCanvas_(srcCanvas, qrAnc.quad);
+        if (wAnc) verified.push({ quad: qrAnc.quad, warped: { canvas: wAnc, qrMeta: qrAnc.qrMeta } });
+      }
+    }
+    if (allowMulti) return verified;
+    if (verified.length) return verified[0];
+    if (bestFallbackQuad) {
+      const wFb = warpAndOrientOmrCanvas_(srcCanvas, bestFallbackQuad);
+      if (wFb) return { quad: bestFallbackQuad, warped: wFb };
+    }
+    return null;
+  }
+
+  function findOmrQuadOnCanvas_(srcCanvas) {
+    const r = scanOmrCanvasSmart_(srcCanvas);
+    return r ? r.quad : null;
   }
 
   function warpOmrToStandardCanvas_(srcCanvas, corners4) {
@@ -1069,219 +1550,6 @@
     }
     dCtx.putImageData(dImg, 0, 0);
     return dstCv;
-  }
-
-  function parseOmrQrPayload_(rawStr) {
-    if (!rawStr || rawStr.indexOf("CMSOMR|") !== 0) return null;
-    const parts = rawStr.split("|");
-    if (parts.length < 6) return null;
-    if (parts[1] === "W" || parts[1] === "W2" || parts[1] === "W3") {
-      return {
-        isWrongRetest: true,
-        isPrepExam: false,
-        isV2Spacious: parts[1] === "W2" || parts[1] === "W3",
-        isV3Expanded: parts[1] === "W3",
-        erpId: parts[2] === "BLANK" ? "" : String(parts[2] || "").trim(),
-        isBlankCard: parts[2] === "BLANK",
-        setId: String(parts[3] || "").trim().toUpperCase(),
-        secKey: "__WRONG_SET__",
-        fromNo: Number(parts[4]) || 1,
-        toNo: Number(parts[5]) || 20,
-        layout: Number(parts[6]) || 30
-      };
-    }
-    if (parts[1] === "P" || parts[1] === "P2" || parts[1] === "P3") {
-      const pid = String(parts[3] || "").trim();
-      return {
-        isWrongRetest: false,
-        isPrepExam: true,
-        isV2Spacious: parts[1] === "P2" || parts[1] === "P3",
-        isV3Expanded: parts[1] === "P3",
-        erpId: parts[2] === "BLANK" ? "" : String(parts[2] || "").trim(),
-        isBlankCard: parts[2] === "BLANK",
-        prepSetId: pid,
-        secKey: "NP:" + pid,
-        fromNo: Number(parts[4]) || 1,
-        toNo: Number(parts[5]) || 20,
-        layout: Number(parts[6]) || 30
-      };
-    }
-    return {
-      isWrongRetest: false,
-      isPrepExam: false,
-      isV2Spacious: parts[1] === "2" || parts[1] === "3",
-      isV3Expanded: parts[1] === "3",
-      erpId: parts[2] === "BLANK" ? "" : String(parts[2] || "").trim(),
-      isBlankCard: parts[2] === "BLANK",
-      secKey: String(parts[3] || "").trim(),
-      fromNo: Number(parts[4]) || 1,
-      toNo: Number(parts[5]) || 20,
-      layout: Number(parts[6]) || 30
-    };
-  }
-
-  // 코너 마커(x:732..776)를 완전히 제외한 순수 QR 영역(x:560..726, y:20..188) 다중 강화 해독
-  function tryDecodeQrFromWarped_(cv) {
-    if (typeof window.jsQR !== "function") return null;
-    const sx = 560, sy = 20, sw = 166, sh = 168;
-    const ctx = cv.getContext("2d", { willReadFrequently: true });
-    // Pass 1: 원본 깨끗한 크롭
-    try {
-      const img1 = ctx.getImageData(sx, sy, sw, sh);
-      const r1 = window.jsQR(img1.data, sw, sh, { inversionAttempts: "attemptBoth" });
-      const p1 = r1 && parseOmrQrPayload_(r1.data);
-      if (p1) return p1;
-    } catch (_) {}
-    // Pass 2 & 3: 2배 확대 + 명암 자동 스트레칭 + Otsu 이진화 (흐림·저대비·그림자 구출)
-    try {
-      const up = document.createElement("canvas");
-      const uw = sw * 2, uh = sh * 2;
-      up.width = uw; up.height = uh;
-      const uCtx = up.getContext("2d", { willReadFrequently: true });
-      uCtx.imageSmoothingEnabled = true;
-      uCtx.drawImage(cv, sx, sy, sw, sh, 0, 0, uw, uh);
-      const img2 = uCtx.getImageData(0, 0, uw, uh);
-      const d = img2.data;
-      const grays = new Uint8Array(uw * uh);
-      const hist = new Uint32Array(256);
-      for (let i = 0, p = 0; i < grays.length; i++, p += 4) {
-        const g = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8;
-        grays[i] = g; hist[g]++;
-      }
-      const tot = grays.length;
-      let acc = 0, lo = 0, hi = 255;
-      for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= tot * 0.04) { lo = v; break; } }
-      acc = 0;
-      for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= tot * 0.04) { hi = v; break; } }
-      const span = Math.max(20, hi - lo);
-      for (let i = 0, p = 0; i < grays.length; i++, p += 4) {
-        const st = Math.max(0, Math.min(255, Math.round((grays[i] - lo) * 255 / span)));
-        d[p] = d[p + 1] = d[p + 2] = st; d[p + 3] = 255;
-      }
-      const r2 = window.jsQR(d, uw, uh, { inversionAttempts: "attemptBoth" });
-      const p2 = r2 && parseOmrQrPayload_(r2.data);
-      if (p2) return p2;
-
-      // Otsu 이진화
-      let sumAll = 0;
-      for (let v = 0; v < 256; v++) sumAll += v * hist[v];
-      let sumB = 0, wB = 0, bestVar = -1, bestT = 128;
-      for (let t = 0; t < 256; t++) {
-        wB += hist[t]; if (!wB) continue;
-        const wF = tot - wB; if (!wF) break;
-        sumB += t * hist[t];
-        const mB = sumB / wB, mF = (sumAll - sumB) / wF;
-        const vb = wB * wF * (mB - mF) * (mB - mF);
-        if (vb > bestVar) { bestVar = vb; bestT = t; }
-      }
-      for (let i = 0, p = 0; i < grays.length; i++, p += 4) {
-        const bw = grays[i] < bestT ? 0 : 255;
-        d[p] = d[p + 1] = d[p + 2] = bw; d[p + 3] = 255;
-      }
-      const r3 = window.jsQR(d, uw, uh, { inversionAttempts: "attemptBoth" });
-      const p3 = r3 && parseOmrQrPayload_(r3.data);
-      if (p3) return p3;
-    } catch (_) {}
-    return null;
-  }
-
-  // 원근변환 전 원본 고해상도 프레임에서 직접 QR 탐지 + 4코너 위치로 100% 정확한 정방향 확정
-  function tryDecodeQrFromRawSrc_(srcCanvas, quad4) {
-    if (typeof window.jsQR !== "function") return null;
-    try {
-      const sw = srcCanvas.width, sh = srcCanvas.height;
-      const maxDim = Math.max(sw, sh);
-      const sc = Math.min(1, 960 / maxDim);
-      const tw = Math.round(sw * sc), th = Math.round(sh * sc);
-      const tmp = document.createElement("canvas");
-      tmp.width = tw; tmp.height = th;
-      const tCtx = tmp.getContext("2d", { willReadFrequently: true });
-      tCtx.drawImage(srcCanvas, 0, 0, tw, th);
-      const img = tCtx.getImageData(0, 0, tw, th);
-      const r = window.jsQR(img.data, tw, th, { inversionAttempts: "attemptBoth" });
-      const parsed = r && parseOmrQrPayload_(r.data);
-      if (parsed && r.location) {
-        const loc = r.location;
-        const qcx = ((loc.topLeftCorner.x + loc.topRightCorner.x + loc.bottomLeftCorner.x + loc.bottomRightCorner.x) / 4) / sc;
-        const qcy = ((loc.topLeftCorner.y + loc.topRightCorner.y + loc.bottomLeftCorner.y + loc.bottomRightCorner.y) / 4) / sc;
-        let bestIdx = 1, bestD = 1e18;
-        for (let i = 0; i < 4; i++) {
-          const d = Math.hypot(quad4[i].x - qcx, quad4[i].y - qcy);
-          if (d < bestD) { bestD = d; bestIdx = i; }
-        }
-        return { qrMeta: parsed, trIdx: bestIdx };
-      }
-    } catch (_) {}
-    return null;
-  }
-
-  function measureQrEdgeDensity_(cv) {
-    // 그림자가 아닌 QR 특유의 고주파 흑백 교차(체커보드) 밀도 측정
-    const img = cv.getContext("2d", { willReadFrequently: true }).getImageData(572, 32, 144, 144);
-    const d = img.data, w = 144, h = 144;
-    let edges = 0;
-    for (let y = 2; y < h - 2; y += 2) {
-      for (let x = 2; x < w - 2; x += 2) {
-        const p = (y * w + x) * 4;
-        const l0 = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8;
-        const pR = p + 8, pD = p + w * 8;
-        const lR = (d[pR] * 77 + d[pR + 1] * 150 + d[pR + 2] * 29) >> 8;
-        const lD = (d[pD] * 77 + d[pD + 1] * 150 + d[pD + 2] * 29) >> 8;
-        if (Math.abs(l0 - lR) > 36) edges++;
-        if (Math.abs(l0 - lD) > 36) edges++;
-      }
-    }
-    return edges;
-  }
-
-  function warpAndOrientOmrCanvas_(srcCanvas, quad4) {
-    const w0 = warpOmrToStandardCanvas_(srcCanvas, quad4);
-    if (!w0) return null;
-    const qr0 = tryDecodeQrFromWarped_(w0);
-    if (qr0) return { canvas: w0, qrMeta: qr0 };
-
-    // 180도 회전 확인
-    const quad180 = [quad4[3], quad4[2], quad4[1], quad4[0]];
-    const w180 = warpOmrToStandardCanvas_(srcCanvas, quad180);
-    if (w180) {
-      const qr180 = tryDecodeQrFromWarped_(w180);
-      if (qr180) return { canvas: w180, qrMeta: qr180 };
-    }
-
-    // 원근변환 전 원본 고해상도 이미지에서 직접 QR 해독 → QR이 가장 가까운 코너를 TR로 100% 확정!
-    const rawHit = tryDecodeQrFromRawSrc_(srcCanvas, quad4);
-    if (rawHit) {
-      if (rawHit.trIdx === 1) return { canvas: w0, qrMeta: rawHit.qrMeta };
-      if (rawHit.trIdx === 2 && w180) return { canvas: w180, qrMeta: rawHit.qrMeta };
-      const qAlt = rawHit.trIdx === 0
-        ? [quad4[2], quad4[0], quad4[3], quad4[1]]
-        : [quad4[1], quad4[3], quad4[0], quad4[2]];
-      const wAlt = warpOmrToStandardCanvas_(srcCanvas, qAlt);
-      if (wAlt) return { canvas: wAlt, qrMeta: rawHit.qrMeta };
-    }
-
-    // 노트북 웹캠/가상카메라 드라이버가 좌우반전(Mirror) 스트림을 보내는 경우 자동 정방향 복원 (4방향 미러 탐색)
-    const mirrorQuads = [
-      [quad4[1], quad4[0], quad4[3], quad4[2]], // 좌우반전 0도
-      [quad4[2], quad4[3], quad4[0], quad4[1]], // 좌우반전 180도
-      [quad4[0], quad4[2], quad4[1], quad4[3]], // 좌우반전 90도
-      [quad4[3], quad4[1], quad4[2], quad4[0]]  // 좌우반전 270도
-    ];
-    for (let mi = 0; mi < mirrorQuads.length; mi++) {
-      const wm = warpOmrToStandardCanvas_(srcCanvas, mirrorQuads[mi]);
-      if (wm) {
-        const qrm = tryDecodeQrFromWarped_(wm);
-        if (qrm) return { canvas: wm, qrMeta: qrm };
-      }
-    }
-
-    // QR이 완전히 흐려 못 읽을 때만 QR 영역 고주파 체커보드 엣지 밀도로 정방향 판별 (그림자에 속지 않음)
-    if (w180) {
-      const e0 = measureQrEdgeDensity_(w0);
-      const e180 = measureQrEdgeDensity_(w180);
-      if (e180 > e0 * 1.45 && e180 > 180) return { canvas: w180, qrMeta: null };
-    }
-    return { canvas: w0, qrMeta: null };
   }
 
   function readWarpedOmrCanvas_(warpedPack) {
@@ -1339,13 +1607,26 @@
         sampleLum_(xs[2] + 24, cy, 4),
         sampleLum_(xs[3] + 24, cy, 4)
       ].sort(function(a, b) { return a - b; });
-      return Math.max(75, lums[2]);
+      return Math.max(55, lums[2]);
+    }
+
+    function estimateBubblePaperLum_(colIdx, bIdx, cy, rowLum, stepY) {
+      const xs = OMR_COL_X[colIdx];
+      const bx = xs[bIdx];
+      const dy = Math.max(10, Math.min(20, (stepY || 30) * 0.46));
+      const refs = [
+        sampleLum_(bx - (bIdx > 0 ? 24 : 22), cy, 3),
+        sampleLum_(bx + (bIdx < 4 ? 24 : 22), cy, 3),
+        sampleLum_(bx, Math.max(204, cy - dy), 3),
+        sampleLum_(bx, Math.min(1060, cy + dy), 3)
+      ].sort(function(a, b) { return a - b; });
+      return Math.max(40, (refs[1] + refs[2]) * 0.5);
     }
 
     function measureDark_(cx, cy, rad, paperLum) {
       let darkCnt = 0, totCnt = 0, softSum = 0, r2 = rad * rad;
-      const thresh = Math.min(206, paperLum - 25);
-      const softDen = Math.max(55, paperLum * 0.52);
+      const thresh = Math.min(206, paperLum - Math.max(14, paperLum * 0.13));
+      const softDen = Math.max(36, paperLum * 0.48);
       const x0 = Math.max(0, Math.floor(cx - rad)), x1 = Math.min(OMR_W - 1, Math.ceil(cx + rad));
       const y0 = Math.max(0, Math.floor(cy - rad)), y1 = Math.min(OMR_H - 1, Math.ceil(cy + rad));
       for (let y = y0; y <= y1; y++) {
@@ -1356,7 +1637,7 @@
           const p = (ro + x) * 4;
           const lum = (fullImg[p] * 77 + fullImg[p + 1] * 150 + fullImg[p + 2] * 29) >> 8;
           const drop = paperLum - lum;
-          if (drop > 10) softSum += Math.min(1, (drop - 10) / softDen);
+          if (drop > 8) softSum += Math.min(1, (drop - 8) / softDen);
           if (lum < thresh) darkCnt++;
           totCnt++;
         }
@@ -1521,7 +1802,7 @@
         const iRad = sl.radius * 0.72;
         const pLum = estimateRowPaperLum_(sl.col, sl.cy);
         const scores = [];
-        for (let b = 0; b < 5; b++) scores.push({ b: b, bx: OMR_COL_X[sl.col][b], sc: measureDark_(OMR_COL_X[sl.col][b], sl.cy, iRad, pLum) });
+        for (let b = 0; b < 5; b++) scores.push({ b: b, bx: OMR_COL_X[sl.col][b], sc: measureDark_(OMR_COL_X[sl.col][b], sl.cy, iRad, estimateBubblePaperLum_(sl.col, b, sl.cy, pLum, sl.stepY)) });
         const effTypeV2 = (it.t === "multi" || String(it.a || "").indexOf(",") !== -1 || String(it.a || "").indexOf("|") !== -1) ? "multi" : it.t;
         const picked = pickMarkedBubbles_(scores, effTypeV2);
         const val = picked.val, isWarn = picked.isWarn, marked = picked.marked;
@@ -1602,7 +1883,7 @@
       const optCnt = 5;
       const paperLum = estimateRowPaperLum_(col, cy);
       const scores = [];
-      for (let b = 0; b < optCnt; b++) scores.push({ b: b, bx: OMR_COL_X[col][b], sc: measureDark_(OMR_COL_X[col][b], cy, innerRad, paperLum) });
+      for (let b = 0; b < optCnt; b++) scores.push({ b: b, bx: OMR_COL_X[col][b], sc: measureDark_(OMR_COL_X[col][b], cy, innerRad, estimateBubblePaperLum_(col, b, cy, paperLum, spec.stepY)) });
       const effTypeV1 = (it.t === "multi" || String(it.a || "").indexOf(",") !== -1 || String(it.a || "").indexOf("|") !== -1) ? "multi" : it.t;
       const picked = pickMarkedBubbles_(scores, effTypeV1);
       const val = picked.val, isWarn = picked.isWarn, marked = picked.marked;
@@ -1625,7 +1906,8 @@
     const thumb = document.createElement("canvas");
     thumb.width = 400; thumb.height = 560;
     thumb.getContext("2d").drawImage(prevCv, 0, 0, 400, 560);
-    const needAltTrackRef = Boolean(qrFound && !(qrMeta && qrMeta.isBlankCard) && erpId && !getStu_(erpId));
+    const needSpecMTrack = Boolean(qrFound && qrMeta && qrMeta.secKey && String(qrMeta.secKey).indexOf("sp_") === 0 && !S.itemsBySec[qrMeta.secKey]);
+    const needAltTrackRef = Boolean((qrFound && !(qrMeta && qrMeta.isBlankCard) && erpId && !getStu_(erpId)) || needSpecMTrack);
     return {
       qrFound: qrFound,
       isBlankCard: Boolean(qrMeta && qrMeta.isBlankCard),
@@ -1751,8 +2033,19 @@
     vid.srcObject = STREAM;
     try { await vid.play(); } catch (e) { stopCam_(); showTopToast_("비디오 재생 오류: " + e.message, "warn"); return; }
 
+    // 지원하는 기기에서 연속 오토포커스·연속 노출 자동 활성화
+    try {
+      const vTr = STREAM && STREAM.getVideoTracks ? STREAM.getVideoTracks()[0] : null;
+      const vCaps = vTr && vTr.getCapabilities ? vTr.getCapabilities() : {};
+      const adv = {};
+      if (Array.isArray(vCaps.focusMode) && vCaps.focusMode.indexOf("continuous") !== -1) adv.focusMode = "continuous";
+      if (Array.isArray(vCaps.exposureMode) && vCaps.exposureMode.indexOf("continuous") !== -1) adv.exposureMode = "continuous";
+      if (Object.keys(adv).length && vTr.applyConstraints) vTr.applyConstraints({ advanced: [adv] }).catch(function() {});
+    } catch (_) {}
+
     S.camRunning = true;
     STABLE_CORNERS = null; STABLE_CNT = 0; NO_CORNER_FRAMES = 0;
+    let qrMissStreak = 0;
     const cov = document.getElementById("camCover");
     const bar = document.getElementById("camLiveBar");
     if (cov) cov.classList.add("hidden");
@@ -1831,7 +2124,7 @@
           if (STABLE_CORNERS) {
             let maxM = 0;
             for (let i = 0; i < 4; i++) maxM = Math.max(maxM, Math.hypot(qf[i].x - STABLE_CORNERS[i].x, qf[i].y - STABLE_CORNERS[i].y));
-            if (maxM < vw * 0.068) STABLE_CNT++; else STABLE_CNT = 0;
+            if (maxM < vw * 0.068) STABLE_CNT++; else { STABLE_CNT = 0; qrMissStreak = 0; }
           }
           STABLE_CORNERS = qf;
           if (pEl) {
@@ -1841,18 +2134,27 @@
           if (STABLE_CNT === 1 || (STABLE_CNT > 1 && STABLE_CNT % 4 === 0)) {
             fullCv.width = vw; fullCv.height = vh;
             fullCv.getContext("2d").drawImage(vid, 0, 0, vw, vh);
-            const refinedQ = refineQuadOnFullCanvas_(fullCv, qf);
-            const warped = warpAndOrientOmrCanvas_(fullCv, refinedQ);
+            let warped = null;
+            if (qrMissStreak >= 1) {
+              const smartHit = scanOmrCanvasSmart_(fullCv, { fastLive: true });
+              warped = smartHit ? smartHit.warped : null;
+            } else {
+              const refinedQ = refineQuadOnFullCanvas_(fullCv, qf);
+              warped = warpAndOrientOmrCanvas_(fullCv, refinedQ);
+            }
             if (warped) {
               const parsed = readWarpedOmrCanvas_(warped);
-              // 실시간 카메라에서 오토포커스 전 흐린 프레임으로 QR 미인식 오채점 방지!
               if (!parsed.qrFound && !S.allowBlankQr) {
+                qrMissStreak++;
                 if (pEl) {
                   pEl.className = "cam-pill warn";
-                  pEl.textContent = "🎯 코너 고정됨 · 우상단 QR 초점 맞추는 중... (잠시 유지)";
+                  pEl.textContent = qrMissStreak >= 2
+                    ? "🔎 다중 각도·QR 정밀 추적 중... (잠시 유지)"
+                    : "🎯 코너 고정됨 · 우상단 QR 초점 맞추는 중... (잠시 유지)";
                 }
-                STABLE_CNT = 2; // 다음 4프레임마다 QR 재시도
+                STABLE_CNT = 2;
               } else {
+                qrMissStreak = 0;
                 const ansCnt = Object.keys(parsed.answers || {}).length;
                 const rngSig = formatRanges_(parsed.ranges);
                 const sig = parsed.erpId + "|" + parsed.secKey + "|" + rngSig + "|" + JSON.stringify(parsed.answers);
@@ -1871,23 +2173,21 @@
             oCtx.lineWidth = Math.max(2.5, vw * 0.003);
             oCtx.beginPath(); oCtx.arc(sq.x / scale, sq.y / scale, Math.max(7, (sq.size / scale) * 0.65), 0, Math.PI * 2); oCtx.stroke();
           });
-          NO_CORNER_FRAMES++; STABLE_CNT = 0; STABLE_CORNERS = null;
+          NO_CORNER_FRAMES++; STABLE_CNT = 0; STABLE_CORNERS = null; qrMissStreak = 0;
           if (NO_CORNER_FRAMES >= 3) LAST_SIG = "";
-          if (NO_CORNER_FRAMES % 5 === 0) {
+          if (NO_CORNER_FRAMES % 3 === 0) {
             fullCv.width = vw; fullCv.height = vh;
             fullCv.getContext("2d").drawImage(vid, 0, 0, vw, vh);
-            const qrQuad = detectCornersViaQrAnchor_(fullCv);
-            if (qrQuad) {
-              const warpedQ = warpAndOrientOmrCanvas_(fullCv, qrQuad);
-              if (warpedQ) {
-                const parsedQ = readWarpedOmrCanvas_(warpedQ);
-                if (parsedQ.qrFound || S.allowBlankQr) {
-                  const sigQ = parsedQ.erpId + "|" + parsedQ.secKey + "|" + formatRanges_(parsedQ.ranges) + "|" + JSON.stringify(parsedQ.answers);
-                  const nowQ = Date.now();
-                  if (sigQ !== LAST_SIG && (nowQ - LAST_SIG_AT) > 900) {
-                    LAST_SIG = sigQ; LAST_SIG_AT = nowQ;
-                    onOmrParsed_(parsedQ, "직통실시간OMR");
-                  }
+            const smartQ = scanOmrCanvasSmart_(fullCv, { fastLive: true });
+            const warpedQ = smartQ ? smartQ.warped : null;
+            if (warpedQ) {
+              const parsedQ = readWarpedOmrCanvas_(warpedQ);
+              if (parsedQ.qrFound || S.allowBlankQr) {
+                const sigQ = parsedQ.erpId + "|" + parsedQ.secKey + "|" + formatRanges_(parsedQ.ranges) + "|" + JSON.stringify(parsedQ.answers);
+                const nowQ = Date.now();
+                if (sigQ !== LAST_SIG && (nowQ - LAST_SIG_AT) > 900) {
+                  LAST_SIG = sigQ; LAST_SIG_AT = nowQ;
+                  onOmrParsed_(parsedQ, "직통실시간OMR");
                 }
               }
             }
@@ -1954,12 +2254,10 @@
     const fullCv = document.createElement("canvas");
     fullCv.width = vw; fullCv.height = vh;
     fullCv.getContext("2d").drawImage(vid, 0, 0, vw, vh);
-    const quadFull = findOmrQuadOnCanvas_(fullCv);
-    if (!quadFull) { beep_("warn"); showTopToast_("OMR 네 모서리(또는 QR)를 찾지 못했습니다. 흰 가이드 틀 안에 들어오게 비춰주세요.", "warn"); return; }
-    const warped = warpAndOrientOmrCanvas_(fullCv, quadFull);
-    if (!warped) return;
+    const smartRes = scanOmrCanvasSmart_(fullCv);
+    if (!smartRes || !smartRes.warped) { beep_("warn"); showTopToast_("OMR 네 모서리(또는 QR)를 찾지 못했습니다. 흰 가이드 틀 안에 들어오게 비춰주세요.", "warn"); return; }
     LAST_SIG = "";
-    onOmrParsed_(readWarpedOmrCanvas_(warped), "직통실시간OMR");
+    onOmrParsed_(readWarpedOmrCanvas_(smartRes.warped), "직통실시간OMR");
   };
 
   window.handleFiles_ = async function(fileList, inpEl) {
@@ -1968,13 +2266,19 @@
     if (!files.length) return;
     showTopToast_("OMR 사진 " + files.length + "장 판독 중...", "info");
     let ok = 0, fail = 0;
-    const procOne_ = function(cv) {
-      const qf = findOmrQuadOnCanvas_(cv);
-      if (!qf) return false;
-      const w = warpAndOrientOmrCanvas_(cv, qf);
-      if (!w) return false;
-      onOmrParsed_(readWarpedOmrCanvas_(w), "직통사진OMR");
-      ok++; return true;
+    const procOne_ = function(cv, optAllowFb) {
+      const smartList = scanOmrCanvasSmart_(cv, { allowMultiCard: true });
+      if (smartList && smartList.length) {
+        smartList.forEach(function(en) {
+          if (en && en.warped) { onOmrParsed_(readWarpedOmrCanvas_(en.warped), "직통사진OMR"); ok++; }
+        });
+        return smartList.length;
+      }
+      if (optAllowFb) {
+        const fb = scanOmrCanvasSmart_(cv, { allowMultiCard: false });
+        if (fb && fb.warped) { onOmrParsed_(readWarpedOmrCanvas_(fb.warped), "직통사진OMR"); ok++; return 1; }
+      }
+      return 0;
     };
     for (let i = 0; i < files.length; i++) {
       try {
@@ -2002,18 +2306,18 @@
         cv.width = Math.round((im.naturalWidth || im.width) * sc);
         cv.height = Math.round((im.naturalHeight || im.height) * sc);
         cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
-        if (!procOne_(cv)) {
+        if (!procOne_(cv, false)) {
           let hOk = 0;
           if (cv.width > cv.height * 1.15) {
-            const hw = Math.min(cv.width, Math.round(cv.width * 0.52));
+            const hw = Math.min(cv.width, Math.ceil(cv.width * 0.54));
             for (let h = 0; h < 2; h++) {
               const sx0 = h === 0 ? 0 : Math.max(0, cv.width - hw);
               const hc = document.createElement("canvas"); hc.width = hw; hc.height = cv.height;
               hc.getContext("2d").drawImage(cv, sx0, 0, hw, cv.height, 0, 0, hw, cv.height);
-              if (procOne_(hc)) hOk++;
+              hOk += procOne_(hc, false);
             }
           }
-          if (!hOk) fail++;
+          if (!hOk && !procOne_(cv, true)) fail++;
         }
       } catch (_) { fail++; }
     }
@@ -2068,12 +2372,13 @@
     const isBlankCard = Boolean(parsed.isBlankCard);
     // ★ G반(중2) ↔ M반(중1) 자동 감지·전환: 현재 계열에 없는 학생 ID(예: M반 2114338)가 찍히면
     //    반대 계열 캐시(0ms) 또는 서버에서 즉시 확인 후 해당 학년 정답표로 원본 OMR 재판독!
-    if (!qrMissing && !isBlankCard && parsed.erpId && !getStu_(parsed.erpId) && parsed.warpedCanvasRef && !parsed._retriedAltTrack) {
-      const altSc = /_M($|_)/i.test(String(S.seasonCode || "")) ? "2026_2_FINAL" : "2026_2_FINAL_M";
+    const needSpecMTrack = Boolean(!qrMissing && parsed.qrMetaRef && parsed.qrMetaRef.secKey && String(parsed.qrMetaRef.secKey).indexOf("sp_") === 0 && !S.itemsBySec[parsed.qrMetaRef.secKey]);
+    if (!qrMissing && ((!isBlankCard && parsed.erpId && !getStu_(parsed.erpId)) || needSpecMTrack) && parsed.warpedCanvasRef && !parsed._retriedAltTrack) {
+      const altSc = needSpecMTrack ? "2026_2_FINAL_M" : (/_M($|_)/i.test(String(S.seasonCode || "")) ? "2026_2_FINAL" : "2026_2_FINAL_M");
       const altLbl = altSc === "2026_2_FINAL_M" ? "M반(중1)" : "G반(중2)";
       let altBoot = S.trackCache && S.trackCache[altSc];
       if (!altBoot) {
-        showTopToast_("🔄 " + altLbl + " 학생(" + parsed.erpId + ") 확인 중... 해당 학년 정답표로 전환합니다", "info");
+        showTopToast_("🔄 " + altLbl + (needSpecMTrack ? " 특이진도 카드" : (" 학생(" + parsed.erpId + ")")) + " 확인 중... 해당 학년 정답표로 전환합니다", "info");
         try {
           const uAlt = S.apiUrl + (S.apiUrl.indexOf("?") >= 0 ? "&" : "?") + "api=naesinOmrBoot&tok=" + encodeURIComponent(S.tok) + "&seasonCode=" + encodeURIComponent(altSc);
           const respAlt = await fetch(uAlt, { redirect: "follow" });
@@ -2084,9 +2389,11 @@
           }
         } catch (_) {}
       }
-      const hitAlt = altBoot && Array.isArray(altBoot.students) && altBoot.students.some(function(s) {
-        return String(s.erpId || "").trim() === String(parsed.erpId || "").trim();
-      });
+      const hitAlt = altBoot && (needSpecMTrack
+        ? Boolean(altBoot.itemsBySec && altBoot.itemsBySec[parsed.qrMetaRef.secKey])
+        : (Array.isArray(altBoot.students) && altBoot.students.some(function(s) {
+            return String(s.erpId || "").trim() === String(parsed.erpId || "").trim();
+          })));
       if (hitAlt) {
         applyTrackBoot_(altBoot, true);
         const re = readWarpedOmrCanvas_({ canvas: parsed.warpedCanvasRef, qrMeta: parsed.qrMetaRef });
