@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261203051140"></script>
+  <script src="./cms-gas-shim.js?v=20261203052128"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -5478,7 +5478,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261202_V56","NaesinView":"NS_20261202_V9","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261203_V1","MAttendanceView":"MA_20261203_V2","StudentTimetableView":"ST_20261202_V5","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261202_V56","NaesinView":"NS_20261202_V9","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261203_V2","MAttendanceView":"MA_20261203_V3","StudentTimetableView":"ST_20261202_V5","PortalAdminView":"PA_20261130_V1","TeamChatView":"TC_20261130_V1"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -7258,6 +7258,9 @@
       popHtml += '<button class="pop-item" onclick="switchGlobalWorkspace(\'naesin\'); if(typeof requestNaesinAdminMode===\'function\') requestNaesinAdminMode(false); document.getElementById(\'linksPopover\').classList.remove(\'open\');"><span>G내신대비 관리자 스튜디오</span><span class="sub">관리 ⚙</span></button>';
       popHtml += '<button class="pop-item" onclick="openInAppPortalAdmin(false); document.getElementById(\'linksPopover\').classList.remove(\'open\');"><span>시간표·공지 관리자 스튜디오</span><span class="sub">관리 ⚙</span></button>';
       popHtml += '<button class="pop-item" onclick="jumpQlGattSub(\'promote\'); document.getElementById(\'linksPopover\').classList.remove(\'open\');"><span>반배정 · 승급 관리 스튜디오 (출석부 통합)</span><span class="sub">관리 ⚙</span></button>';
+      if (window.CMS_AUTH_USER && window.CMS_AUTH_USER.role === "admin") {
+        popHtml += '<button class="pop-item" onclick="if(typeof openCreverseSyncModal===\'function\') openCreverseSyncModal(); document.getElementById(\'linksPopover\').classList.remove(\'open\');"><span>CREVERSE ERP 자동 출석 연동</span><span class="sub">관리 ⚙</span></button>';
+      }
       popHtml += '<button class="pop-item" onclick="openQrAccessModal(); document.getElementById(\'linksPopover\').classList.remove(\'open\');"><span>QR코드 · 다른 기기 짧은 접속주소</span><span class="sub">열기</span></button>';
       popHtml += '<a class="pop-item" href="' + esc(PORTAL.sheetUrl) + '" target="_blank" rel="noopener"><span>구글 시트 DB 원본 보기</span><span class="sub">열기 ↗</span></a>';
 
@@ -7832,9 +7835,6 @@
         '</button>' +
         '<button type="button" class="cms-sb-item" data-ql-item="gatt_promote" title="반배정 · 다음 STEP 승급 관리" onclick="jumpQlGattSub(\'promote\')">' +
           '<span class="cms-sb-item-main">' + icSwap + '<span class="cms-sb-label">반배정 · 승급</span></span>' +
-        '</button>' +
-        '<button type="button" id="qlBtn_creverse_sync" class="cms-sb-item" data-ql-item="creverse_sync" title="교사 포털(G반·M반·내신) 출결을 CREVERSE ERP 출석부(STD9000)에 자동 연동" onclick="if(typeof openCreverseSyncModal===\'function\') openCreverseSyncModal()">' +
-          '<span class="cms-sb-item-main">' + icSwap + '<span class="cms-sb-label">CREVERSE 출석 연동</span></span>' +
         '</button>' +
       '</div>';
 
