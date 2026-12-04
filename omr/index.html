@@ -2935,14 +2935,52 @@
   };
 
   async function onOmrParsed_(parsed, method) {
-    // 방금 인쇄한 오답 세트가 로컬 캐시에 없을 경우 서버에서 온디맨드 자동 조회 후 즉시 채점!
+    // 방금 인쇄한 오답 세트가 로컬 캐시에 없을 경우 서버 온디맨드 조회 (+ G반↔M반 자동 전환) 후 즉시 채점!
     if (parsed.missingWrongSet && parsed.wrongSetId && parsed.warpedCanvasRef && !parsed._retriedWrongSet) {
+      const altSc0 = /_M($|_)/i.test(String(S.seasonCode || "")) ? "2026_2_FINAL" : "2026_2_FINAL_M";
+      const cachedAltBoot = S.trackCache && S.trackCache[altSc0];
+      if (cachedAltBoot && cachedAltBoot.wrongSets && cachedAltBoot.wrongSets[parsed.wrongSetId]) {
+        const altLbl0 = /_M($|_)/i.test(altSc0) ? "M반(중1)" : "G반(중2)";
+        applyTrackBoot_(cachedAltBoot, true);
+        const re0 = readWarpedOmrCanvas_({ canvas: parsed.warpedCanvasRef, qrMeta: parsed.qrMetaRef });
+        re0._retriedWrongSet = true;
+        re0._retriedAltTrack = true;
+        showTopToast_("✓ " + altLbl0 + " 오답 세트(" + parsed.wrongSetId + ") 자동 전환 완료!", "ok");
+        onOmrParsed_(re0, method);
+        return;
+      }
       showTopToast_("🎯 오답 재채점 세트(" + parsed.wrongSetId + ") 조회 중...", "info");
       try {
-        const u = S.apiUrl + (S.apiUrl.indexOf("?") >= 0 ? "&" : "?") + "api=naesinOmrWrongSet&tok=" + encodeURIComponent(S.tok) + "&setId=" + encodeURIComponent(parsed.wrongSetId) + "&seasonCode=" + encodeURIComponent(S.seasonCode);
+        const u = S.apiUrl + (S.apiUrl.indexOf("?") >= 0 ? "&" : "?") + "api=naesinOmrWrongSet&tok=" + encodeURIComponent(S.tok) + "&setId=" + encodeURIComponent(parsed.wrongSetId);
         const resp = await fetch(u, { redirect: "follow" });
         const r = await resp.json();
         if (r && r.success && r.set && r.set.id) {
+          const setSc = String(r.set.seasonCode || r.seasonCode || "").trim();
+          const curSc = String(S.seasonCode || "").trim();
+          if (setSc && curSc && setSc !== curSc) {
+            const altLbl = /_M($|_)/i.test(setSc) ? "M반(중1)" : "G반(중2)";
+            let altBoot = S.trackCache && S.trackCache[setSc];
+            if (!altBoot) {
+              showTopToast_("🔄 " + altLbl + " 오답 세트(" + parsed.wrongSetId + ") 감지 · 정답표 전환 중...", "info");
+              const uAlt = S.apiUrl + (S.apiUrl.indexOf("?") >= 0 ? "&" : "?") + "api=naesinOmrBoot&tok=" + encodeURIComponent(S.tok) + "&seasonCode=" + encodeURIComponent(setSc);
+              const respAlt = await fetch(uAlt, { redirect: "follow" });
+              const rAlt = await respAlt.json();
+              if (rAlt && rAlt.success && Array.isArray(rAlt.students)) {
+                S.trackCache[setSc] = rAlt;
+                altBoot = rAlt;
+              }
+            }
+            if (altBoot) {
+              applyTrackBoot_(altBoot, true);
+              S.wrongSets[r.set.id] = r.set;
+              const reSw = readWarpedOmrCanvas_({ canvas: parsed.warpedCanvasRef, qrMeta: parsed.qrMetaRef });
+              reSw._retriedWrongSet = true;
+              reSw._retriedAltTrack = true;
+              showTopToast_("✓ " + altLbl + " 자동 전환 완료 · [" + parsed.wrongSetId + "] 정확한 정답표로 채점합니다!", "ok");
+              onOmrParsed_(reSw, method);
+              return;
+            }
+          }
           S.wrongSets[r.set.id] = r.set;
           const re = readWarpedOmrCanvas_({ canvas: parsed.warpedCanvasRef, qrMeta: parsed.qrMetaRef });
           re._retriedWrongSet = true;
