@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261204081320"></script>
+  <script src="./cms-gas-shim.js?v=20261204082331"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -6765,7 +6765,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261204_V31","NaesinOmrView":"NO_20261204_V61","NaesinView":"NS_20261203_V10","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261204_V5","MAttendanceView":"MA_20261204_V5","StudentTimetableView":"ST_20261203_V6","PortalAdminView":"PA_20261203_V3","TeamChatView":"TC_20261204_V1","AbsenceBoardView":"AB_20261204_V1","MMockView":"MM_20261204_V1"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261204_V31","NaesinOmrView":"NO_20261204_V62","NaesinView":"NS_20261204_V11","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261204_V6","MAttendanceView":"MA_20261204_V6","StudentTimetableView":"ST_20261203_V6","PortalAdminView":"PA_20261203_V3","TeamChatView":"TC_20261204_V1","AbsenceBoardView":"AB_20261204_V2","MMockView":"MM_20261204_V1"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -7373,6 +7373,8 @@
       view: "daily",
       selectedDate: "",
       selectedWeek: "",
+      _userPickedDate: false,
+      _userPickedWeek: false,
       weeklyGroup: "ALL",
       weeklyLayout: localStorage.getItem("CMS_MIN_WK_LAYOUT") || "board_track",
       calYear: 2026,
@@ -8773,8 +8775,8 @@
         sessionStorage.removeItem("CMS_AUTO_RELOAD_RESTORE_V1");
         const st = JSON.parse(raw);
         if (!st || !st.ts || (Date.now() - Number(st.ts)) > 25000) return;
-        if (st.selectedDate) STATE.selectedDate = st.selectedDate;
-        if (st.selectedWeek) STATE.selectedWeek = st.selectedWeek;
+        if (st.selectedDate) { STATE.selectedDate = st.selectedDate; STATE._userPickedDate = true; }
+        if (st.selectedWeek) { STATE.selectedWeek = st.selectedWeek; STATE._userPickedWeek = true; }
         if (st.calYear && st.calMonth) {
           STATE.calYear = Number(st.calYear);
           STATE.calMonth = Number(st.calMonth);
@@ -9003,7 +9005,7 @@
 
       // 기본 주차 및 날짜 자동 매칭 ('자동'이면 오늘 날짜 기준 주차 자동 선택, 특정 주차 고정 시 해당 주차 우선)
       const weeks = PORTAL.weeks || [];
-      const td = PORTAL.today || "";
+      const td = (typeof formatDailyIso_ === "function" ? formatDailyIso_(new Date()) : "") || PORTAL.today || "";
       const cfgWeek = String(PORTAL.config.defaultWeek || "").trim();
       const isPinnedWeek = Boolean(cfgWeek && cfgWeek !== "자동" && weeks.indexOf(cfgWeek) !== -1);
 
@@ -9016,7 +9018,7 @@
         if (weekBounds[b.week].dates.indexOf(b.date) === -1) weekBounds[b.week].dates.push(b.date);
       });
 
-      if (!STATE.selectedWeek || weeks.indexOf(STATE.selectedWeek) === -1) {
+      if (!STATE._userPickedWeek || !STATE.selectedWeek || weeks.indexOf(STATE.selectedWeek) === -1) {
         if (isPinnedWeek) {
           STATE.selectedWeek = cfgWeek;
         } else {
@@ -9040,7 +9042,7 @@
       syncWeeklyStepperUI();
 
       // 기본 날짜
-      if (!STATE.selectedDate) {
+      if (!STATE._userPickedDate || !STATE.selectedDate) {
         const wb = weekBounds[STATE.selectedWeek];
         if (isPinnedWeek && wb && wb.dates.length) {
           wb.dates.sort();
@@ -9275,6 +9277,9 @@
     function jumpQlGattSub(gaTabKey) {
       closeAllQlDropdowns();
       const applyGaTab_ = function() {
+        if (typeof window.gaResetToTodayAndRefresh_ === "function") {
+          window.gaResetToTodayAndRefresh_(false);
+        }
         if (gaTabKey && typeof setGaMainTab === "function") {
           setGaMainTab(gaTabKey);
         }
@@ -9283,6 +9288,9 @@
       if (STATE.workspace !== "gatt") {
         if (gaTabKey && gaTabKey !== "promote" && typeof GA_STATE !== "undefined") {
           GA_STATE.mainTab = gaTabKey;
+        }
+        if (typeof window.gaResetToTodayAndRefresh_ === "function") {
+          window.gaResetToTodayAndRefresh_(false);
         }
         switchGlobalWorkspace("gatt");
         if (typeof setGaMainTab === "function") {
@@ -9306,11 +9314,17 @@
     function jumpQlMattSub(maViewKey) {
       closeAllQlDropdowns();
       const applyMaView_ = function() {
+        if (typeof window.maResetToTodayAndRefresh_ === "function") {
+          window.maResetToTodayAndRefresh_(false);
+        }
         if (maViewKey && typeof maSetView_ === "function") maSetView_(maViewKey);
         syncQuickLaunchActiveUI();
       };
       if (STATE.workspace !== "matt") {
         if (maViewKey && typeof MA_STATE !== "undefined") MA_STATE.view = maViewKey;
+        if (typeof window.maResetToTodayAndRefresh_ === "function") {
+          window.maResetToTodayAndRefresh_(false);
+        }
         switchGlobalWorkspace("matt");
         if (typeof maSetView_ === "function") applyMaView_();
         else if (typeof ensurePortalLazyPartial_ === "function") {
@@ -9320,6 +9334,11 @@
         }
       } else {
         if (typeof maSetView_ === "function") applyMaView_();
+        else if (typeof ensurePortalLazyPartial_ === "function") {
+          ensurePortalLazyPartial_("MAttendanceView", function(ok) {
+            if (ok && STATE.workspace === "matt") applyMaView_();
+          });
+        }
       }
       syncQuickLaunchActiveUI();
     }
@@ -9542,7 +9561,7 @@
       // 그룹 2: 출석 · 학생
       html += '<div class="cms-sb-group">' +
         '<div class="cms-sb-sec-label">출석 · 학생</div>' +
-        '<button type="button" id="qlBtn_absence_board" class="cms-sb-item" data-ql-item="absence_board" title="실시간 총 결석 현황 전광판 (G반·M반·내신 통합 · 전광판 풀스크린)" onmouseenter="cmsWarmWorkspace_(\'absence_board\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'absence_board\');">' +
+        '<button type="button" id="qlBtn_absence_board" class="cms-sb-item" data-ql-item="absence_board" title="실시간 총 결석 현황 전광판 (G반·M반·내신 통합 · 전광판 풀스크린)" onmouseenter="cmsWarmWorkspace_(\'absence_board\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'absence_board\'); if(typeof window.abResetToTodayAndRefresh_===\'function\') window.abResetToTodayAndRefresh_();">' +
           '<span class="cms-sb-item-main">' + icBoard + '<span class="cms-sb-label">총 결석 전광판</span></span>' +
           '<span class="cms-sb-badge" id="vtBadgeAbsenceBoard" style="display:none;"></span>' +
         '</button>' +
@@ -11418,7 +11437,7 @@
 
     function resolveTodayBriefDate_() {
       if (!PORTAL) return "";
-      const td = PORTAL.today || "";
+      const td = (typeof formatDailyIso_ === "function" ? formatDailyIso_(new Date()) : "") || PORTAL.today || "";
       const dates = PORTAL.dates || [];
       if (dates.indexOf(td) !== -1) return td;
       const next = dates.find(function(d) { return d >= td; });
@@ -11448,9 +11467,11 @@
 
     function selectDate(d) {
       if (!d) return;
+      STATE._userPickedDate = true;
       STATE.selectedDate = d;
       const matchedWeek = findPortalWeekForDate_(d);
       if (matchedWeek) {
+        STATE._userPickedWeek = true;
         STATE.selectedWeek = matchedWeek;
         const wkSel = document.getElementById("weeklySelect");
         if (wkSel) wkSel.value = matchedWeek;
@@ -11553,6 +11574,7 @@
     }
 
     function onWeekSelect(w) {
+      STATE._userPickedWeek = true;
       STATE.selectedWeek = w;
       syncWeeklyStepperUI();
       renderWeekly();
