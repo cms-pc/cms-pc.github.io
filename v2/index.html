@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261204055437"></script>
+  <script src="./cms-gas-shim.js?v=20261204060210"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -4870,6 +4870,18 @@
         0 2px 6px rgba(0, 0, 0, 0.48),
         inset 0 1px 0 rgba(255, 255, 255, 0.34);
     }
+    .cms-sb-item[data-ql-item="absence_board"] .cms-sb-badge[data-alert="1"] {
+      background: #ff3b30;
+      color: #ffffff;
+      font-weight: 800;
+      min-width: 18px;
+      padding: 0 5.5px;
+      box-shadow: 0 2px 6px rgba(255, 59, 48, 0.38);
+    }
+    .cms-sb-item[data-ql-item="absence_board"].active .cms-sb-badge[data-alert="1"] {
+      background: #ff3b30;
+      color: #ffffff;
+    }
     .cms-sb-sec-label {
       font-size: 10.5px;
       font-weight: 600;
@@ -5105,6 +5117,163 @@
       color: var(--text-3);
       line-height: 1.4;
       text-align: center;
+    }
+
+    /* =================================================================
+       CMS_FLUID_TEXT_SCALE_V2 — Apple 유연 글씨 크기 · 자동 리플로우 엔진
+       · html{zoom} 완전 제거 (탑바·사이드바·하단탭바·모달·외부프레임 1:1 보호)
+       · 전 워크스페이스 본문 통합 스케일 + 실효 폭 기반 다단 자동 재배치
+       ================================================================= */
+    .cms-ts-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 2px 0 9px;
+      padding: 4px 6px;
+      border-radius: 9px;
+      background: var(--surface-sub);
+      border: 1px solid var(--line);
+    }
+    .cms-ts-slider-lbl {
+      font-weight: 800;
+      color: var(--text-3);
+      user-select: none;
+      line-height: 1;
+    }
+    .cms-ts-slider {
+      flex: 1;
+      height: 5px;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    /* 12대 내부 워크스페이스 본문 통합 스케일 (지연 로드 모듈도 마운트 즉시 자동 상속) */
+    html[data-cms-content-scaled="1"] #portalMainWrap,
+    html[data-cms-content-scaled="1"] #naesinWorkspaceWrap,
+    html[data-cms-content-scaled="1"] #naesinGradeWorkspaceWrap,
+    html[data-cms-content-scaled="1"] #schoolVacWorkspaceWrap,
+    html[data-cms-content-scaled="1"] #naesinPrepWorkspaceWrap,
+    html[data-cms-content-scaled="1"] #naesinOmrWorkspaceWrap,
+    html[data-cms-content-scaled="1"] #gattWorkspaceWrap,
+    html[data-cms-content-scaled="1"] #mattWorkspaceWrap,
+    html[data-cms-content-scaled="1"] #stuttWorkspaceWrap,
+    html[data-cms-content-scaled="1"] #portalAdminWorkspaceWrap,
+    html[data-cms-content-scaled="1"] #weeklyTestWorkspaceWrap,
+    html[data-cms-content-scaled="1"] #absenceBoardWorkspaceWrap {
+      zoom: var(--cms-content-zoom, 1);
+    }
+
+    /* 좌측 사이드바: 폭 폭주 없이 글씨·행 높이만 절제되어 부드럽게 확대 */
+    html[data-text-scale-up="1"] body:not(.cms-sb-collapsed) {
+      --cms-sb-w: var(--cms-sb-fluid-w, 232px);
+    }
+    html[data-text-scale-up="1"] .cms-sb-item {
+      font-size: var(--cms-sb-fs, 13.4px);
+      min-height: var(--cms-sb-item-h, 33px);
+      height: auto;
+      padding-top: 4px;
+      padding-bottom: 4px;
+    }
+    html[data-text-scale-up="1"] .cms-sb-sec-label {
+      font-size: 11px;
+    }
+
+    /* 확대 시 불필요한 외곽 여백을 회수해 실제 텍스트 가독 공간 극대화 */
+    html[data-text-scale-up="1"] .page-wrap {
+      padding: 16px 16px 56px;
+    }
+    html[data-text-scale-up="1"] .bento-col {
+      padding: 13px 15px;
+    }
+    html[data-text-scale-up="1"] .adm-box {
+      padding: 11px 12px;
+    }
+    html[data-text-scale-up="1"] .adm-school-name {
+      white-space: normal;
+      word-break: keep-all;
+      line-height: 1.28;
+    }
+    html[data-text-scale-up="1"] .tt-scroll,
+    html[data-text-scale-up="1"] .cal-wrap {
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    html[data-text-scale-up="1"] .hero-bar,
+    html[data-text-scale-up="1"] .hero-controls,
+    html[data-text-scale-up="1"] .tt-head,
+    html[data-text-scale-up="1"] .ref-dock-head,
+    html[data-text-scale-up="1"] .ma-topbar,
+    html[data-text-scale-up="1"] .ga-topbar {
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    html[data-text-scale-up="1"] .brief-item,
+    html[data-text-scale-up="1"] .notice-body,
+    html[data-text-scale-up="1"] .c-sub,
+    html[data-text-scale-up="1"] .c-tch {
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    /* 실효 폭 기반 자동 다단 리플로우 (데스크톱 확대 시 @media 미발동 깨짐 원천 해소) */
+    html[data-eff-band="medium"] .brief-bento-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    html[data-eff-band="medium"] .brief-bento-grid > :nth-child(3) {
+      grid-column: 1 / -1;
+    }
+    html[data-eff-band="medium"] .sp-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    html[data-eff-band="medium"] .adm-school-grid {
+      grid-template-columns: repeat(auto-fit, minmax(162px, 1fr));
+    }
+
+    html[data-eff-band="narrow"] .brief-bento-grid,
+    html[data-eff-band="compact"] .brief-bento-grid {
+      grid-template-columns: 1fr;
+    }
+    html[data-eff-band="narrow"] .brief-bento-grid > :nth-child(3),
+    html[data-eff-band="compact"] .brief-bento-grid > :nth-child(3) {
+      grid-column: auto;
+    }
+    html[data-eff-band="narrow"] .adm-grid,
+    html[data-eff-band="compact"] .adm-grid {
+      grid-template-columns: 1fr;
+    }
+    html[data-eff-band="narrow"] .brief-upcoming-box,
+    html[data-eff-band="compact"] .brief-upcoming-box {
+      grid-template-columns: 1fr;
+    }
+    html[data-eff-band="narrow"] .sp-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    html[data-eff-band="narrow"] .hero-bar,
+    html[data-eff-band="compact"] .hero-bar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    html[data-eff-band="narrow"] .hero-controls,
+    html[data-eff-band="compact"] .hero-controls {
+      width: 100%;
+    }
+    html[data-eff-band="narrow"] .adm-school-grid,
+    html[data-eff-band="compact"] .adm-school-grid {
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+
+    html[data-eff-band="compact"] .sp-cols {
+      grid-template-columns: 1fr;
+    }
+    html[data-eff-band="compact"] .page-wrap {
+      padding: 12px 10px 64px;
+    }
+    html[data-eff-band="compact"] .hero-title {
+      font-size: clamp(17px, 4.4vw, 21px);
     }
 
     /* =================================================================
@@ -5645,7 +5814,10 @@
     }
 
     @media print {
-      html, #portalMainWrap { zoom: 1 !important; }
+      html, body, #portalMainWrap, #naesinWorkspaceWrap, #naesinGradeWorkspaceWrap,
+      #schoolVacWorkspaceWrap, #naesinPrepWorkspaceWrap, #naesinOmrWorkspaceWrap,
+      #gattWorkspaceWrap, #mattWorkspaceWrap, #stuttWorkspaceWrap,
+      #portalAdminWorkspaceWrap, #weeklyTestWorkspaceWrap, #absenceBoardWorkspaceWrap { zoom: 1 !important; }
       body { background: #fff !important; color: #000 !important; font-size: 11px; }
       .quick-launch-wrap, .view-dock, .nav-actions, .hero-controls, .cms-mobile-tabbar, .cms-pinch-pill, .cms-msheet, .cms-msheet-backdrop { display: none !important; }
       .top-nav { position: static; border-bottom: 1px solid #ccc; }
@@ -6514,6 +6686,10 @@
               if (ok && typeof prefetchMAttendanceSilently === "function") prefetchMAttendanceSilently();
             }, { silent: true });
           }
+        } else if (wsKey === "absence_board") {
+          if (typeof ensurePortalLazyPartial_ === "function") {
+            ensurePortalLazyPartial_("AbsenceBoardView", null, { silent: true });
+          }
         } else if (wsKey === "weeklytest") {
           if (typeof ensureWeeklyTestModuleMounted_ === "function") {
             ensureWeeklyTestModuleMounted_(function() {
@@ -6584,7 +6760,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261204_V60","NaesinView":"NS_20261203_V10","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261204_V3","MAttendanceView":"MA_20261204_V5","StudentTimetableView":"ST_20261203_V6","PortalAdminView":"PA_20261203_V3","TeamChatView":"TC_20261203_V7"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261204_V60","NaesinView":"NS_20261203_V10","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261204_V3","MAttendanceView":"MA_20261204_V5","StudentTimetableView":"ST_20261203_V6","PortalAdminView":"PA_20261203_V3","TeamChatView":"TC_20261203_V7","AbsenceBoardView":"AB_20261204_V1"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -6629,6 +6805,14 @@
         wsKeys: ["matt"],
         label: "M반 통합 출석부 불러오는 중...",
         isReady: function() { return typeof ensureMAttendanceLoaded === "function"; },
+        deps: []
+      },
+      AbsenceBoardView: {
+        hostId: "lazyHost_AbsenceBoardView",
+        wrapId: "absenceBoardWorkspaceWrap",
+        wsKeys: ["absence_board"],
+        label: "총 결석 현황 전광판 불러오는 중...",
+        isReady: function() { return typeof ensureAbsenceBoardLoaded === "function"; },
         deps: []
       },
       StudentTimetableView: {
@@ -7202,11 +7386,11 @@
 
     function getCmsTextScalePresets_() {
       return [
-        { v: 0.9,  lbl: "작게",  pct: "90%" },
-        { v: 1.0,  lbl: "보통",  pct: "100%" },
-        { v: 1.12, lbl: "크게",  pct: "112%" },
-        { v: 1.25, lbl: "더크게", pct: "125%" },
-        { v: 1.4,  lbl: "최대",  pct: "140%" }
+        { v: 0.92, lbl: "작게",    pct: "92%" },
+        { v: 1.0,  lbl: "보통",    pct: "100%" },
+        { v: 1.1,  lbl: "약간크게", pct: "110%" },
+        { v: 1.2,  lbl: "크게",    pct: "120%" },
+        { v: 1.3,  lbl: "최대",    pct: "130%" }
       ];
     }
 
@@ -7243,6 +7427,8 @@
           switchGlobalWorkspace("gatt");
         } else if (INITIAL_PORTAL_MODE === "matt") {
           switchGlobalWorkspace("matt");
+        } else if (INITIAL_PORTAL_MODE === "absence_board" || INITIAL_PORTAL_MODE === "absence") {
+          switchGlobalWorkspace("absence_board");
         } else if (INITIAL_PORTAL_MODE === "schoolvac" || INITIAL_PORTAL_MODE === "vacation") {
           switchGlobalWorkspace("schoolvac");
         } else if (INITIAL_PORTAL_MODE === "naesin_today" || INITIAL_PORTAL_MODE === "naesin_att") {
@@ -7441,6 +7627,9 @@
           }
           if ((urlMode === "matt" || urlMode === "m_attendance") && STATE.workspace !== "matt") {
             switchGlobalWorkspace("matt");
+          }
+          if ((urlMode === "absence_board" || urlMode === "absence") && STATE.workspace !== "absence_board") {
+            switchGlobalWorkspace("absence_board");
           }
           if ((urlMode === "parenthub" || urlMode === "parent_hub") && STATE.workspace !== "parenthub") {
             switchGlobalWorkspace("parenthub");
@@ -8217,14 +8406,25 @@
       const presets = getCmsTextScalePresets_();
       const cur = Number(STATE.textScale || 1);
       const curPct = Math.round(cur * 100);
-      const curItem = presets.find(function(x) { return Math.abs(x.v - cur) < 0.02; });
-      const idx = presets.findIndex(function(x) { return Math.abs(x.v - cur) < 0.02; });
-      const canDec = idx > 0 || (idx === -1 && cur > 0.9);
-      const canInc = (idx >= 0 && idx < presets.length - 1) || (idx === -1 && cur < 1.4);
+      const curItem = presets.find(function(x) { return Math.abs(x.v - cur) < 0.015; });
+      const canDec = cur > 0.905;
+      const canInc = cur < 1.315;
+
+      // 슬라이더 드래그 중에는 DOM을 재파괴하지 않고 숫자·활성 칩만 부드럽게 갱신
+      const existingSlider = pop.querySelector("#cmsTsRangeSlider");
+      if (existingSlider && document.activeElement === existingSlider) {
+        const curEl = pop.querySelector(".cms-ts-cur");
+        if (curEl) curEl.textContent = curPct + "%" + (curItem ? (" · " + curItem.lbl) : "");
+        pop.querySelectorAll(".cms-ts-preset").forEach(function(b) {
+          const pv = parseFloat(b.getAttribute("data-ts-v") || "1");
+          b.classList.toggle("active", Math.abs(pv - cur) < 0.015);
+        });
+        return;
+      }
 
       pop.innerHTML =
         '<div class="cms-ts-head">' +
-          '<span class="cms-ts-title">🔤 글씨 · 화면 크기 조절</span>' +
+          '<span class="cms-ts-title">🔤 글씨 크기 유연 조절</span>' +
           '<button type="button" class="cms-ts-reset" onclick="applyTextScale(1)">기본값(100%)</button>' +
         '</div>' +
         '<div class="cms-ts-stepper">' +
@@ -8232,15 +8432,20 @@
           '<span class="cms-ts-cur">' + curPct + '%' + (curItem ? (' · ' + curItem.lbl) : '') + '</span>' +
           '<button type="button" class="cms-ts-step-btn" ' + (canInc ? '' : 'disabled') + ' onclick="stepTextScale(1)" title="글씨 크게">가+</button>' +
         '</div>' +
+        '<div class="cms-ts-slider-row" title="드래그하여 2% 단위로 부드럽게 조절">' +
+          '<span class="cms-ts-slider-lbl" style="font-size:10px;">가</span>' +
+          '<input id="cmsTsRangeSlider" class="cms-ts-slider" type="range" min="90" max="132" step="2" value="' + curPct + '" oninput="applyTextScale(Number(this.value)/100, true)" />' +
+          '<span class="cms-ts-slider-lbl" style="font-size:15px;">가</span>' +
+        '</div>' +
         '<div class="cms-ts-presets">' +
           presets.map(function(p) {
-            const on = Math.abs(p.v - cur) < 0.02;
-            return '<button type="button" class="cms-ts-preset' + (on ? ' active' : '') + '" onclick="applyTextScale(' + p.v + ')">' +
+            const on = Math.abs(p.v - cur) < 0.015;
+            return '<button type="button" class="cms-ts-preset' + (on ? ' active' : '') + '" data-ts-v="' + p.v + '" onclick="applyTextScale(' + p.v + ')">' +
               '<div>' + p.lbl + '</div><div style="font-size:9.5px; opacity:0.85;">' + p.pct + '</div>' +
             '</button>';
           }).join("") +
         '</div>' +
-        '<div class="cms-ts-hint">모든 탭·채팅·성적표에 자동 저장됩니다<br>(인쇄 시에는 100% 원래 크기로 유지)</div>';
+        '<div class="cms-ts-hint">상단바·사이드바는 고정 유지하고<br>화면 폭에 맞춰 레이아웃을 자동 재배치합니다</div>';
     }
 
     function syncTextScaleBtnUi_() {
@@ -8258,24 +8463,70 @@
       return w <= 1024;
     }
 
-    function applyTextScale(rawScale, silent) {
+    function computeCmsAdaptiveScaleMetrics_(rawScale) {
       let s = parseFloat(rawScale);
       if (!isFinite(s)) s = 1;
-      s = Math.max(0.9, Math.min(1.4, Math.round(s * 100) / 100));
+      s = Math.max(0.9, Math.min(1.32, Math.round(s * 100) / 100));
+      const vw = (typeof window !== "undefined" && window.innerWidth) ? window.innerWidth : 1280;
+      const isDesk = vw >= 1024 && !INITIAL_STUDENT_READONLY;
+      const collapsed = Boolean(document.body && document.body.classList && document.body.classList.contains("cms-sb-collapsed"));
+
+      // 사이드바는 폭 폭주 금지: 확대 시에도 최대 238px까지만 절제 성장
+      const sbFluidW = s > 1 ? Math.min(238, Math.round(226 + (s - 1) * 40)) : 226;
+      const sbFs = s > 1 ? Math.min(14.2, +(12.6 * (1 + (s - 1) * 0.42)).toFixed(2)) : 12.6;
+      const sbItemH = s > 1 ? Math.min(35, Math.round(30 + (s - 1) * 16)) : 30;
+      const sbW = isDesk ? (collapsed ? 58 : sbFluidW) : 0;
+
+      // 협소 화면(스마트폰) 안전 하한(326px): 레이아웃이 붕괴될 정도로 과도한 줌 자동 완충
+      let appliedZoom = s;
+      if (vw <= 768 && s > 1) {
+        const safeCap = Math.max(1.0, Math.floor((vw / 326) * 100) / 100);
+        appliedZoom = Math.min(s, Math.max(1.06, safeCap));
+      }
+      const effW = Math.round(Math.max(280, (vw - sbW) / (appliedZoom || 1)));
+      let band = "wide";
+      if (effW < 600) band = "compact";
+      else if (effW < 840) band = "narrow";
+      else if (effW < 1100) band = "medium";
+
+      return { s: s, appliedZoom: appliedZoom, effW: effW, band: band, sbFluidW: sbFluidW, sbFs: sbFs, sbItemH: sbItemH };
+    }
+
+    function applyTextScale(rawScale, silent) {
+      const m = computeCmsAdaptiveScaleMetrics_(rawScale);
+      const s = m.s;
       STATE.textScale = s;
       const pct = Math.round(s * 100);
+      const rootEl = document.documentElement;
+
+      // ★ 핵심: html{zoom} 절대 미사용 → 탑바·사이드바·하단탭바·모달·외부프레임 1:1 보호!
+      rootEl.style.zoom = "";
       const mainWrap = document.getElementById("portalMainWrap");
-      if (isMobileOrTabletViewport_()) {
-        // 모바일 · 아이패드 WebKit에서 html{zoom}이 fixed/sticky 바를 화면 밖으로 밀어내는 버그 원천 차단!
-        // 상단바·하단탭바·사이드바는 1:1 고정 유지하고, 본문 콘텐츠(#portalMainWrap)만 선명하게 확대!
-        document.documentElement.style.zoom = "";
-        if (mainWrap) mainWrap.style.zoom = (pct === 100) ? "" : String(s);
+      if (mainWrap && mainWrap.style.zoom) mainWrap.style.zoom = "";
+
+      if (pct === 100) {
+        rootEl.removeAttribute("data-cms-content-scaled");
+        rootEl.style.removeProperty("--cms-content-zoom");
       } else {
-        if (mainWrap) mainWrap.style.zoom = "";
-        document.documentElement.style.zoom = (pct === 100) ? "" : String(s);
+        rootEl.setAttribute("data-cms-content-scaled", "1");
+        rootEl.style.setProperty("--cms-content-zoom", String(m.appliedZoom));
       }
-      document.documentElement.style.setProperty("--cms-zoom", String(s));
-      document.documentElement.setAttribute("data-text-scale", String(pct));
+      if (pct > 100) {
+        rootEl.setAttribute("data-text-scale-up", "1");
+        rootEl.style.setProperty("--cms-sb-fluid-w", m.sbFluidW + "px");
+        rootEl.style.setProperty("--cms-sb-fs", m.sbFs + "px");
+        rootEl.style.setProperty("--cms-sb-item-h", m.sbItemH + "px");
+      } else {
+        rootEl.removeAttribute("data-text-scale-up");
+        rootEl.style.removeProperty("--cms-sb-fluid-w");
+        rootEl.style.removeProperty("--cms-sb-fs");
+        rootEl.style.removeProperty("--cms-sb-item-h");
+      }
+
+      rootEl.style.setProperty("--cms-zoom", String(m.appliedZoom));
+      rootEl.setAttribute("data-text-scale", String(pct));
+      rootEl.setAttribute("data-eff-band", m.band);
+
       try { localStorage.setItem("CMS_TEXT_SCALE_V1", String(s)); } catch (_) {}
       syncTextScaleBtnUi_();
       broadcastTextScaleToExtFrames_(s);
@@ -8290,7 +8541,7 @@
         renderCmsMobileToolsSheet_();
       }
       if (!silent && typeof toast === "function") {
-        const hit = getCmsTextScalePresets_().find(function(x) { return Math.abs(x.v - s) < 0.02; });
+        const hit = getCmsTextScalePresets_().find(function(x) { return Math.abs(x.v - s) < 0.015; });
         toast("🔤 글씨 크기: " + pct + "%" + (hit ? (" (" + hit.lbl + ")") : ""));
       }
     }
@@ -8298,13 +8549,16 @@
     function stepTextScale(delta) {
       const presets = getCmsTextScalePresets_();
       const cur = Number(STATE.textScale || 1);
-      let idx = presets.findIndex(function(x) { return Math.abs(x.v - cur) < 0.02; });
-      if (idx === -1) {
-        idx = presets.findIndex(function(x) { return x.v >= cur; });
-        if (idx === -1) idx = presets.length - 1;
+      if (delta > 0) {
+        const next = presets.find(function(x) { return x.v > cur + 0.015; });
+        applyTextScale(next ? next.v : 1.32);
+      } else {
+        let prev = null;
+        for (let i = presets.length - 1; i >= 0; i--) {
+          if (presets[i].v < cur - 0.015) { prev = presets[i]; break; }
+        }
+        applyTextScale(prev ? prev.v : 0.9);
       }
-      const nextIdx = Math.max(0, Math.min(presets.length - 1, idx + (delta > 0 ? 1 : -1)));
-      applyTextScale(presets[nextIdx].v);
     }
 
     function toggleTextScalePopover(ev) {
@@ -8480,6 +8734,8 @@
               .checkMAttendanceRev();
           }
         }
+      } else if (ws === "absence_board") {
+        if (typeof window.refreshAbsenceBoardSilently_ === "function") window.refreshAbsenceBoardSilently_();
       } else if (ws === "naesinomr" || ws === "naesin_today") {
         if (typeof window.ensureNaesinOmrLoaded === "function" && typeof NO_STATE !== "undefined" && NO_STATE && NO_STATE.loaded && !NO_STATE.loading) {
           if (now - __CMS_NO_LAST_SYNC_MS__ >= 45000) {
@@ -8960,6 +9216,7 @@
       if (!document.body || !document.body.classList) return;
       const collapsed = document.body.classList.toggle("cms-sb-collapsed");
       try { localStorage.setItem("CMS_SIDEBAR_COLLAPSED_V1", collapsed ? "1" : "0"); } catch (_) {}
+      if (typeof applyTextScale === "function") applyTextScale(STATE.textScale, true);
       setTimeout(syncExtWorkspaceBounds, 40);
       setTimeout(syncExtWorkspaceBounds, 210);
     }
@@ -9206,6 +9463,7 @@
       const icParent = cmsSbSvg_('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>');
       const icShield = cmsSbSvg_('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>');
       const icTrophy = cmsSbSvg_('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>');
+      const icBoard = cmsSbSvg_('<rect x="2.5" y="4" width="19" height="13.5" rx="2.5"/><path d="M8.5 20.5h7M12 17.5v3"/><path d="M6 11h2.4l1.5-3 2.2 5.6 1.6-2.6H18"/>');
 
       let html = '';
 
@@ -9264,6 +9522,10 @@
       // 그룹 2: 출석 · 학생
       html += '<div class="cms-sb-group">' +
         '<div class="cms-sb-sec-label">출석 · 학생</div>' +
+        '<button type="button" id="qlBtn_absence_board" class="cms-sb-item" data-ql-item="absence_board" title="실시간 총 결석 현황 전광판 (G반·M반·내신 통합 · 전광판 풀스크린)" onmouseenter="cmsWarmWorkspace_(\'absence_board\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'absence_board\');">' +
+          '<span class="cms-sb-item-main">' + icBoard + '<span class="cms-sb-label">총 결석 전광판</span></span>' +
+          '<span class="cms-sb-badge" id="vtBadgeAbsenceBoard" style="display:none;"></span>' +
+        '</button>' +
         '<button type="button" id="qlBtn_gatt" class="cms-sb-item" data-ql-item="gatt_main" title="G반 통합 출석부 (수업·영상·독서실·연명부)" onmouseenter="if(typeof prefetchGAttendanceSilently===\'function\') prefetchGAttendanceSilently()" onclick="jumpQlGattSub(\'class\')">' +
           '<span class="cms-sb-item-main">' + icCheck + '<span class="cms-sb-label">G반 통합 출석부</span></span>' +
         '</button>' +
@@ -9411,6 +9673,7 @@
       const isNaesinOmr = STATE.workspace === "naesinomr";
       const isGatt = STATE.workspace === "gatt";
       const isMatt = STATE.workspace === "matt";
+      const isAbsenceBoard = STATE.workspace === "absence_board";
       const isStutt = STATE.workspace === "stutt";
       const isParentHubFamily = STATE.workspace === "parenthub" || STATE.workspace === "parenthub_stutt";
       const isExtGrade = String(STATE.workspace || "").indexOf("ext_") === 0;
@@ -9450,6 +9713,10 @@
         activeItemKey = "matt_main";
         crumbCat = "출석 · 학생";
         crumbCur = mMap[maView] || "M반 통합 출석부";
+      } else if (isAbsenceBoard) {
+        activeItemKey = "absence_board";
+        crumbCat = "출석 · 학생";
+        crumbCur = "총 결석 현황 전광판";
       } else if (isNaesinToday) {
         activeItemKey = "naesin_today";
         crumbCat = (typeof window.cmsGetNaesinTrack_ === "function" && window.cmsGetNaesinTrack_() === "M") ? "중등 내신 · M반(중1)" : "중등 내신 · G반(중2)";
@@ -9523,7 +9790,7 @@
 
       const host = document.getElementById("qlExtActionsHost");
       if (!host) return;
-      if (isPortalFamily || isNaesin || isNaesinGrade || isSchoolVac || isNaesinPrep || isNaesinToday || isNaesinOmr || isGatt || isStutt || isWeeklyTest) {
+      if (isPortalFamily || isNaesin || isNaesinGrade || isSchoolVac || isNaesinPrep || isNaesinToday || isNaesinOmr || isGatt || isMatt || isAbsenceBoard || isStutt || isWeeklyTest) {
         host.innerHTML = "";
         return;
       }
@@ -9602,9 +9869,8 @@
         nav.classList.remove("cms-nav-tight", "cms-nav-compact");
         return;
       }
-      // 데스크톱에서 확대(125%/140%) 또는 협소 창 크기 시 우측 컨트롤 잘림 자동 방지
-      const z = Number(STATE.textScale || 1);
-      const effW = inner.clientWidth || Math.round(vw / (z || 1));
+      // 상단바는 1:1 고정 보호 — 실제 탑바 내부 폭 기준으로만 협소 창 Priority+ 압축
+      const effW = inner.clientWidth || vw;
       nav.classList.remove("cms-nav-tight", "cms-nav-compact");
       if (effW < 1180 || inner.scrollWidth > inner.clientWidth + 4) {
         nav.classList.add("cms-nav-tight");
@@ -9798,11 +10064,8 @@
       window.addEventListener("resize", function() {
         clearTimeout(rszTm);
         rszTm = setTimeout(function() {
-          const curMobMode = isMobileOrTabletViewport_();
-          if (curMobMode !== lastMobMode) {
-            lastMobMode = curMobMode;
-            applyTextScale(STATE.textScale, true);
-          }
+          lastMobMode = isMobileOrTabletViewport_();
+          applyTextScale(STATE.textScale, true);
           cmsSyncTopNavDensity_();
           syncExtWorkspaceBounds();
         }, 90);
@@ -9859,6 +10122,7 @@
         { cat: "브리핑 · 일정", title: "월간 일정", desc: "월별 학사 · 시험 · 행사 캘린더", kw: "월간 캘린더 달력 학사", run: function() { jumpQlPortalSub("monthly"); } },
         { cat: "브리핑 · 일정", title: "회의 · 규정", desc: "주간 회의자료 및 학원 운영 규정", kw: "회의 규정 매뉴얼 설명회", run: function() { jumpQlPortalSub("meeting"); } },
 
+        { cat: "출석 · 학생", title: "총 결석 현황 전광판", desc: "G반·M반·G내신·M내신 실시간 결석·지각·조퇴 전광판 · TV 풀스크린", kw: "결석 지각 조퇴 전광판 현황 출석률 실시간 보드 g반 m반 내신", run: function() { closeAllQlDropdowns(); switchGlobalWorkspace("absence_board"); } },
         { cat: "출석 · 학생", title: "G반 수업 출석부", desc: "반별 출결 · 교시별 영상제공 체크", kw: "출석부 g반 출결", run: function() { jumpQlGattSub("class"); } },
         { cat: "출석 · 학생", title: "M반 통합 출석부", desc: "M반 출결 · 과제(A~M) · 오답(2~0) · M내신 연동", kw: "출석부 m반 과제 오답 출결 경시", run: function() { jumpQlMattSub("class"); } },
         { cat: "출석 · 학생", title: "학생별 시간표 조회", desc: "G반·M반 개인 주간시간표 · 출결 · 보강영상", kw: "학생 시간표 보강 영상 결석 m반 g반", run: function() { jumpQlPortalSub("stutt"); } },
@@ -10565,6 +10829,7 @@
       const naesinOmrWrap = document.getElementById("naesinOmrWorkspaceWrap");
       const gattWrap = document.getElementById("gattWorkspaceWrap");
       const mattWrap = document.getElementById("mattWorkspaceWrap");
+      const absenceBoardWrap = document.getElementById("absenceBoardWorkspaceWrap");
       const stuttWrap = document.getElementById("stuttWorkspaceWrap");
       const portalAdminWrap = document.getElementById("portalAdminWorkspaceWrap");
       const wtWrap = document.getElementById("weeklyTestWorkspaceWrap");
@@ -10580,6 +10845,8 @@
       if (schoolVacWrap && STATE.workspace !== "schoolvac") hideLazyWrap_(schoolVacWrap);
       if (gattWrap && STATE.workspace !== "gatt") hideLazyWrap_(gattWrap);
       if (mattWrap && STATE.workspace !== "matt") hideLazyWrap_(mattWrap);
+      if (absenceBoardWrap && STATE.workspace !== "absence_board") hideLazyWrap_(absenceBoardWrap);
+      if (STATE.workspace !== "absence_board" && typeof window.closeAbsenceBoardWallboardIfActive_ === "function") window.closeAbsenceBoardWallboardIfActive_();
       if (stuttWrap && STATE.workspace !== "stutt" && STATE.workspace !== "parenthub_stutt") hideLazyWrap_(stuttWrap);
       if (portalAdminWrap && STATE.workspace !== "portal_admin") hideLazyWrap_(portalAdminWrap);
       if (naesinPrepWrap && STATE.workspace !== "naesinprep") {
@@ -10809,6 +11076,26 @@
             const w = document.getElementById("mattWorkspaceWrap");
             if (w) { w.style.display = ""; w.classList.add("active"); }
             if (typeof ensureMAttendanceLoaded === "function") ensureMAttendanceLoaded("qlBtn_matt");
+          });
+        }
+      } else if (STATE.workspace === "absence_board") {
+        hidePortalLoader_();
+        hideExtWrap_();
+        hideMainWrap_();
+        if (absenceBoardWrap) {
+          absenceBoardWrap.classList.add("active");
+          if (absenceBoardWrap.getAttribute("data-lazy-placeholder") === "1") absenceBoardWrap.style.display = "block";
+        }
+        if (document.body && document.body.style) document.body.style.overflow = "";
+        updateExtLoadingOverlay();
+        if (typeof ensureAbsenceBoardLoaded === "function") {
+          ensureAbsenceBoardLoaded("qlBtn_absence_board");
+        } else if (typeof ensurePortalLazyPartial_ === "function") {
+          ensurePortalLazyPartial_("AbsenceBoardView", function(ok) {
+            if (!ok || STATE.workspace !== "absence_board") return;
+            const w = document.getElementById("absenceBoardWorkspaceWrap");
+            if (w) { w.style.display = ""; w.classList.add("active"); }
+            if (typeof ensureAbsenceBoardLoaded === "function") ensureAbsenceBoardLoaded("qlBtn_absence_board");
           });
         }
       } else if (STATE.workspace === "stutt") {
@@ -14719,6 +15006,7 @@
   <div id="lazyHost_SchoolVacationView"><div id="schoolVacWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1540px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_GAttendanceView"><div id="gattWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1540px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_MAttendanceView"><div id="mattWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1580px; margin:0 auto; padding:24px 20px;"></div></div>
+  <div id="lazyHost_AbsenceBoardView"><div id="absenceBoardWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1580px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_StudentTimetableView"><div id="stuttWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1540px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_PortalAdminView"><div id="portalAdminWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1540px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_TeamChatView"></div>
