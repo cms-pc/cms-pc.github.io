@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261204070124"></script>
+  <script src="./cms-gas-shim.js?v=20261204075302"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -15996,6 +15996,7 @@
       const CTC = {
         loaded: false,
         loading: false,
+        loadedAt: 0,
         roster: [],
         byErp: {},
         stats: { totalRoster: 0, withContact: 0, missingCount: 0, lastSyncAt: "" },
@@ -16007,7 +16008,8 @@
         mgrBan: "",
         mgrQuery: "",
         mgrReveal: false,
-        syncPollTm: null
+        syncPollTm: null,
+        syncVisHandler: null
       };
 
       function escCtc_(s) {
@@ -16026,14 +16028,16 @@
       }
 
       function fetchContactsBundle_(force, cb) {
-        if (CTC.loaded && !force) { if (cb) cb(true); return; }
-        if (CTC.loading) { setTimeout(function() { fetchContactsBundle_(false, cb); }, 250); return; }
+        const wantForce = Boolean(force);
+        if (CTC.loaded && !wantForce) { if (cb) cb(true); return; }
+        if (CTC.loading) { setTimeout(function() { fetchContactsBundle_(wantForce, cb); }, 250); return; }
         CTC.loading = true;
         google.script.run
           .withSuccessHandler(function(res) {
             CTC.loading = false;
             if (res && res.success) {
               CTC.loaded = true;
+              CTC.loadedAt = Date.now();
               CTC.roster = Array.isArray(res.roster) ? res.roster : [];
               CTC.byErp = res.contactsByErp || {};
               CTC.stats = res.stats || CTC.stats;
@@ -16049,7 +16053,7 @@
             if (typeof toast === "function") toast("연락처 조회 오류: " + (err && err.message ? err.message : String(err)), "warn");
             if (cb) cb(false);
           })
-          .getStudentContactsBundle(Boolean(force));
+          .getStudentContactsBundle(wantForce);
       }
 
       // ===== 1. 출석부 학생 클릭 ➔ 연락처 카드 모달 =====
@@ -16139,7 +16143,11 @@
         const bd = document.getElementById("cmsContactCardBackdrop");
         if (bd) bd.classList.add("open");
         renderContactCard_();
-        fetchContactsBundle_(false, function() { renderContactCard_(); });
+        const eid = String(erpId || "").replace(/\D/g, "");
+        const rec = (eid && CTC.byErp[eid]) || {};
+        const hasPh = Boolean(rec.parent1Phone || rec.studentPhone || rec.parent2Phone);
+        const needFresh = !CTC.loaded || !hasPh || (Date.now() - (CTC.loadedAt || 0)) > 30000;
+        fetchContactsBundle_(needFresh, function() { renderContactCard_(); });
       };
       window.closeStudentContactCard = function() {
         const bd = document.getElementById("cmsContactCardBackdrop");
@@ -16309,7 +16317,8 @@
         const bd = document.getElementById("cmsContactsMgrBackdrop");
         if (bd) bd.classList.add("open");
         renderContactsManager_();
-        fetchContactsBundle_(false, function() { renderContactsManager_(); });
+        const needFresh = !CTC.loaded || Number((CTC.stats && CTC.stats.withContact) || 0) === 0 || (Date.now() - (CTC.loadedAt || 0)) > 15000;
+        fetchContactsBundle_(needFresh, function() { renderContactsManager_(); });
       };
       window.closeStudentContactsManagerModal = function() {
         const bd = document.getElementById("cmsContactsMgrBackdrop");
@@ -16359,35 +16368,89 @@
               return;
             }
             const jobId = enq.jobId;
-            setProg("Parallels Windows 워커 기상 · ERP [학생 정보] 연결 대기 중 (" + enq.totalCount + "명)...", 10, true);
-            if (CTC.syncPollTm) clearInterval(CTC.syncPollTm);
+            let lastStage = "Parallels Windows 워커 기상 · ERP [학생 정보] 연결 대기 중 (" + enq.totalCount + "명)...";
+            let lastPct = 10;
+            setProg(lastStage, lastPct, true);
+            const stopPoll = function() {
+              if (CTC.syncPollTm) { clearInterval(CTC.syncPollTm); CTC.syncPollTm = null; }
+              if (CTC.syncVisHandler) {
+                document.removeEventListener("visibilitychange", CTC.syncVisHandler);
+                CTC.syncVisHandler = null;
+              }
+            };
+            stopPoll();
             const startedAt = Date.now();
-            CTC.syncPollTm = setInterval(function() {
-              if (Date.now() - startedAt > 480000) {
-                clearInterval(CTC.syncPollTm); CTC.syncPollTm = null;
-                setProg("시간 초과 — Parallels CREVERSE ERP에 [학생 정보] 탭이 열려 있는지 확인해 주세요.", 100, true);
+            let pollInFlight = false;
+            let liveRefreshing = false;
+            let lastLiveRefreshMs = startedAt - 5000; // 첫 10초 내 1차 실시간 표 반영
+
+            const triggerLiveRefresh = function(forceNow) {
+              const nowMs = Date.now();
+              if (liveRefreshing) return;
+              if (!forceNow && (lastPct < 14 || (nowMs - lastLiveRefreshMs) < 15000)) return;
+              liveRefreshing = true;
+              lastLiveRefreshMs = nowMs;
+              const tblWrap = document.querySelector("#cmsContactsMgrModal .cms-ctc-tbl-wrap");
+              const savedScrollTop = tblWrap ? tblWrap.scrollTop : 0;
+              fetchContactsBundle_(true, function() {
+                liveRefreshing = false;
+                if (onDone) onDone();
+                if (CTC.syncPollTm) setProg(lastStage, lastPct, true);
+                const nextWrap = document.querySelector("#cmsContactsMgrModal .cms-ctc-tbl-wrap");
+                if (nextWrap && savedScrollTop) nextWrap.scrollTop = savedScrollTop;
+              });
+            };
+
+            const doPollOnce = function(forceRefreshAfter) {
+              if (Date.now() - startedAt > 1800000) {
+                stopPoll();
+                fetchContactsBundle_(true, function() {
+                  if (onDone) onDone();
+                  setProg("시간 초과(30분) — 현재까지 저장된 연락처를 자동으로 반영했습니다.", 100, true);
+                });
                 return;
               }
+              if (pollInFlight) return;
+              pollInFlight = true;
               google.script.run
                 .withSuccessHandler(function(st) {
+                  pollInFlight = false;
                   if (!st) return;
-                  setProg(st.stage || st.status || "수집 중...", Number(st.progressPct || 20), true);
+                  lastStage = st.stage || st.status || "수집 중...";
+                  lastPct = Number(st.progressPct || 20);
+                  setProg(lastStage, lastPct, true);
                   if (st.status === "DONE" || st.status === "ERROR" || st.status === "EXPIRED") {
-                    clearInterval(CTC.syncPollTm); CTC.syncPollTm = null;
+                    stopPoll();
                     if (st.status === "DONE") {
                       if (typeof toast === "function") toast("✓ " + (st.message || "ERP 연락처 자동 수집 완료!"));
-                      CTC.loaded = false;
                       fetchContactsBundle_(true, function() {
                         if (onDone) onDone();
-                        setTimeout(function() { setProg("", 0, false); }, 3500);
+                        setProg("✓ " + (st.message || "ERP 연락처 자동 수집 완료!"), 100, true);
+                        setTimeout(function() { setProg("", 0, false); }, 4500);
                       });
                     } else {
-                      setProg("⚠️ " + (st.message || "수집 중 오류 발생"), 100, true);
+                      fetchContactsBundle_(true, function() {
+                        if (onDone) onDone();
+                        setProg("⚠️ " + (st.message || "수집 중 오류 발생"), 100, true);
+                      });
                     }
+                    return;
                   }
+                  triggerLiveRefresh(Boolean(forceRefreshAfter));
+                })
+                .withFailureHandler(function() {
+                  pollInFlight = false;
                 })
                 .pollCreverseAttendanceJob(jobId);
-            }, 2200);
+            };
+
+            CTC.syncVisHandler = function() {
+              if (document.visibilityState === "visible" && CTC.syncPollTm) {
+                doPollOnce(true);
+              }
+            };
+            document.addEventListener("visibilitychange", CTC.syncVisHandler);
+            CTC.syncPollTm = setInterval(function() { doPollOnce(false); }, 2200);
           })
           .withFailureHandler(function(err) {
             setProg("오류: " + (err && err.message ? err.message : String(err)), 100, true);
@@ -16661,32 +16724,48 @@
         return { headers: headers, widths: widths, body: body, tag: tag, ymd: ymd };
       }
 
+      function ensureFreshContactsBeforeExport_(doExport) {
+        const needFresh = !CTC.loaded || Boolean(CTC.syncPollTm) || Number((CTC.stats && CTC.stats.withContact) || 0) === 0 || (Date.now() - (CTC.loadedAt || 0)) > 15000;
+        if (!needFresh) { doExport(); return; }
+        if (typeof toast === "function") toast("🔄 보안 시트 최신 연락처를 불러와 파일을 생성하는 중...");
+        fetchContactsBundle_(true, function() {
+          renderContactsManager_();
+          doExport();
+        });
+      }
+
       window.cmsDownloadFilteredContactsXlsx_ = function() {
-        const exp = buildExportRows_();
-        if (!exp.body.length) { if (typeof toast === "function") toast("다운로드할 학생이 없습니다.", "warn"); return; }
-        const blob = buildSimpleXlsxBlob_(exp.tag + " 연락처", exp.headers, exp.body, exp.widths);
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "CMS평촌_연락처_" + exp.tag.replace(/[\\/:*?"<>|]/g, "_") + "_" + exp.ymd + ".xlsx";
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function() { URL.revokeObjectURL(url); }, 2500);
-        if (typeof toast === "function") toast("📊 엑셀(.xlsx) 다운로드 완료: " + exp.tag + " (" + exp.body.length + "명)");
+        ensureFreshContactsBeforeExport_(function() {
+          const exp = buildExportRows_();
+          if (!exp.body.length) { if (typeof toast === "function") toast("다운로드할 학생이 없습니다.", "warn"); return; }
+          const filledCnt = exp.body.filter(function(r) { return Boolean(r[7] || r[9] || r[11]); }).length;
+          const blob = buildSimpleXlsxBlob_(exp.tag + " 연락처", exp.headers, exp.body, exp.widths);
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "CMS평촌_연락처_" + exp.tag.replace(/[\\/:*?"<>|]/g, "_") + "_" + exp.ymd + ".xlsx";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function() { URL.revokeObjectURL(url); }, 2500);
+          if (typeof toast === "function") toast("📊 엑셀(.xlsx) 다운로드 완료: " + exp.tag + " (" + exp.body.length + "명 중 연락처 " + filledCnt + "명)");
+        });
       };
 
       window.cmsDownloadFilteredContactsCsv_ = function() {
-        const exp = buildExportRows_();
-        if (!exp.body.length) { if (typeof toast === "function") toast("다운로드할 학생이 없습니다.", "warn"); return; }
-        const csvCell = function(v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; };
-        const csv = "\uFEFF" + [exp.headers.map(csvCell).join(",")].concat(exp.body.map(function(r) { return r.map(csvCell).join(","); })).join("\r\n");
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "CMS평촌_연락처_" + exp.tag.replace(/[\\/:*?"<>|]/g, "_") + "_" + exp.ymd + ".csv";
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function() { URL.revokeObjectURL(url); }, 2500);
-        if (typeof toast === "function") toast("📄 CSV 다운로드 완료: " + exp.tag + " (" + exp.body.length + "명)");
+        ensureFreshContactsBeforeExport_(function() {
+          const exp = buildExportRows_();
+          if (!exp.body.length) { if (typeof toast === "function") toast("다운로드할 학생이 없습니다.", "warn"); return; }
+          const filledCnt = exp.body.filter(function(r) { return Boolean(r[7] || r[9] || r[11]); }).length;
+          const csvCell = function(v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; };
+          const csv = "\uFEFF" + [exp.headers.map(csvCell).join(",")].concat(exp.body.map(function(r) { return r.map(csvCell).join(","); })).join("\r\n");
+          const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "CMS평촌_연락처_" + exp.tag.replace(/[\\/:*?"<>|]/g, "_") + "_" + exp.ymd + ".csv";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function() { URL.revokeObjectURL(url); }, 2500);
+          if (typeof toast === "function") toast("📄 CSV 다운로드 완료: " + exp.tag + " (" + exp.body.length + "명 중 연락처 " + filledCnt + "명)");
+        });
       };
     })();
   </script>
