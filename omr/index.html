@@ -234,13 +234,65 @@
       background: rgba(79,70,229,0.2); border: 1px solid rgba(129,140,248,0.45);
       font-size: 11.5px; color: #e0e7ff;
     }
+
+    /* ★ V4 카메라 촬영 향상: 셔터 플래시 · 탭투포커스 링 · 줌/손전등 강조 · 4코너 수동 구제 모달 */
+    .cam-flash {
+      position: absolute; inset: 0; z-index: 12; pointer-events: none;
+      background: rgba(255, 255, 255, 0.85); opacity: 0; transition: opacity 0.22s ease-out;
+    }
+    .cam-flash.ok { background: rgba(16, 185, 129, 0.45); opacity: 1; transition: none; }
+    .cam-flash.snap { background: rgba(255, 255, 255, 0.72); opacity: 1; transition: none; }
+    .cam-focus-ring {
+      position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+      border: 2.5px solid #38bdf8; border-radius: 14px; z-index: 11; pointer-events: none;
+      box-shadow: 0 0 0 2px rgba(15,23,42,0.45), 0 0 14px rgba(56,189,248,0.65);
+      opacity: 0; transform: scale(1.35); transition: transform 0.22s ease-out, opacity 0.28s ease;
+    }
+    .cam-focus-ring.show { opacity: 1; transform: scale(1); }
+    .cam-fab.zoom-on { background: #0284c7; border-color: #7dd3fc; }
+    .cam-fab.torch-hint { animation: pulseTorch 1.1s infinite; border-color: #fbbf24; }
+    @keyframes pulseTorch {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); }
+      50% { box-shadow: 0 0 0 8px rgba(251, 191, 36, 0); }
+    }
+    .cam-rescue-bar {
+      display: none; margin-top: 9px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(245, 158, 11, 0.16); border: 1.5px solid rgba(251, 191, 36, 0.65);
+      color: #fef3c7; font-size: 12px; font-weight: 700;
+      align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .cam-rescue-bar.show { display: flex; }
+    .rescue-modal {
+      position: fixed; inset: 0; z-index: 1000; display: none;
+      background: rgba(2, 6, 23, 0.90); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 12px;
+    }
+    .rescue-modal.open { display: flex; }
+    .rescue-card {
+      width: min(720px, 100%); max-height: 94dvh; display: flex; flex-direction: column; gap: 10px;
+      background: #0f172a; border: 1px solid rgba(148,163,184,0.35); border-radius: 14px; padding: 13px;
+      box-shadow: 0 22px 50px rgba(0,0,0,0.65);
+    }
+    .rescue-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .rescue-stage {
+      position: relative; width: 100%; flex: 1; min-height: 260px; max-height: 66dvh;
+      background: #020617; border-radius: 10px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; touch-action: none;
+    }
+    .rescue-stage canvas { display: block; max-width: 100%; max-height: 66dvh; touch-action: none; cursor: crosshair; }
+    .rescue-loupe {
+      position: absolute; top: 10px; left: 10px; width: 112px; height: 112px;
+      border-radius: 12px; border: 2.5px solid #38bdf8; background: #020617;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.65); display: none; pointer-events: none; z-index: 5;
+    }
+    .rescue-loupe.show { display: block; }
   </style>
 </head>
 <body>
 <div class="app-shell">
   <header class="topbar">
     <div class="brand">
-      <span>📷 CMS 직통 실시간 OMR 스캐너 <small style="opacity:0.75; font-size:10px; font-weight:700;">v3.0</small></span>
+      <span>📷 CMS 직통 실시간 OMR 스캐너 <small style="opacity:0.75; font-size:10px; font-weight:700;">v4.0</small></span>
       <span style="display:inline-flex; gap:3px; padding:2px; border-radius:999px; background:rgba(15,23,42,0.75); border:1px solid var(--line);">
         <button type="button" id="trkBtnG" class="btn sm" style="padding:3px 9px; border-radius:999px; font-size:11px;" onclick="switchScannerTrack_('2026_2_FINAL')">G반(중2)</button>
         <button type="button" id="trkBtnM" class="btn sm" style="padding:3px 9px; border-radius:999px; font-size:11px;" onclick="switchScannerTrack_('2026_2_FINAL_M')">M반(중1)</button>
@@ -270,6 +322,35 @@
 </div>
 
 <div id="topToast" class="top-toast"><span id="topToastMsg"></span></div>
+
+<!-- ★ V4 4코너 수동 보정 구제 모달 (CamScanner 스타일 · 어떤 시험지도 100% 채점 보장) -->
+<div id="rescueModal" class="rescue-modal" onclick="if(event.target===this) closeCornerRescueModal_()">
+  <div class="rescue-card">
+    <div class="rescue-head">
+      <div>
+        <div style="font-size:14px; font-weight:900; color:#f8fafc;">📐 4모서리 직접 맞춰 채점하기</div>
+        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">네 모서리의 검은 사각형 중심에 ①②③④ 동그라미를 끌어 맞춘 뒤 아래 버튼을 누르세요</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn sm" onclick="rotateCornerRescue_()" title="사진 90도 회전">↻ 90° 회전</button>
+        <button type="button" class="btn sm" onclick="closeCornerRescueModal_()">닫기</button>
+      </div>
+    </div>
+    <div class="rescue-stage" id="rescueStage">
+      <canvas id="rescueCanvas"></canvas>
+      <canvas id="rescueLoupe" class="rescue-loupe" width="112" height="112"></canvas>
+    </div>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+      <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:#cbd5e1; cursor:pointer;">
+        <input type="checkbox" id="rescueFlatChk" checked> 그림자·조명 자동 보정 함께 적용
+      </label>
+      <div style="display:flex; gap:7px;">
+        <button type="button" class="btn sm" onclick="resetCornerRescuePts_()">위치 초기화</button>
+        <button type="button" class="btn em" onclick="applyCornerRescue_()">✅ 이 영역으로 즉시 채점</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
 (function() {
@@ -303,6 +384,12 @@
     camDevices: [],
     mirrorPreview: IS_DESKTOP_DEV,
     torchOn: false,
+    zoomLevel: 1.0,
+    hwZoomSupported: false,
+    hwZoomMin: 1.0,
+    hwZoomMax: 1.0,
+    lastFailedCanvas: null,
+    lastFailedMsg: "",
     autoSave: true,
     soundOn: true,
     allowBlankQr: false,
@@ -1415,6 +1502,96 @@
   }
 
   // ★ V2 통합 지능형 OMR 스캔 오케스트레이터
+  // ★ V4 그림자 · 조명 불균일 평탄화 엔진 (형광등 반사·손 그림자·어두운 황색 조명 시험지를 순백 스캔지처럼 보정!)
+  function flattenOmrIlluminationCanvas_(srcCanvas) {
+    const sw = srcCanvas.width, sh = srcCanvas.height;
+    const bw = Math.max(48, Math.round(sw / 10)), bh = Math.max(48, Math.round(sh / 10));
+    const bgCv = document.createElement("canvas"); bgCv.width = bw; bgCv.height = bh;
+    const bgCtx = bgCv.getContext("2d", { willReadFrequently: true });
+    bgCtx.drawImage(srcCanvas, 0, 0, bw, bh);
+    const bgImg = bgCtx.getImageData(0, 0, bw, bh);
+    const bd = bgImg.data;
+    const g0 = new Float32Array(bw * bh), g1 = new Float32Array(bw * bh), g2 = new Float32Array(bw * bh);
+    for (let i = 0; i < bw * bh; i++) {
+      const p = i * 4;
+      g0[i] = (bd[p] * 77 + bd[p + 1] * 150 + bd[p + 2] * 29) >> 8;
+    }
+    const rad = 3;
+    // 2-pass separable box blur (coarse radius 3 = ~60px effective local background radius in full-res!)
+    for (let pass = 0; pass < 2; pass++) {
+      const src = pass === 0 ? g0 : g2;
+      for (let y = 0; y < bh; y++) {
+        const ro = y * bw;
+        for (let x = 0; x < bw; x++) {
+          let sum = 0, cnt = 0;
+          const x0 = Math.max(0, x - rad), x1 = Math.min(bw - 1, x + rad);
+          for (let xx = x0; xx <= x1; xx++) { sum += src[ro + xx]; cnt++; }
+          g1[ro + x] = sum / cnt;
+        }
+      }
+      for (let x = 0; x < bw; x++) {
+        for (let y = 0; y < bh; y++) {
+          let sum = 0, cnt = 0;
+          const y0 = Math.max(0, y - rad), y1 = Math.min(bh - 1, y + rad);
+          for (let yy = y0; yy <= y1; yy++) { sum += g1[yy * bw + x]; cnt++; }
+          g2[y * bw + x] = sum / cnt;
+        }
+      }
+    }
+    const srcData = srcCanvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, sw, sh).data;
+    const outCv = document.createElement("canvas"); outCv.width = sw; outCv.height = sh;
+    const outCtx = outCv.getContext("2d", { willReadFrequently: true });
+    const outImg = outCtx.createImageData(sw, sh);
+    const od = outImg.data;
+    const sxScale = (bw - 1) / Math.max(1, sw - 1);
+    const syScale = (bh - 1) / Math.max(1, sh - 1);
+    for (let y = 0; y < sh; y++) {
+      const fy = y * syScale, iy = Math.min(bh - 2, fy | 0), ty = fy - iy;
+      const r0 = iy * bw, r1 = r0 + bw, yOff = y * sw;
+      for (let x = 0; x < sw; x++) {
+        const fx = x * sxScale, ix = Math.min(bw - 2, fx | 0), tx = fx - ix;
+        const bg = (g2[r0 + ix] * (1 - tx) + g2[r0 + ix + 1] * tx) * (1 - ty)
+                 + (g2[r1 + ix] * (1 - tx) + g2[r1 + ix + 1] * tx) * ty;
+        const p = (yOff + x) * 4;
+        const lum = (srcData[p] * 77 + srcData[p + 1] * 150 + srcData[p + 2] * 29) >> 8;
+        let v = (lum / Math.max(28, bg)) * 238;
+        v = (v - 128) * 1.18 + 128;
+        const c = v < 0 ? 0 : (v > 255 ? 255 : (v | 0));
+        od[p] = od[p + 1] = od[p + 2] = c; od[p + 3] = 255;
+      }
+    }
+    outCtx.putImageData(outImg, 0, 0);
+    return outCv;
+  }
+
+  // ★ V4 초고속 실시간 프레임 선명도(Laplacian) · 평균 밝기 측정 (<2ms)
+  function computeFrameQuality_(imgData, w, h) {
+    const d = imgData.data;
+    const x0 = Math.max(2, Math.floor(w * 0.2)), x1 = Math.min(w - 3, Math.floor(w * 0.8));
+    const y0 = Math.max(2, Math.floor(h * 0.2)), y1 = Math.min(h - 3, Math.floor(h * 0.8));
+    let lumSum = 0, lapSum = 0, cnt = 0;
+    const step = 4;
+    for (let y = y0; y <= y1; y += step) {
+      const ro = y * w;
+      for (let x = x0; x <= x1; x += step) {
+        const p = (ro + x) * 4;
+        const c = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8;
+        const pL = p - 4, pR = p + 4, pU = p - w * 4, pD = p + w * 4;
+        const l = (d[pL] * 77 + d[pL + 1] * 150 + d[pL + 2] * 29) >> 8;
+        const r = (d[pR] * 77 + d[pR + 1] * 150 + d[pR + 2] * 29) >> 8;
+        const u = (d[pU] * 77 + d[pU + 1] * 150 + d[pU + 2] * 29) >> 8;
+        const dn = (d[pD] * 77 + d[pD + 1] * 150 + d[pD + 2] * 29) >> 8;
+        lumSum += c;
+        lapSum += Math.abs(4 * c - l - r - u - dn);
+        cnt++;
+      }
+    }
+    return {
+      meanLum: cnt ? (lumSum / cnt) : 128,
+      sharpness: cnt ? (lapSum / cnt) : 20
+    };
+  }
+
   function scanOmrCanvasSmart_(srcCanvas, opts) {
     if (!srcCanvas || !srcCanvas.width || !srcCanvas.height) return opts && opts.allowMultiCard ? [] : null;
     const allowMulti = Boolean(opts && opts.allowMultiCard);
@@ -1506,6 +1683,16 @@
         const wAnc = warpOmrToStandardCanvas_(srcCanvas, qrAnc.quad);
         if (wAnc) verified.push({ quad: qrAnc.quad, warped: { canvas: wAnc, qrMeta: qrAnc.qrMeta } });
       }
+    }
+    // ★ V4 Tier-3: 일반 스캔에서 QR 검증 카드 0건 시, 그림자·조명 평탄화 보정 캔버스로 자동 1회 심층 재탐색!
+    if (!verified.length && !(opts && opts.fastLive) && !(opts && opts._isFlattened)) {
+      try {
+        const flatCv = flattenOmrIlluminationCanvas_(srcCanvas);
+        const flatRes = scanOmrCanvasSmart_(flatCv, Object.assign({}, opts || {}, { _isFlattened: true }));
+        if (allowMulti && Array.isArray(flatRes) && flatRes.length) return flatRes;
+        if (!allowMulti && flatRes && flatRes.warped && flatRes.warped.qrMeta) return flatRes;
+        if (!allowMulti && flatRes && flatRes.warped && !bestFallbackQuad) return flatRes;
+      } catch (_) {}
     }
     if (allowMulti) return verified;
     if (verified.length) return verified[0];
@@ -1946,13 +2133,133 @@
     const vid = document.getElementById("camVid");
     const ov = document.getElementById("camOv");
     const btn = document.getElementById("btnMirror");
-    if (vid) vid.classList.toggle("mirror", Boolean(S.mirrorPreview));
-    if (ov) ov.classList.toggle("mirror", Boolean(S.mirrorPreview));
+    const digScale = (!S.hwZoomSupported && S.zoomLevel > 1.01) ? S.zoomLevel : 1;
+    const xform = (S.mirrorPreview ? "scaleX(-1) " : "") + (digScale > 1.01 ? ("scale(" + digScale + ")") : "");
+    if (vid) {
+      vid.classList.toggle("mirror", Boolean(S.mirrorPreview));
+      vid.style.transform = xform.trim();
+    }
+    if (ov) {
+      ov.classList.toggle("mirror", Boolean(S.mirrorPreview));
+      ov.style.transform = xform.trim();
+    }
     if (btn) {
       btn.classList.toggle("active-opt", Boolean(S.mirrorPreview));
       btn.textContent = S.mirrorPreview ? "🪞 거울화면 ON" : "🪞 거울화면 OFF";
     }
+    const zBtn = document.getElementById("btnZoom");
+    if (zBtn) {
+      const z = Number(S.zoomLevel || 1);
+      zBtn.classList.toggle("zoom-on", z > 1.01);
+      zBtn.textContent = "🔍 " + z.toFixed(1) + "x";
+    }
   }
+
+  function triggerShutterFlash_(kind) {
+    const fl = document.getElementById("camFlash");
+    if (fl) {
+      fl.className = "cam-flash " + (kind === "ok" ? "ok" : "snap");
+      void fl.offsetWidth;
+      requestAnimationFrame(function() { fl.className = "cam-flash"; });
+    }
+    try {
+      if (navigator && typeof navigator.vibrate === "function") {
+        navigator.vibrate(kind === "ok" ? [35, 25, 35] : 25);
+      }
+    } catch (_) {}
+  }
+
+  function drawVideoFrameWithZoom_(vid, dstCv, maxW) {
+    const vw = vid.videoWidth, vh = vid.videoHeight;
+    if (!vw || !vh) return false;
+    const digZ = (!S.hwZoomSupported && S.zoomLevel > 1.01) ? S.zoomLevel : 1;
+    const cropW = Math.round(vw / digZ), cropH = Math.round(vh / digZ);
+    const sx = Math.round((vw - cropW) / 2), sy = Math.round((vh - cropH) / 2);
+    let outW = cropW, outH = cropH;
+    if (maxW && outW > maxW) {
+      const sc = maxW / outW;
+      outW = Math.round(outW * sc); outH = Math.round(outH * sc);
+    }
+    if (dstCv.width !== outW || dstCv.height !== outH) { dstCv.width = outW; dstCv.height = outH; }
+    dstCv.getContext("2d", { willReadFrequently: true }).drawImage(vid, sx, sy, cropW, cropH, 0, 0, outW, outH);
+    return { sx: sx, sy: sy, cropW: cropW, cropH: cropH, scaleX: outW / cropW, scaleY: outH / cropH };
+  }
+
+  window.cycleZoom_ = async function() {
+    const steps = [1.0, 1.5, 2.0];
+    let idx = steps.findIndex(function(z) { return Math.abs(z - (S.zoomLevel || 1)) < 0.1; });
+    const nextZ = steps[(idx + 1) % steps.length];
+    S.zoomLevel = nextZ;
+    if (STREAM && S.hwZoomSupported) {
+      try {
+        const tr = STREAM.getVideoTracks()[0];
+        const clamped = Math.max(S.hwZoomMin || 1, Math.min(S.hwZoomMax || 2, nextZ));
+        await tr.applyConstraints({ advanced: [{ zoom: clamped }] });
+      } catch (_) {
+        S.hwZoomSupported = false;
+      }
+    }
+    applyMirrorUi_();
+    showTopToast_("🔍 카메라 배율: " + nextZ.toFixed(1) + "x" + (nextZ > 1 ? " (그림자 없이 멀리서 선명하게 촬영!)" : " (기본)"), "info");
+  };
+
+  window.tapToFocus_ = async function(ev) {
+    if (!S.camRunning || !STREAM) return;
+    const stage = ev && ev.currentTarget;
+    if (!stage) return;
+    if (ev.target && ev.target.closest && ev.target.closest("button, label, input, select, .cam-live-bar, .cam-banner")) return;
+    const rect = stage.getBoundingClientRect();
+    const rx = Math.max(0.05, Math.min(0.95, (ev.clientX - rect.left) / Math.max(1, rect.width)));
+    const ry = Math.max(0.05, Math.min(0.95, (ev.clientY - rect.top) / Math.max(1, rect.height)));
+    const ring = document.getElementById("camFocusRing");
+    if (ring) {
+      ring.style.left = (rx * 100) + "%";
+      ring.style.top = (ry * 100) + "%";
+      ring.classList.remove("show");
+      void ring.offsetWidth;
+      ring.classList.add("show");
+      clearTimeout(ring._tm);
+      ring._tm = setTimeout(function() { ring.classList.remove("show"); }, 750);
+    }
+    try {
+      const tr = STREAM.getVideoTracks()[0];
+      const caps = tr && tr.getCapabilities ? tr.getCapabilities() : {};
+      const adv = {};
+      if (Array.isArray(caps.focusMode)) {
+        if (caps.focusMode.indexOf("single-shot") !== -1) adv.focusMode = "single-shot";
+        else if (caps.focusMode.indexOf("continuous") !== -1) adv.focusMode = "continuous";
+      }
+      if (caps.pointsOfInterest) adv.pointsOfInterest = [{ x: S.mirrorPreview ? (1 - rx) : rx, y: ry }];
+      if (Object.keys(adv).length && tr.applyConstraints) {
+        await tr.applyConstraints({ advanced: [adv] });
+        if (adv.focusMode === "single-shot" && caps.focusMode.indexOf("continuous") !== -1) {
+          setTimeout(function() {
+            try { if (S.camRunning && tr.applyConstraints) tr.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(function() {}); } catch (_) {}
+          }, 800);
+        }
+      }
+    } catch (_) {}
+  };
+
+  function showFailedRescueBar_(cv, reasonText) {
+    S.lastFailedCanvas = cv || null;
+    S.lastFailedMsg = reasonText || "자동 인식 실패 — 아래 버튼으로 4모서리만 찍어주면 즉시 채점됩니다!";
+    const bar = document.getElementById("camRescueBar");
+    if (!bar) return;
+    if (!cv) { bar.classList.remove("show"); bar.innerHTML = ""; return; }
+    bar.innerHTML =
+      '<span>⚠️ ' + esc_(S.lastFailedMsg) + '</span>' +
+      '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+        '<button type="button" class="btn sm" style="background:#f59e0b; border-color:#fcd34d; color:#0f172a; font-weight:900;" onclick="openCornerRescueModal_()">📐 4모서리 직접 맞춰 채점하기</button>' +
+        '<button type="button" class="btn sm" onclick="clearFailedRescueBar_()">닫기</button>' +
+      '</div>';
+    bar.classList.add("show");
+  }
+  window.clearFailedRescueBar_ = function() {
+    S.lastFailedCanvas = null;
+    const bar = document.getElementById("camRescueBar");
+    if (bar) { bar.classList.remove("show"); bar.innerHTML = ""; }
+  };
 
   async function refreshCamDevices_() {
     if (!navigator.mediaDevices || typeof navigator.mediaDevices.enumerateDevices !== "function") return;
@@ -2033,13 +2340,20 @@
     vid.srcObject = STREAM;
     try { await vid.play(); } catch (e) { stopCam_(); showTopToast_("비디오 재생 오류: " + e.message, "warn"); return; }
 
-    // 지원하는 기기에서 연속 오토포커스·연속 노출 자동 활성화
+    // 지원하는 기기에서 연속 오토포커스·연속 노출·하드웨어 줌 감지 자동 활성화
+    S.hwZoomSupported = false; S.hwZoomMin = 1; S.hwZoomMax = 1;
     try {
       const vTr = STREAM && STREAM.getVideoTracks ? STREAM.getVideoTracks()[0] : null;
       const vCaps = vTr && vTr.getCapabilities ? vTr.getCapabilities() : {};
       const adv = {};
       if (Array.isArray(vCaps.focusMode) && vCaps.focusMode.indexOf("continuous") !== -1) adv.focusMode = "continuous";
       if (Array.isArray(vCaps.exposureMode) && vCaps.exposureMode.indexOf("continuous") !== -1) adv.exposureMode = "continuous";
+      if (vCaps.zoom && typeof vCaps.zoom.max === "number" && vCaps.zoom.max >= 1.5) {
+        S.hwZoomSupported = true;
+        S.hwZoomMin = Number(vCaps.zoom.min) || 1;
+        S.hwZoomMax = Number(vCaps.zoom.max) || 2;
+        if (S.zoomLevel > 1.01) adv.zoom = Math.max(S.hwZoomMin, Math.min(S.hwZoomMax, S.zoomLevel));
+      }
       if (Object.keys(adv).length && vTr.applyConstraints) vTr.applyConstraints({ advanced: [adv] }).catch(function() {});
     } catch (_) {}
 
@@ -2081,25 +2395,32 @@
       const ov = document.getElementById("camOv");
       const pEl = document.getElementById("camPill");
       if (ov && (ov.width !== vw || ov.height !== vh)) { ov.width = vw; ov.height = vh; }
-      const targetW = IS_DESKTOP_DEV ? 600 : 540, scale = targetW / vw, targetH = Math.round(vh * scale);
-      if (workCv.width !== targetW || workCv.height !== targetH) { workCv.width = targetW; workCv.height = targetH; }
+      const targetW = IS_DESKTOP_DEV ? 600 : 540;
+      const cropInfo = drawVideoFrameWithZoom_(vid, workCv, targetW);
+      if (!cropInfo) return;
       const wCtx = workCv.getContext("2d", { willReadFrequently: true });
-      wCtx.drawImage(vid, 0, 0, targetW, targetH);
+      const workImg = wCtx.getImageData(0, 0, workCv.width, workCv.height);
+      const fq = computeFrameQuality_(workImg, workCv.width, workCv.height);
+      const isDarkFrame = fq.meanLum < 68;
+      const isBlurryFrame = fq.sharpness < 7.5;
+      const tBtn = document.getElementById("btnTorch");
+      if (tBtn && tBtn.style.display !== "none") tBtn.classList.toggle("torch-hint", isDarkFrame && !S.torchOn);
       const diag = { squares: [] };
-      const quadSmall = detectFourCornerMarkers_(wCtx.getImageData(0, 0, targetW, targetH), targetW, targetH, diag);
+      const quadSmall = detectFourCornerMarkers_(workImg, workCv.width, workCv.height, diag);
+      const scale = workCv.width / cropInfo.cropW;
 
       if (ov) {
         const oCtx = ov.getContext("2d");
         oCtx.clearRect(0, 0, ov.width, ov.height);
-        // ★ ZipGrade 스타일 4코너 촬영 조준 가이드 프레임
-        const isPortCam = vh >= vw;
+        // ★ ZipGrade 스타일 4코너 촬영 조준 가이드 프레임 (디지털 줌 ROI 기준 자동 정합)
+        const isPortCam = cropInfo.cropH >= cropInfo.cropW;
         const gRatio = isPortCam ? 0.689 : (1 / 0.689);
-        let gw = vw * 0.80, gh = gw / gRatio;
-        if (gh > vh * 0.82) { gh = vh * 0.82; gw = gh * gRatio; }
-        const gx0 = (vw - gw) / 2, gy0 = (vh - gh) / 2, gx1 = gx0 + gw, gy1 = gy0 + gh;
+        let gw = cropInfo.cropW * 0.80, gh = gw / gRatio;
+        if (gh > cropInfo.cropH * 0.82) { gh = cropInfo.cropH * 0.82; gw = gh * gRatio; }
+        const gx0 = cropInfo.sx + (cropInfo.cropW - gw) / 2, gy0 = cropInfo.sy + (cropInfo.cropH - gh) / 2, gx1 = gx0 + gw, gy1 = gy0 + gh;
         const gArm = Math.max(22, Math.min(gw, gh) * 0.085);
         oCtx.save();
-        oCtx.strokeStyle = quadSmall ? "rgba(16, 185, 129, 0.35)" : "rgba(255, 255, 255, 0.80)";
+        oCtx.strokeStyle = quadSmall ? "rgba(16, 185, 129, 0.35)" : (isDarkFrame ? "rgba(251, 191, 36, 0.85)" : "rgba(255, 255, 255, 0.80)");
         oCtx.lineWidth = Math.max(3, vw * 0.004);
         [[gx0, gy0, 1, 1], [gx1, gy0, -1, 1], [gx0, gy1, 1, -1], [gx1, gy1, -1, -1]].forEach(function(c) {
           oCtx.beginPath();
@@ -2111,7 +2432,10 @@
         oCtx.restore();
 
         if (quadSmall) {
-          const qf = quadSmall.map(function(p) { return { x: p.x / scale, y: p.y / scale }; });
+          const qf = quadSmall.map(function(p) { return { x: cropInfo.sx + p.x / cropInfo.scaleX, y: cropInfo.sy + p.y / cropInfo.scaleY }; });
+          const qLocal = quadSmall.map(function(p) { return { x: p.x / cropInfo.scaleX, y: p.y / cropInfo.scaleY }; });
+          const cardSpanW = Math.max(qf[0].x, qf[1].x, qf[2].x, qf[3].x) - Math.min(qf[0].x, qf[1].x, qf[2].x, qf[3].x);
+          const isTooFar = cardSpanW < cropInfo.cropW * 0.34;
           oCtx.strokeStyle = STABLE_CNT >= 1 ? "#10b981" : "#facc15";
           oCtx.lineWidth = Math.max(4, vw * 0.005);
           oCtx.beginPath();
@@ -2124,22 +2448,29 @@
           if (STABLE_CORNERS) {
             let maxM = 0;
             for (let i = 0; i < 4; i++) maxM = Math.max(maxM, Math.hypot(qf[i].x - STABLE_CORNERS[i].x, qf[i].y - STABLE_CORNERS[i].y));
-            if (maxM < vw * 0.068) STABLE_CNT++; else { STABLE_CNT = 0; qrMissStreak = 0; }
+            if (maxM < cropInfo.cropW * 0.068 && !isBlurryFrame) STABLE_CNT++; else { STABLE_CNT = 0; qrMissStreak = 0; }
           }
           STABLE_CORNERS = qf;
           if (pEl) {
-            pEl.className = "cam-pill " + (STABLE_CNT >= 1 ? "ok" : "warn");
-            pEl.textContent = STABLE_CNT >= 1 ? "✓ OMR 인식 완료! 다음 답안지를 넘겨주세요" : "🎯 코너 마커 고정 중...";
+            if (isBlurryFrame) {
+              pEl.className = "cam-pill warn";
+              pEl.textContent = "🫧 초점 흐림 · 화면을 톡 터치하거나 0.5초 고정해 주세요";
+            } else if (isTooFar) {
+              pEl.className = "cam-pill warn";
+              pEl.textContent = "🔍 조금 멉니다 · 더 가까이 대거나 [🔍 1.5x] 줌을 눌러주세요";
+            } else {
+              pEl.className = "cam-pill " + (STABLE_CNT >= 1 ? "ok" : "warn");
+              pEl.textContent = STABLE_CNT >= 1 ? "✓ OMR 인식 완료! 다음 답안지를 넘겨주세요" : "🎯 코너 마커 고정 중...";
+            }
           }
-          if (STABLE_CNT === 1 || (STABLE_CNT > 1 && STABLE_CNT % 4 === 0)) {
-            fullCv.width = vw; fullCv.height = vh;
-            fullCv.getContext("2d").drawImage(vid, 0, 0, vw, vh);
+          if (!isBlurryFrame && (STABLE_CNT === 1 || (STABLE_CNT > 1 && STABLE_CNT % 4 === 0))) {
+            drawVideoFrameWithZoom_(vid, fullCv, 0);
             let warped = null;
             if (qrMissStreak >= 1) {
               const smartHit = scanOmrCanvasSmart_(fullCv, { fastLive: true });
               warped = smartHit ? smartHit.warped : null;
             } else {
-              const refinedQ = refineQuadOnFullCanvas_(fullCv, qf);
+              const refinedQ = refineQuadOnFullCanvas_(fullCv, qLocal);
               warped = warpAndOrientOmrCanvas_(fullCv, refinedQ);
             }
             if (warped) {
@@ -2149,8 +2480,8 @@
                 if (pEl) {
                   pEl.className = "cam-pill warn";
                   pEl.textContent = qrMissStreak >= 2
-                    ? "🔎 다중 각도·QR 정밀 추적 중... (잠시 유지)"
-                    : "🎯 코너 고정됨 · 우상단 QR 초점 맞추는 중... (잠시 유지)";
+                    ? "🔎 다중 각도·QR 정밀 추적 중... (안 잡히면 📸 즉시 판독 클릭)"
+                    : "🎯 코너 고정됨 · 우상단 QR 초점 맞추는 중... (화면을 톡 터치해도 됩니다)";
                 }
                 STABLE_CNT = 2;
               } else {
@@ -2171,13 +2502,12 @@
           (diag.squares || []).slice(0, 8).forEach(function(sq) {
             oCtx.strokeStyle = "rgba(250, 204, 21, 0.85)";
             oCtx.lineWidth = Math.max(2.5, vw * 0.003);
-            oCtx.beginPath(); oCtx.arc(sq.x / scale, sq.y / scale, Math.max(7, (sq.size / scale) * 0.65), 0, Math.PI * 2); oCtx.stroke();
+            oCtx.beginPath(); oCtx.arc(cropInfo.sx + sq.x / scale, cropInfo.sy + sq.y / scale, Math.max(7, (sq.size / scale) * 0.65), 0, Math.PI * 2); oCtx.stroke();
           });
           NO_CORNER_FRAMES++; STABLE_CNT = 0; STABLE_CORNERS = null; qrMissStreak = 0;
           if (NO_CORNER_FRAMES >= 3) LAST_SIG = "";
-          if (NO_CORNER_FRAMES % 3 === 0) {
-            fullCv.width = vw; fullCv.height = vh;
-            fullCv.getContext("2d").drawImage(vid, 0, 0, vw, vh);
+          if (!isBlurryFrame && NO_CORNER_FRAMES % 3 === 0) {
+            drawVideoFrameWithZoom_(vid, fullCv, 0);
             const smartQ = scanOmrCanvasSmart_(fullCv, { fastLive: true });
             const warpedQ = smartQ ? smartQ.warped : null;
             if (warpedQ) {
@@ -2193,9 +2523,17 @@
             }
           }
           if (pEl) {
-            pEl.className = "cam-pill";
-            const cnt = (diag.squares || []).length;
-            pEl.textContent = cnt > 0 ? ("🔍 네모 마커 후보 " + Math.min(4, cnt) + "개 보임 · 흰 가이드 틀에 맞춰주세요") : "📄 OMR 네 모서리를 흰 가이드 틀 안에 맞춰주세요";
+            if (isDarkFrame) {
+              pEl.className = "cam-pill warn";
+              pEl.textContent = "🌙 화면이 어둡습니다 · 🔦 손전등을 켜거나 밝은 곳에서 비춰주세요";
+            } else if (isBlurryFrame) {
+              pEl.className = "cam-pill warn";
+              pEl.textContent = "🫧 초점 맞추는 중 · 화면을 톡 터치해 초점을 잡아주세요";
+            } else {
+              pEl.className = "cam-pill";
+              const cnt = (diag.squares || []).length;
+              pEl.textContent = cnt > 0 ? ("🔍 네모 마커 " + Math.min(4, cnt) + "/4개 보임 · 나머지 모서리가 흰 틀 안에 들어오게 맞춰주세요") : "📄 OMR 네 모서리를 흰 가이드 틀 안에 맞춰주세요 (화면 터치 시 재초점)";
+            }
           }
         }
       }
@@ -2247,25 +2585,91 @@
     }
   };
 
-  window.snapLiveNow_ = function() {
+  // ★ V4 초정밀 수동 셔터: ImageCapture 풀센서 촬영 우선 + 3프레임 베스트 선명도 마이크로 버스트 + 실패 시 4코너 수동 구제 연동!
+  let SNAP_BUSY_ = false;
+  window.snapLiveNow_ = async function() {
     const vid = document.getElementById("camVid");
     if (!S.camRunning || !vid || !vid.videoWidth) { showTopToast_("먼저 카메라를 켜주세요.", "warn"); return; }
-    const vw = vid.videoWidth, vh = vid.videoHeight;
-    const fullCv = document.createElement("canvas");
-    fullCv.width = vw; fullCv.height = vh;
-    fullCv.getContext("2d").drawImage(vid, 0, 0, vw, vh);
-    const smartRes = scanOmrCanvasSmart_(fullCv);
-    if (!smartRes || !smartRes.warped) { beep_("warn"); showTopToast_("OMR 네 모서리(또는 QR)를 찾지 못했습니다. 흰 가이드 틀 안에 들어오게 비춰주세요.", "warn"); return; }
-    LAST_SIG = "";
-    onOmrParsed_(readWarpedOmrCanvas_(smartRes.warped), "직통실시간OMR");
+    if (SNAP_BUSY_) return;
+    SNAP_BUSY_ = true;
+    triggerShutterFlash_("snap");
+    showTopToast_("📸 초고화질 정밀 촬영·판독 중...", "info");
+    const candidates = [];
+    try {
+      // 1) 지원하는 기기(Android Chrome·웹캠)는 풀센서 ImageCapture.takePhoto() 스틸 컷 우선 시도!
+      if (typeof ImageCapture === "function" && STREAM) {
+        try {
+          const tr = STREAM.getVideoTracks()[0];
+          if (tr) {
+            const ic = new ImageCapture(tr);
+            if (typeof ic.takePhoto === "function") {
+              const blob = await Promise.race([
+                ic.takePhoto(),
+                new Promise(function(_, rej) { setTimeout(function() { rej(new Error("timeout")); }, 1100); })
+              ]);
+              if (blob) {
+                const bmp = await createImageBitmap(blob);
+                const maxD = 2400;
+                const sc = Math.min(1, maxD / Math.max(bmp.width, bmp.height));
+                const pc = document.createElement("canvas");
+                pc.width = Math.round(bmp.width * sc); pc.height = Math.round(bmp.height * sc);
+                pc.getContext("2d", { willReadFrequently: true }).drawImage(bmp, 0, 0, pc.width, pc.height);
+                try { bmp.close(); } catch (_) {}
+                candidates.push({ cv: pc, sharp: 9999, tag: "takePhoto" });
+              }
+            }
+          }
+        } catch (_) {}
+      }
+      // 2) 손떨림 방지 3-프레임 마이크로 버스트 (0ms · 85ms · 170ms) 촬영 후 가장 선명한 프레임부터 판독!
+      for (let bi = 0; bi < 3; bi++) {
+        if (bi > 0) await new Promise(function(r) { setTimeout(r, 85); });
+        if (!S.camRunning || !vid.videoWidth) break;
+        const fc = document.createElement("canvas");
+        drawVideoFrameWithZoom_(vid, fc, 0);
+        const sm = document.createElement("canvas");
+        const sSc = Math.min(1, 360 / Math.max(fc.width, fc.height));
+        sm.width = Math.max(40, Math.round(fc.width * sSc)); sm.height = Math.max(40, Math.round(fc.height * sSc));
+        const sCtx = sm.getContext("2d", { willReadFrequently: true });
+        sCtx.drawImage(fc, 0, 0, sm.width, sm.height);
+        const q = computeFrameQuality_(sCtx.getImageData(0, 0, sm.width, sm.height), sm.width, sm.height);
+        candidates.push({ cv: fc, sharp: q.sharpness, tag: "burst" + bi });
+      }
+      candidates.sort(function(a, b) { return b.sharp - a.sharp; });
+
+      let bestHit = null, bestParsed = null;
+      for (let ci = 0; ci < candidates.length; ci++) {
+        const res = scanOmrCanvasSmart_(candidates[ci].cv);
+        if (res && res.warped) {
+          const parsed = readWarpedOmrCanvas_(res.warped);
+          if (parsed.qrFound || S.allowBlankQr) {
+            bestHit = res; bestParsed = parsed; break;
+          }
+          if (!bestHit) { bestHit = res; bestParsed = parsed; }
+        }
+      }
+      if (!bestHit || !bestParsed) {
+        beep_("warn");
+        const bestCv = candidates[0] ? candidates[0].cv : null;
+        showFailedRescueBar_(bestCv, "자동 인식이 안 되었습니다 — [📐 4모서리 직접 맞춰 채점하기]로 3초 만에 채점하세요!");
+        showTopToast_("자동 인식 실패 · 아래 [📐 4모서리 직접 맞춰 채점하기] 또는 [📸 기본 카메라]를 눌러주세요", "warn");
+        return;
+      }
+      clearFailedRescueBar_();
+      LAST_SIG = "";
+      onOmrParsed_(bestParsed, "직통정밀촬영OMR");
+    } finally {
+      SNAP_BUSY_ = false;
+    }
   };
 
   window.handleFiles_ = async function(fileList, inpEl) {
     const files = Array.prototype.slice.call(fileList || []);
     if (inpEl) setTimeout(function() { try { inpEl.value = ""; } catch (_) {} }, 120);
     if (!files.length) return;
-    showTopToast_("OMR 사진 " + files.length + "장 판독 중...", "info");
+    showTopToast_("OMR 사진 " + files.length + "장 초정밀 판독 중...", "info");
     let ok = 0, fail = 0;
+    let lastFailCv = null;
     const procOne_ = function(cv, optAllowFb) {
       const smartList = scanOmrCanvasSmart_(cv, { allowMultiCard: true });
       if (smartList && smartList.length) {
@@ -2302,10 +2706,10 @@
           if (u) img.src = u; else loadViaReader();
         });
         const cv = document.createElement("canvas");
-        const sc = Math.min(1, 1800 / Math.max(im.naturalWidth || im.width, im.naturalHeight || im.height));
+        const sc = Math.min(1, 2400 / Math.max(im.naturalWidth || im.width, im.naturalHeight || im.height));
         cv.width = Math.round((im.naturalWidth || im.width) * sc);
         cv.height = Math.round((im.naturalHeight || im.height) * sc);
-        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+        cv.getContext("2d", { willReadFrequently: true }).drawImage(im, 0, 0, cv.width, cv.height);
         if (!procOne_(cv, false)) {
           let hOk = 0;
           if (cv.width > cv.height * 1.15) {
@@ -2313,15 +2717,221 @@
             for (let h = 0; h < 2; h++) {
               const sx0 = h === 0 ? 0 : Math.max(0, cv.width - hw);
               const hc = document.createElement("canvas"); hc.width = hw; hc.height = cv.height;
-              hc.getContext("2d").drawImage(cv, sx0, 0, hw, cv.height, 0, 0, hw, cv.height);
+              hc.getContext("2d", { willReadFrequently: true }).drawImage(cv, sx0, 0, hw, cv.height, 0, 0, hw, cv.height);
               hOk += procOne_(hc, false);
             }
           }
-          if (!hOk && !procOne_(cv, true)) fail++;
+          if (!hOk && !procOne_(cv, true)) { fail++; lastFailCv = cv; }
         }
       } catch (_) { fail++; }
     }
+    if (fail > 0 && lastFailCv) {
+      showFailedRescueBar_(lastFailCv, "미인식 사진 " + fail + "건 — [📐 4모서리 직접 맞춰 채점하기]로 바로 채점할 수 있습니다!");
+    } else if (ok > 0) {
+      clearFailedRescueBar_();
+    }
     showTopToast_("판독 완료: 성공 " + ok + "건" + (fail ? " · 미인식 " + fail + "건" : ""), ok ? "ok" : "warn");
+  };
+
+  // ★ V4 4모서리 수동 보정 구제 모달 엔진 (CamScanner 스타일 터치·마우스 드래그 + 실시간 2.5x 돋보기 루페)
+  const RESCUE_ST = { srcCv: null, pts: [], dragIdx: -1, scale: 1 };
+
+  function drawRescueModal_() {
+    const cv = document.getElementById("rescueCanvas");
+    const loupe = document.getElementById("rescueLoupe");
+    if (!cv || !RESCUE_ST.srcCv) return;
+    const src = RESCUE_ST.srcCv;
+    const ctx = cv.getContext("2d");
+    const sc = RESCUE_ST.scale;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(src, 0, 0, cv.width, cv.height);
+
+    const pts = RESCUE_ST.pts;
+    if (pts.length === 4) {
+      // 반투명 외곽 어둡게 + 선택 사각형 강조
+      ctx.save();
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x * sc, pts[0].y * sc);
+      ctx.lineTo(pts[1].x * sc, pts[1].y * sc);
+      ctx.lineTo(pts[3].x * sc, pts[3].y * sc);
+      ctx.lineTo(pts[2].x * sc, pts[2].y * sc);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(16, 185, 129, 0.10)";
+      ctx.fill();
+      ctx.stroke();
+      const labels = ["①좌상", "②우상", "③좌하", "④우하"];
+      const cols = ["#38bdf8", "#f59e0b", "#a78bfa", "#10b981"];
+      pts.forEach(function(p, i) {
+        const px = p.x * sc, py = p.y * sc;
+        const active = (RESCUE_ST.dragIdx === i);
+        ctx.beginPath();
+        ctx.arc(px, py, active ? 18 : 14, 0, Math.PI * 2);
+        ctx.fillStyle = active ? "rgba(56,189,248,0.35)" : "rgba(15,23,42,0.65)";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = cols[i];
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#fff";
+        ctx.fill();
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillStyle = "#fff";
+        ctx.fillText(labels[i], px + 16, py + 4);
+      });
+      ctx.restore();
+    }
+
+    if (loupe) {
+      if (RESCUE_ST.dragIdx >= 0 && pts[RESCUE_ST.dragIdx]) {
+        const dp = pts[RESCUE_ST.dragIdx];
+        const lCtx = loupe.getContext("2d");
+        const lw = loupe.width, lh = loupe.height;
+        const cropHalf = Math.max(36, Math.min(src.width, src.height) * 0.045);
+        lCtx.fillStyle = "#020617";
+        lCtx.fillRect(0, 0, lw, lh);
+        lCtx.drawImage(src, dp.x - cropHalf, dp.y - cropHalf, cropHalf * 2, cropHalf * 2, 0, 0, lw, lh);
+        lCtx.strokeStyle = "#38bdf8"; lCtx.lineWidth = 1.5;
+        lCtx.beginPath(); lCtx.moveTo(lw / 2, 0); lCtx.lineTo(lw / 2, lh); lCtx.moveTo(0, lh / 2); lCtx.lineTo(lw, lh / 2); lCtx.stroke();
+        loupe.classList.add("show");
+      } else {
+        loupe.classList.remove("show");
+      }
+    }
+  }
+
+  window.resetCornerRescuePts_ = function() {
+    const src = RESCUE_ST.srcCv;
+    if (!src) return;
+    RESCUE_ST.pts = [
+      { x: src.width * 0.12, y: src.height * 0.10 },
+      { x: src.width * 0.88, y: src.height * 0.10 },
+      { x: src.width * 0.12, y: src.height * 0.90 },
+      { x: src.width * 0.88, y: src.height * 0.90 }
+    ];
+    drawRescueModal_();
+  };
+
+  window.rotateCornerRescue_ = function() {
+    const src = RESCUE_ST.srcCv;
+    if (!src) return;
+    const rc = document.createElement("canvas");
+    rc.width = src.height; rc.height = src.width;
+    const rCtx = rc.getContext("2d", { willReadFrequently: true });
+    rCtx.translate(rc.width / 2, rc.height / 2);
+    rCtx.rotate(Math.PI / 2);
+    rCtx.drawImage(src, -src.width / 2, -src.height / 2);
+    openCornerRescueModal_(rc);
+  };
+
+  window.openCornerRescueModal_ = function(optCanvas) {
+    const src = optCanvas || S.lastFailedCanvas;
+    if (!src) { showTopToast_("보정할 실패 사진이 없습니다.", "warn"); return; }
+    RESCUE_ST.srcCv = src;
+    RESCUE_ST.dragIdx = -1;
+    const modal = document.getElementById("rescueModal");
+    const cv = document.getElementById("rescueCanvas");
+    if (!modal || !cv) return;
+    modal.classList.add("open");
+    const maxW = Math.min(680, window.innerWidth - 48);
+    const maxH = Math.min(540, Math.round(window.innerHeight * 0.62));
+    const sc = Math.min(maxW / src.width, maxH / src.height, 1);
+    RESCUE_ST.scale = sc;
+    cv.width = Math.round(src.width * sc);
+    cv.height = Math.round(src.height * sc);
+
+    // 초기 추정 4코너 자동 제안 (없으면 기본 여백 12% 사각형)
+    let initPts = null;
+    try {
+      const sm = document.createElement("canvas");
+      const ss = Math.min(1, 560 / Math.max(src.width, src.height));
+      sm.width = Math.round(src.width * ss); sm.height = Math.round(src.height * ss);
+      const sCtx = sm.getContext("2d", { willReadFrequently: true });
+      sCtx.drawImage(src, 0, 0, sm.width, sm.height);
+      const q = detectFourCornerMarkers_(sCtx.getImageData(0, 0, sm.width, sm.height), sm.width, sm.height);
+      if (q && q.length === 4) initPts = q.map(function(p) { return { x: p.x / ss, y: p.y / ss }; });
+    } catch (_) {}
+    RESCUE_ST.pts = initPts || [
+      { x: src.width * 0.12, y: src.height * 0.10 },
+      { x: src.width * 0.88, y: src.height * 0.10 },
+      { x: src.width * 0.12, y: src.height * 0.90 },
+      { x: src.width * 0.88, y: src.height * 0.90 }
+    ];
+    drawRescueModal_();
+
+    if (!cv._rescueBound) {
+      cv._rescueBound = true;
+      const getPos_ = function(e) {
+        const rect = cv.getBoundingClientRect();
+        const clX = (e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX);
+        const clY = (e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY);
+        const dx = (clX - rect.left) * (cv.width / Math.max(1, rect.width));
+        const dy = (clY - rect.top) * (cv.height / Math.max(1, rect.height));
+        return { x: dx / RESCUE_ST.scale, y: dy / RESCUE_ST.scale, dx: dx, dy: dy };
+      };
+      const onDown_ = function(e) {
+        if (!RESCUE_ST.srcCv) return;
+        e.preventDefault();
+        const pos = getPos_(e);
+        let bestI = -1, bestD = 44;
+        RESCUE_ST.pts.forEach(function(p, i) {
+          const d = Math.hypot(p.x * RESCUE_ST.scale - pos.dx, p.y * RESCUE_ST.scale - pos.dy);
+          if (d < bestD) { bestD = d; bestI = i; }
+        });
+        if (bestI >= 0) { RESCUE_ST.dragIdx = bestI; drawRescueModal_(); }
+      };
+      const onMove_ = function(e) {
+        if (RESCUE_ST.dragIdx < 0 || !RESCUE_ST.srcCv) return;
+        e.preventDefault();
+        const pos = getPos_(e);
+        RESCUE_ST.pts[RESCUE_ST.dragIdx] = {
+          x: Math.max(4, Math.min(RESCUE_ST.srcCv.width - 4, pos.x)),
+          y: Math.max(4, Math.min(RESCUE_ST.srcCv.height - 4, pos.y))
+        };
+        drawRescueModal_();
+      };
+      const onUp_ = function() {
+        if (RESCUE_ST.dragIdx >= 0) { RESCUE_ST.dragIdx = -1; drawRescueModal_(); }
+      };
+      cv.addEventListener("mousedown", onDown_);
+      window.addEventListener("mousemove", onMove_);
+      window.addEventListener("mouseup", onUp_);
+      cv.addEventListener("touchstart", onDown_, { passive: false });
+      cv.addEventListener("touchmove", onMove_, { passive: false });
+      cv.addEventListener("touchend", onUp_);
+    }
+  };
+
+  window.closeCornerRescueModal_ = function() {
+    const modal = document.getElementById("rescueModal");
+    if (modal) modal.classList.remove("open");
+    RESCUE_ST.dragIdx = -1;
+  };
+
+  window.applyCornerRescue_ = function() {
+    const src = RESCUE_ST.srcCv;
+    if (!src || RESCUE_ST.pts.length !== 4) return;
+    const useFlat = Boolean((document.getElementById("rescueFlatChk") || {}).checked);
+    const workSrc = useFlat ? flattenOmrIlluminationCanvas_(src) : src;
+    const refined = refineQuadOnFullCanvas_(workSrc, RESCUE_ST.pts);
+    let warped = warpAndOrientOmrCanvas_(workSrc, refined);
+    if ((!warped || !warped.qrMeta) && useFlat) {
+      const refOrig = refineQuadOnFullCanvas_(src, RESCUE_ST.pts);
+      const wOrig = warpAndOrientOmrCanvas_(src, refOrig);
+      if (wOrig && wOrig.qrMeta) warped = wOrig;
+    }
+    if (!warped) { showTopToast_("선택한 4모서리가 너무 좁거나 엇갈려 있습니다. 좌상·우상·좌하·우하 순으로 맞춰주세요.", "warn"); return; }
+    closeCornerRescueModal_();
+    clearFailedRescueBar_();
+    const parsed = readWarpedOmrCanvas_(warped);
+    onOmrParsed_(parsed, "수동4코너보정OMR");
+    if (!parsed.qrFound) {
+      showTopToast_("✓ 4코너 보정 및 버블 판독 완료! QR이 훼손되어 오른쪽에서 학생·회차만 고르고 저장하세요.", "ok");
+    } else {
+      showTopToast_("✓ 4코너 수동 보정으로 QR·답안 100% 판독 완료!", "ok");
+    }
   };
 
   async function onOmrParsed_(parsed, method) {
@@ -2450,6 +3060,7 @@
     if (exIdx >= 0) S.queue[exIdx] = item; else S.queue.unshift(item);
     S.activeId = item.id;
     beep_((qrMissing || !stu || item.warnCount) ? "warn" : "ok");
+    if (!qrMissing && stu) triggerShutterFlash_("ok");
 
     const bn = document.getElementById("camBanner");
     if (bn) {
@@ -2842,34 +3453,40 @@
     host.className = "main-grid";
     host.innerHTML =
       '<div class="panel">' +
-        '<div class="cam-stage">' +
+        '<div class="cam-stage" onclick="tapToFocus_(event)">' +
           '<video id="camVid" playsinline webkit-playsinline muted autoplay></video>' +
           '<canvas id="camOv" class="cam-ov"></canvas>' +
+          '<div id="camFlash" class="cam-flash"></div>' +
+          '<div id="camFocusRing" class="cam-focus-ring"></div>' +
           '<div class="cam-hud">' +
             '<span id="camPill" class="cam-pill">▶ 아래 버튼을 눌러 실시간 카메라를 켜세요</span>' +
             '<span id="autoSavePill" class="cam-pill">' + (S.autoSave ? '⚡ 자동저장 ON' : '수동저장') + '</span>' +
           '</div>' +
           '<div id="camCover" class="cam-start-cover">' +
-            '<div style="font-size:17px; font-weight:900;">' + (IS_DESKTOP_DEV ? '💻 노트북·웹캠 & 📱 전 기기 실시간 OMR 스캐너' : '📷 iframe 없는 직통 실시간 OMR 스캐너') + '</div>' +
-            '<div style="font-size:12.5px; color:#cbd5e1; max-width:420px; line-height:1.55;">' +
+            '<div style="font-size:17px; font-weight:900;">' + (IS_DESKTOP_DEV ? '💻 노트북·웹캠 & 📱 전 기기 실시간 OMR 스캐너 v4' : '📷 초고화질 실시간 OMR 스캐너 v4') + '</div>' +
+            '<div style="font-size:12.5px; color:#cbd5e1; max-width:440px; line-height:1.55;">' +
               (IS_DESKTOP_DEV
-                ? '노트북 내장 카메라 · USB 외장 웹캠 · 실물화상기 모두 지원! 거울 화면 + 자동 좌우반전 복원 + <strong>Space 키 즉시 판독</strong>으로 편하게 채점하세요.'
-                : '아이패드 · 아이폰 · 갤럭시 탭 · 노트북 모든 기기에서 보안 차단 없이 앱 안에서 60fps 실시간 OMR 채점이 바로 작동합니다.') +
+                ? '1.5x/2x 줌 · 그림자 자동 보정 · 3연사 최고선명도 셔터 · <strong>Space 키 즉시 판독</strong> · 실패 시 4모서리 수동 구제까지 완벽 지원!'
+                : '실시간 60fps 연속 스캔 + <strong>1.5x/2x 줌(그림자 방지)</strong> + 화면 터치 재초점 + <strong>기본 카메라 12MP 고화질 촬영</strong> + 4모서리 수동 구제!') +
             '</div>' +
             '<div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:4px;">' +
-              '<button type="button" class="btn em" style="padding:12px 20px; font-size:14px;" onclick="startCam_()">' + (IS_DESKTOP_DEV ? '▶ 노트북·웹캠 카메라 켜기' : '▶ 실시간 카메라 켜기') + '</button>' +
-              '<label class="btn pri" style="padding:12px 16px; font-size:13px;">🖼️ 사진 여러 장 일괄 채점<input type="file" accept="image/*" multiple style="display:none;" onchange="handleFiles_(this.files, this)"></label>' +
+              '<button type="button" class="btn em" style="padding:12px 20px; font-size:14px;" onclick="startCam_()">' + (IS_DESKTOP_DEV ? '▶ 노트북·웹캠 카메라 켜기' : '▶ 실시간 연속 스캔 켜기') + '</button>' +
+              (!IS_DESKTOP_DEV ? '<label class="btn pri" style="padding:12px 16px; font-size:13.5px;">📸 기본 카메라(초고화질)<input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleFiles_(this.files, this)"></label>' : '') +
+              '<label class="btn" style="padding:12px 15px; font-size:13px;">🖼️ 앨범 여러 장 채점<input type="file" accept="image/*" multiple style="display:none;" onchange="handleFiles_(this.files, this)"></label>' +
             '</div>' +
           '</div>' +
           '<div id="camBanner" class="cam-banner"></div>' +
           '<div id="camLiveBar" class="cam-live-bar">' +
-            '<button type="button" class="cam-fab snap" onclick="snapLiveNow_()">' + (IS_DESKTOP_DEV ? '📸 즉시 판독 (Space)' : '📸 지금 즉시 판독') + '</button>' +
-            '<button type="button" id="btnMirror" class="cam-fab' + (S.mirrorPreview ? ' active-opt' : '') + '" onclick="toggleMirror_()" title="노트북 전면 웹캠에서 종이 맞추기 편하도록 화면만 거울처럼 보여줍니다(인식은 정방향)">' + (S.mirrorPreview ? '🪞 거울화면 ON' : '🪞 거울화면 OFF') + '</button>' +
-            '<button type="button" class="cam-fab" onclick="flipCam_()">' + (IS_DESKTOP_DEV ? '🔄 카메라 전환' : '🔄 전/후면 전환') + '</button>' +
+            '<button type="button" class="cam-fab snap" onclick="snapLiveNow_()">' + (IS_DESKTOP_DEV ? '📸 정밀 판독 (Space)' : '📸 정밀 촬영') + '</button>' +
+            '<button type="button" id="btnZoom" class="cam-fab' + (S.zoomLevel > 1.01 ? ' zoom-on' : '') + '" onclick="cycleZoom_()" title="1.0x / 1.5x / 2.0x 줌 — 멀리서 그림자 없이 선명하게 찍기">🔍 ' + Number(S.zoomLevel || 1).toFixed(1) + 'x</button>' +
+            (!IS_DESKTOP_DEV ? '<label class="cam-fab" style="background:#2563eb; border-color:#93c5fd;" title="초점이 안 맞거나 어두운 시험지는 기본 12MP 카메라로 1탭 촬영">📷 기본카메라<input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleFiles_(this.files, this)"></label>' : '') +
+            '<button type="button" id="btnMirror" class="cam-fab' + (S.mirrorPreview ? ' active-opt' : '') + '" onclick="toggleMirror_()" title="노트북 전면 웹캠에서 종이 맞추기 편하도록 화면만 거울처럼 보여줍니다(인식은 정방향)">' + (S.mirrorPreview ? '🪞 거울 ON' : '🪞 거울 OFF') + '</button>' +
+            '<button type="button" class="cam-fab" onclick="flipCam_()">' + (IS_DESKTOP_DEV ? '🔄 카메라' : '🔄 전/후면') + '</button>' +
             '<button type="button" id="btnTorch" class="cam-fab" style="display:none;" onclick="toggleTorch_()">🔦 손전등</button>' +
             '<button type="button" class="cam-fab stop" onclick="stopCam_()">■ 끄기</button>' +
           '</div>' +
         '</div>' +
+        '<div id="camRescueBar" class="cam-rescue-bar"></div>' +
         '<div class="cam-opts">' +
           '<div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">' +
             '<select id="camDeviceSel" class="sel" style="max-width:210px;" onchange="onChangeCamDevice_(this.value)" title="노트북 내장 카메라 · USB 외장 웹캠 · 실물화상기 선택"><option value="">' + (IS_DESKTOP_DEV ? '기본 노트북·웹캠 자동' : '기본 카메라 (후면/전면)') + '</option></select>' +
@@ -2877,7 +3494,10 @@
             '<label style="display:inline-flex; align-items:center; gap:5px;"><input type="checkbox" ' + (S.soundOn ? 'checked' : '') + ' onchange="S_SET_(\'soundOn\', this.checked)"> "띠릭!" 효과음</label>' +
             '<label style="display:inline-flex; align-items:center; gap:5px; color:#94a3b8;" title="체크 해제 시 QR이 안 읽히면 오저장을 자동 차단합니다"><input type="checkbox" ' + (S.allowBlankQr ? 'checked' : '') + ' onchange="S_SET_(\'allowBlankQr\', this.checked)"> QR 없는 공용 OMR 허용</label>' +
           '</div>' +
-          '<label class="btn sm">🖼️ 사진 업로드<input type="file" accept="image/*" multiple style="display:none;" onchange="handleFiles_(this.files, this)"></label>' +
+          '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+            '<label class="btn sm pri" style="cursor:pointer;">📸 고화질 촬영<input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleFiles_(this.files, this)"></label>' +
+            '<label class="btn sm" style="cursor:pointer;">🖼️ 사진 업로드<input type="file" accept="image/*" multiple style="display:none;" onchange="handleFiles_(this.files, this)"></label>' +
+          '</div>' +
         '</div>' +
         '<div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--line); display:flex; gap:6px; flex-wrap:wrap; align-items:center;">' +
           '<span style="font-size:11px; color:#94a3b8; font-weight:800;">QR 없는 공용 OMR 기본대상:</span>' +
