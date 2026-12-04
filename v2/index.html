@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261204090232"></script>
+  <script src="./cms-gas-shim.js?v=20261204121811"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -6623,18 +6623,11 @@
 
     let __CMS_SWR_ACTIVE_CNT__ = 0;
     window.cmsSwrBadge_ = function(active, label) {
+      // 백그라운드 SWR 최신화는 화면 방해 없이 완전 무소음으로 처리 (짧은 로딩칩 미표시)
       const el = document.getElementById("cmsSwrSyncChip");
-      if (!el) return;
-      if (active) {
-        __CMS_SWR_ACTIVE_CNT__++;
-        el.textContent = "↻ " + (label || "최신 동기화 중...");
-        el.style.display = "inline-flex";
-      } else {
-        __CMS_SWR_ACTIVE_CNT__ = Math.max(0, __CMS_SWR_ACTIVE_CNT__ - 1);
-        if (__CMS_SWR_ACTIVE_CNT__ === 0) {
-          el.style.display = "none";
-        }
-      }
+      if (active) __CMS_SWR_ACTIVE_CNT__++;
+      else __CMS_SWR_ACTIVE_CNT__ = Math.max(0, __CMS_SWR_ACTIVE_CNT__ - 1);
+      if (el) el.style.display = "none";
     };
 
     const __CMS_WARMED_WS__ = {};
@@ -8164,6 +8157,7 @@
       pct: 0,
       closing: false,
       label: "",
+      showDelayTimer: null,
       hideTimer: null,
       safetyTimer: null
     };
@@ -8239,6 +8233,10 @@
     }
 
     function cmsClearBtnLoaderDom_() {
+      if (CMS_BTN_LOADER_STATE.showDelayTimer) {
+        clearTimeout(CMS_BTN_LOADER_STATE.showDelayTimer);
+        CMS_BTN_LOADER_STATE.showDelayTimer = null;
+      }
       if (CMS_BTN_LOADER_STATE.hideTimer) {
         clearTimeout(CMS_BTN_LOADER_STATE.hideTimer);
         CMS_BTN_LOADER_STATE.hideTimer = null;
@@ -8284,16 +8282,21 @@
       if (bdg) bdg.textContent = cmsInferHudBadge_(text);
       cmsApplyBtnLoaderVisual_(6, true);
 
-      const box = document.getElementById("cmsBtnMicroLoader");
-      if (box && box.classList) {
-        cmsRepositionBtnLoader_();
-        box.classList.add("show");
-        cmsRepositionBtnLoader_();
-      }
-      if (document.body && document.body.classList) {
-        document.body.classList.add("cms-btn-hud-active");
-      }
-      cmsEnsureHudTicker_();
+      // 480ms 이내에 끝나는 짧은 작업은 플로팅 로딩창을 띄우지 않아 화면 깜빡임·오류 오인 방지
+      CMS_BTN_LOADER_STATE.showDelayTimer = setTimeout(function() {
+        CMS_BTN_LOADER_STATE.showDelayTimer = null;
+        if (CMS_BTN_LOADER_STATE.activeToken !== token || CMS_BTN_LOADER_STATE.closing) return;
+        const box = document.getElementById("cmsBtnMicroLoader");
+        if (box && box.classList) {
+          cmsRepositionBtnLoader_();
+          box.classList.add("show");
+          cmsRepositionBtnLoader_();
+        }
+        if (document.body && document.body.classList) {
+          document.body.classList.add("cms-btn-hud-active");
+        }
+        cmsEnsureHudTicker_();
+      }, 480);
 
       CMS_BTN_LOADER_STATE.safetyTimer = setTimeout(function() {
         if (CMS_BTN_LOADER_STATE.activeToken === token) {
@@ -8324,7 +8327,7 @@
       if (anchor && anchor.classList) anchor.classList.remove("cms-btn-busy");
 
       const stillVisibleAnchor = cmsRepositionBtnLoader_();
-      if (immediate || !stillVisibleAnchor || window.__CMS_STANDALONE_V2__) {
+      if (immediate || !stillVisibleAnchor || Boolean(CMS_BTN_LOADER_STATE.showDelayTimer) || window.__CMS_STANDALONE_V2__) {
         cmsClearBtnLoaderDom_();
         return;
       }
@@ -16095,52 +16098,28 @@
 
   <script>
     // =========================================================================
-    // 전역 자동 로딩 HUD (포털 전체에서 0.22초 이상 걸리는 모든 서버 작업 자동 표시)
+    // 전역 자동 로딩 HUD (백그라운드 프리페치·조회·자동동기화 완전 무소음 · 명시적 장시간 쓰기/연동 작업만 표시)
     // =========================================================================
     (function() {
-      const SILENT_METHODS = {
-        pollCreverseAttendanceJob: true,
-        pollBridgeRelayJob: true,
-        revalidatePortalDataIfChanged: true,
-        checkGAttendanceRev: true,
-        checkMAttendanceRev: true,
-        getBridgeRelayStatus: true,
-        getCreverseSyncStatus: true,
-        getTeamChatBundle: true,
-        getTeamTicketPrediction: true,
-        listWtPhoneScanInbox: true,
-        getPortalDeferredPartial: true,
-        v2Me: true
-      };
-      const EXACT_LABELS = {
-        getStudentContactsBundle: "보안 시트에서 학생·학부모 연락처 불러오는 중...",
-        enqueueCreverseContactSyncJob: "Parallels CREVERSE 연락처 자동 수집 등록 중...",
-        saveSingleStudentContact: "연락처를 보안 시트에 저장하는 중...",
+      // ★ 화이트리스트 방식: 백그라운드 데이터 조회·예열·자동동기화·빠른 출석/채팅 저장은 절대 상단 로딩창을 띄우지 않음!
+      //    오직 사용자가 명시적으로 실행한 무거운 연동·일괄저장 작업이 0.9초 이상 걸릴 때만 조용히 표시.
+      const HEAVY_USER_RPC_LABELS = {
+        enqueueCreverseContactSyncJob: "CREVERSE 연락처 자동 수집 요청 중...",
+        enqueueCreverseAttendanceSync: "CREVERSE 출석 동기화 요청 중...",
         importStudentContactsRows: "엑셀 연락처를 보안 시트에 일괄 저장하는 중...",
-        enqueueCreverseAttendanceSync: "Parallels CREVERSE 출석 동기화 요청 중...",
-        getGAttendanceData: "G반 통합 출석부 불러오는 중...",
-        getGAttendanceBootData: "G반 출석부 초기 데이터 불러오는 중...",
-        getMAttendanceData: "M반 출석부 불러오는 중...",
-        getAbsenceBoardData: "실시간 총 결석 현황 집계 중...",
-        getMMockBootstrap: "M반 모의고사 성적·OMR 데이터 불러오는 중...",
+        saveSingleStudentContact: "연락처를 보안 시트에 저장하는 중...",
         saveMMockResultBatch: "M반 모의고사 채점 결과 저장 중...",
-        getNaesinData: "내신 데이터 불러오는 중...",
-        getNaesinOmrBootData: "내신 OMR 채점 스튜디오 불러오는 중...",
-        getNaesinPrepBootData: "내신 직전대비 데이터 불러오는 중...",
-        getWeeklyTestBootstrap: "주간테스트 데이터 불러오는 중...",
-        getStudentTimetableMeta: "학생별 시간표 데이터 불러오는 중...",
-        getPortalData: "포털 최신 데이터 불러오는 중..."
+        uploadNaesinPrepSourcePdf: "기출·예상 시험지 PDF 업로드 중...",
+        generateNaesinPrepPaper: "맞춤 예상 시험지 생성 중...",
+        runNaesinSubjAiBatch: "서술형 AI 일괄 채점 처리 중..."
       };
 
-      function labelForMethod_(method) {
+      function heavyLabelForMethod_(method) {
         const m = String(method || "").trim();
-        if (EXACT_LABELS[m]) return EXACT_LABELS[m];
-        if (/^(save|update|upsert)/i.test(m)) return "변경사항을 시트에 저장하는 중...";
-        if (/^(delete|remove|clear)/i.test(m)) return "삭제 작업을 처리하는 중...";
-        if (/^(import|upload|create|add|clone|init)/i.test(m)) return "데이터를 생성·등록하는 중...";
-        if (/^(enqueue|sync|run|trigger|send|post|merge)/i.test(m)) return "연동 작업을 요청하는 중...";
-        if (/^(get|fetch|load|list|check)/i.test(m)) return "데이터를 불러오는 중...";
-        return "서버 작업 처리 중...";
+        if (!m) return "";
+        if (HEAVY_USER_RPC_LABELS[m]) return HEAVY_USER_RPC_LABELS[m];
+        if (/^(import|upload|generate|build|aiGrade|runAi)/i.test(m)) return "요청한 작업을 처리하는 중...";
+        return "";
       }
 
       const activeMap = {};
@@ -16216,20 +16195,21 @@
         }
       }
 
-      function startTrack_(label, immediate) {
+      function startTrack_(label, delayMs) {
         const id = ++seq;
+        const waitMs = typeof delayMs === "number" ? delayMs : 900;
         activeMap[id] = { id: id, label: String(label || "서버 작업 처리 중..."), startedAt: Date.now() };
         if (hideTm) { clearTimeout(hideTm); hideTm = null; }
         if (shown) {
           paintHud_(false);
-        } else if (immediate) {
+        } else if (waitMs <= 0) {
           if (delayTm) { clearTimeout(delayTm); delayTm = null; }
           showHudNow_();
         } else if (!delayTm) {
           delayTm = setTimeout(function() {
             delayTm = null;
             showHudNow_();
-          }, 220);
+          }, waitMs);
         }
         return id;
       }
@@ -16258,15 +16238,15 @@
       }
 
       window.__CMS_RPC_HUD_START__ = function(method) {
-        const m = String(method || "").trim();
-        if (!m || SILENT_METHODS[m]) return 0;
-        return startTrack_(labelForMethod_(m), false);
+        const lbl = heavyLabelForMethod_(method);
+        if (!lbl) return 0;
+        return startTrack_(lbl, 900);
       };
       window.__CMS_RPC_HUD_END__ = function(id) {
         endTrack_(id);
       };
       window.cmsStartGlobalWorkHud = function(label) {
-        return startTrack_(label || "작업 처리 중...", true);
+        return startTrack_(label || "작업 처리 중...", 450);
       };
       window.cmsEndGlobalWorkHud = function(id) {
         endTrack_(id);
