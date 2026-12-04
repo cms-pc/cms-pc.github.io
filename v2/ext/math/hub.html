@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261204050530" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261204053118" data-ext-app="math"></script>
   <title>CMS평촌 - 학부모·학생 포털</title>
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1656,11 +1656,39 @@
       }
       .hub-ts-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+      /* Apple HIG 모바일·아이패드 Safe-Area · 핀치 줌 Dynamic Island 복원 필 */
+      .hub-sub-nav {
+        padding-top: env(safe-area-inset-top, 0px);
+        left: 0;
+        right: 0;
+      }
+      @media (max-width: 1023px) {
+        .input-group input, .tp-search, .tp-sel { font-size: 16px !important; }
+        .hub-sub-nav-inner { padding: 6px max(12px, env(safe-area-inset-right, 0px)) 6px max(12px, env(safe-area-inset-left, 0px)); }
+        .btn-hub-home, .hub-seg-btn, .hub-ts-btn { min-height: 36px; }
+      }
+      .hub-pinch-pill {
+        position: fixed; top: 0; left: 0; z-index: 19500; display: none;
+        align-items: center; gap: 6px; padding: 6px 8px 6px 10px; border-radius: 999px;
+        background: rgba(15, 23, 42, 0.90); backdrop-filter: saturate(180%) blur(18px);
+        -webkit-backdrop-filter: saturate(180%) blur(18px);
+        border: 1px solid rgba(255, 255, 255, 0.16); color: #f8fafc;
+        box-shadow: 0 12px 30px rgba(2, 6, 23, 0.42); white-space: nowrap;
+        transform-origin: top center; will-change: transform, left, top;
+      }
+      .hub-pinch-pill.show { display: inline-flex; }
+      .hub-pinch-btn {
+        height: 30px; padding: 0 10px; border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.11);
+        color: #fff; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+      }
+      .hub-pinch-btn.primary { background: #2563eb; border-color: #60a5fa; }
+
       @media print {
         html { zoom: 1 !important; }
         body { background: #fff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .report-container { box-shadow: none; border: none; padding: 10px; max-width: 100%; }
-        #teacherPreviewBar, #tpRestorePill, .tp-picker-card, .hub-sub-nav, .hub-home-container, .filter-box, .pagination-container, .mobile-subject-tabs, .mobile-type-tabs, .mobile-radar-tabs, .csb-jump-btn, .no-ans-banner, .no-ans-row-btn, .no-ans-round-grid, .no-ans-chip-group, .no-ans-sec-lbl, .no-ans-tb-actions, .no-ans-part-tabs, .no-ans-hint, .no-ans-more-btn, #naesinSolModal, .hub-ts-btn, .hub-ts-toast { display: none !important; }
+        #teacherPreviewBar, #tpRestorePill, .tp-picker-card, .hub-sub-nav, .hub-home-container, .filter-box, .pagination-container, .mobile-subject-tabs, .mobile-type-tabs, .mobile-radar-tabs, .csb-jump-btn, .no-ans-banner, .no-ans-row-btn, .no-ans-round-grid, .no-ans-chip-group, .no-ans-sec-lbl, .no-ans-tb-actions, .no-ans-part-tabs, .no-ans-hint, .no-ans-more-btn, #naesinSolModal, .hub-ts-btn, .hub-ts-toast, .hub-pinch-pill { display: none !important; }
         .hub-center-stage { padding: 0 !important; display: block !important; }
         .type-panel, .radar-box { display: block !important; }
         .overall-signal-banner, .chonggwal-summary-banner, .learning-signal-card, .no-rpt-hero-box, .no-rpt-signal, .no-rpt-block, .no-rpt-radar-card, .no-ans-sol-card { break-inside: avoid; page-break-inside: avoid; }
@@ -5477,6 +5505,46 @@
           radarChartInstances.forEach(c => c.resize());
         });
       });
+
+      // ★ 학부모 포털 핀치 확대 시 상단 바 유실 방지 Dynamic Island 복원 바
+      (function initHubPinchBar_() {
+        if (!window.visualViewport) return;
+        const pill = document.createElement("div");
+        pill.id = "hubPinchPill";
+        pill.className = "hub-pinch-pill";
+        pill.innerHTML =
+          '<button type="button" class="hub-pinch-btn" id="hubPinchHomeBtn">🏠 홈</button>' +
+          '<span id="hubPinchScale" style="font-size:11.5px; font-weight:800; color:#38bdf8; padding:0 2px;">×1.0</span>' +
+          '<button type="button" class="hub-pinch-btn primary" id="hubPinchResetBtn">↺ 100%</button>';
+        document.body.appendChild(pill);
+        const homeBtn = document.getElementById("hubPinchHomeBtn");
+        const resetBtn = document.getElementById("hubPinchResetBtn");
+        if (homeBtn) homeBtn.addEventListener("click", function() { if (typeof showHubHome === "function") showHubHome(); });
+        if (resetBtn) resetBtn.addEventListener("click", function() {
+          const meta = document.querySelector('meta[name="viewport"]');
+          if (meta) {
+            const orig = meta.getAttribute("content") || "width=device-width, initial-scale=1.0, viewport-fit=cover";
+            meta.setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover");
+            setTimeout(function() { meta.setAttribute("content", orig); updateVv_(); }, 120);
+          }
+        });
+        let rafId = 0;
+        function updateVv_() {
+          rafId = 0;
+          const vv = window.visualViewport;
+          const sc = Number((vv && vv.scale) || 1);
+          if (!vv || sc <= 1.05) { pill.classList.remove("show"); return; }
+          pill.style.left = Math.round(vv.offsetLeft + vv.width / 2) + "px";
+          pill.style.top = Math.round(vv.offsetTop + Math.max(8, 10 / sc)) + "px";
+          pill.style.transform = "translate3d(-50%, 0, 0) scale(" + (1 / sc).toFixed(4) + ")";
+          const se = document.getElementById("hubPinchScale");
+          if (se) se.textContent = "×" + sc.toFixed(1);
+          pill.classList.add("show");
+        }
+        function sched_() { if (!rafId) rafId = requestAnimationFrame(updateVv_); }
+        window.visualViewport.addEventListener("resize", sched_);
+        window.visualViewport.addEventListener("scroll", sched_);
+      })();
     </script>
   </body>
 </html>

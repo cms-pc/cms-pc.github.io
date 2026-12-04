@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261204050530"></script>
+  <script src="./cms-gas-shim.js?v=20261204053118"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -5107,10 +5107,547 @@
       text-align: center;
     }
 
+    /* =================================================================
+       CMS Mobile & iPad Precision UI 5.0
+       (Apple iOS/iPadOS 18 HIG · Hoober Thumb Zone · Fitts's Law ≥44px ·
+        Priority+ Adaptive Bar · visualViewport Pinch-Zoom Immunity)
+       ================================================================= */
+    :root {
+      --cms-safe-top: env(safe-area-inset-top, 0px);
+      --cms-safe-bottom: env(safe-area-inset-bottom, 0px);
+      --cms-safe-left: env(safe-area-inset-left, 0px);
+      --cms-safe-right: env(safe-area-inset-right, 0px);
+      --cms-tabbar-h: 64px;
+    }
+
+    /* 탑바 우측 ⋯ 모바일/컴팩트 도구 시트 버튼 (넓은 데스크톱에서는 숨김) */
+    .cms-mobile-more-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--text-1);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+    .cms-mobile-more-btn:active { transform: scale(0.93); background: var(--surface-pill); }
+
+    /* 데스크톱 확대(125%~140%) 및 노트북 협소 폭 자동 Priority+ 압축 */
+    #portalTopNav.cms-nav-tight .live-status,
+    #portalTopNav.cms-nav-tight .cms-crumb-cat,
+    #portalTopNav.cms-nav-tight .cms-crumb-sep { display: none !important; }
+    #portalTopNav.cms-nav-tight .nav-actions .search-input { width: 106px; }
+    #portalTopNav.cms-nav-tight .nav-actions .cms-wtauto-pill span:last-child,
+    #portalTopNav.cms-nav-tight .nav-actions .cms-br-pill span:last-child,
+    #portalTopNav.cms-nav-tight #tcNavOpenBtn > span.cms-hide-sm { display: none !important; }
+    #portalTopNav.cms-nav-tight .nav-actions .cms-wtauto-pill,
+    #portalTopNav.cms-nav-tight .nav-actions .cms-br-pill { padding: 0 7px; gap: 0; }
+    #portalTopNav.cms-nav-compact .search-wrap,
+    #portalTopNav.cms-nav-compact #cmsGlobalUndoGroup,
+    #portalTopNav.cms-nav-compact #cmsFolderPopWrap,
+    #portalTopNav.cms-nav-compact #cmsWtAutoPillBtn,
+    #portalTopNav.cms-nav-compact #cmsBridgePopWrap,
+    #portalTopNav.cms-nav-compact .nav-v-sep,
+    #portalTopNav.cms-nav-compact #adminNavBtn { display: none !important; }
+    #portalTopNav.cms-nav-compact .cms-mobile-more-btn {
+      display: inline-flex;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+    }
+
+    /* 아이패드 세로 / 분할화면 (769px ~ 1023px) — Apple iPadOS HIG 단일행 글래스 헤더 */
+    @media (max-width: 1023px) {
+      :root {
+        --cms-topbar-h: calc(52px + env(safe-area-inset-top, 0px));
+      }
+      .top-nav {
+        height: var(--cms-topbar-h);
+        padding-top: var(--cms-safe-top);
+        left: 0;
+        right: 0;
+        width: 100%;
+      }
+      .top-nav-inner {
+        padding: 0 max(12px, var(--cms-safe-right)) 0 max(12px, var(--cms-safe-left));
+        gap: 8px;
+        height: 52px;
+      }
+      .cms-mobile-menu-btn {
+        display: inline-flex;
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        border-color: var(--line-strong);
+        background: var(--surface);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+      .cms-mobile-menu-btn:active { transform: scale(0.93); background: var(--surface-pill); }
+      .cms-top-crumb {
+        font-size: 15px;
+        letter-spacing: -0.025em;
+        cursor: pointer;
+      }
+      .cms-crumb-cat, .cms-crumb-sep, .live-status { display: none !important; }
+      .nav-actions { gap: 6px; }
+      .nav-actions .search-wrap,
+      .nav-actions #cmsGlobalUndoGroup,
+      .nav-actions #cmsFolderPopWrap,
+      .nav-actions #cmsWtAutoPillBtn,
+      .nav-actions #cmsBridgePopWrap,
+      .nav-actions .cms-hide-sm,
+      .nav-actions .nav-v-sep,
+      .nav-actions #adminNavBtn,
+      .nav-actions #themeBtn { display: none !important; }
+      .nav-actions .circle-btn,
+      .nav-actions .tc-nav-btn,
+      .nav-actions .cms-ts-btn,
+      .nav-actions .pill-control {
+        height: 36px;
+        border-radius: 10px;
+        font-size: 13px;
+      }
+      .nav-actions .circle-btn { width: 36px; }
+      .nav-actions .tc-nav-btn { padding: 0 10px; }
+      .nav-actions .cms-ts-btn { padding: 0 10px; }
+      .cms-mobile-more-btn { display: inline-flex; }
+
+      /* iOS / iPadOS 터치 최적화 슬라이드 드로어 (Apple HIG 44px 행 리듬) */
+      .quick-launch-wrap {
+        width: min(304px, 84%) !important;
+        max-width: 320px;
+        border-radius: 0 20px 20px 0;
+        padding-top: var(--cms-safe-top);
+        padding-bottom: var(--cms-safe-bottom);
+        box-shadow: 16px 0 44px rgba(15, 23, 42, 0.24);
+      }
+      .cms-sb-head { height: 52px; padding: 0 14px; }
+      .cms-sb-toggle-btn { width: 36px; height: 36px; border-radius: 10px; }
+      .cms-sb-cmd-btn { height: 40px; font-size: 13.5px; border-radius: 10px; }
+      .cms-sb-item {
+        height: 42px;
+        padding: 0 12px;
+        border-radius: 10px;
+        font-size: 14px;
+      }
+      .cms-sb-item[data-ql-item="portal_admission"] { height: 44px; font-size: 14px; }
+      .cms-sb-ico { width: 17px; height: 17px; }
+      .cms-sb-sec-label { font-size: 11.5px; padding: 6px 10px 4px; }
+      .cms-ns-track-btn { padding: 8px 6px; font-size: 12.5px; }
+
+      /* iOS Safari 입력 포커스 시 자동 강제확대 방지 (font-size >= 16px) */
+      .portal-login-inp,
+      .cms-cmd-input,
+      .cms-msheet-search-inp,
+      .date-stepper-input,
+      .week-stepper-select {
+        font-size: 16px !important;
+      }
+
+      /* 팝오버 뷰포트 안전 클램핑 (가로 넘침 원천 차단) */
+      .cms-ts-pop {
+        position: fixed;
+        top: calc(var(--cms-topbar-h) + 8px);
+        right: 12px;
+        left: auto;
+        width: min(296px, calc(100% - 24px));
+        border-radius: 16px;
+        padding: 14px;
+      }
+      .cms-ts-step-btn { height: 38px; width: 54px; font-size: 14px; border-radius: 9px; }
+      .cms-ts-preset { padding: 9px 2px; font-size: 11.5px; border-radius: 9px; }
+      .portal-acct-menu {
+        right: 12px !important;
+        max-width: calc(100% - 24px);
+        border-radius: 14px;
+      }
+      .portal-acct-item { padding: 12px 13px; font-size: 14px; }
+      .cms-br-live-win, .cms-wtauto-win {
+        right: 10px !important;
+        left: 10px !important;
+        width: auto !important;
+        max-width: none !important;
+        top: calc(var(--cms-topbar-h) + 8px) !important;
+      }
+    }
+
+    /* 스마트폰 (≤ 768px) — Apple iOS 18 미니멀 탑바 + 하단 플로팅 Liquid Glass 탭바 */
+    @media (max-width: 768px) {
+      .nav-actions #portalSyncBtn,
+      .nav-actions #teacherBox,
+      .nav-actions #portalAdminAcctBtn,
+      .nav-actions #qlExtActionsHost { display: none !important; }
+      .cms-top-crumb { font-size: 15.5px; }
+      .page-wrap {
+        padding: 14px 12px calc(var(--cms-tabbar-h) + 30px + var(--cms-safe-bottom)) !important;
+      }
+      .hero-bar { gap: 10px; margin-bottom: 14px; }
+      .hero-kicker { font-size: 11.5px; }
+      .hero-title { font-size: 20px; letter-spacing: -0.03em; }
+      .hero-edit-tab { height: 34px; padding: 0 12px; font-size: 12.5px; border-radius: 10px; }
+      .hero-controls {
+        width: 100%;
+        gap: 8px;
+      }
+      .daily-week-nav {
+        width: 100%;
+        justify-content: space-between;
+        padding: 3px;
+        border-radius: 12px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .daily-week-nav::-webkit-scrollbar { display: none; }
+      .daily-week-nav .week-strip {
+        flex: 1;
+        display: flex;
+        justify-content: space-between;
+        min-width: 0;
+      }
+      .day-chip {
+        flex: 1;
+        padding: 8px 4px;
+        font-size: 13px;
+        border-radius: 8px;
+        min-width: 34px;
+        text-align: center;
+      }
+      .week-strip-step { padding: 8px 7px; font-size: 12px; }
+      .week-strip-step span { display: none; }
+      .date-stepper, .week-stepper { height: 40px; border-radius: 11px; flex: 1; min-width: 0; }
+      .date-stepper-input { min-width: 0; flex: 1; text-align: center; padding: 0 6px; }
+      .date-step-btn { padding: 0 10px; font-size: 12.5px; }
+      .step-btn { height: 40px; padding: 0 14px; border-radius: 11px; font-size: 13px; }
+
+      /* 시간표 카드 · 표 모바일 가독성 & 자연스러운 가로 스와이프 */
+      .tt-head { padding: 10px 12px; }
+      .tt-group-name { font-size: 14.5px; }
+      .tt-scroll {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        position: relative;
+      }
+      .tt-table { table-layout: auto; font-size: 12.5px; }
+      .tt-table th, .tt-table td { min-width: 66px; padding: 7px 5px; }
+      .tt-time {
+        width: 62px !important;
+        min-width: 62px !important;
+        max-width: 62px !important;
+        font-size: 10px;
+        padding: 6px 3px !important;
+        box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.10);
+      }
+      .c-sub { font-size: 12.5px; }
+      .c-tch { font-size: 11.5px; }
+      .bento-col { padding: 13px 14px; }
+      .brief-upcoming-box { padding: 10px 14px; grid-template-columns: 1fr; }
+      .brief-naesin-bar { padding: 10px 14px; }
+
+      /* 월간 캘린더 모바일 5주 균형 레이아웃 */
+      .cal-head-cell { padding: 8px 4px; text-align: center; font-size: 11px; }
+      .cal-day { min-height: 76px; padding: 4px 3px 5px; gap: 2.5px; }
+      .cal-num-row { justify-content: center; margin-bottom: 1px; }
+      .cal-num { width: 22px; height: 22px; font-size: 11.5px; }
+      .cal-pill { font-size: 9.5px; padding: 2px 3.5px; -webkit-line-clamp: 1; line-height: 1.25; }
+      .cal-more { font-size: 9px; padding-left: 2px; }
+
+      /* 상시 참고자료 도크 터치 스크롤 칩 */
+      .ref-dock-left {
+        width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .ref-dock-left::-webkit-scrollbar { display: none; }
+      .ref-tab-btn { flex-shrink: 0; min-height: 36px; padding: 6px 12px; font-size: 12.5px; border-radius: 10px; }
+    }
+
+    /* ===== Apple iOS 18 Liquid Glass 하단 플로팅 탭바 (엄지 존 최적화 · ≤ 768px) ===== */
+    .cms-mobile-tabbar {
+      display: none;
+      position: fixed;
+      left: max(12px, var(--cms-safe-left));
+      right: max(12px, var(--cms-safe-right));
+      bottom: calc(10px + var(--cms-safe-bottom));
+      z-index: 880;
+      height: 60px;
+      padding: 4px 6px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: saturate(200%) blur(24px);
+      -webkit-backdrop-filter: saturate(200%) blur(24px);
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      box-shadow:
+        0 14px 36px -8px rgba(15, 23, 42, 0.20),
+        0 4px 12px -2px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      align-items: center;
+      justify-content: space-around;
+      gap: 2px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    }
+    [data-theme="dark"] .cms-mobile-tabbar {
+      background: rgba(23, 28, 40, 0.86);
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 18px 42px -8px rgba(0, 0, 0, 0.62),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    @media (max-width: 768px) {
+      .cms-mobile-tabbar { display: flex; }
+    }
+    body.st-student-readonly .cms-mobile-tabbar,
+    body.wt-pocket-scan-active .cms-mobile-tabbar,
+    body.cms-kb-open .cms-mobile-tabbar,
+    body.cms-pinch-zoomed .cms-mobile-tabbar {
+      transform: translateY(130%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .cms-mtab-btn {
+      flex: 1;
+      height: 50px;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      border-radius: 16px;
+      color: var(--text-3);
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 2px;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cms-mtab-btn:active { transform: scale(0.92); }
+    .cms-mtab-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .cms-mtab-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+    .cms-mtab-btn.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .cms-mtab-btn.active .cms-mtab-lbl { font-weight: 800; }
+
+    /* ===== 핀치 확대(Pinch-Zoom) 시 현재 시야 상단에 항상 따라다니는 Apple Dynamic Island 네비 바 ===== */
+    .cms-pinch-pill {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 19500;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px 6px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.90);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      font-family: inherit;
+      white-space: nowrap;
+      transform-origin: top center;
+      will-change: transform, left, top;
+    }
+    .cms-pinch-pill.show { display: inline-flex; }
+    .cms-pinch-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.10);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .cms-pinch-btn:active { background: rgba(255, 255, 255, 0.22); }
+    .cms-pinch-btn.primary {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+    .cms-pinch-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      max-width: 112px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 2px;
+    }
+    .cms-pinch-scale {
+      font-size: 11px;
+      font-weight: 800;
+      color: #38bdf8;
+      font-variant-numeric: tabular-nums;
+      padding: 0 2px;
+    }
+
+    /* ===== Apple iOS Bottom Action Sheet (⋯ 빠른 도구 & 계정 · 검색 시트) ===== */
+    .cms-msheet-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 17500;
+      background: rgba(15, 23, 42, 0.44);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .cms-msheet-backdrop.open { display: block; }
+    .cms-msheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 17600;
+      max-width: 560px;
+      margin: 0 auto;
+      background: var(--surface);
+      border-top: 1px solid var(--line-strong);
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 -16px 48px rgba(15, 23, 42, 0.26);
+      padding: 8px 16px calc(18px + var(--cms-safe-bottom));
+      transform: translateY(104%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 84dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cms-msheet.open { transform: translateY(0); }
+    .cms-msheet-handle {
+      width: 38px;
+      height: 4.5px;
+      border-radius: 99px;
+      background: var(--line-strong);
+      margin: 2px auto 12px;
+    }
+    .cms-msheet-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .cms-msheet-title { font-size: 15.5px; font-weight: 800; color: var(--text-1); letter-spacing: -0.02em; }
+    .cms-msheet-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-sub);
+      color: var(--text-2);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cms-msheet-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-sub);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 0 12px;
+      height: 44px;
+      margin-bottom: 12px;
+    }
+    .cms-msheet-search-inp {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-1);
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+      min-width: 0;
+    }
+    .cms-msheet-acct {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--surface-sub);
+      border: 1px solid var(--line);
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .cms-msheet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .cms-msheet-tile {
+      min-height: 54px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface-sub);
+      color: var(--text-1);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+    }
+    .cms-msheet-tile:active { transform: scale(0.97); background: var(--surface-pill); }
+    .cms-msheet-tile.accent {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+      color: var(--blue);
+    }
+    .cms-msheet-tile-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .cms-msheet-tile-sub {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-3);
+      margin-top: 1px;
+    }
+
     @media print {
-      html { zoom: 1 !important; }
+      html, #portalMainWrap { zoom: 1 !important; }
       body { background: #fff !important; color: #000 !important; font-size: 11px; }
-      .quick-launch-wrap, .view-dock, .nav-actions, .hero-controls { display: none !important; }
+      .quick-launch-wrap, .view-dock, .nav-actions, .hero-controls, .cms-mobile-tabbar, .cms-pinch-pill, .cms-msheet, .cms-msheet-backdrop { display: none !important; }
       .top-nav { position: static; border-bottom: 1px solid #ccc; }
       .page-wrap { padding: 10px 0; }
       .surface-card, .tt-card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
@@ -5173,7 +5710,7 @@
         <button type="button" class="cms-mobile-menu-btn" onclick="openCmsMobileSidebar()" aria-label="메뉴 열기" title="메뉴 열기">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
-        <div class="cms-top-crumb" aria-label="현재 위치">
+        <div class="cms-top-crumb" aria-label="현재 위치" onclick="cmsTapHeaderScrollTop_()" title="클릭하면 화면 맨 위로 이동합니다">
           <span id="cmsTopCrumbCat" class="cms-crumb-cat">브리핑 · 시간표</span>
           <span class="cms-crumb-sep">/</span>
           <strong id="cmsTopCrumbCur" class="cms-crumb-cur">오늘 브리핑</strong>
@@ -5276,6 +5813,11 @@
           <span id="adminNavBtnLabel">스튜디오</span>
         </button>
 
+        <!-- 모바일 · 아이패드 · 확대화면용 Apple 빠른 도구 시트 버튼 -->
+        <button type="button" id="cmsMobileMoreBtn" class="cms-mobile-more-btn" onclick="openCmsMobileToolsSheet(event)" aria-label="빠른 도구 및 설정 열기" title="검색 · 계정 · 다크모드 · 도구">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+        </button>
+
         <!-- 레거시 팝오버 호환용 숨김 스텁 -->
         <div class="popover-anchor" style="display:none;">
           <div id="linksPopover" class="popover-menu" onclick="event.stopPropagation()"><div id="popoverBody"></div></div>
@@ -5283,6 +5825,43 @@
       </div>
     </div>
   </header>
+
+  <!-- 핀치 확대 시 현재 시야 상단에 항상 따라다니는 Apple Dynamic Island 네비게이션 필 -->
+  <div id="cmsPinchNavPill" class="cms-pinch-pill" role="toolbar" aria-label="확대 화면 빠른 이동 바">
+    <button type="button" class="cms-pinch-btn" onclick="openCmsMobileSidebar()" aria-label="메뉴 열기">☰ 메뉴</button>
+    <span id="cmsPinchNavTitle" class="cms-pinch-title">오늘 브리핑</span>
+    <span id="cmsPinchNavScale" class="cms-pinch-scale">×1.0</span>
+    <button type="button" class="cms-pinch-btn primary" onclick="cmsResetPinchZoom_()" title="원래 배율(100%)로 복원">↺ 100%</button>
+    <button type="button" class="cms-pinch-btn" onclick="openCmsMobileToolsSheet(event)" aria-label="도구 열기">⋯</button>
+  </div>
+
+  <!-- Apple iOS 18 Liquid Glass 하단 플로팅 탭바 (스마트폰 엄지 존 최적화) -->
+  <nav id="cmsMobileTabbar" class="cms-mobile-tabbar" aria-label="모바일 빠른 탭">
+    <button type="button" class="cms-mtab-btn active" data-mtab="portal_daily" onclick="jumpQlPortalSub('daily')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+      <span class="cms-mtab-lbl">오늘</span>
+    </button>
+    <button type="button" class="cms-mtab-btn" data-mtab="portal_weekly" onclick="jumpQlPortalSub('weekly')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 10h18M9 10v10M15 10v10"/></svg>
+      <span class="cms-mtab-lbl">주간</span>
+    </button>
+    <button type="button" class="cms-mtab-btn" data-mtab="portal_monthly" onclick="jumpQlPortalSub('monthly')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 9.5h18M8 14h2M14 14h2M8 18h2M14 18h2"/></svg>
+      <span class="cms-mtab-lbl">월간</span>
+    </button>
+    <button type="button" class="cms-mtab-btn" data-mtab="naesinomr" onclick="switchGlobalWorkspace('naesinomr')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a2 2 0 0 1 2-2h2M16 3h2a2 2 0 0 1 2 2v2M20 17v2a2 2 0 0 1-2 2h-2M8 21H6a2 2 0 0 1-2-2v-2"/><path d="M9 12l2 2 4-4"/></svg>
+      <span class="cms-mtab-lbl">내신·OMR</span>
+    </button>
+    <button type="button" class="cms-mtab-btn" data-mtab="menu" onclick="openCmsMobileSidebar()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="cms-mtab-lbl">전체메뉴</span>
+    </button>
+  </nav>
+
+  <!-- Apple iOS Bottom Action Sheet (⋯ 빠른 도구 · 검색 · 계정 · 테마) -->
+  <div id="cmsMobileSheetBackdrop" class="cms-msheet-backdrop" onclick="closeCmsMobileToolsSheet()"></div>
+  <div id="cmsMobileToolsSheet" class="cms-msheet" role="dialog" aria-modal="true" aria-label="빠른 도구 및 설정" onclick="event.stopPropagation()"></div>
 
   <!-- 로그인 계정 팝오버 메뉴 -->
   <div id="portalAcctMenu" class="portal-acct-menu" onclick="event.stopPropagation()"></div>
@@ -6651,6 +7230,7 @@
         ST_STATE.urlLockedName = INITIAL_STUDENT_NAME;
       }
       cmsEnsureHudTicker_();
+      cmsInitMobileExperience_();
 
       window.applyInitialPortalMode_ = function() {
         if (!INITIAL_PORTAL_MODE) return;
@@ -7673,13 +8253,27 @@
       renderTextScalePop_();
     }
 
+    function isMobileOrTabletViewport_() {
+      const w = (typeof window !== "undefined" && window.innerWidth) ? window.innerWidth : 1280;
+      return w <= 1024;
+    }
+
     function applyTextScale(rawScale, silent) {
       let s = parseFloat(rawScale);
       if (!isFinite(s)) s = 1;
       s = Math.max(0.9, Math.min(1.4, Math.round(s * 100) / 100));
       STATE.textScale = s;
       const pct = Math.round(s * 100);
-      document.documentElement.style.zoom = (pct === 100) ? "" : String(s);
+      const mainWrap = document.getElementById("portalMainWrap");
+      if (isMobileOrTabletViewport_()) {
+        // 모바일 · 아이패드 WebKit에서 html{zoom}이 fixed/sticky 바를 화면 밖으로 밀어내는 버그 원천 차단!
+        // 상단바·하단탭바·사이드바는 1:1 고정 유지하고, 본문 콘텐츠(#portalMainWrap)만 선명하게 확대!
+        document.documentElement.style.zoom = "";
+        if (mainWrap) mainWrap.style.zoom = (pct === 100) ? "" : String(s);
+      } else {
+        if (mainWrap) mainWrap.style.zoom = "";
+        document.documentElement.style.zoom = (pct === 100) ? "" : String(s);
+      }
       document.documentElement.style.setProperty("--cms-zoom", String(s));
       document.documentElement.setAttribute("data-text-scale", String(pct));
       try { localStorage.setItem("CMS_TEXT_SCALE_V1", String(s)); } catch (_) {}
@@ -7687,6 +8281,13 @@
       broadcastTextScaleToExtFrames_(s);
       if (typeof syncExtWorkspaceBounds === "function") {
         requestAnimationFrame(syncExtWorkspaceBounds);
+      }
+      if (typeof cmsSyncTopNavDensity_ === "function") {
+        requestAnimationFrame(cmsSyncTopNavDensity_);
+      }
+      const sh = document.getElementById("cmsMobileToolsSheet");
+      if (sh && sh.classList && sh.classList.contains("open") && typeof renderCmsMobileToolsSheet_ === "function") {
+        renderCmsMobileToolsSheet_();
       }
       if (!silent && typeof toast === "function") {
         const hit = getCmsTextScalePresets_().find(function(x) { return Math.abs(x.v - s) < 0.02; });
@@ -8893,6 +9494,17 @@
       const curEl = document.getElementById("cmsTopCrumbCur");
       if (catEl) catEl.textContent = crumbCat;
       if (curEl) curEl.textContent = crumbCur;
+      const pinchTitleEl = document.getElementById("cmsPinchNavTitle");
+      if (pinchTitleEl) pinchTitleEl.textContent = crumbCur;
+
+      // 모바일 하단 플로팅 탭바 활성 상태 동기화
+      const directTabs = { portal_daily: 1, portal_weekly: 1, portal_monthly: 1, naesinomr: 1 };
+      const mobileTabTarget = directTabs[activeItemKey]
+        ? activeItemKey
+        : ((activeItemKey === "naesin_today" || activeItemKey === "naesin" || activeItemKey === "naesinprep" || activeItemKey === "naesingrade") ? "naesinomr" : "menu");
+      document.querySelectorAll("#cmsMobileTabbar .cms-mtab-btn[data-mtab]").forEach(function(b) {
+        b.classList.toggle("active", b.getAttribute("data-mtab") === mobileTabTarget);
+      });
 
       document.querySelectorAll("#quickLaunchBar .cms-sb-item[data-ql-item]").forEach(function(itemEl) {
         const isOn = itemEl.getAttribute("data-ql-item") === activeItemKey;
@@ -8954,8 +9566,10 @@
       const isDesk = vw >= 1024 && !INITIAL_STUDENT_READONLY && !(document.body && document.body.classList && document.body.classList.contains("wt-pocket-scan-active"));
       const sbW = isDesk ? (qlWrap && qlWrap.offsetWidth ? qlWrap.offsetWidth : (document.body && document.body.classList && document.body.classList.contains("cms-sb-collapsed") ? 58 : 226)) : 0;
       const topH = (topNav && topNav.offsetHeight) ? topNav.offsetHeight : 46;
+      const tabBar = document.getElementById("cmsMobileTabbar");
+      const hasMobTab = vw <= 768 && tabBar && !INITIAL_STUDENT_READONLY && !(document.body && document.body.classList && (document.body.classList.contains("wt-pocket-scan-active") || document.body.classList.contains("cms-kb-open") || document.body.classList.contains("cms-pinch-zoomed")));
       extWrap.style.top = topH + "px";
-      extWrap.style.bottom = "0px";
+      extWrap.style.bottom = hasMobTab ? "calc(76px + env(safe-area-inset-bottom, 0px))" : "0px";
       extWrap.style.height = "auto";
       if (extWrap.classList && extWrap.classList.contains("active")) {
         extWrap.style.left = sbW + "px";
@@ -8966,6 +9580,270 @@
         extWrap.style.right = "";
         extWrap.style.width = "";
       }
+    }
+
+    // =========================================================================
+    // CMS Mobile & iPad Precision Engine 5.0
+    // (Priority+ 탑바 보호 · Pinch-Zoom Dynamic Island · iOS Action Sheet · 스와이프 드로어)
+    // =========================================================================
+    function cmsTapHeaderScrollTop_() {
+      if (typeof window === "undefined") return;
+      if (window.innerWidth <= 1023) {
+        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (_) { window.scrollTo(0, 0); }
+      }
+    }
+
+    function cmsSyncTopNavDensity_() {
+      const nav = document.getElementById("portalTopNav");
+      const inner = nav ? nav.querySelector(".top-nav-inner") : null;
+      if (!nav || !inner) return;
+      const vw = (typeof window !== "undefined" && window.innerWidth) ? window.innerWidth : 1280;
+      if (vw <= 1023) {
+        nav.classList.remove("cms-nav-tight", "cms-nav-compact");
+        return;
+      }
+      // 데스크톱에서 확대(125%/140%) 또는 협소 창 크기 시 우측 컨트롤 잘림 자동 방지
+      const z = Number(STATE.textScale || 1);
+      const effW = inner.clientWidth || Math.round(vw / (z || 1));
+      nav.classList.remove("cms-nav-tight", "cms-nav-compact");
+      if (effW < 1180 || inner.scrollWidth > inner.clientWidth + 4) {
+        nav.classList.add("cms-nav-tight");
+      }
+      if (effW < 920 || inner.scrollWidth > inner.clientWidth + 4) {
+        nav.classList.add("cms-nav-compact");
+      }
+    }
+
+    function cmsResetPinchZoom_() {
+      const meta = document.querySelector('meta[name="viewport"]');
+      if (meta) {
+        const orig = meta.getAttribute("content") || "width=device-width, initial-scale=1, viewport-fit=cover";
+        meta.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover");
+        setTimeout(function() {
+          meta.setAttribute("content", orig);
+          if (typeof cmsUpdateVisualViewportBar_ === "function") cmsUpdateVisualViewportBar_();
+        }, 120);
+      }
+      try { window.scrollTo({ left: 0, top: window.scrollY || 0, behavior: "smooth" }); } catch (_) {}
+      if (typeof toast === "function") toast("🔍 화면 배율을 기본(100%)으로 복원했습니다");
+    }
+
+    function cmsUpdateVisualViewportBar_() {
+      const pill = document.getElementById("cmsPinchNavPill");
+      const scaleEl = document.getElementById("cmsPinchNavScale");
+      if (!pill || typeof window === "undefined") return;
+      const vv = window.visualViewport;
+      if (!vv) {
+        pill.classList.remove("show");
+        if (document.body && document.body.classList) document.body.classList.remove("cms-pinch-zoomed", "cms-kb-open");
+        return;
+      }
+      const scale = Number(vv.scale || 1);
+      const isZoomed = scale > 1.05 && !INITIAL_STUDENT_READONLY && !(document.body && document.body.classList && document.body.classList.contains("wt-pocket-scan-active"));
+      const isKbOpen = !isZoomed && window.innerWidth <= 1023 && (window.innerHeight - vv.height > 140);
+      if (document.body && document.body.classList) {
+        document.body.classList.toggle("cms-pinch-zoomed", isZoomed);
+        document.body.classList.toggle("cms-kb-open", isKbOpen);
+      }
+      if (!isZoomed) {
+        pill.classList.remove("show");
+        return;
+      }
+      const cx = vv.offsetLeft + vv.width / 2;
+      const cy = vv.offsetTop + Math.max(8, 10 / scale);
+      pill.style.left = Math.round(cx) + "px";
+      pill.style.top = Math.round(cy) + "px";
+      pill.style.transform = "translate3d(-50%, 0, 0) scale(" + (1 / scale).toFixed(4) + ")";
+      if (scaleEl) scaleEl.textContent = "×" + scale.toFixed(1);
+      pill.classList.add("show");
+    }
+
+    function renderCmsMobileToolsSheet_() {
+      const sheet = document.getElementById("cmsMobileToolsSheet");
+      if (!sheet) return;
+      const auth = typeof getPortalAuthState === "function" ? getPortalAuthState() : null;
+      const isTeacher = Boolean(auth && auth.loggedIn && auth.role === "teacher");
+      const isAdmin = Boolean(auth && auth.loggedIn && auth.role === "admin");
+      const acctName = isAdmin ? "관리자 계정" : (isTeacher ? (auth.teacher + " 선생님") : (STATE.teacher ? (STATE.teacher + " 선택됨") : "선생님 미선택"));
+      const isDark = STATE.theme === "dark";
+      const tsPct = Math.round(Number(STATE.textScale || 1) * 100);
+      const qVal = String(STATE.query || "");
+      const wtBtn = document.getElementById("cmsWtAutoPillTxt");
+      const wtTxt = wtBtn ? wtBtn.textContent : "자동채점";
+      const brBtn = document.getElementById("cmsBridgePillTxt");
+      const brTxt = brBtn ? brBtn.textContent : "AI 서버";
+      const isPortal = STATE.workspace === "portal";
+      const undoCntEl = document.getElementById("cmsGlobalUndoCnt");
+      const undoCnt = undoCntEl ? Number(undoCntEl.textContent || 0) : 0;
+
+      let teacherOptHtml = "";
+      if (!isTeacher) {
+        const sel = document.getElementById("teacherSelect");
+        const opts = sel ? Array.prototype.slice.call(sel.options || []) : [];
+        if (opts.length > 1) {
+          teacherOptHtml = '<select class="cms-msheet-search-inp" style="flex:0 0 auto; max-width:140px; height:34px; padding:0 8px; border-radius:9px; border:1px solid var(--line-strong); background:var(--surface); font-weight:700; font-size:13px !important;" onchange="onTeacherChange(this.value); renderCmsMobileToolsSheet_();">' +
+            opts.map(function(o) { return '<option value="' + esc(o.value) + '"' + (o.value === STATE.teacher ? ' selected' : '') + '>' + esc(o.textContent) + '</option>'; }).join("") +
+          '</select>';
+        }
+      }
+
+      sheet.innerHTML =
+        '<div class="cms-msheet-handle"></div>' +
+        '<div class="cms-msheet-hdr">' +
+          '<span class="cms-msheet-title">빠른 도구 및 설정</span>' +
+          '<button type="button" class="cms-msheet-close" onclick="closeCmsMobileToolsSheet()" aria-label="닫기">✕</button>' +
+        '</div>' +
+        (isPortal
+          ? ('<div class="cms-msheet-search">' +
+              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-3); flex-shrink:0;"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
+              '<input type="search" id="cmsMsheetSearchInp" class="cms-msheet-search-inp" value="' + esc(qVal) + '" placeholder="브리핑 · 시간표 · 선생님 검색" oninput="var si=document.getElementById(\'searchInput\'); if(si) si.value=this.value; onSearch(this.value);">' +
+              (qVal ? '<button type="button" style="border:none; background:transparent; color:var(--text-3); font-weight:800; padding:4px 6px; cursor:pointer;" onclick="clearSearch(); renderCmsMobileToolsSheet_();">✕</button>' : '') +
+            '</div>')
+          : '') +
+        '<div class="cms-msheet-acct">' +
+          '<div style="min-width:0;">' +
+            '<div style="font-size:11px; color:var(--text-3); font-weight:600;">현재 계정 · 스포트라이트</div>' +
+            '<div style="font-size:14px; font-weight:800; color:var(--text-1); margin-top:1px;">' + esc(acctName) + '</div>' +
+          '</div>' +
+          '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
+            teacherOptHtml +
+            (isPortal && STATE.teacher ? ('<button type="button" class="step-btn" style="height:34px; padding:0 11px; font-size:12px;' + (STATE.focus ? ' background:var(--blue); color:#fff; border-color:var(--blue);' : '') + '" onclick="toggleFocus(); renderCmsMobileToolsSheet_();">' + (STATE.focus ? '✓ 내 수업 집중' : '내 수업 집중') + '</button>') : '') +
+            '<button type="button" class="step-btn" style="height:34px; padding:0 11px; font-size:12px;" onclick="closeCmsMobileToolsSheet(); togglePortalAccountMenu(event);">계정 ▾</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cms-msheet-grid">' +
+          '<button type="button" class="cms-msheet-tile accent" onclick="closeCmsMobileToolsSheet(); openCmsCmdPalette();">' +
+            '<span class="cms-msheet-tile-ico">⌘</span>' +
+            '<span>빠른 메뉴 점프<span class="cms-msheet-tile-sub">전체 메뉴·기능 검색</span></span>' +
+          '</button>' +
+          '<button type="button" class="cms-msheet-tile" onclick="closeCmsMobileToolsSheet(); refreshData(document.getElementById(\'portalSyncBtn\'));">' +
+            '<span class="cms-msheet-tile-ico">↻</span>' +
+            '<span>최신 동기화<span class="cms-msheet-tile-sub">시트 데이터 새로고침</span></span>' +
+          '</button>' +
+          '<button type="button" class="cms-msheet-tile" onclick="stepTextScale(1); renderCmsMobileToolsSheet_();">' +
+            '<span class="cms-msheet-tile-ico">가</span>' +
+            '<span>글씨 크기 · ' + tsPct + '%<span class="cms-msheet-tile-sub">누르면 한 단계 확대</span></span>' +
+          '</button>' +
+          '<button type="button" class="cms-msheet-tile" onclick="toggleTheme(); renderCmsMobileToolsSheet_();">' +
+            '<span class="cms-msheet-tile-ico">' + (isDark ? '☀️' : '🌙') + '</span>' +
+            '<span>' + (isDark ? '라이트 모드' : '다크 모드') + '<span class="cms-msheet-tile-sub">화면 테마 전환</span></span>' +
+          '</button>' +
+          '<button type="button" class="cms-msheet-tile" onclick="closeCmsMobileToolsSheet(); cmsToggleWtAutoLiveWin_(event);">' +
+            '<span class="cms-msheet-tile-ico">⚡</span>' +
+            '<span>' + esc(wtTxt) + '<span class="cms-msheet-tile-sub">스캔폴더 자동채점</span></span>' +
+          '</button>' +
+          '<button type="button" class="cms-msheet-tile" onclick="closeCmsMobileToolsSheet(); toggleCmsBridgePopover(event);">' +
+            '<span class="cms-msheet-tile-ico">🤖</span>' +
+            '<span>' + esc(brTxt) + '<span class="cms-msheet-tile-sub">AI 브릿지 연결 상태</span></span>' +
+          '</button>' +
+          '<button type="button" class="cms-msheet-tile" onclick="closeCmsMobileToolsSheet(); openQrAccessModal();">' +
+            '<span class="cms-msheet-tile-ico">📱</span>' +
+            '<span>QR 간편 접속<span class="cms-msheet-tile-sub">짧은 주소 · QR 공유</span></span>' +
+          '</button>' +
+          '<button type="button" class="cms-msheet-tile" onclick="closeCmsMobileToolsSheet(); if(window.CMS_UNDO) window.CMS_UNDO.undo();">' +
+            '<span class="cms-msheet-tile-ico">↶</span>' +
+            '<span>되돌리기' + (undoCnt ? (' (' + undoCnt + ')') : '') + '<span class="cms-msheet-tile-sub">방금 변경 실행취소</span></span>' +
+          '</button>' +
+          (!isTeacher
+            ? ('<button type="button" class="cms-msheet-tile" style="grid-column:1 / -1;" onclick="closeCmsMobileToolsSheet(); openInAppPortalAdmin(false, this);">' +
+                '<span class="cms-msheet-tile-ico">🛡️</span>' +
+                '<span>포털 관리자 스튜디오<span class="cms-msheet-tile-sub">시간표 · 월간 일정 · 공지 바로 편집</span></span>' +
+              '</button>')
+            : '') +
+        '</div>';
+    }
+
+    function openCmsMobileToolsSheet(ev) {
+      if (ev) ev.stopPropagation();
+      const pop = document.getElementById("cmsTextScalePop");
+      if (pop) pop.classList.remove("open");
+      if (typeof closePortalAccountMenu_ === "function") closePortalAccountMenu_();
+      renderCmsMobileToolsSheet_();
+      const bd = document.getElementById("cmsMobileSheetBackdrop");
+      const sh = document.getElementById("cmsMobileToolsSheet");
+      if (bd) bd.classList.add("open");
+      if (sh) sh.classList.add("open");
+    }
+
+    function closeCmsMobileToolsSheet() {
+      const bd = document.getElementById("cmsMobileSheetBackdrop");
+      const sh = document.getElementById("cmsMobileToolsSheet");
+      if (bd) bd.classList.remove("open");
+      if (sh) sh.classList.remove("open");
+    }
+
+    function cmsInitMobileExperience_() {
+      if (typeof window === "undefined" || window.__CMS_MOBILE_UX_INIT__) return;
+      window.__CMS_MOBILE_UX_INIT__ = true;
+
+      // 1) visualViewport 핀치 줌 & 키보드 자동 추적
+      if (window.visualViewport) {
+        let vvRaf = 0;
+        const schedVv_ = function() {
+          if (vvRaf) return;
+          vvRaf = requestAnimationFrame(function() {
+            vvRaf = 0;
+            cmsUpdateVisualViewportBar_();
+            syncExtWorkspaceBounds();
+          });
+        };
+        window.visualViewport.addEventListener("resize", schedVv_);
+        window.visualViewport.addEventListener("scroll", schedVv_);
+        cmsUpdateVisualViewportBar_();
+      }
+
+      // 2) 화면 회전/리사이즈 시 데스크톱 ↔ 아이패드·모바일 줌 타겟 & Priority+ 탑바 자동 재정렬
+      let lastMobMode = isMobileOrTabletViewport_();
+      let rszTm = 0;
+      window.addEventListener("resize", function() {
+        clearTimeout(rszTm);
+        rszTm = setTimeout(function() {
+          const curMobMode = isMobileOrTabletViewport_();
+          if (curMobMode !== lastMobMode) {
+            lastMobMode = curMobMode;
+            applyTextScale(STATE.textScale, true);
+          }
+          cmsSyncTopNavDensity_();
+          syncExtWorkspaceBounds();
+        }, 90);
+      });
+      if (typeof ResizeObserver === "function") {
+        const navEl = document.getElementById("portalTopNav");
+        if (navEl) {
+          try {
+            const ro = new ResizeObserver(function() { cmsSyncTopNavDensity_(); });
+            ro.observe(navEl);
+          } catch (_) {}
+        }
+      }
+      requestAnimationFrame(cmsSyncTopNavDensity_);
+
+      // 3) iOS/iPadOS 좌측 엣지 스와이프로 사이드바 드로어 열기/닫기
+      let swX = 0, swY = 0, swMode = "";
+      document.addEventListener("touchstart", function(e) {
+        if (window.innerWidth > 1023 || !e.touches || e.touches.length !== 1) { swMode = ""; return; }
+        const t = e.touches[0];
+        swX = t.clientX; swY = t.clientY;
+        const sb = document.getElementById("quickLaunchWrap");
+        const isOpen = sb && sb.classList && sb.classList.contains("mobile-open");
+        if (!isOpen && swX <= 24) swMode = "open";
+        else if (isOpen) swMode = "close";
+        else swMode = "";
+      }, { passive: true });
+      document.addEventListener("touchend", function(e) {
+        if (!swMode || !e.changedTouches || !e.changedTouches.length) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - swX, dy = Math.abs(t.clientY - swY);
+        if (dy < 64) {
+          if (swMode === "open" && dx > 56) openCmsMobileSidebar();
+          else if (swMode === "close" && dx < -56) closeCmsMobileSidebar();
+        }
+        swMode = "";
+      }, { passive: true });
+
+      document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape") closeCmsMobileToolsSheet();
+      });
     }
 
     // =========================================================================
