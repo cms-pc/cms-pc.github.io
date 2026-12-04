@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261204063532"></script>
+  <script src="./cms-gas-shim.js?v=20261204070124"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -5159,7 +5159,8 @@
     html[data-cms-content-scaled="1"] #stuttWorkspaceWrap,
     html[data-cms-content-scaled="1"] #portalAdminWorkspaceWrap,
     html[data-cms-content-scaled="1"] #weeklyTestWorkspaceWrap,
-    html[data-cms-content-scaled="1"] #absenceBoardWorkspaceWrap {
+    html[data-cms-content-scaled="1"] #absenceBoardWorkspaceWrap,
+    html[data-cms-content-scaled="1"] #mmockWorkspaceWrap {
       zoom: var(--cms-content-zoom, 1);
     }
 
@@ -5817,7 +5818,7 @@
       html, body, #portalMainWrap, #naesinWorkspaceWrap, #naesinGradeWorkspaceWrap,
       #schoolVacWorkspaceWrap, #naesinPrepWorkspaceWrap, #naesinOmrWorkspaceWrap,
       #gattWorkspaceWrap, #mattWorkspaceWrap, #stuttWorkspaceWrap,
-      #portalAdminWorkspaceWrap, #weeklyTestWorkspaceWrap, #absenceBoardWorkspaceWrap { zoom: 1 !important; }
+      #portalAdminWorkspaceWrap, #weeklyTestWorkspaceWrap, #absenceBoardWorkspaceWrap, #mmockWorkspaceWrap { zoom: 1 !important; }
       body { background: #fff !important; color: #000 !important; font-size: 11px; }
       .quick-launch-wrap, .view-dock, .nav-actions, .hero-controls, .cms-mobile-tabbar, .cms-pinch-pill, .cms-msheet, .cms-msheet-backdrop { display: none !important; }
       .top-nav { position: static; border-bottom: 1px solid #ccc; }
@@ -6690,6 +6691,10 @@
           if (typeof ensurePortalLazyPartial_ === "function") {
             ensurePortalLazyPartial_("AbsenceBoardView", null, { silent: true });
           }
+        } else if (wsKey === "mmock") {
+          if (typeof ensurePortalLazyPartial_ === "function") {
+            ensurePortalLazyPartial_("MMockView", null, { silent: true });
+          }
         } else if (wsKey === "weeklytest") {
           if (typeof ensureWeeklyTestModuleMounted_ === "function") {
             ensureWeeklyTestModuleMounted_(function() {
@@ -6760,7 +6765,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261204_V31","NaesinOmrView":"NO_20261204_V61","NaesinView":"NS_20261203_V10","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261204_V5","MAttendanceView":"MA_20261204_V5","StudentTimetableView":"ST_20261203_V6","PortalAdminView":"PA_20261203_V3","TeamChatView":"TC_20261204_V1","AbsenceBoardView":"AB_20261204_V1"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261204_V31","NaesinOmrView":"NO_20261204_V61","NaesinView":"NS_20261203_V10","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261204_V5","MAttendanceView":"MA_20261204_V5","StudentTimetableView":"ST_20261203_V6","PortalAdminView":"PA_20261203_V3","TeamChatView":"TC_20261204_V1","AbsenceBoardView":"AB_20261204_V1","MMockView":"MM_20261204_V1"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -6813,6 +6818,14 @@
         wsKeys: ["absence_board"],
         label: "총 결석 현황 전광판 불러오는 중...",
         isReady: function() { return typeof ensureAbsenceBoardLoaded === "function"; },
+        deps: []
+      },
+      MMockView: {
+        hostId: "lazyHost_MMockView",
+        wrapId: "mmockWorkspaceWrap",
+        wsKeys: ["mmock"],
+        label: "M반 모의고사 OMR 스튜디오 불러오는 중...",
+        isReady: function() { return typeof ensureMMockLoaded === "function"; },
         deps: []
       },
       StudentTimetableView: {
@@ -7429,6 +7442,8 @@
           switchGlobalWorkspace("matt");
         } else if (INITIAL_PORTAL_MODE === "absence_board" || INITIAL_PORTAL_MODE === "absence") {
           switchGlobalWorkspace("absence_board");
+        } else if (INITIAL_PORTAL_MODE === "mmock") {
+          switchGlobalWorkspace("mmock");
         } else if (INITIAL_PORTAL_MODE === "schoolvac" || INITIAL_PORTAL_MODE === "vacation") {
           switchGlobalWorkspace("schoolvac");
         } else if (INITIAL_PORTAL_MODE === "naesin_today" || INITIAL_PORTAL_MODE === "naesin_att") {
@@ -7630,6 +7645,9 @@
           }
           if ((urlMode === "absence_board" || urlMode === "absence") && STATE.workspace !== "absence_board") {
             switchGlobalWorkspace("absence_board");
+          }
+          if (urlMode === "mmock" && STATE.workspace !== "mmock") {
+            switchGlobalWorkspace("mmock");
           }
           if ((urlMode === "parenthub" || urlMode === "parent_hub") && STATE.workspace !== "parenthub") {
             switchGlobalWorkspace("parenthub");
@@ -8736,6 +8754,8 @@
         }
       } else if (ws === "absence_board") {
         if (typeof window.refreshAbsenceBoardSilently_ === "function") window.refreshAbsenceBoardSilently_();
+      } else if (ws === "mmock") {
+        if (typeof window.refreshMMockSilently_ === "function") window.refreshMMockSilently_();
       } else if (ws === "naesinomr" || ws === "naesin_today") {
         if (typeof window.ensureNaesinOmrLoaded === "function" && typeof NO_STATE !== "undefined" && NO_STATE && NO_STATE.loaded && !NO_STATE.loading) {
           if (now - __CMS_NO_LAST_SYNC_MS__ >= 45000) {
@@ -9568,6 +9588,9 @@
       // 그룹 4: 정규 성적 · 출제
       html += '<div class="cms-sb-group">' +
         '<div class="cms-sb-sec-label">성적 · 출제</div>' +
+        '<button type="button" id="qlBtn_mmock" class="cms-sb-item" data-ql-item="mmock" title="M반 모의고사 OMR 인쇄 · 자동채점 · 문항별 오답률 · 성적분석" onmouseenter="cmsWarmWorkspace_(\'mmock\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'mmock\');">' +
+          '<span class="cms-sb-item-main">' + icScan + '<span class="cms-sb-label">M반 모의고사</span></span>' +
+        '</button>' +
         '<button type="button" id="qlBtn_weeklytest" class="cms-sb-item" data-ql-item="wt_exam" title="주간테스트 출제 · 인쇄 · 채점" onmouseenter="cmsWarmWorkspace_(\'weeklytest\')" onclick="openWeeklyTestEntry(\'exam\')">' +
           '<span class="cms-sb-item-main">' + icPen + '<span class="cms-sb-label">주간테스트</span></span>' +
         '</button>' +
@@ -9678,6 +9701,7 @@
       const isParentHubFamily = STATE.workspace === "parenthub" || STATE.workspace === "parenthub_stutt";
       const isExtGrade = String(STATE.workspace || "").indexOf("ext_") === 0;
       const isWeeklyTest = STATE.workspace === "weeklytest";
+      const isMMock = STATE.workspace === "mmock";
 
       if (typeof document !== "undefined" && document.body && document.body.classList) {
         document.body.classList.toggle("cms-ws-portal", isPortal);
@@ -9746,6 +9770,10 @@
         activeItemKey = isBank ? "wt_bank" : "wt_exam";
         crumbCat = "성적 · 출제";
         crumbCur = isBank ? "교재 · 문제은행" : "주간테스트";
+      } else if (isMMock) {
+        activeItemKey = "mmock";
+        crumbCat = "성적 · 출제";
+        crumbCur = "M반 모의고사";
       } else if (isExtGrade) {
         activeItemKey = STATE.workspace;
         const m = getExtLinkMeta_(STATE.workspace);
@@ -9790,7 +9818,7 @@
 
       const host = document.getElementById("qlExtActionsHost");
       if (!host) return;
-      if (isPortalFamily || isNaesin || isNaesinGrade || isSchoolVac || isNaesinPrep || isNaesinToday || isNaesinOmr || isGatt || isMatt || isAbsenceBoard || isStutt || isWeeklyTest) {
+      if (isPortalFamily || isNaesin || isNaesinGrade || isSchoolVac || isNaesinPrep || isNaesinToday || isNaesinOmr || isGatt || isMatt || isAbsenceBoard || isStutt || isWeeklyTest || isMMock) {
         host.innerHTML = "";
         return;
       }
@@ -10157,6 +10185,7 @@
         });
       });
 
+      items.push({ cat: "성적 · 출제", title: "M반 모의고사 (OMR 인쇄 · 자동채점 · 오답률)", desc: "12.4 모의2 · 12.11 모의3 등 수능·학평 30문항 OMR 채점 및 성적분석", kw: "m반 모의고사 omr 채점 학평 수능 12.4 12.11 모의2 모의3", run: function() { closeAllQlDropdowns(); switchGlobalWorkspace("mmock"); } });
       items.push({ cat: "학부모 서비스", title: "학부모 · 학생 포털 미리보기", desc: "주간출석부·보강영상 + 성적표 통합 홈", kw: "학부모 학생 포털 허브", run: function() { jumpQlParentHub(); } });
       items.push({ cat: "학부모 서비스", title: "학부모 포털 접속 주소 복사", desc: "안내문자 첨부용 통합 링크 복사", kw: "학부모 링크 복사 주소", run: function() { copyStr(PARENT_HUB_BASE_URL, "학부모·학생 포털 접속 주소"); } });
 
@@ -10830,6 +10859,7 @@
       const gattWrap = document.getElementById("gattWorkspaceWrap");
       const mattWrap = document.getElementById("mattWorkspaceWrap");
       const absenceBoardWrap = document.getElementById("absenceBoardWorkspaceWrap");
+      const mmockWrap = document.getElementById("mmockWorkspaceWrap");
       const stuttWrap = document.getElementById("stuttWorkspaceWrap");
       const portalAdminWrap = document.getElementById("portalAdminWorkspaceWrap");
       const wtWrap = document.getElementById("weeklyTestWorkspaceWrap");
@@ -10847,6 +10877,8 @@
       if (mattWrap && STATE.workspace !== "matt") hideLazyWrap_(mattWrap);
       if (absenceBoardWrap && STATE.workspace !== "absence_board") hideLazyWrap_(absenceBoardWrap);
       if (STATE.workspace !== "absence_board" && typeof window.closeAbsenceBoardWallboardIfActive_ === "function") window.closeAbsenceBoardWallboardIfActive_();
+      if (mmockWrap && STATE.workspace !== "mmock") hideLazyWrap_(mmockWrap);
+      if (STATE.workspace !== "mmock" && typeof window.mmCloseCameraModal === "function") window.mmCloseCameraModal();
       if (stuttWrap && STATE.workspace !== "stutt" && STATE.workspace !== "parenthub_stutt") hideLazyWrap_(stuttWrap);
       if (portalAdminWrap && STATE.workspace !== "portal_admin") hideLazyWrap_(portalAdminWrap);
       if (naesinPrepWrap && STATE.workspace !== "naesinprep") {
@@ -11096,6 +11128,26 @@
             const w = document.getElementById("absenceBoardWorkspaceWrap");
             if (w) { w.style.display = ""; w.classList.add("active"); }
             if (typeof ensureAbsenceBoardLoaded === "function") ensureAbsenceBoardLoaded("qlBtn_absence_board");
+          });
+        }
+      } else if (STATE.workspace === "mmock") {
+        hidePortalLoader_();
+        hideExtWrap_();
+        hideMainWrap_();
+        if (mmockWrap) {
+          mmockWrap.classList.add("active");
+          if (mmockWrap.getAttribute("data-lazy-placeholder") === "1") mmockWrap.style.display = "block";
+        }
+        if (document.body && document.body.style) document.body.style.overflow = "";
+        updateExtLoadingOverlay();
+        if (typeof ensureMMockLoaded === "function") {
+          ensureMMockLoaded(false);
+        } else if (typeof ensurePortalLazyPartial_ === "function") {
+          ensurePortalLazyPartial_("MMockView", function(ok) {
+            if (!ok || STATE.workspace !== "mmock") return;
+            const w = document.getElementById("mmockWorkspaceWrap");
+            if (w) { w.style.display = ""; w.classList.add("active"); }
+            if (typeof ensureMMockLoaded === "function") ensureMMockLoaded(false);
           });
         }
       } else if (STATE.workspace === "stutt") {
@@ -15007,6 +15059,7 @@
   <div id="lazyHost_GAttendanceView"><div id="gattWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1540px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_MAttendanceView"><div id="mattWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1580px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_AbsenceBoardView"><div id="absenceBoardWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1580px; margin:0 auto; padding:24px 20px;"></div></div>
+  <div id="lazyHost_MMockView"><div id="mmockWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1460px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_StudentTimetableView"><div id="stuttWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1540px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_PortalAdminView"><div id="portalAdminWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1540px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_TeamChatView"></div>
