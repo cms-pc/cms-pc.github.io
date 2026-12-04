@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261204053118"></script>
+  <script src="./cms-gas-shim.js?v=20261204055437"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -6584,7 +6584,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261204_V60","NaesinView":"NS_20261203_V10","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261203_V2","MAttendanceView":"MA_20261203_V4","StudentTimetableView":"ST_20261203_V6","PortalAdminView":"PA_20261203_V3","TeamChatView":"TC_20261203_V7"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261204_V60","NaesinView":"NS_20261203_V10","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261204_V3","MAttendanceView":"MA_20261204_V5","StudentTimetableView":"ST_20261203_V6","PortalAdminView":"PA_20261203_V3","TeamChatView":"TC_20261203_V7"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -9910,6 +9910,7 @@
       items.push({ cat: "도구", title: "팀소통 · AI 메신저 열기", desc: "선생님 팀 채팅 및 공동개발 보드", kw: "채팅 메신저 팀소통 ai", run: function() { if (typeof toggleTeamChatDrawer === "function") toggleTeamChatDrawer(); } });
       items.push({ cat: "브리핑 · 일정", title: "영재학교 · 과학고 입시실적", desc: "학교별 최종·단계별 합격 실적 전용 화면", kw: "입시실적 영재학교 과학고 합격 실적 입결", run: function() { jumpQlPortalSub("admission"); } });
       items.push({ cat: "도구", title: "QR 코드 · 간편 접속 주소", desc: "스마트폰/아이패드 QR 스캔 접속", kw: "qr 접속 주소 모바일", run: function() { openQrAccessModal(); } });
+      items.push({ cat: "출석 · 학생", title: "학생 · 학부모 연락처 · 반별 엑셀 다운로드", desc: "CREVERSE ERP 자동 동기화 · 반별 .xlsx 다운로드 · 전화/문자", kw: "연락처 전화 학부모 번호 엑셀 xlsx 다운로드 erp", run: function() { if (typeof openStudentContactsManagerModal === "function") openStudentContactsManagerModal("ALL", ""); } });
       items.push({ cat: "도구", title: "글씨 크기 크게 보기 (112% · 125% · 140%)", desc: "앱 전체 글씨·화면을 한 단계 크게 확대", kw: "글씨 크기 크게 확대 폰트 보기 zoom", run: function() { stepTextScale(1); } });
       items.push({ cat: "도구", title: "글씨 크기 기본값(100%) 복원", desc: "글씨 크기를 원래 100%로 되돌리기", kw: "글씨 크기 기본 보통 원래 100%", run: function() { applyTextScale(1); } });
       items.push({ cat: "도구", title: "라이트 / 다크 테마 전환", desc: "화면 밝기 테마 즉시 전환", kw: "다크 라이트 테마 야간", run: function() { toggleTheme(); } });
@@ -15534,6 +15535,817 @@
             items: items,
             requester: (window.CMS_AUTH_USER && window.CMS_AUTH_USER.name) || "관리자"
           });
+      };
+    })();
+  </script>
+
+  <!-- =========================================================================
+       학생 · 학부모 연락처 카드 · 반별 진짜 엑셀(.xlsx) 다운로드 · CREVERSE ERP 자동 동기화
+       ========================================================================= -->
+  <style>
+    .cms-ctc-btn-mini {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 6px;
+      border: 1px solid var(--line-strong, rgba(15,23,42,0.14));
+      background: var(--surface-sub, #f8fafc); color: var(--blue, #2563eb);
+      font-size: 11px; line-height: 1; cursor: pointer; flex-shrink: 0;
+      transition: background 0.12s ease, transform 0.12s ease, border-color 0.12s ease;
+    }
+    .cms-ctc-btn-mini:hover { background: var(--blue-soft, #eff6ff); border-color: var(--blue, #2563eb); transform: translateY(-0.5px); }
+    .cms-ctc-backdrop {
+      position: fixed; inset: 0; z-index: 19200;
+      background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center;
+      padding: max(14px, env(safe-area-inset-top, 0px)) 12px max(14px, env(safe-area-inset-bottom, 0px));
+    }
+    .cms-ctc-backdrop.open { display: flex; }
+    .cms-ctc-card {
+      width: min(460px, 100%); max-height: 90dvh; overflow-y: auto;
+      background: var(--surface, #ffffff); color: var(--text-1, #0f172a);
+      border: 1px solid var(--line-strong, #cbd5e1); border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.36);
+      display: flex; flex-direction: column;
+    }
+    .cms-ctc-card.wide { width: min(1020px, 100%); }
+    .cms-ctc-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 15px 18px; border-bottom: 1px solid var(--line, #e2e8f0);
+      background: var(--surface-sub, #f8fafc); border-radius: 18px 18px 0 0;
+    }
+    .cms-ctc-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-1); }
+    .cms-ctc-sub { font-size: 12px; color: var(--text-3); margin-top: 2px; font-weight: 600; }
+    .cms-ctc-close {
+      width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--line-strong);
+      background: var(--surface); color: var(--text-2); font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .cms-ctc-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .cms-ctc-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 11px 13px; border-radius: 12px;
+      background: var(--surface-sub, #f8fafc); border: 1px solid var(--line, #e2e8f0);
+    }
+    .cms-ctc-lbl { font-size: 11px; font-weight: 700; color: var(--text-3); }
+    .cms-ctc-val { font-size: 15px; font-weight: 800; color: var(--text-1); font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .cms-ctc-val.empty { font-size: 12.5px; font-weight: 600; color: var(--text-4); }
+    .cms-ctc-acts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .cms-ctc-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      height: 32px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid var(--line-strong); background: var(--surface);
+      color: var(--text-1); font-family: inherit; font-size: 12px; font-weight: 700;
+      cursor: pointer; text-decoration: none; white-space: nowrap;
+    }
+    .cms-ctc-btn:hover { background: var(--surface-pill); }
+    .cms-ctc-btn.pri { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .cms-ctc-btn.pri:hover { background: #1d4ed8; }
+    .cms-ctc-btn.em { background: #059669; border-color: #059669; color: #fff; }
+    .cms-ctc-btn.em:hover { background: #047857; }
+    .cms-ctc-btn.sm { height: 28px; padding: 0 8px; font-size: 11.5px; }
+    .cms-ctc-inp {
+      width: 100%; height: 36px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-1);
+      font-family: inherit; font-size: 13.5px; outline: none;
+    }
+    .cms-ctc-inp:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+    .cms-ctc-chips { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; max-height: 92px; overflow-y: auto; padding: 2px 0; }
+    .cms-ctc-chip {
+      height: 29px; padding: 0 10px; border-radius: 999px;
+      border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-2);
+      font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .cms-ctc-chip.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .cms-ctc-tbl-wrap {
+      border: 1px solid var(--line); border-radius: 12px; overflow: auto;
+      max-height: 44dvh; -webkit-overflow-scrolling: touch;
+    }
+    .cms-ctc-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .cms-ctc-tbl th {
+      position: sticky; top: 0; z-index: 2; background: var(--surface-sub);
+      padding: 8px 9px; text-align: left; font-weight: 800; color: var(--text-2);
+      border-bottom: 1px solid var(--line-strong); white-space: nowrap;
+    }
+    .cms-ctc-tbl td {
+      padding: 7px 9px; border-bottom: 1px solid var(--line); white-space: nowrap;
+      color: var(--text-1); vertical-align: middle;
+    }
+    .cms-ctc-tbl tbody tr:hover { background: var(--surface-sub); }
+    .cms-ctc-prog {
+      display: none; padding: 10px 13px; border-radius: 11px;
+      background: #0f172a; color: #f8fafc; font-size: 12px; font-weight: 700;
+    }
+    .cms-ctc-prog.show { display: block; }
+    .cms-ctc-prog-track { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.14); overflow: hidden; margin-top: 7px; }
+    .cms-ctc-prog-fill { height: 100%; width: 5%; background: linear-gradient(90deg, #38bdf8, #10b981); transition: width 0.25s ease; }
+    @media (max-width: 768px) {
+      .cms-ctc-inp { font-size: 16px !important; height: 42px; }
+      .cms-ctc-btn { min-height: 36px; }
+    }
+  </style>
+
+  <div id="cmsContactCardBackdrop" class="cms-ctc-backdrop" onclick="if(event.target===this) closeStudentContactCard()">
+    <div id="cmsContactCardModal" class="cms-ctc-card" role="dialog" aria-modal="true" aria-label="학생·학부모 연락처"></div>
+  </div>
+
+  <div id="cmsContactsMgrBackdrop" class="cms-ctc-backdrop" onclick="if(event.target===this) closeStudentContactsManagerModal()">
+    <div id="cmsContactsMgrModal" class="cms-ctc-card wide" role="dialog" aria-modal="true" aria-label="학생·학부모 연락처 관리 및 반별 엑셀 다운로드"></div>
+  </div>
+
+  <script>
+    (function() {
+      const CTC = {
+        loaded: false,
+        loading: false,
+        roster: [],
+        byErp: {},
+        stats: { totalRoster: 0, withContact: 0, missingCount: 0, lastSyncAt: "" },
+        worker: { online: false },
+        cardTarget: null,
+        cardReveal: false,
+        cardEditing: false,
+        mgrTrack: "ALL",
+        mgrBan: "",
+        mgrQuery: "",
+        mgrReveal: false,
+        syncPollTm: null
+      };
+
+      function escCtc_(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function maskPhone_(ph) {
+        const s = String(ph || "").trim();
+        if (!s) return "";
+        const p = s.split("-");
+        if (p.length === 3) return p[0] + "-****-" + p[2];
+        if (s.length >= 7) return s.slice(0, 3) + "****" + s.slice(-4);
+        return s;
+      }
+      function cleanTel_(ph) {
+        return String(ph || "").replace(/[^0-9+]/g, "");
+      }
+
+      function fetchContactsBundle_(force, cb) {
+        if (CTC.loaded && !force) { if (cb) cb(true); return; }
+        if (CTC.loading) { setTimeout(function() { fetchContactsBundle_(false, cb); }, 250); return; }
+        CTC.loading = true;
+        google.script.run
+          .withSuccessHandler(function(res) {
+            CTC.loading = false;
+            if (res && res.success) {
+              CTC.loaded = true;
+              CTC.roster = Array.isArray(res.roster) ? res.roster : [];
+              CTC.byErp = res.contactsByErp || {};
+              CTC.stats = res.stats || CTC.stats;
+              CTC.worker = res.worker || { online: false };
+              if (cb) cb(true);
+            } else {
+              if (typeof toast === "function") toast((res && res.message) || "연락처 조회 실패 (로그인 상태를 확인해 주세요)", "warn");
+              if (cb) cb(false);
+            }
+          })
+          .withFailureHandler(function(err) {
+            CTC.loading = false;
+            if (typeof toast === "function") toast("연락처 조회 오류: " + (err && err.message ? err.message : String(err)), "warn");
+            if (cb) cb(false);
+          })
+          .getStudentContactsBundle(Boolean(force));
+      }
+
+      // ===== 1. 출석부 학생 클릭 ➔ 연락처 카드 모달 =====
+      function renderContactCard_() {
+        const box = document.getElementById("cmsContactCardModal");
+        if (!box || !CTC.cardTarget) return;
+        const t = CTC.cardTarget;
+        const eid = String(t.erpId || "").replace(/\D/g, "");
+        const rec = (eid && CTC.byErp[eid]) || {};
+        const name = t.name || rec.name || "학생";
+        const banTxt = t.banName || rec.primaryBan || rec.ban || "";
+        const schTxt = [rec.school, rec.grade].filter(Boolean).join(" · ");
+
+        const rowHtml = function(label, subName, phone) {
+          const has = Boolean(phone);
+          const disp = has ? (CTC.cardReveal ? phone : maskPhone_(phone)) : "미등록 (ERP 자동 수집 또는 직접 입력)";
+          const tel = cleanTel_(phone);
+          return '<div class="cms-ctc-row">' +
+            '<div style="min-width:0;">' +
+              '<div class="cms-ctc-lbl">' + escCtc_(label) + (subName ? (' · <strong style="color:var(--text-1);">' + escCtc_(subName) + '</strong>') : '') + '</div>' +
+              '<div class="cms-ctc-val' + (has ? '' : ' empty') + '">' + escCtc_(disp) + '</div>' +
+            '</div>' +
+            (has
+              ? ('<div class="cms-ctc-acts">' +
+                  '<button type="button" class="cms-ctc-btn sm" onclick="cmsCopyContactVal_(\'' + escCtc_(phone) + '\', \'' + escCtc_(name + " " + label) + '\')">📋 복사</button>' +
+                  '<a class="cms-ctc-btn sm pri" href="tel:' + escCtc_(tel) + '">📞 전화</a>' +
+                  '<a class="cms-ctc-btn sm em" href="sms:' + escCtc_(tel) + '">💬 문자</a>' +
+                '</div>')
+              : '') +
+          '</div>';
+        };
+
+        let bodyHtml = "";
+        if (!CTC.loaded && CTC.loading) {
+          bodyHtml = '<div style="padding:28px; text-align:center; color:var(--text-3); font-weight:700;">🔒 보안 시트에서 연락처 불러오는 중...</div>';
+        } else if (CTC.cardEditing) {
+          bodyHtml =
+            '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
+              '<div style="grid-column:1/-1;"><label class="cms-ctc-lbl">학생 핸드폰</label><input id="ctcEdStuHp" class="cms-ctc-inp" placeholder="010-0000-0000" value="' + escCtc_(rec.studentPhone || "") + '"></div>' +
+              '<div><label class="cms-ctc-lbl">학부모1 성함</label><input id="ctcEdP1Nm" class="cms-ctc-inp" placeholder="예: 김OO (모)" value="' + escCtc_(rec.parent1Name || "") + '"></div>' +
+              '<div><label class="cms-ctc-lbl">학부모1 핸드폰</label><input id="ctcEdP1Hp" class="cms-ctc-inp" placeholder="010-0000-0000" value="' + escCtc_(rec.parent1Phone || "") + '"></div>' +
+              '<div><label class="cms-ctc-lbl">학부모2 성함</label><input id="ctcEdP2Nm" class="cms-ctc-inp" placeholder="선택 입력" value="' + escCtc_(rec.parent2Name || "") + '"></div>' +
+              '<div><label class="cms-ctc-lbl">학부모2 핸드폰</label><input id="ctcEdP2Hp" class="cms-ctc-inp" placeholder="010-0000-0000" value="' + escCtc_(rec.parent2Phone || "") + '"></div>' +
+              '<div style="grid-column:1/-1;"><label class="cms-ctc-lbl">집 전화</label><input id="ctcEdHomeHp" class="cms-ctc-inp" placeholder="031-000-0000" value="' + escCtc_(rec.homePhone || "") + '"></div>' +
+            '</div>' +
+            '<div style="display:flex; justify-content:flex-end; gap:6px; margin-top:4px;">' +
+              '<button type="button" class="cms-ctc-btn" onclick="cmsToggleContactCardEdit_(false)">취소</button>' +
+              '<button type="button" class="cms-ctc-btn pri" onclick="cmsSaveContactCardEdit_()">💾 보안 시트 저장</button>' +
+            '</div>';
+        } else {
+          bodyHtml =
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
+              '<span style="font-size:11.5px; color:var(--text-3); font-weight:600;">' +
+                (rec.updatedAt ? ('최종 동기화: ' + escCtc_(rec.updatedAt) + ' (' + escCtc_(rec.source || "ERP") + ')') : '아직 ERP 연락처가 수집되지 않았습니다') +
+              '</span>' +
+              '<button type="button" class="cms-ctc-btn sm" onclick="cmsToggleContactCardReveal_()">' + (CTC.cardReveal ? '🙈 번호 가리기' : '👁 전체 번호 보기') + '</button>' +
+            '</div>' +
+            rowHtml("학부모1 연락처", rec.parent1Name || "", rec.parent1Phone || "") +
+            rowHtml("학생 연락처", name, rec.studentPhone || "") +
+            (rec.parent2Phone || rec.parent2Name ? rowHtml("학부모2 연락처", rec.parent2Name || "", rec.parent2Phone || "") : "") +
+            (rec.homePhone ? rowHtml("집 전화", "", rec.homePhone || "") : "") +
+            '<div id="ctcSingleSyncProg" class="cms-ctc-prog"></div>' +
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; padding-top:4px; border-top:1px solid var(--line);">' +
+              '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                (eid ? '<button type="button" class="cms-ctc-btn sm pri" onclick="cmsSyncSingleContactErp_(\'' + escCtc_(eid) + '\')">🔄 이 학생 ERP 즉시 수집</button>' : '') +
+                '<button type="button" class="cms-ctc-btn sm" onclick="cmsToggleContactCardEdit_(true)">✏️ 직접 수정</button>' +
+              '</div>' +
+              '<button type="button" class="cms-ctc-btn sm" onclick="closeStudentContactCard(); openStudentContactsManagerModal(\'' + escCtc_(t.track || "ALL") + '\', \'' + escCtc_(banTxt) + '\')">📇 반별 엑셀 · 전체보기</button>' +
+            '</div>';
+        }
+
+        box.innerHTML =
+          '<div class="cms-ctc-hdr">' +
+            '<div style="min-width:0;">' +
+              '<div class="cms-ctc-title">📞 ' + escCtc_(name) + (banTxt ? (' · ' + escCtc_(banTxt)) : '') + '</div>' +
+              '<div class="cms-ctc-sub">' + (eid ? ('ERP ID: ' + escCtc_(eid)) : 'ERP ID 없음') + (schTxt ? (' · ' + escCtc_(schTxt)) : '') + '</div>' +
+            '</div>' +
+            '<button type="button" class="cms-ctc-close" onclick="closeStudentContactCard()" aria-label="닫기">✕</button>' +
+          '</div>' +
+          '<div class="cms-ctc-body">' + bodyHtml + '</div>';
+      }
+
+      window.openStudentContactCard = function(erpId, name, banName, track) {
+        CTC.cardTarget = { erpId: String(erpId || "").trim(), name: String(name || "").trim(), banName: String(banName || "").trim(), track: String(track || "G") };
+        CTC.cardReveal = false;
+        CTC.cardEditing = false;
+        const bd = document.getElementById("cmsContactCardBackdrop");
+        if (bd) bd.classList.add("open");
+        renderContactCard_();
+        fetchContactsBundle_(false, function() { renderContactCard_(); });
+      };
+      window.closeStudentContactCard = function() {
+        const bd = document.getElementById("cmsContactCardBackdrop");
+        if (bd) bd.classList.remove("open");
+      };
+      window.cmsToggleContactCardReveal_ = function() {
+        CTC.cardReveal = !CTC.cardReveal;
+        renderContactCard_();
+      };
+      window.cmsToggleContactCardEdit_ = function(on) {
+        CTC.cardEditing = Boolean(on);
+        renderContactCard_();
+      };
+      window.cmsCopyContactVal_ = function(val, label) {
+        if (typeof copyStr === "function") copyStr(val, label);
+        else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val);
+          if (typeof toast === "function") toast("📋 복사됨: " + label);
+        }
+      };
+      window.cmsSaveContactCardEdit_ = function() {
+        if (!CTC.cardTarget) return;
+        const eid = String(CTC.cardTarget.erpId || "").replace(/\D/g, "");
+        if (!eid) { if (typeof toast === "function") toast("ERP ID가 없는 학생은 저장할 수 없습니다.", "warn"); return; }
+        const g = function(id) { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+        const payload = {
+          erpId: eid,
+          name: CTC.cardTarget.name || "",
+          track: CTC.cardTarget.track || "G",
+          ban: CTC.cardTarget.banName || "",
+          studentPhone: g("ctcEdStuHp"),
+          parent1Name: g("ctcEdP1Nm"),
+          parent1Phone: g("ctcEdP1Hp"),
+          parent2Name: g("ctcEdP2Nm"),
+          parent2Phone: g("ctcEdP2Hp"),
+          homePhone: g("ctcEdHomeHp")
+        };
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success) {
+              CTC.cardEditing = false;
+              CTC.loaded = false;
+              fetchContactsBundle_(true, function() {
+                renderContactCard_();
+                if (typeof toast === "function") toast("✓ 연락처가 보안 시트에 저장되었습니다!");
+              });
+            } else {
+              if (typeof toast === "function") toast((res && res.message) || "저장 실패", "warn");
+            }
+          })
+          .withFailureHandler(function(err) {
+            if (typeof toast === "function") toast("저장 오류: " + (err && err.message ? err.message : String(err)), "warn");
+          })
+          .saveSingleStudentContact(payload);
+      };
+
+      // ===== 2. 반별 연락처 관리 · 진짜 OOXML 엑셀(.xlsx) 다운로드 모달 =====
+      function getFilteredContactRows_() {
+        const q = String(CTC.mgrQuery || "").trim().toLowerCase();
+        return (CTC.roster || []).filter(function(r) {
+          if (CTC.mgrTrack !== "ALL" && r.track !== CTC.mgrTrack) return false;
+          if (CTC.mgrBan) {
+            const bans = r.bans || (r.primaryBan ? [r.primaryBan] : []);
+            if (r.primaryBan !== CTC.mgrBan && bans.indexOf(CTC.mgrBan) === -1) return false;
+          }
+          if (q) {
+            const hay = [r.name, r.erpId, r.primaryBan, (r.bans || []).join(" "), r.school, r.studentPhone, r.parent1Name, r.parent1Phone, r.parent2Name, r.parent2Phone].join(" ").toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderContactsManager_() {
+        const box = document.getElementById("cmsContactsMgrModal");
+        if (!box) return;
+        const allForTrack = (CTC.roster || []).filter(function(r) {
+          return CTC.mgrTrack === "ALL" || r.track === CTC.mgrTrack;
+        });
+        const banCounts = {};
+        allForTrack.forEach(function(r) {
+          const bans = (r.bans && r.bans.length) ? r.bans : (r.primaryBan ? [r.primaryBan] : ["미배정"]);
+          bans.forEach(function(b) { banCounts[b] = (banCounts[b] || 0) + 1; });
+        });
+        const banList = Object.keys(banCounts).sort(function(a, b) { return a.localeCompare(b, "ko"); });
+        if (CTC.mgrBan && !banCounts[CTC.mgrBan]) CTC.mgrBan = "";
+
+        const rows = getFilteredContactRows_();
+        const wk = CTC.worker || {};
+        const wkBadge = wk.online
+          ? '<span style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:800; color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; padding:3px 9px; border-radius:99px;">🟢 Parallels ERP 워커 온라인' + (wk.studentInfoOpen ? ' · [학생 정보] 열림' : '') + '</span>'
+          : '<span style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:#475569; background:var(--surface); border:1px solid var(--line-strong); padding:3px 9px; border-radius:99px;">🌙 Parallels 절전 대기 (동기화 클릭 시 자동 기상)</span>';
+
+        const scopeLbl = (CTC.mgrTrack === "ALL" ? "전체" : (CTC.mgrTrack + "반")) + (CTC.mgrBan ? (" · " + CTC.mgrBan) : "");
+
+        box.innerHTML =
+          '<div class="cms-ctc-hdr">' +
+            '<div>' +
+              '<div class="cms-ctc-title">📇 학생 · 학부모 연락처 관리 & 반별 엑셀(.xlsx) 다운로드</div>' +
+              '<div class="cms-ctc-sub">비공개 보안 시트 연동 · 수집 완료 <strong>' + Number(CTC.stats.withContact || 0) + '</strong> / ' + Number(CTC.stats.totalRoster || 0) + '명 (미수집 ' + Number(CTC.stats.missingCount || 0) + '명)' + (CTC.stats.lastSyncAt ? (' · 최근 동기화 ' + escCtc_(CTC.stats.lastSyncAt)) : '') + '</div>' +
+            '</div>' +
+            '<button type="button" class="cms-ctc-close" onclick="closeStudentContactsManagerModal()" aria-label="닫기">✕</button>' +
+          '</div>' +
+          '<div class="cms-ctc-body">' +
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:10px 12px; border-radius:12px; background:var(--surface-sub); border:1px solid var(--line);">' +
+              '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' + wkBadge + '</div>' +
+              '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
+                '<button type="button" class="cms-ctc-btn pri sm" onclick="cmsStartCreverseContactsSync_(\'missing_only\')" title="아직 연락처가 없는 미수집 재원생만 CREVERSE [학생 정보]에서 자동 수집합니다">⚡ 미수집(' + Number(CTC.stats.missingCount || 0) + '명) 자동 수집</button>' +
+                '<button type="button" class="cms-ctc-btn sm" onclick="cmsStartCreverseContactsSync_(\'full\')" title="선택된 반 또는 전체 재원생 연락처를 CREVERSE ERP에서 최신 동기화합니다">🔄 ' + escCtc_(scopeLbl) + ' 전체 동기화</button>' +
+                '<label class="cms-ctc-btn sm" style="cursor:pointer;" title="CREVERSE [학생 정보]에서 엑셀 버튼으로 저장한 CSV/TSV/XLS 파일을 직접 가져옵니다">📥 엑셀 가져오기<input type="file" accept=".csv,.tsv,.txt,.xls,.html" style="display:none;" onchange="cmsImportContactsFile_(this.files, this)"></label>' +
+                '<button type="button" class="cms-ctc-btn sm" onclick="cmsReloadContactsBundle_()">↻</button>' +
+              '</div>' +
+            '</div>' +
+            '<div id="ctcMgrSyncProg" class="cms-ctc-prog"></div>' +
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
+              '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">' +
+                '<button type="button" class="cms-ctc-chip' + (CTC.mgrTrack === "ALL" ? " active" : "") + '" onclick="cmsSetContactsMgrFilter_(\'ALL\', \'\')">전체 (' + (CTC.roster || []).length + ')</button>' +
+                '<button type="button" class="cms-ctc-chip' + (CTC.mgrTrack === "G" ? " active" : "") + '" onclick="cmsSetContactsMgrFilter_(\'G\', \'\')">G반</button>' +
+                '<button type="button" class="cms-ctc-chip' + (CTC.mgrTrack === "M" ? " active" : "") + '" onclick="cmsSetContactsMgrFilter_(\'M\', \'\')">M반</button>' +
+                '<input type="search" class="cms-ctc-inp" style="width:210px; height:32px; font-size:12.5px;" placeholder="이름 · ERP ID · 학부모 · 번호 검색" value="' + escCtc_(CTC.mgrQuery) + '" oninput="cmsOnContactsMgrSearch_(this.value)">' +
+              '</div>' +
+              '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
+                '<button type="button" class="cms-ctc-btn sm" onclick="cmsToggleContactsMgrReveal_()">' + (CTC.mgrReveal ? '🙈 마스킹' : '👁 전체 번호') + '</button>' +
+                '<button type="button" class="cms-ctc-btn em sm" onclick="cmsDownloadFilteredContactsXlsx_()" title="현재 선택한 반·검색 결과 ' + rows.length + '명을 진짜 엑셀(.xlsx) 파일로 다운로드합니다">📊 엑셀(.xlsx) 다운로드 (' + rows.length + '명)</button>' +
+                '<button type="button" class="cms-ctc-btn sm" onclick="cmsDownloadFilteredContactsCsv_()" title="CSV 파일 다운로드">CSV</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="cms-ctc-chips">' +
+              '<button type="button" class="cms-ctc-chip' + (!CTC.mgrBan ? " active" : "") + '" onclick="cmsSetContactsMgrFilter_(\'' + escCtc_(CTC.mgrTrack) + '\', \'\')">전체 반 (' + allForTrack.length + ')</button>' +
+              banList.map(function(b) {
+                return '<button type="button" class="cms-ctc-chip' + (CTC.mgrBan === b ? " active" : "") + '" onclick="cmsSetContactsMgrFilter_(\'' + escCtc_(CTC.mgrTrack) + '\', \'' + escCtc_(b) + '\')">' + escCtc_(b) + ' ' + banCounts[b] + '</button>';
+              }).join("") +
+            '</div>' +
+            '<div class="cms-ctc-tbl-wrap">' +
+              (CTC.loading && !CTC.loaded
+                ? '<div style="padding:36px; text-align:center; color:var(--text-3); font-weight:700;">🔒 학생·학부모 연락처 DB 불러오는 중...</div>'
+                : ('<table class="cms-ctc-tbl"><thead><tr>' +
+                    '<th>연번</th><th>반</th><th>학생명</th><th>ERP ID</th><th>학교·학년</th><th>학생 연락처</th><th>학부모1 성함</th><th>학부모1 연락처</th><th>학부모2</th><th>액션</th>' +
+                  '</tr></thead><tbody>' +
+                  (!rows.length
+                    ? '<tr><td colspan="10" style="text-align:center; padding:28px; color:var(--text-3);">조건에 맞는 학생이 없습니다.</td></tr>'
+                    : rows.map(function(r, idx) {
+                        const fmt = function(v) { return v ? (CTC.mgrReveal ? v : maskPhone_(v)) : "-"; };
+                        const banDisp = CTC.mgrBan || r.primaryBan || (r.bans || []).join(", ");
+                        return '<tr>' +
+                          '<td style="color:var(--text-3); font-weight:700;">' + (idx + 1) + '</td>' +
+                          '<td><span style="font-weight:700; color:var(--blue);">' + escCtc_(banDisp || "-") + '</span></td>' +
+                          '<td><strong>' + escCtc_(r.name) + '</strong></td>' +
+                          '<td style="color:var(--text-3); font-variant-numeric:tabular-nums;">' + escCtc_(r.erpId) + '</td>' +
+                          '<td style="color:var(--text-2);">' + escCtc_([r.school, r.grade].filter(Boolean).join(" ") || "-") + '</td>' +
+                          '<td style="font-variant-numeric:tabular-nums;">' + escCtc_(fmt(r.studentPhone)) + '</td>' +
+                          '<td>' + escCtc_(r.parent1Name || "-") + '</td>' +
+                          '<td style="font-weight:700; font-variant-numeric:tabular-nums; color:' + (r.parent1Phone ? 'var(--text-1)' : 'var(--text-4)') + ';">' + escCtc_(fmt(r.parent1Phone)) + '</td>' +
+                          '<td style="font-variant-numeric:tabular-nums; color:var(--text-3);">' + escCtc_(fmt(r.parent2Phone)) + '</td>' +
+                          '<td><button type="button" class="cms-ctc-btn sm" onclick="openStudentContactCard(\'' + escCtc_(r.erpId) + '\', \'' + escCtc_(r.name) + '\', \'' + escCtc_(banDisp) + '\', \'' + escCtc_(r.track) + '\')">📞 상세</button></td>' +
+                        '</tr>';
+                      }).join("")) +
+                  '</tbody></table>')) +
+            '</div>' +
+          '</div>';
+      }
+
+      window.openStudentContactsManagerModal = function(defaultTrack, defaultBan) {
+        CTC.mgrTrack = defaultTrack || "ALL";
+        CTC.mgrBan = defaultBan || "";
+        CTC.mgrQuery = "";
+        const bd = document.getElementById("cmsContactsMgrBackdrop");
+        if (bd) bd.classList.add("open");
+        renderContactsManager_();
+        fetchContactsBundle_(false, function() { renderContactsManager_(); });
+      };
+      window.closeStudentContactsManagerModal = function() {
+        const bd = document.getElementById("cmsContactsMgrBackdrop");
+        if (bd) bd.classList.remove("open");
+      };
+      window.cmsSetContactsMgrFilter_ = function(track, ban) {
+        CTC.mgrTrack = track || "ALL";
+        CTC.mgrBan = ban || "";
+        renderContactsManager_();
+      };
+      window.cmsOnContactsMgrSearch_ = function(val) {
+        CTC.mgrQuery = String(val || "");
+        renderContactsManager_();
+      };
+      window.cmsToggleContactsMgrReveal_ = function() {
+        CTC.mgrReveal = !CTC.mgrReveal;
+        renderContactsManager_();
+      };
+      window.cmsReloadContactsBundle_ = function() {
+        fetchContactsBundle_(true, function() {
+          renderContactsManager_();
+          if (typeof toast === "function") toast("✓ 연락처 목록을 새로고침했습니다.");
+        });
+      };
+
+      // ===== 3. CREVERSE ERP 자동 수집 요청 & 실시간 진행률 폴링 =====
+      function runContactSyncJob_(opts, progElId, onDone) {
+        const setProg = function(txt, pct, show) {
+          const el = document.getElementById(progElId);
+          if (!el) return;
+          if (!show) { el.classList.remove("show"); el.innerHTML = ""; return; }
+          el.classList.add("show");
+          el.innerHTML =
+            '<div style="display:flex; justify-content:space-between; gap:8px;"><span>' + escCtc_(txt) + '</span><span style="color:#38bdf8;">' + Math.round(pct) + '%</span></div>' +
+            '<div class="cms-ctc-prog-track"><div class="cms-ctc-prog-fill" style="width:' + Math.max(5, Math.min(100, pct)) + '%;"></div></div>';
+        };
+        setProg("Parallels CREVERSE [학생 정보] 수집 요청 전송 중...", 6, true);
+        google.script.run
+          .withSuccessHandler(function(enq) {
+            if (!enq || !enq.success) {
+              setProg("요청 실패: " + ((enq && enq.message) || ""), 100, true);
+              return;
+            }
+            if (enq.alreadySynced) {
+              setProg("", 0, false);
+              if (typeof toast === "function") toast(enq.message || "이미 모든 연락처가 동기화되어 있습니다!");
+              return;
+            }
+            const jobId = enq.jobId;
+            setProg("Parallels Windows 워커 기상 · ERP [학생 정보] 연결 대기 중 (" + enq.totalCount + "명)...", 10, true);
+            if (CTC.syncPollTm) clearInterval(CTC.syncPollTm);
+            const startedAt = Date.now();
+            CTC.syncPollTm = setInterval(function() {
+              if (Date.now() - startedAt > 480000) {
+                clearInterval(CTC.syncPollTm); CTC.syncPollTm = null;
+                setProg("시간 초과 — Parallels CREVERSE ERP에 [학생 정보] 탭이 열려 있는지 확인해 주세요.", 100, true);
+                return;
+              }
+              google.script.run
+                .withSuccessHandler(function(st) {
+                  if (!st) return;
+                  setProg(st.stage || st.status || "수집 중...", Number(st.progressPct || 20), true);
+                  if (st.status === "DONE" || st.status === "ERROR" || st.status === "EXPIRED") {
+                    clearInterval(CTC.syncPollTm); CTC.syncPollTm = null;
+                    if (st.status === "DONE") {
+                      if (typeof toast === "function") toast("✓ " + (st.message || "ERP 연락처 자동 수집 완료!"));
+                      CTC.loaded = false;
+                      fetchContactsBundle_(true, function() {
+                        if (onDone) onDone();
+                        setTimeout(function() { setProg("", 0, false); }, 3500);
+                      });
+                    } else {
+                      setProg("⚠️ " + (st.message || "수집 중 오류 발생"), 100, true);
+                    }
+                  }
+                })
+                .pollCreverseAttendanceJob(jobId);
+            }, 2200);
+          })
+          .withFailureHandler(function(err) {
+            setProg("오류: " + (err && err.message ? err.message : String(err)), 100, true);
+          })
+          .enqueueCreverseContactSyncJob(opts);
+      }
+
+      window.cmsStartCreverseContactsSync_ = function(mode) {
+        const auth = typeof getPortalAuthState === "function" ? getPortalAuthState() : null;
+        runContactSyncJob_({
+          mode: mode || "missing_only",
+          track: CTC.mgrTrack || "ALL",
+          ban: CTC.mgrBan || "",
+          requester: (auth && (auth.teacher || auth.role)) || "관리자"
+        }, "ctcMgrSyncProg", function() { renderContactsManager_(); });
+      };
+
+      window.cmsSyncSingleContactErp_ = function(erpId) {
+        const t = CTC.cardTarget || {};
+        runContactSyncJob_({
+          mode: "single",
+          erpIds: [erpId],
+          name: t.name || "",
+          track: t.track || "G",
+          ban: t.banName || ""
+        }, "ctcSingleSyncProg", function() { renderContactCard_(); });
+      };
+
+      // ===== 4. CREVERSE 엑셀/CSV 수동 가져오기 (보조) =====
+      window.cmsImportContactsFile_ = function(fileList, inpEl) {
+        const f = fileList && fileList[0];
+        if (inpEl) setTimeout(function() { try { inpEl.value = ""; } catch (_) {} }, 100);
+        if (!f) return;
+        const fr = new FileReader();
+        fr.onload = function() {
+          const text = String(fr.result || "");
+          let matrix = [];
+          if (/<table[\s>]/i.test(text)) {
+            const doc = new DOMParser().parseFromString(text, "text/html");
+            doc.querySelectorAll("tr").forEach(function(tr) {
+              const cells = Array.prototype.map.call(tr.querySelectorAll("th,td"), function(td) { return td.textContent.trim(); });
+              if (cells.length) matrix.push(cells);
+            });
+          } else {
+            const sep = text.indexOf("\t") !== -1 ? "\t" : ",";
+            text.split(/\r?\n/).forEach(function(line) {
+              if (!line.trim()) return;
+              const cols = sep === "\t" ? line.split("\t") : line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/);
+              matrix.push(cols.map(function(c) { return c.replace(/^"|"$/g, "").replace(/""/g, '"').trim(); }));
+            });
+          }
+          if (matrix.length < 2) { if (typeof toast === "function") toast("인식 가능한 표 데이터가 없습니다.", "warn"); return; }
+          const hdr = matrix[0].map(function(h) { return h.replace(/\s+/g, "").toLowerCase(); });
+          const findCol = function(kws) {
+            return hdr.findIndex(function(h) { return kws.some(function(k) { return h.indexOf(k) !== -1; }); });
+          };
+          const iId = findCol(["erpid", "학생id", "id", "학번"]);
+          const iNm = findCol(["학생명", "이름", "성명"]);
+          const iSch = findCol(["학교"]);
+          const iGrd = findCol(["학년"]);
+          const iSHp = findCol(["학생핸드폰", "학생연락처", "학생휴대폰", "mobile", "핸드폰"]);
+          const iP1N = findCol(["학부모1이름", "학부모1성함", "학부모명", "보호자명"]);
+          const iP1H = findCol(["학부모1핸드폰", "학부모1연락처", "학부모연락처", "학부모핸드폰", "보호자연락처", "모핸드폰"]);
+          const iP2N = findCol(["학부모2이름", "학부모2성함"]);
+          const iP2H = findCol(["학부모2핸드폰", "학부모2연락처", "부핸드폰"]);
+          const iHome = findCol(["집전화", "자택"]);
+          if (iId < 0) { if (typeof toast === "function") toast("파일에서 ID(ERP_ID) 열을 찾지 못했습니다.", "warn"); return; }
+          const parsedRows = [];
+          for (let r = 1; r < matrix.length; r++) {
+            const c = matrix[r];
+            const id = String(c[iId] || "").replace(/\D/g, "");
+            if (id.length < 4) continue;
+            parsedRows.push({
+              erpId: id,
+              name: iNm >= 0 ? (c[iNm] || "") : "",
+              school: iSch >= 0 ? (c[iSch] || "") : "",
+              grade: iGrd >= 0 ? (c[iGrd] || "") : "",
+              studentPhone: iSHp >= 0 ? (c[iSHp] || "") : "",
+              parent1Name: iP1N >= 0 ? (c[iP1N] || "") : "",
+              parent1Phone: iP1H >= 0 ? (c[iP1H] || "") : "",
+              parent2Name: iP2N >= 0 ? (c[iP2N] || "") : "",
+              parent2Phone: iP2H >= 0 ? (c[iP2H] || "") : "",
+              homePhone: iHome >= 0 ? (c[iHome] || "") : ""
+            });
+          }
+          if (!parsedRows.length) { if (typeof toast === "function") toast("가져올 유효 학생 행이 없습니다.", "warn"); return; }
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res && res.success) {
+                CTC.loaded = false;
+                fetchContactsBundle_(true, function() {
+                  renderContactsManager_();
+                  if (typeof toast === "function") toast("✓ 엑셀 연락처 " + res.savedCount + "명 가져오기 완료!");
+                });
+              } else {
+                if (typeof toast === "function") toast((res && res.message) || "가져오기 실패", "warn");
+              }
+            })
+            .importStudentContactsRows(parsedRows, "엑셀가져오기");
+        };
+        fr.readAsText(f, "utf-8");
+      };
+
+      // ===== 5. 무의존 순수 JS 진짜 OOXML 엑셀(.xlsx) 생성기 (010 앞자리 0 보존 · 한글 100% 무깨짐) =====
+      function buildSimpleXlsxBlob_(sheetTitle, headers, dataRows, colWidths) {
+        const xmlEsc = function(s) {
+          return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        };
+        const colRef = function(idx) {
+          let n = idx + 1, s = "";
+          while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+          return s;
+        };
+        const colsXml = '<cols>' + (colWidths || headers.map(function() { return 16; })).map(function(w, i) {
+          return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
+        }).join("") + '</cols>';
+
+        let rowsXml = '<row r="1" ht="24" customHeight="1">' + headers.map(function(h, ci) {
+          return '<c r="' + colRef(ci) + '1" t="inlineStr" s="1"><is><t>' + xmlEsc(h) + '</t></is></c>';
+        }).join("") + '</row>';
+        for (let ri = 0; ri < dataRows.length; ri++) {
+          const rNo = ri + 2;
+          rowsXml += '<row r="' + rNo + '" ht="20" customHeight="1">' + dataRows[ri].map(function(val, ci) {
+            return '<c r="' + colRef(ci) + rNo + '" t="inlineStr" s="2"><is><t>' + xmlEsc(val) + '</t></is></c>';
+          }).join("") + '</row>';
+        }
+
+        const safeTitle = String(sheetTitle || "연락처").replace(/[\\/*?:\[\]]/g, "_").slice(0, 31) || "연락처";
+        const XML_HDR = "<" + '?xml version="1.0" encoding="UTF-8" standalone="yes"?' + ">";
+        const files = [
+          {
+            name: "[Content_Types].xml",
+            data: XML_HDR +
+              '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+              '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+              '<Default Extension="xml" ContentType="application/xml"/>' +
+              '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+              '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+              '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+              '</Types>'
+          },
+          {
+            name: "_rels/.rels",
+            data: XML_HDR +
+              '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+              '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+              '</Relationships>'
+          },
+          {
+            name: "xl/workbook.xml",
+            data: XML_HDR +
+              '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+              '<sheets><sheet name="' + xmlEsc(safeTitle) + '" sheetId="1" r:id="rId1"/></sheets>' +
+              '</workbook>'
+          },
+          {
+            name: "xl/_rels/workbook.xml.rels",
+            data: XML_HDR +
+              '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+              '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+              '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+              '</Relationships>'
+          },
+          {
+            name: "xl/styles.xml",
+            data: XML_HDR +
+              '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+              '<fonts count="2">' +
+                '<font><sz val="11"/><name val="맑은 고딕"/></font>' +
+                '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/></font>' +
+              '</fonts>' +
+              '<fills count="3">' +
+                '<fill><patternFill patternType="none"/></fill>' +
+                '<fill><patternFill patternType="gray125"/></fill>' +
+                '<fill><patternFill patternType="solid"><fgColor rgb="FF0F172A"/><bgColor indexed="64"/></patternFill></fill>' +
+              '</fills>' +
+              '<borders count="2">' +
+                '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+                '<border><left style="thin"><color rgb="FFE2E8F0"/></left><right style="thin"><color rgb="FFE2E8F0"/></right><top style="thin"><color rgb="FFE2E8F0"/></top><bottom style="thin"><color rgb="FFE2E8F0"/></bottom><diagonal/></border>' +
+              '</borders>' +
+              '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+              '<cellXfs count="3">' +
+                '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+                '<xf numFmtId="49" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+                '<xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
+              '</cellXfs>' +
+              '</styleSheet>'
+          },
+          {
+            name: "xl/worksheets/sheet1.xml",
+            data: XML_HDR +
+              '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+              '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+              colsXml + '<sheetData>' + rowsXml + '</sheetData></worksheet>'
+          }
+        ];
+
+        // Standard ZIP (stored method 0) with exact IEEE 802.3 CRC-32
+        const crcTable = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          crcTable[i] = c >>> 0;
+        }
+        const crc32 = function(bytes) {
+          let c = 0xFFFFFFFF;
+          for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+          return (c ^ 0xFFFFFFFF) >>> 0;
+        };
+        const enc = new TextEncoder();
+        const localParts = [], centralParts = [];
+        let offset = 0;
+        const u16 = function(v) { return [v & 0xFF, (v >>> 8) & 0xFF]; };
+        const u32 = function(v) { return [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]; };
+
+        files.forEach(function(f) {
+          const nameB = enc.encode(f.name);
+          const dataB = enc.encode(f.data);
+          const crc = crc32(dataB);
+          const lh = new Uint8Array([
+            0x50, 0x4B, 0x03, 0x04, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            ...u32(crc), ...u32(dataB.length), ...u32(dataB.length),
+            ...u16(nameB.length), 0, 0
+          ]);
+          localParts.push(lh, nameB, dataB);
+          const ch = new Uint8Array([
+            0x50, 0x4B, 0x01, 0x02, 20, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            ...u32(crc), ...u32(dataB.length), ...u32(dataB.length),
+            ...u16(nameB.length), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            ...u32(offset)
+          ]);
+          centralParts.push(ch, nameB);
+          offset += lh.length + nameB.length + dataB.length;
+        });
+        const cdSize = centralParts.reduce(function(acc, p) { return acc + p.length; }, 0);
+        const eocd = new Uint8Array([
+          0x50, 0x4B, 0x05, 0x06, 0, 0, 0, 0,
+          ...u16(files.length), ...u16(files.length),
+          ...u32(cdSize), ...u32(offset), 0, 0
+        ]);
+        return new Blob([...localParts, ...centralParts, eocd], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+      }
+
+      function buildExportRows_() {
+        const rows = getFilteredContactRows_();
+        const headers = ["연번", "계열", "반", "학생명", "ERP_ID", "학교", "학년", "학생 연락처", "학부모1 성함", "학부모1 연락처", "학부모2 성함", "학부모2 연락처", "집 전화", "최종동기화"];
+        const widths = [7, 7, 15, 11, 12, 16, 9, 16, 13, 16, 13, 16, 15, 18];
+        const body = rows.map(function(r, idx) {
+          return [
+            String(idx + 1),
+            (r.track || "G") + "반",
+            CTC.mgrBan || r.primaryBan || (r.bans || []).join(", "),
+            r.name || "",
+            r.erpId || "",
+            r.school || "",
+            r.grade || "",
+            r.studentPhone || "",
+            r.parent1Name || "",
+            r.parent1Phone || "",
+            r.parent2Name || "",
+            r.parent2Phone || "",
+            r.homePhone || "",
+            r.updatedAt || ""
+          ];
+        });
+        const tag = CTC.mgrBan || (CTC.mgrTrack === "ALL" ? "전체" : (CTC.mgrTrack + "반"));
+        const d = new Date();
+        const ymd = d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2);
+        return { headers: headers, widths: widths, body: body, tag: tag, ymd: ymd };
+      }
+
+      window.cmsDownloadFilteredContactsXlsx_ = function() {
+        const exp = buildExportRows_();
+        if (!exp.body.length) { if (typeof toast === "function") toast("다운로드할 학생이 없습니다.", "warn"); return; }
+        const blob = buildSimpleXlsxBlob_(exp.tag + " 연락처", exp.headers, exp.body, exp.widths);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "CMS평촌_연락처_" + exp.tag.replace(/[\\/:*?"<>|]/g, "_") + "_" + exp.ymd + ".xlsx";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function() { URL.revokeObjectURL(url); }, 2500);
+        if (typeof toast === "function") toast("📊 엑셀(.xlsx) 다운로드 완료: " + exp.tag + " (" + exp.body.length + "명)");
+      };
+
+      window.cmsDownloadFilteredContactsCsv_ = function() {
+        const exp = buildExportRows_();
+        if (!exp.body.length) { if (typeof toast === "function") toast("다운로드할 학생이 없습니다.", "warn"); return; }
+        const csvCell = function(v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; };
+        const csv = "\uFEFF" + [exp.headers.map(csvCell).join(",")].concat(exp.body.map(function(r) { return r.map(csvCell).join(","); })).join("\r\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "CMS평촌_연락처_" + exp.tag.replace(/[\\/:*?"<>|]/g, "_") + "_" + exp.ymd + ".csv";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function() { URL.revokeObjectURL(url); }, 2500);
+        if (typeof toast === "function") toast("📄 CSV 다운로드 완료: " + exp.tag + " (" + exp.body.length + "명)");
       };
     })();
   </script>
