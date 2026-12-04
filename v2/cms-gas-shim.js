@@ -13,8 +13,8 @@
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   var AUTH_KEY = "CMS_PORTAL_AUTH_V1";
   var PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261204_V31","NaesinOmrView":"NO_20261204_V61","NaesinView":"NS_20261203_V10","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261204_V5","MAttendanceView":"MA_20261204_V5","StudentTimetableView":"ST_20261203_V6","PortalAdminView":"PA_20261203_V3","TeamChatView":"TC_20261204_V1","AbsenceBoardView":"AB_20261204_V1","MMockView":"MM_20261204_V1"};
-  var BUILD_TAG = "20261204075302";
-  var INDEX_HASH = "3f3515425894";
+  var BUILD_TAG = "20261204081320";
+  var INDEX_HASH = "670ec8510dcf";
 
   window.__CMS_STANDALONE_V2__ = true;
   window.__CMS_V2_BUILD__ = BUILD_TAG;
@@ -310,8 +310,23 @@
       return;
     }
 
-    // D) 모든 인증된 서버 RPC -> Cloudflare 엣지(선제 예열 + 중복 제거 + 20초 RAM 캐시)
+    // D) 모든 인증된 서버 RPC -> Cloudflare 엣지(선제 예열 + 중복 제거 + 20초 RAM 캐시) + 전역 로딩 HUD 자동 연동
+    var rpcHudId = 0;
+    try {
+      if (typeof window.__CMS_RPC_HUD_START__ === "function") {
+        rpcHudId = window.__CMS_RPC_HUD_START__(method, args);
+      }
+    } catch (_) {}
+    var endRpcHud = function () {
+      if (!rpcHudId) return;
+      var idToEnd = rpcHudId;
+      rpcHudId = 0;
+      try {
+        if (typeof window.__CMS_RPC_HUD_END__ === "function") window.__CMS_RPC_HUD_END__(idToEnd);
+      } catch (_) {}
+    };
     runPortalRpcPromise(tok, method, args).then(function (res) {
+      endRpcHud();
       if (res && res.authExpired) {
         handleAuthExpired();
         fail(new Error(res.message || "로그인 세션이 만료되었습니다."));
@@ -322,7 +337,10 @@
         return;
       }
       succeed(res.result);
-    }, fail);
+    }, function (err) {
+      endRpcHud();
+      fail(err);
+    });
   }
 
   function createRunner(onOk, onErr, userObj) {

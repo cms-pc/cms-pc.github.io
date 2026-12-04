@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261204075302"></script>
+  <script src="./cms-gas-shim.js?v=20261204081320"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -15970,18 +15970,98 @@
       color: var(--text-1); vertical-align: middle;
     }
     .cms-ctc-tbl tbody tr:hover { background: var(--surface-sub); }
+    @keyframes cmsCtcSpin { to { transform: rotate(360deg); } }
+    @keyframes cmsCtcPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.75); } }
+    @keyframes cmsCtcBarMove { 0% { background-position: 0 0; } 100% { background-position: 36px 0; } }
+    @keyframes cmsCtcIndet { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+    .cms-ctc-spin {
+      display: inline-block; width: 13px; height: 13px; border-radius: 999px;
+      border: 2px solid currentColor; border-right-color: transparent;
+      animation: cmsCtcSpin 0.68s linear infinite; flex-shrink: 0; vertical-align: middle;
+    }
+    .cms-ctc-live-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 999px;
+      background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.22);
+      animation: cmsCtcPulse 1.2s ease-in-out infinite; flex-shrink: 0;
+    }
+    .cms-ctc-btn:disabled { opacity: 0.72; cursor: wait; pointer-events: none; }
+    .cms-ctc-load-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 12px; border-radius: 10px;
+      background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.24);
+      color: #1d4ed8; font-size: 12px; font-weight: 800; position: relative; overflow: hidden;
+    }
+    .cms-ctc-load-strip::after {
+      content: ""; position: absolute; left: 0; bottom: 0; height: 2.5px; width: 42%;
+      background: linear-gradient(90deg, transparent, #2563eb, #38bdf8, transparent);
+      animation: cmsCtcIndet 1.15s ease-in-out infinite;
+    }
     .cms-ctc-prog {
-      display: none; padding: 10px 13px; border-radius: 11px;
-      background: #0f172a; color: #f8fafc; font-size: 12px; font-weight: 700;
+      display: none; padding: 11px 14px; border-radius: 12px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.22);
+      color: #f8fafc; font-size: 12.2px; font-weight: 700;
     }
     .cms-ctc-prog.show { display: block; }
-    .cms-ctc-prog-track { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.14); overflow: hidden; margin-top: 7px; }
-    .cms-ctc-prog-fill { height: 100%; width: 5%; background: linear-gradient(90deg, #38bdf8, #10b981); transition: width 0.25s ease; }
+    .cms-ctc-prog.done { border-color: rgba(16, 185, 129, 0.45); background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%); }
+    .cms-ctc-prog.err { border-color: rgba(248, 113, 113, 0.5); background: linear-gradient(135deg, #7f1d1d 0%, #0f172a 100%); }
+    .cms-ctc-prog-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .cms-ctc-prog-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .cms-ctc-prog-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+    .cms-ctc-prog-elapsed { font-size: 11px; color: #94a3b8; font-weight: 700; background: rgba(255,255,255,0.08); padding: 2px 7px; border-radius: 99px; }
+    .cms-ctc-prog-pct { font-size: 13px; font-weight: 900; color: #38bdf8; min-width: 34px; text-align: right; }
+    .cms-ctc-prog-track { height: 7px; border-radius: 99px; background: rgba(255,255,255,0.14); overflow: hidden; margin-top: 8px; }
+    .cms-ctc-prog-fill {
+      height: 100%; width: 5%; border-radius: 99px;
+      background: linear-gradient(90deg, #38bdf8, #10b981); transition: width 0.3s ease;
+    }
+    .cms-ctc-prog-fill.active {
+      background-image: linear-gradient(110deg, #38bdf8 0%, #0ea5e9 25%, #10b981 50%, #38bdf8 75%, #0ea5e9 100%);
+      background-size: 36px 100%;
+      animation: cmsCtcBarMove 0.9s linear infinite;
+    }
+    /* 전역 장시간 서버 작업 자동 로딩 HUD (Apple Dynamic Island 스타일 · 전 모달 최상단) */
+    .cms-global-rpc-hud {
+      position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%;
+      transform: translate(-50%, -18px) scale(0.96);
+      z-index: 26000; pointer-events: none; opacity: 0;
+      transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      min-width: min(320px, calc(100vw - 24px)); max-width: min(440px, calc(100vw - 24px));
+      padding: 9px 14px 10px; border-radius: 14px;
+      background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      box-shadow: 0 14px 36px rgba(2, 6, 23, 0.38);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .cms-global-rpc-hud.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    .cms-global-rpc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.2px; font-weight: 800; }
+    .cms-global-rpc-left { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
+    .cms-global-rpc-msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cms-global-rpc-meta { display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+    .cms-global-rpc-sec { font-size: 11px; color: #94a3b8; font-weight: 700; }
+    .cms-global-rpc-pct { font-size: 12.5px; color: #38bdf8; font-weight: 900; min-width: 32px; text-align: right; }
+    .cms-global-rpc-track { height: 3.5px; border-radius: 99px; background: rgba(255,255,255,0.14); overflow: hidden; margin-top: 7px; }
+    .cms-global-rpc-fill { height: 100%; width: 10%; border-radius: 99px; background: linear-gradient(90deg, #38bdf8, #10b981); transition: width 0.14s linear; }
     @media (max-width: 768px) {
       .cms-ctc-inp { font-size: 16px !important; height: 42px; }
       .cms-ctc-btn { min-height: 36px; }
     }
   </style>
+
+  <div id="cmsGlobalRpcHud" class="cms-global-rpc-hud" role="status" aria-live="polite" aria-hidden="true">
+    <div class="cms-global-rpc-top">
+      <div class="cms-global-rpc-left">
+        <span class="cms-ctc-spin" style="color:#38bdf8; width:14px; height:14px;"></span>
+        <span id="cmsGlobalRpcMsg" class="cms-global-rpc-msg">서버 작업 처리 중...</span>
+      </div>
+      <div class="cms-global-rpc-meta">
+        <span id="cmsGlobalRpcSec" class="cms-global-rpc-sec">0.0초</span>
+        <span id="cmsGlobalRpcPct" class="cms-global-rpc-pct">12%</span>
+      </div>
+    </div>
+    <div class="cms-global-rpc-track"><div id="cmsGlobalRpcFill" class="cms-global-rpc-fill"></div></div>
+  </div>
 
   <div id="cmsContactCardBackdrop" class="cms-ctc-backdrop" onclick="if(event.target===this) closeStudentContactCard()">
     <div id="cmsContactCardModal" class="cms-ctc-card" role="dialog" aria-modal="true" aria-label="학생·학부모 연락처"></div>
@@ -15992,11 +16072,191 @@
   </div>
 
   <script>
+    // =========================================================================
+    // 전역 자동 로딩 HUD (포털 전체에서 0.22초 이상 걸리는 모든 서버 작업 자동 표시)
+    // =========================================================================
+    (function() {
+      const SILENT_METHODS = {
+        pollCreverseAttendanceJob: true,
+        pollBridgeRelayJob: true,
+        revalidatePortalDataIfChanged: true,
+        checkGAttendanceRev: true,
+        checkMAttendanceRev: true,
+        getBridgeRelayStatus: true,
+        getCreverseSyncStatus: true,
+        getTeamChatBundle: true,
+        getTeamTicketPrediction: true,
+        listWtPhoneScanInbox: true,
+        getPortalDeferredPartial: true,
+        v2Me: true
+      };
+      const EXACT_LABELS = {
+        getStudentContactsBundle: "보안 시트에서 학생·학부모 연락처 불러오는 중...",
+        enqueueCreverseContactSyncJob: "Parallels CREVERSE 연락처 자동 수집 등록 중...",
+        saveSingleStudentContact: "연락처를 보안 시트에 저장하는 중...",
+        importStudentContactsRows: "엑셀 연락처를 보안 시트에 일괄 저장하는 중...",
+        enqueueCreverseAttendanceSync: "Parallels CREVERSE 출석 동기화 요청 중...",
+        getGAttendanceData: "G반 통합 출석부 불러오는 중...",
+        getGAttendanceBootData: "G반 출석부 초기 데이터 불러오는 중...",
+        getMAttendanceData: "M반 출석부 불러오는 중...",
+        getAbsenceBoardData: "실시간 총 결석 현황 집계 중...",
+        getMMockBootstrap: "M반 모의고사 성적·OMR 데이터 불러오는 중...",
+        saveMMockResultBatch: "M반 모의고사 채점 결과 저장 중...",
+        getNaesinData: "내신 데이터 불러오는 중...",
+        getNaesinOmrBootData: "내신 OMR 채점 스튜디오 불러오는 중...",
+        getNaesinPrepBootData: "내신 직전대비 데이터 불러오는 중...",
+        getWeeklyTestBootstrap: "주간테스트 데이터 불러오는 중...",
+        getStudentTimetableMeta: "학생별 시간표 데이터 불러오는 중...",
+        getPortalData: "포털 최신 데이터 불러오는 중..."
+      };
+
+      function labelForMethod_(method) {
+        const m = String(method || "").trim();
+        if (EXACT_LABELS[m]) return EXACT_LABELS[m];
+        if (/^(save|update|upsert)/i.test(m)) return "변경사항을 시트에 저장하는 중...";
+        if (/^(delete|remove|clear)/i.test(m)) return "삭제 작업을 처리하는 중...";
+        if (/^(import|upload|create|add|clone|init)/i.test(m)) return "데이터를 생성·등록하는 중...";
+        if (/^(enqueue|sync|run|trigger|send|post|merge)/i.test(m)) return "연동 작업을 요청하는 중...";
+        if (/^(get|fetch|load|list|check)/i.test(m)) return "데이터를 불러오는 중...";
+        return "서버 작업 처리 중...";
+      }
+
+      const activeMap = {};
+      let seq = 0;
+      let delayTm = null;
+      let hideTm = null;
+      let tickTm = null;
+      let shown = false;
+
+      function getCurrentEntry_() {
+        let latest = null;
+        Object.keys(activeMap).forEach(function(k) {
+          const it = activeMap[k];
+          if (!latest || it.startedAt > latest.startedAt) latest = it;
+        });
+        return latest;
+      }
+
+      function isCoveredByBootOrBtn_() {
+        try {
+          const loader = document.getElementById("loader");
+          if (loader && !loader.classList.contains("hide") && loader.style.display !== "none") return true;
+          const bml = document.getElementById("cmsBtnMicroLoader");
+          if (bml && bml.classList.contains("show")) {
+            const mgrOpen = document.getElementById("cmsContactsMgrBackdrop") && document.getElementById("cmsContactsMgrBackdrop").classList.contains("open");
+            const crdOpen = document.getElementById("cmsContactCardBackdrop") && document.getElementById("cmsContactCardBackdrop").classList.contains("open");
+            if (!mgrOpen && !crdOpen) return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      function paintHud_(force100) {
+        const el = document.getElementById("cmsGlobalRpcHud");
+        if (!el) return;
+        const cur = getCurrentEntry_();
+        const cnt = Object.keys(activeMap).length;
+        const msgEl = document.getElementById("cmsGlobalRpcMsg");
+        const secEl = document.getElementById("cmsGlobalRpcSec");
+        const pctEl = document.getElementById("cmsGlobalRpcPct");
+        const fillEl = document.getElementById("cmsGlobalRpcFill");
+        if (force100) {
+          if (pctEl) pctEl.textContent = "100%";
+          if (fillEl) fillEl.style.width = "100%";
+          return;
+        }
+        if (!cur) return;
+        const elapsedMs = Math.max(0, Date.now() - cur.startedAt);
+        const pct = Math.min(94, Math.max(10, Math.round(10 + 84 * (1 - Math.exp(-elapsedMs / 1800)))));
+        if (msgEl) msgEl.textContent = cur.label + (cnt > 1 ? (" (+" + (cnt - 1) + ")") : "");
+        if (secEl) secEl.textContent = (elapsedMs / 1000).toFixed(1) + "초";
+        if (pctEl) pctEl.textContent = pct + "%";
+        if (fillEl) fillEl.style.width = pct + "%";
+      }
+
+      function showHudNow_() {
+        if (!getCurrentEntry_() || isCoveredByBootOrBtn_()) return;
+        const el = document.getElementById("cmsGlobalRpcHud");
+        if (!el) return;
+        if (hideTm) { clearTimeout(hideTm); hideTm = null; }
+        shown = true;
+        el.setAttribute("aria-hidden", "false");
+        el.classList.add("show");
+        paintHud_(false);
+        if (!tickTm) {
+          tickTm = setInterval(function() {
+            if (!getCurrentEntry_()) {
+              clearInterval(tickTm); tickTm = null;
+              return;
+            }
+            paintHud_(false);
+          }, 120);
+        }
+      }
+
+      function startTrack_(label, immediate) {
+        const id = ++seq;
+        activeMap[id] = { id: id, label: String(label || "서버 작업 처리 중..."), startedAt: Date.now() };
+        if (hideTm) { clearTimeout(hideTm); hideTm = null; }
+        if (shown) {
+          paintHud_(false);
+        } else if (immediate) {
+          if (delayTm) { clearTimeout(delayTm); delayTm = null; }
+          showHudNow_();
+        } else if (!delayTm) {
+          delayTm = setTimeout(function() {
+            delayTm = null;
+            showHudNow_();
+          }, 220);
+        }
+        return id;
+      }
+
+      function endTrack_(id) {
+        if (!id || !activeMap[id]) return;
+        delete activeMap[id];
+        if (Object.keys(activeMap).length > 0) {
+          if (shown) paintHud_(false);
+          return;
+        }
+        if (delayTm) { clearTimeout(delayTm); delayTm = null; }
+        if (tickTm) { clearInterval(tickTm); tickTm = null; }
+        if (!shown) return;
+        paintHud_(true);
+        const el = document.getElementById("cmsGlobalRpcHud");
+        hideTm = setTimeout(function() {
+          hideTm = null;
+          if (Object.keys(activeMap).length > 0) return;
+          shown = false;
+          if (el) {
+            el.classList.remove("show");
+            el.setAttribute("aria-hidden", "true");
+          }
+        }, 160);
+      }
+
+      window.__CMS_RPC_HUD_START__ = function(method) {
+        const m = String(method || "").trim();
+        if (!m || SILENT_METHODS[m]) return 0;
+        return startTrack_(labelForMethod_(m), false);
+      };
+      window.__CMS_RPC_HUD_END__ = function(id) {
+        endTrack_(id);
+      };
+      window.cmsStartGlobalWorkHud = function(label) {
+        return startTrack_(label || "작업 처리 중...", true);
+      };
+      window.cmsEndGlobalWorkHud = function(id) {
+        endTrack_(id);
+      };
+    })();
+
     (function() {
       const CTC = {
         loaded: false,
         loading: false,
         loadedAt: 0,
+        busyAction: "",
         roster: [],
         byErp: {},
         stats: { totalRoster: 0, withContact: 0, missingCount: 0, lastSyncAt: "" },
@@ -16009,7 +16269,19 @@
         mgrQuery: "",
         mgrReveal: false,
         syncPollTm: null,
-        syncVisHandler: null
+        syncTickTm: null,
+        syncVisHandler: null,
+        syncHideTm: null,
+        sync: {
+          active: false,
+          jobId: "",
+          scope: "mgr",
+          stage: "",
+          pct: 0,
+          status: "",
+          startedAt: 0,
+          totalCount: 0
+        }
       };
 
       function escCtc_(s) {
@@ -16025,6 +16297,66 @@
       }
       function cleanTel_(ph) {
         return String(ph || "").replace(/[^0-9+]/g, "");
+      }
+      function fmtElapsedCtc_(startedAt) {
+        if (!startedAt) return "";
+        const sec = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return m > 0 ? (m + "분 " + (s < 10 ? "0" : "") + s + "초") : (s + "초");
+      }
+      function buildInlineLoaderCtc_(msg, badge, expMs) {
+        if (typeof cmsBuildInlineHudHtml === "function") {
+          return '<div style="padding:18px 12px;">' + cmsBuildInlineHudHtml(msg, badge || "연락처 조회", expMs || 1500) + '</div>';
+        }
+        return '<div style="padding:36px; text-align:center; color:var(--text-3); font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px;"><span class="cms-ctc-spin" style="color:#2563eb;"></span><span>' + escCtc_(msg) + '</span></div>';
+      }
+      function renderSyncProgHtml_(scope) {
+        const st = CTC.sync;
+        if (!st || !st.stage) return '<div id="' + (scope === "card" ? "ctcSingleSyncProg" : "ctcMgrSyncProg") + '" class="cms-ctc-prog"></div>';
+        if (scope === "card" && st.scope !== "card") return '<div id="ctcSingleSyncProg" class="cms-ctc-prog"></div>';
+        const isDone = st.status === "DONE";
+        const isErr = st.status === "ERROR" || st.status === "EXPIRED";
+        const cls = "cms-ctc-prog show" + (isDone ? " done" : (isErr ? " err" : ""));
+        const iconHtml = st.active
+          ? '<span class="cms-ctc-spin" style="color:#38bdf8;"></span><span class="cms-ctc-live-dot" title="실시간 동작 중"></span>'
+          : (isDone ? '<span style="color:#34d399; font-size:14px;">✓</span>' : '<span style="color:#fca5a5; font-size:14px;">⚠️</span>');
+        const elapsedTxt = st.active && st.startedAt ? ('경과 ' + fmtElapsedCtc_(st.startedAt)) : (isDone ? "완료" : (isErr ? "중단" : ""));
+        const pctVal = Math.max(5, Math.min(100, Math.round(Number(st.pct || 0))));
+        const idAttr = scope === "card" ? "ctcSingleSyncProg" : "ctcMgrSyncProg";
+        const elapId = scope === "card" ? "ctcSyncElapsed_card" : "ctcSyncElapsed_mgr";
+        return '<div id="' + idAttr + '" class="' + cls + '">' +
+          '<div class="cms-ctc-prog-top">' +
+            '<div class="cms-ctc-prog-left">' + iconHtml + '<span style="overflow:hidden; text-overflow:ellipsis;">' + escCtc_(st.stage) + '</span></div>' +
+            '<div class="cms-ctc-prog-right">' +
+              (elapsedTxt ? ('<span id="' + elapId + '" class="cms-ctc-prog-elapsed">' + escCtc_(elapsedTxt) + '</span>') : '') +
+              '<span class="cms-ctc-prog-pct">' + pctVal + '%</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="cms-ctc-prog-track"><div class="cms-ctc-prog-fill' + (st.active ? ' active' : '') + '" style="width:' + pctVal + '%;"></div></div>' +
+        '</div>';
+      }
+      function updateSyncProgDom_() {
+        ["mgr", "card"].forEach(function(sc) {
+          const idAttr = sc === "card" ? "ctcSingleSyncProg" : "ctcMgrSyncProg";
+          const cur = document.getElementById(idAttr);
+          if (!cur) return;
+          const wrap = document.createElement("div");
+          wrap.innerHTML = renderSyncProgHtml_(sc);
+          if (wrap.firstChild) cur.replaceWith(wrap.firstChild);
+        });
+      }
+      function ensureSyncElapsedTick_() {
+        if (CTC.syncTickTm) clearInterval(CTC.syncTickTm);
+        if (!CTC.sync.active) { CTC.syncTickTm = null; return; }
+        CTC.syncTickTm = setInterval(function() {
+          if (!CTC.sync.active) { clearInterval(CTC.syncTickTm); CTC.syncTickTm = null; return; }
+          const txt = "경과 " + fmtElapsedCtc_(CTC.sync.startedAt);
+          ["ctcSyncElapsed_mgr", "ctcSyncElapsed_card"].forEach(function(id) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = txt;
+          });
+        }, 1000);
       }
 
       function fetchContactsBundle_(force, cb) {
@@ -16042,6 +16374,9 @@
               CTC.byErp = res.contactsByErp || {};
               CTC.stats = res.stats || CTC.stats;
               CTC.worker = res.worker || { online: false };
+              if (res.activeJob && res.activeJob.jobId && !CTC.syncPollTm) {
+                attachActiveContactJob_(res.activeJob);
+              }
               if (cb) cb(true);
             } else {
               if (typeof toast === "function") toast((res && res.message) || "연락처 조회 실패 (로그인 상태를 확인해 주세요)", "warn");
@@ -16088,8 +16423,9 @@
 
         let bodyHtml = "";
         if (!CTC.loaded && CTC.loading) {
-          bodyHtml = '<div style="padding:28px; text-align:center; color:var(--text-3); font-weight:700;">🔒 보안 시트에서 연락처 불러오는 중...</div>';
+          bodyHtml = buildInlineLoaderCtc_("비공개 보안 시트에서 연락처 불러오는 중...", "연락처 조회", 1200);
         } else if (CTC.cardEditing) {
+          const isSaving = CTC.busyAction === "save";
           bodyHtml =
             '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
               '<div style="grid-column:1/-1;"><label class="cms-ctc-lbl">학생 핸드폰</label><input id="ctcEdStuHp" class="cms-ctc-inp" placeholder="010-0000-0000" value="' + escCtc_(rec.studentPhone || "") + '"></div>' +
@@ -16100,11 +16436,15 @@
               '<div style="grid-column:1/-1;"><label class="cms-ctc-lbl">집 전화</label><input id="ctcEdHomeHp" class="cms-ctc-inp" placeholder="031-000-0000" value="' + escCtc_(rec.homePhone || "") + '"></div>' +
             '</div>' +
             '<div style="display:flex; justify-content:flex-end; gap:6px; margin-top:4px;">' +
-              '<button type="button" class="cms-ctc-btn" onclick="cmsToggleContactCardEdit_(false)">취소</button>' +
-              '<button type="button" class="cms-ctc-btn pri" onclick="cmsSaveContactCardEdit_()">💾 보안 시트 저장</button>' +
+              '<button type="button" class="cms-ctc-btn"' + (isSaving ? ' disabled' : '') + ' onclick="cmsToggleContactCardEdit_(false)">취소</button>' +
+              '<button type="button" class="cms-ctc-btn pri"' + (isSaving ? ' disabled' : '') + ' onclick="cmsSaveContactCardEdit_()">' + (isSaving ? '<span class="cms-ctc-spin"></span> 저장 중...' : '💾 보안 시트 저장') + '</button>' +
             '</div>';
         } else {
+          const isSingleSync = Boolean(CTC.sync && CTC.sync.active);
           bodyHtml =
+            (CTC.loading
+              ? '<div class="cms-ctc-load-strip"><span style="display:inline-flex; align-items:center; gap:7px;"><span class="cms-ctc-spin"></span> 최신 연락처 확인 중...</span></div>'
+              : '') +
             '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
               '<span style="font-size:11.5px; color:var(--text-3); font-weight:600;">' +
                 (rec.updatedAt ? ('최종 동기화: ' + escCtc_(rec.updatedAt) + ' (' + escCtc_(rec.source || "ERP") + ')') : '아직 ERP 연락처가 수집되지 않았습니다') +
@@ -16115,10 +16455,10 @@
             rowHtml("학생 연락처", name, rec.studentPhone || "") +
             (rec.parent2Phone || rec.parent2Name ? rowHtml("학부모2 연락처", rec.parent2Name || "", rec.parent2Phone || "") : "") +
             (rec.homePhone ? rowHtml("집 전화", "", rec.homePhone || "") : "") +
-            '<div id="ctcSingleSyncProg" class="cms-ctc-prog"></div>' +
+            renderSyncProgHtml_("card") +
             '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; padding-top:4px; border-top:1px solid var(--line);">' +
               '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
-                (eid ? '<button type="button" class="cms-ctc-btn sm pri" onclick="cmsSyncSingleContactErp_(\'' + escCtc_(eid) + '\')">🔄 이 학생 ERP 즉시 수집</button>' : '') +
+                (eid ? '<button type="button" class="cms-ctc-btn sm pri"' + (isSingleSync ? ' disabled' : '') + ' onclick="cmsSyncSingleContactErp_(\'' + escCtc_(eid) + '\')">' + (isSingleSync ? '<span class="cms-ctc-spin"></span> 수집 진행 중...' : '🔄 이 학생 ERP 즉시 수집') + '</button>' : '') +
                 '<button type="button" class="cms-ctc-btn sm" onclick="cmsToggleContactCardEdit_(true)">✏️ 직접 수정</button>' +
               '</div>' +
               '<button type="button" class="cms-ctc-btn sm" onclick="closeStudentContactCard(); openStudentContactsManagerModal(\'' + escCtc_(t.track || "ALL") + '\', \'' + escCtc_(banTxt) + '\')">📇 반별 엑셀 · 전체보기</button>' +
@@ -16142,12 +16482,14 @@
         CTC.cardEditing = false;
         const bd = document.getElementById("cmsContactCardBackdrop");
         if (bd) bd.classList.add("open");
-        renderContactCard_();
         const eid = String(erpId || "").replace(/\D/g, "");
         const rec = (eid && CTC.byErp[eid]) || {};
         const hasPh = Boolean(rec.parent1Phone || rec.studentPhone || rec.parent2Phone);
         const needFresh = !CTC.loaded || !hasPh || (Date.now() - (CTC.loadedAt || 0)) > 30000;
-        fetchContactsBundle_(needFresh, function() { renderContactCard_(); });
+        if (needFresh) {
+          fetchContactsBundle_(true, function() { renderContactCard_(); });
+        }
+        renderContactCard_();
       };
       window.closeStudentContactCard = function() {
         const bd = document.getElementById("cmsContactCardBackdrop");
@@ -16169,7 +16511,7 @@
         }
       };
       window.cmsSaveContactCardEdit_ = function() {
-        if (!CTC.cardTarget) return;
+        if (!CTC.cardTarget || CTC.busyAction === "save") return;
         const eid = String(CTC.cardTarget.erpId || "").replace(/\D/g, "");
         if (!eid) { if (typeof toast === "function") toast("ERP ID가 없는 학생은 저장할 수 없습니다.", "warn"); return; }
         const g = function(id) { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
@@ -16185,20 +16527,25 @@
           parent2Phone: g("ctcEdP2Hp"),
           homePhone: g("ctcEdHomeHp")
         };
+        CTC.busyAction = "save";
+        renderContactCard_();
         google.script.run
           .withSuccessHandler(function(res) {
+            CTC.busyAction = "";
             if (res && res.success) {
               CTC.cardEditing = false;
-              CTC.loaded = false;
               fetchContactsBundle_(true, function() {
                 renderContactCard_();
                 if (typeof toast === "function") toast("✓ 연락처가 보안 시트에 저장되었습니다!");
               });
             } else {
+              renderContactCard_();
               if (typeof toast === "function") toast((res && res.message) || "저장 실패", "warn");
             }
           })
           .withFailureHandler(function(err) {
+            CTC.busyAction = "";
+            renderContactCard_();
             if (typeof toast === "function") toast("저장 오류: " + (err && err.message ? err.message : String(err)), "warn");
           })
           .saveSingleStudentContact(payload);
@@ -16224,6 +16571,13 @@
       function renderContactsManager_() {
         const box = document.getElementById("cmsContactsMgrModal");
         if (!box) return;
+        const activeEl = document.activeElement;
+        const keepSearchFocus = Boolean(activeEl && activeEl.id === "cmsCtcSearchInp");
+        const selStart = keepSearchFocus ? activeEl.selectionStart : null;
+        const selEnd = keepSearchFocus ? activeEl.selectionEnd : null;
+        const prevTblWrap = box.querySelector(".cms-ctc-tbl-wrap");
+        const prevScrollTop = prevTblWrap ? prevTblWrap.scrollTop : 0;
+
         const allForTrack = (CTC.roster || []).filter(function(r) {
           return CTC.mgrTrack === "ALL" || r.track === CTC.mgrTrack;
         });
@@ -16242,37 +16596,63 @@
           : '<span style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:#475569; background:var(--surface); border:1px solid var(--line-strong); padding:3px 9px; border-radius:99px;">🌙 Parallels 절전 대기 (동기화 클릭 시 자동 기상)</span>';
 
         const scopeLbl = (CTC.mgrTrack === "ALL" ? "전체" : (CTC.mgrTrack + "반")) + (CTC.mgrBan ? (" · " + CTC.mgrBan) : "");
+        const syncOn = Boolean(CTC.sync && CTC.sync.active);
+        const syncPctLbl = Math.max(5, Math.min(100, Math.round(Number((CTC.sync && CTC.sync.pct) || 0))));
+        const isReloadBusy = CTC.loading || CTC.busyAction === "reload";
+        const isImportBusy = CTC.busyAction === "import";
+        const isXlsxBusy = CTC.busyAction === "xlsx";
+        const isCsvBusy = CTC.busyAction === "csv";
 
         box.innerHTML =
           '<div class="cms-ctc-hdr">' +
             '<div>' +
               '<div class="cms-ctc-title">📇 학생 · 학부모 연락처 관리 & 반별 엑셀(.xlsx) 다운로드</div>' +
-              '<div class="cms-ctc-sub">비공개 보안 시트 연동 · 수집 완료 <strong>' + Number(CTC.stats.withContact || 0) + '</strong> / ' + Number(CTC.stats.totalRoster || 0) + '명 (미수집 ' + Number(CTC.stats.missingCount || 0) + '명)' + (CTC.stats.lastSyncAt ? (' · 최근 동기화 ' + escCtc_(CTC.stats.lastSyncAt)) : '') + '</div>' +
+              '<div class="cms-ctc-sub">' +
+                (CTC.loading && !CTC.loaded
+                  ? '<span style="display:inline-flex; align-items:center; gap:6px; color:#2563eb;"><span class="cms-ctc-spin"></span> 비공개 보안 시트 연결 · 최신 연락처 불러오는 중...</span>'
+                  : ('비공개 보안 시트 연동 · 수집 완료 <strong>' + Number(CTC.stats.withContact || 0) + '</strong> / ' + Number(CTC.stats.totalRoster || 0) + '명 (미수집 ' + Number(CTC.stats.missingCount || 0) + '명)' + (CTC.stats.lastSyncAt ? (' · 최근 동기화 ' + escCtc_(CTC.stats.lastSyncAt)) : ''))) +
+              '</div>' +
             '</div>' +
             '<button type="button" class="cms-ctc-close" onclick="closeStudentContactsManagerModal()" aria-label="닫기">✕</button>' +
           '</div>' +
           '<div class="cms-ctc-body">' +
+            (CTC.loading && CTC.loaded
+              ? '<div class="cms-ctc-load-strip"><span style="display:inline-flex; align-items:center; gap:7px;"><span class="cms-ctc-spin"></span> 보안 시트에서 최신 연락처를 불러오는 중입니다...</span><span style="font-size:11px; opacity:0.85;">자동 갱신</span></div>'
+              : '') +
             '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:10px 12px; border-radius:12px; background:var(--surface-sub); border:1px solid var(--line);">' +
               '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' + wkBadge + '</div>' +
               '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
-                '<button type="button" class="cms-ctc-btn pri sm" onclick="cmsStartCreverseContactsSync_(\'missing_only\')" title="아직 연락처가 없는 미수집 재원생만 CREVERSE [학생 정보]에서 자동 수집합니다">⚡ 미수집(' + Number(CTC.stats.missingCount || 0) + '명) 자동 수집</button>' +
-                '<button type="button" class="cms-ctc-btn sm" onclick="cmsStartCreverseContactsSync_(\'full\')" title="선택된 반 또는 전체 재원생 연락처를 CREVERSE ERP에서 최신 동기화합니다">🔄 ' + escCtc_(scopeLbl) + ' 전체 동기화</button>' +
-                '<label class="cms-ctc-btn sm" style="cursor:pointer;" title="CREVERSE [학생 정보]에서 엑셀 버튼으로 저장한 CSV/TSV/XLS 파일을 직접 가져옵니다">📥 엑셀 가져오기<input type="file" accept=".csv,.tsv,.txt,.xls,.html" style="display:none;" onchange="cmsImportContactsFile_(this.files, this)"></label>' +
-                '<button type="button" class="cms-ctc-btn sm" onclick="cmsReloadContactsBundle_()">↻</button>' +
+                '<button type="button" class="cms-ctc-btn pri sm"' + (syncOn ? ' disabled' : '') + ' onclick="cmsStartCreverseContactsSync_(\'missing_only\')" title="아직 연락처가 없는 미수집 재원생만 CREVERSE [학생 정보]에서 자동 수집합니다">' +
+                  (syncOn ? ('<span class="cms-ctc-spin"></span> 수집 진행 중 (' + syncPctLbl + '%)') : ('⚡ 미수집(' + Number(CTC.stats.missingCount || 0) + '명) 자동 수집')) +
+                '</button>' +
+                '<button type="button" class="cms-ctc-btn sm"' + (syncOn ? ' disabled' : '') + ' onclick="cmsStartCreverseContactsSync_(\'full\')" title="선택된 반 또는 전체 재원생 연락처를 CREVERSE ERP에서 최신 동기화합니다">' +
+                  (syncOn ? '<span class="cms-ctc-spin"></span> 대기 중...' : ('🔄 ' + escCtc_(scopeLbl) + ' 전체 동기화')) +
+                '</button>' +
+                '<label class="cms-ctc-btn sm" style="cursor:' + (isImportBusy ? 'wait; opacity:0.72; pointer-events:none;' : 'pointer;') + '" title="CREVERSE [학생 정보]에서 엑셀 버튼으로 저장한 CSV/TSV/XLS 파일을 직접 가져옵니다">' +
+                  (isImportBusy ? '<span class="cms-ctc-spin"></span> 가져오는 중...' : '📥 엑셀 가져오기') +
+                  '<input type="file" accept=".csv,.tsv,.txt,.xls,.html" style="display:none;" onchange="cmsImportContactsFile_(this.files, this)">' +
+                '</label>' +
+                '<button type="button" class="cms-ctc-btn sm"' + (isReloadBusy ? ' disabled' : '') + ' onclick="cmsReloadContactsBundle_()" title="보안 시트 최신 연락처 새로고침">' +
+                  (isReloadBusy ? '<span class="cms-ctc-spin"></span>' : '↻') +
+                '</button>' +
               '</div>' +
             '</div>' +
-            '<div id="ctcMgrSyncProg" class="cms-ctc-prog"></div>' +
+            renderSyncProgHtml_("mgr") +
             '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
               '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">' +
                 '<button type="button" class="cms-ctc-chip' + (CTC.mgrTrack === "ALL" ? " active" : "") + '" onclick="cmsSetContactsMgrFilter_(\'ALL\', \'\')">전체 (' + (CTC.roster || []).length + ')</button>' +
                 '<button type="button" class="cms-ctc-chip' + (CTC.mgrTrack === "G" ? " active" : "") + '" onclick="cmsSetContactsMgrFilter_(\'G\', \'\')">G반</button>' +
                 '<button type="button" class="cms-ctc-chip' + (CTC.mgrTrack === "M" ? " active" : "") + '" onclick="cmsSetContactsMgrFilter_(\'M\', \'\')">M반</button>' +
-                '<input type="search" class="cms-ctc-inp" style="width:210px; height:32px; font-size:12.5px;" placeholder="이름 · ERP ID · 학부모 · 번호 검색" value="' + escCtc_(CTC.mgrQuery) + '" oninput="cmsOnContactsMgrSearch_(this.value)">' +
+                '<input id="cmsCtcSearchInp" type="search" class="cms-ctc-inp" style="width:210px; height:32px; font-size:12.5px;" placeholder="이름 · ERP ID · 학부모 · 번호 검색" value="' + escCtc_(CTC.mgrQuery) + '" oninput="cmsOnContactsMgrSearch_(this.value)">' +
               '</div>' +
               '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
                 '<button type="button" class="cms-ctc-btn sm" onclick="cmsToggleContactsMgrReveal_()">' + (CTC.mgrReveal ? '🙈 마스킹' : '👁 전체 번호') + '</button>' +
-                '<button type="button" class="cms-ctc-btn em sm" onclick="cmsDownloadFilteredContactsXlsx_()" title="현재 선택한 반·검색 결과 ' + rows.length + '명을 진짜 엑셀(.xlsx) 파일로 다운로드합니다">📊 엑셀(.xlsx) 다운로드 (' + rows.length + '명)</button>' +
-                '<button type="button" class="cms-ctc-btn sm" onclick="cmsDownloadFilteredContactsCsv_()" title="CSV 파일 다운로드">CSV</button>' +
+                '<button type="button" class="cms-ctc-btn em sm"' + (isXlsxBusy ? ' disabled' : '') + ' onclick="cmsDownloadFilteredContactsXlsx_()" title="현재 선택한 반·검색 결과 ' + rows.length + '명을 진짜 엑셀(.xlsx) 파일로 다운로드합니다">' +
+                  (isXlsxBusy ? '<span class="cms-ctc-spin"></span> 엑셀 생성 중...' : ('📊 엑셀(.xlsx) 다운로드 (' + rows.length + '명)')) +
+                '</button>' +
+                '<button type="button" class="cms-ctc-btn sm"' + (isCsvBusy ? ' disabled' : '') + ' onclick="cmsDownloadFilteredContactsCsv_()" title="CSV 파일 다운로드">' +
+                  (isCsvBusy ? '<span class="cms-ctc-spin"></span>' : 'CSV') +
+                '</button>' +
               '</div>' +
             '</div>' +
             '<div class="cms-ctc-chips">' +
@@ -16283,7 +16663,7 @@
             '</div>' +
             '<div class="cms-ctc-tbl-wrap">' +
               (CTC.loading && !CTC.loaded
-                ? '<div style="padding:36px; text-align:center; color:var(--text-3); font-weight:700;">🔒 학생·학부모 연락처 DB 불러오는 중...</div>'
+                ? buildInlineLoaderCtc_("비공개 보안 시트에서 학생·학부모 연락처 DB 불러오는 중...", "연락처 조회", 1600)
                 : ('<table class="cms-ctc-tbl"><thead><tr>' +
                     '<th>연번</th><th>반</th><th>학생명</th><th>ERP ID</th><th>학교·학년</th><th>학생 연락처</th><th>학부모1 성함</th><th>학부모1 연락처</th><th>학부모2</th><th>액션</th>' +
                   '</tr></thead><tbody>' +
@@ -16308,6 +16688,16 @@
                   '</tbody></table>')) +
             '</div>' +
           '</div>';
+
+        const nextWrap = box.querySelector(".cms-ctc-tbl-wrap");
+        if (nextWrap && prevScrollTop) nextWrap.scrollTop = prevScrollTop;
+        if (keepSearchFocus) {
+          const inp = document.getElementById("cmsCtcSearchInp");
+          if (inp) {
+            inp.focus();
+            try { if (selStart != null && selEnd != null) inp.setSelectionRange(selStart, selEnd); } catch (_) {}
+          }
+        }
       }
 
       window.openStudentContactsManagerModal = function(defaultTrack, defaultBan) {
@@ -16316,9 +16706,11 @@
         CTC.mgrQuery = "";
         const bd = document.getElementById("cmsContactsMgrBackdrop");
         if (bd) bd.classList.add("open");
-        renderContactsManager_();
         const needFresh = !CTC.loaded || Number((CTC.stats && CTC.stats.withContact) || 0) === 0 || (Date.now() - (CTC.loadedAt || 0)) > 15000;
-        fetchContactsBundle_(needFresh, function() { renderContactsManager_(); });
+        if (needFresh) {
+          fetchContactsBundle_(true, function() { renderContactsManager_(); });
+        }
+        renderContactsManager_();
       };
       window.closeStudentContactsManagerModal = function() {
         const bd = document.getElementById("cmsContactsMgrBackdrop");
@@ -16338,122 +16730,194 @@
         renderContactsManager_();
       };
       window.cmsReloadContactsBundle_ = function() {
+        CTC.busyAction = "reload";
         fetchContactsBundle_(true, function() {
+          CTC.busyAction = "";
           renderContactsManager_();
           if (typeof toast === "function") toast("✓ 연락처 목록을 새로고침했습니다.");
         });
+        renderContactsManager_();
       };
 
-      // ===== 3. CREVERSE ERP 자동 수집 요청 & 실시간 진행률 폴링 =====
-      function runContactSyncJob_(opts, progElId, onDone) {
-        const setProg = function(txt, pct, show) {
-          const el = document.getElementById(progElId);
-          if (!el) return;
-          if (!show) { el.classList.remove("show"); el.innerHTML = ""; return; }
-          el.classList.add("show");
-          el.innerHTML =
-            '<div style="display:flex; justify-content:space-between; gap:8px;"><span>' + escCtc_(txt) + '</span><span style="color:#38bdf8;">' + Math.round(pct) + '%</span></div>' +
-            '<div class="cms-ctc-prog-track"><div class="cms-ctc-prog-fill" style="width:' + Math.max(5, Math.min(100, pct)) + '%;"></div></div>';
+      // ===== 3. CREVERSE ERP 자동 수집 요청 & 영속 실시간 진행률 폴링 (재열기 자동 재연결) =====
+      function stopContactSyncPoll_() {
+        if (CTC.syncPollTm) { clearInterval(CTC.syncPollTm); CTC.syncPollTm = null; }
+        if (CTC.syncTickTm) { clearInterval(CTC.syncTickTm); CTC.syncTickTm = null; }
+        if (CTC.syncVisHandler) {
+          document.removeEventListener("visibilitychange", CTC.syncVisHandler);
+          CTC.syncVisHandler = null;
+        }
+      }
+
+      function startContactSyncPolling_(jobId, scope, startedAtMs, onDone) {
+        stopContactSyncPoll_();
+        const startedAt = Number(startedAtMs || Date.now());
+        CTC.sync.active = true;
+        CTC.sync.jobId = jobId;
+        CTC.sync.scope = scope || "mgr";
+        CTC.sync.startedAt = startedAt;
+        if (CTC.syncHideTm) { clearTimeout(CTC.syncHideTm); CTC.syncHideTm = null; }
+        ensureSyncElapsedTick_();
+
+        let pollInFlight = false;
+        let liveRefreshing = false;
+        let lastLiveRefreshMs = Date.now() - 5000;
+
+        const rerenderBoth = function() {
+          if (onDone) onDone();
+          const mgrOpen = document.getElementById("cmsContactsMgrBackdrop") && document.getElementById("cmsContactsMgrBackdrop").classList.contains("open");
+          const crdOpen = document.getElementById("cmsContactCardBackdrop") && document.getElementById("cmsContactCardBackdrop").classList.contains("open");
+          if (mgrOpen && onDone !== renderContactsManager_) renderContactsManager_();
+          if (crdOpen && onDone !== renderContactCard_) renderContactCard_();
         };
-        setProg("Parallels CREVERSE [학생 정보] 수집 요청 전송 중...", 6, true);
+
+        const triggerLiveRefresh = function(forceNow) {
+          const nowMs = Date.now();
+          if (liveRefreshing) return;
+          if (!forceNow && (Number(CTC.sync.pct || 0) < 14 || (nowMs - lastLiveRefreshMs) < 15000)) return;
+          liveRefreshing = true;
+          lastLiveRefreshMs = nowMs;
+          fetchContactsBundle_(true, function() {
+            liveRefreshing = false;
+            rerenderBoth();
+          });
+        };
+
+        const doPollOnce = function(forceRefreshAfter) {
+          if (Date.now() - startedAt > 1800000) {
+            stopContactSyncPoll_();
+            CTC.sync.active = false;
+            CTC.sync.status = "EXPIRED";
+            CTC.sync.stage = "시간 초과(30분) — 현재까지 저장된 연락처를 자동으로 반영했습니다.";
+            CTC.sync.pct = 100;
+            fetchContactsBundle_(true, function() { rerenderBoth(); });
+            return;
+          }
+          if (pollInFlight) return;
+          pollInFlight = true;
+          google.script.run
+            .withSuccessHandler(function(st) {
+              pollInFlight = false;
+              if (!st) return;
+              CTC.sync.stage = st.stage || st.status || "수집 중...";
+              CTC.sync.pct = Number(st.progressPct || CTC.sync.pct || 20);
+              CTC.sync.status = st.status || "RUNNING";
+              if (st.status === "DONE" || st.status === "ERROR" || st.status === "EXPIRED") {
+                stopContactSyncPoll_();
+                CTC.sync.active = false;
+                CTC.sync.pct = 100;
+                if (st.status === "DONE") {
+                  CTC.sync.stage = st.message || "ERP 연락처 자동 수집 완료!";
+                  if (typeof toast === "function") toast("✓ " + CTC.sync.stage);
+                  fetchContactsBundle_(true, function() {
+                    rerenderBoth();
+                    CTC.syncHideTm = setTimeout(function() {
+                      if (!CTC.sync.active) {
+                        CTC.sync.stage = "";
+                        CTC.sync.status = "";
+                        updateSyncProgDom_();
+                      }
+                    }, 5500);
+                  });
+                } else {
+                  CTC.sync.stage = st.message || "수집 중 오류 발생";
+                  fetchContactsBundle_(true, function() { rerenderBoth(); });
+                }
+                return;
+              }
+              updateSyncProgDom_();
+              // 진행 버튼 퍼센트 텍스트도 실시간 동기화
+              const priBtn = document.querySelector("#cmsContactsMgrModal .cms-ctc-btn.pri");
+              if (priBtn && CTC.sync.active) {
+                priBtn.innerHTML = '<span class="cms-ctc-spin"></span> 수집 진행 중 (' + Math.max(5, Math.min(99, Math.round(CTC.sync.pct))) + '%)';
+              }
+              triggerLiveRefresh(Boolean(forceRefreshAfter));
+            })
+            .withFailureHandler(function() {
+              pollInFlight = false;
+            })
+            .pollCreverseAttendanceJob(jobId);
+        };
+
+        CTC.syncVisHandler = function() {
+          if (document.visibilityState === "visible" && CTC.syncPollTm) {
+            doPollOnce(true);
+          }
+        };
+        document.addEventListener("visibilitychange", CTC.syncVisHandler);
+        CTC.syncPollTm = setInterval(function() { doPollOnce(false); }, 2200);
+        setTimeout(function() { if (CTC.syncPollTm) doPollOnce(false); }, 450);
+      }
+
+      function attachActiveContactJob_(aj) {
+        if (!aj || !aj.jobId) return;
+        CTC.sync = {
+          active: true,
+          jobId: aj.jobId,
+          scope: "mgr",
+          stage: aj.stage || "Parallels CREVERSE 연락처 자동 수집 진행 중...",
+          pct: Number(aj.progressPct || 15),
+          status: aj.status || "RUNNING",
+          startedAt: Number(aj.createdAt || Date.now()),
+          totalCount: Number(aj.totalCount || 0)
+        };
+        startContactSyncPolling_(aj.jobId, "mgr", CTC.sync.startedAt, renderContactsManager_);
+      }
+
+      function runContactSyncJob_(opts, scope, onDone) {
+        if (CTC.sync && CTC.sync.active) {
+          if (typeof toast === "function") toast("이미 CREVERSE 연락처 자동 수집이 진행 중입니다.");
+          return;
+        }
+        if (CTC.syncHideTm) { clearTimeout(CTC.syncHideTm); CTC.syncHideTm = null; }
+        CTC.sync = {
+          active: true,
+          jobId: "",
+          scope: scope || "mgr",
+          stage: "Parallels CREVERSE [학생 정보] 자동 수집 작업 등록 중...",
+          pct: 6,
+          status: "ENQUEUE",
+          startedAt: Date.now(),
+          totalCount: 0
+        };
+        ensureSyncElapsedTick_();
+        if (onDone) onDone();
+
         google.script.run
           .withSuccessHandler(function(enq) {
             if (!enq || !enq.success) {
-              setProg("요청 실패: " + ((enq && enq.message) || ""), 100, true);
+              stopContactSyncPoll_();
+              CTC.sync.active = false;
+              CTC.sync.status = "ERROR";
+              CTC.sync.stage = "요청 실패: " + ((enq && enq.message) || "");
+              CTC.sync.pct = 100;
+              if (onDone) onDone();
               return;
             }
             if (enq.alreadySynced) {
-              setProg("", 0, false);
+              stopContactSyncPoll_();
+              CTC.sync.active = false;
+              CTC.sync.stage = "";
+              CTC.sync.status = "";
+              if (onDone) onDone();
               if (typeof toast === "function") toast(enq.message || "이미 모든 연락처가 동기화되어 있습니다!");
               return;
             }
-            const jobId = enq.jobId;
-            let lastStage = "Parallels Windows 워커 기상 · ERP [학생 정보] 연결 대기 중 (" + enq.totalCount + "명)...";
-            let lastPct = 10;
-            setProg(lastStage, lastPct, true);
-            const stopPoll = function() {
-              if (CTC.syncPollTm) { clearInterval(CTC.syncPollTm); CTC.syncPollTm = null; }
-              if (CTC.syncVisHandler) {
-                document.removeEventListener("visibilitychange", CTC.syncVisHandler);
-                CTC.syncVisHandler = null;
-              }
-            };
-            stopPoll();
-            const startedAt = Date.now();
-            let pollInFlight = false;
-            let liveRefreshing = false;
-            let lastLiveRefreshMs = startedAt - 5000; // 첫 10초 내 1차 실시간 표 반영
-
-            const triggerLiveRefresh = function(forceNow) {
-              const nowMs = Date.now();
-              if (liveRefreshing) return;
-              if (!forceNow && (lastPct < 14 || (nowMs - lastLiveRefreshMs) < 15000)) return;
-              liveRefreshing = true;
-              lastLiveRefreshMs = nowMs;
-              const tblWrap = document.querySelector("#cmsContactsMgrModal .cms-ctc-tbl-wrap");
-              const savedScrollTop = tblWrap ? tblWrap.scrollTop : 0;
-              fetchContactsBundle_(true, function() {
-                liveRefreshing = false;
-                if (onDone) onDone();
-                if (CTC.syncPollTm) setProg(lastStage, lastPct, true);
-                const nextWrap = document.querySelector("#cmsContactsMgrModal .cms-ctc-tbl-wrap");
-                if (nextWrap && savedScrollTop) nextWrap.scrollTop = savedScrollTop;
-              });
-            };
-
-            const doPollOnce = function(forceRefreshAfter) {
-              if (Date.now() - startedAt > 1800000) {
-                stopPoll();
-                fetchContactsBundle_(true, function() {
-                  if (onDone) onDone();
-                  setProg("시간 초과(30분) — 현재까지 저장된 연락처를 자동으로 반영했습니다.", 100, true);
-                });
-                return;
-              }
-              if (pollInFlight) return;
-              pollInFlight = true;
-              google.script.run
-                .withSuccessHandler(function(st) {
-                  pollInFlight = false;
-                  if (!st) return;
-                  lastStage = st.stage || st.status || "수집 중...";
-                  lastPct = Number(st.progressPct || 20);
-                  setProg(lastStage, lastPct, true);
-                  if (st.status === "DONE" || st.status === "ERROR" || st.status === "EXPIRED") {
-                    stopPoll();
-                    if (st.status === "DONE") {
-                      if (typeof toast === "function") toast("✓ " + (st.message || "ERP 연락처 자동 수집 완료!"));
-                      fetchContactsBundle_(true, function() {
-                        if (onDone) onDone();
-                        setProg("✓ " + (st.message || "ERP 연락처 자동 수집 완료!"), 100, true);
-                        setTimeout(function() { setProg("", 0, false); }, 4500);
-                      });
-                    } else {
-                      fetchContactsBundle_(true, function() {
-                        if (onDone) onDone();
-                        setProg("⚠️ " + (st.message || "수집 중 오류 발생"), 100, true);
-                      });
-                    }
-                    return;
-                  }
-                  triggerLiveRefresh(Boolean(forceRefreshAfter));
-                })
-                .withFailureHandler(function() {
-                  pollInFlight = false;
-                })
-                .pollCreverseAttendanceJob(jobId);
-            };
-
-            CTC.syncVisHandler = function() {
-              if (document.visibilityState === "visible" && CTC.syncPollTm) {
-                doPollOnce(true);
-              }
-            };
-            document.addEventListener("visibilitychange", CTC.syncVisHandler);
-            CTC.syncPollTm = setInterval(function() { doPollOnce(false); }, 2200);
+            CTC.sync.jobId = enq.jobId;
+            CTC.sync.totalCount = Number(enq.totalCount || 0);
+            CTC.sync.stage = "Parallels Windows 워커 기상 · ERP [학생 정보] 연결 대기 중 (" + enq.totalCount + "명)...";
+            CTC.sync.pct = 10;
+            CTC.sync.status = "PENDING";
+            if (onDone) onDone();
+            startContactSyncPolling_(enq.jobId, scope, CTC.sync.startedAt, onDone);
           })
           .withFailureHandler(function(err) {
-            setProg("오류: " + (err && err.message ? err.message : String(err)), 100, true);
+            stopContactSyncPoll_();
+            CTC.sync.active = false;
+            CTC.sync.status = "ERROR";
+            CTC.sync.stage = "오류: " + (err && err.message ? err.message : String(err));
+            CTC.sync.pct = 100;
+            if (onDone) onDone();
           })
           .enqueueCreverseContactSyncJob(opts);
       }
@@ -16465,7 +16929,7 @@
           track: CTC.mgrTrack || "ALL",
           ban: CTC.mgrBan || "",
           requester: (auth && (auth.teacher || auth.role)) || "관리자"
-        }, "ctcMgrSyncProg", function() { renderContactsManager_(); });
+        }, "mgr", renderContactsManager_);
       };
 
       window.cmsSyncSingleContactErp_ = function(erpId) {
@@ -16476,7 +16940,7 @@
           name: t.name || "",
           track: t.track || "G",
           ban: t.banName || ""
-        }, "ctcSingleSyncProg", function() { renderContactCard_(); });
+        }, "card", renderContactCard_);
       };
 
       // ===== 4. CREVERSE 엑셀/CSV 수동 가져오기 (보조) =====
@@ -16537,17 +17001,25 @@
             });
           }
           if (!parsedRows.length) { if (typeof toast === "function") toast("가져올 유효 학생 행이 없습니다.", "warn"); return; }
+          CTC.busyAction = "import";
+          renderContactsManager_();
           google.script.run
             .withSuccessHandler(function(res) {
+              CTC.busyAction = "";
               if (res && res.success) {
-                CTC.loaded = false;
                 fetchContactsBundle_(true, function() {
                   renderContactsManager_();
                   if (typeof toast === "function") toast("✓ 엑셀 연락처 " + res.savedCount + "명 가져오기 완료!");
                 });
               } else {
+                renderContactsManager_();
                 if (typeof toast === "function") toast((res && res.message) || "가져오기 실패", "warn");
               }
+            })
+            .withFailureHandler(function(err) {
+              CTC.busyAction = "";
+              renderContactsManager_();
+              if (typeof toast === "function") toast("가져오기 오류: " + (err && err.message ? err.message : String(err)), "warn");
             })
             .importStudentContactsRows(parsedRows, "엑셀가져오기");
         };
@@ -16724,18 +17196,20 @@
         return { headers: headers, widths: widths, body: body, tag: tag, ymd: ymd };
       }
 
-      function ensureFreshContactsBeforeExport_(doExport) {
+      function ensureFreshContactsBeforeExport_(busyKey, doExport) {
         const needFresh = !CTC.loaded || Boolean(CTC.syncPollTm) || Number((CTC.stats && CTC.stats.withContact) || 0) === 0 || (Date.now() - (CTC.loadedAt || 0)) > 15000;
         if (!needFresh) { doExport(); return; }
-        if (typeof toast === "function") toast("🔄 보안 시트 최신 연락처를 불러와 파일을 생성하는 중...");
+        CTC.busyAction = busyKey || "xlsx";
+        renderContactsManager_();
         fetchContactsBundle_(true, function() {
+          CTC.busyAction = "";
           renderContactsManager_();
           doExport();
         });
       }
 
       window.cmsDownloadFilteredContactsXlsx_ = function() {
-        ensureFreshContactsBeforeExport_(function() {
+        ensureFreshContactsBeforeExport_("xlsx", function() {
           const exp = buildExportRows_();
           if (!exp.body.length) { if (typeof toast === "function") toast("다운로드할 학생이 없습니다.", "warn"); return; }
           const filledCnt = exp.body.filter(function(r) { return Boolean(r[7] || r[9] || r[11]); }).length;
@@ -16751,7 +17225,7 @@
       };
 
       window.cmsDownloadFilteredContactsCsv_ = function() {
-        ensureFreshContactsBeforeExport_(function() {
+        ensureFreshContactsBeforeExport_("csv", function() {
           const exp = buildExportRows_();
           if (!exp.body.length) { if (typeof toast === "function") toast("다운로드할 학생이 없습니다.", "warn"); return; }
           const filledCnt = exp.body.filter(function(r) { return Boolean(r[7] || r[9] || r[11]); }).length;
