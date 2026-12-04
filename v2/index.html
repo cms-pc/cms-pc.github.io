@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261204132538"></script>
+  <script src="./cms-gas-shim.js?v=20261204133703"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -498,11 +498,12 @@
     }
     .cms-br-live-win {
       position: fixed;
+      top: calc(var(--cms-topbar-h, 46px) + 10px);
       right: 18px;
-      bottom: 18px;
+      bottom: auto;
       width: 396px;
       max-width: calc(100vw - 24px);
-      max-height: min(560px, calc(100vh - 86px));
+      max-height: min(460px, calc(100vh - var(--cms-topbar-h, 46px) - 24px));
       border-radius: 14px;
       background: var(--surface);
       border: 1px solid var(--line-strong);
@@ -592,11 +593,12 @@
     }
     .cms-wtauto-live-win {
       position: fixed;
+      top: calc(var(--cms-topbar-h, 46px) + 10px);
       right: 18px;
-      bottom: 18px;
+      bottom: auto;
       width: 416px;
       max-width: calc(100vw - 24px);
-      max-height: min(580px, calc(100vh - 86px));
+      max-height: min(480px, calc(100vh - var(--cms-topbar-h, 46px) - 24px));
       border-radius: 14px;
       background: var(--surface);
       border: 1.5px solid var(--line-strong);
@@ -5437,12 +5439,13 @@
         border-radius: 14px;
       }
       .portal-acct-item { padding: 12px 13px; font-size: 14px; }
-      .cms-br-live-win, .cms-wtauto-win {
+      .cms-br-live-win, .cms-wtauto-live-win {
         right: 10px !important;
         left: 10px !important;
         width: auto !important;
         max-width: none !important;
-        top: calc(var(--cms-topbar-h) + 8px) !important;
+        top: calc(var(--cms-topbar-h, 46px) + 8px) !important;
+        bottom: auto !important;
       }
     }
 
@@ -14015,7 +14018,7 @@
               '<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:250px;">' + esc(miniTxt) + '</span>' +
             '</div>' +
             '<div style="display:flex; align-items:center; gap:4px;">' +
-              '<button type="button" class="cms-br-live-icobtn" title="펼치기" onclick="cmsToggleBridgeLiveWinMini_(event)">▲</button>' +
+              '<button type="button" class="cms-br-live-icobtn" title="펼치기" onclick="cmsToggleBridgeLiveWinMini_(event)">▼</button>' +
               '<button type="button" class="cms-br-live-icobtn" title="닫기" onclick="cmsCloseBridgeLiveWin_(event)">✕</button>' +
             '</div>' +
           '</div>';
@@ -15190,7 +15193,7 @@
                 '<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:255px;">' + escHtml_(miniTxt) + '</span>' +
               '</div>' +
               '<div style="display:flex; align-items:center; gap:4px;">' +
-                '<button type="button" class="cms-br-live-icobtn" title="펼치기" onclick="cmsToggleWtAutoLiveWinMini_(event)">▲</button>' +
+                '<button type="button" class="cms-br-live-icobtn" title="펼치기" onclick="cmsToggleWtAutoLiveWinMini_(event)">▼</button>' +
                 '<button type="button" class="cms-br-live-icobtn" title="닫기" onclick="cmsCloseWtAutoLiveWin_(event)">✕</button>' +
               '</div>' +
             '</div>';
