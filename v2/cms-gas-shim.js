@@ -12,8 +12,8 @@
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   var AUTH_KEY = "CMS_PORTAL_AUTH_V1";
-  var PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261204_V60","NaesinView":"NS_20261203_V10","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261204_V5","MAttendanceView":"MA_20261204_V5","StudentTimetableView":"ST_20261203_V6","PortalAdminView":"PA_20261203_V3","TeamChatView":"TC_20261204_V1","AbsenceBoardView":"AB_20261204_V1"};
-  var BUILD_TAG = "20261204061907";
+  var PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261204_V31","NaesinOmrView":"NO_20261204_V61","NaesinView":"NS_20261203_V10","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261204_V5","MAttendanceView":"MA_20261204_V5","StudentTimetableView":"ST_20261203_V6","PortalAdminView":"PA_20261203_V3","TeamChatView":"TC_20261204_V1","AbsenceBoardView":"AB_20261204_V1"};
+  var BUILD_TAG = "20261204063532";
   var INDEX_HASH = "26d2c0697e0c";
 
   window.__CMS_STANDALONE_V2__ = true;
