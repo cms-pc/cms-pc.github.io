@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261204060210"></script>
+  <script src="./cms-gas-shim.js?v=20261204060525"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -6136,6 +6136,7 @@
               <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
               <span>브리핑 수정</span>
             </button>
+            <button type="button" class="hero-kakao-tab" onclick="if(typeof openKakaoShareModal==='function') openKakaoShareModal({ preset: 'daily' })" title="오늘 브리핑·공지를 카카오톡 대화방으로 바로 전송합니다">💬 카톡 공유</button>
           </div>
         </div>
         <div class="hero-controls">
@@ -6269,6 +6270,7 @@
               <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
               <span>주간 시간표 수정</span>
             </button>
+            <button type="button" class="hero-kakao-tab" onclick="if(typeof openKakaoShareModal==='function') openKakaoShareModal({ preset: 'weekly' })" title="현재 주차 시간표 안내를 카카오톡 대화방으로 전송합니다">💬 카톡 공유</button>
           </div>
         </div>
         <div class="hero-controls">
@@ -6306,6 +6308,7 @@
               <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
               <span>월간일정 수정</span>
             </button>
+            <button type="button" class="hero-kakao-tab" onclick="if(typeof openKakaoShareModal==='function') openKakaoShareModal({ preset: 'monthly' })" title="현재 보고 있는 월간 일정을 카카오톡 대화방으로 바로 전송합니다">💬 카톡 공유</button>
           </div>
         </div>
         <div class="hero-controls">
@@ -6760,7 +6763,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261204_V60","NaesinView":"NS_20261203_V10","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261204_V3","MAttendanceView":"MA_20261204_V5","StudentTimetableView":"ST_20261203_V6","PortalAdminView":"PA_20261203_V3","TeamChatView":"TC_20261203_V7","AbsenceBoardView":"AB_20261204_V1"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261202_V30","NaesinOmrView":"NO_20261204_V60","NaesinView":"NS_20261203_V10","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261204_V4","MAttendanceView":"MA_20261204_V5","StudentTimetableView":"ST_20261203_V6","PortalAdminView":"PA_20261203_V3","TeamChatView":"TC_20261203_V7","AbsenceBoardView":"AB_20261204_V1"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -10002,6 +10005,10 @@
             '<span class="cms-msheet-tile-ico">🤖</span>' +
             '<span>' + esc(brTxt) + '<span class="cms-msheet-tile-sub">AI 브릿지 연결 상태</span></span>' +
           '</button>' +
+          '<button type="button" class="cms-msheet-tile" onclick="closeCmsMobileToolsSheet(); if(typeof openKakaoShareModal===\'function\') openKakaoShareModal({ preset: STATE.view || \'daily\' });">' +
+            '<span class="cms-msheet-tile-ico" style="background:#fee500; color:#191919; border-color:#facc15;">💬</span>' +
+            '<span>카톡 대화방 보내기<span class="cms-msheet-tile-sub">공지·일정·반별 카톡방</span></span>' +
+          '</button>' +
           '<button type="button" class="cms-msheet-tile" onclick="closeCmsMobileToolsSheet(); openQrAccessModal();">' +
             '<span class="cms-msheet-tile-ico">📱</span>' +
             '<span>QR 간편 접속<span class="cms-msheet-tile-sub">짧은 주소 · QR 공유</span></span>' +
@@ -10174,6 +10181,7 @@
       items.push({ cat: "도구", title: "팀소통 · AI 메신저 열기", desc: "선생님 팀 채팅 및 공동개발 보드", kw: "채팅 메신저 팀소통 ai", run: function() { if (typeof toggleTeamChatDrawer === "function") toggleTeamChatDrawer(); } });
       items.push({ cat: "브리핑 · 일정", title: "영재학교 · 과학고 입시실적", desc: "학교별 최종·단계별 합격 실적 전용 화면", kw: "입시실적 영재학교 과학고 합격 실적 입결", run: function() { jumpQlPortalSub("admission"); } });
       items.push({ cat: "도구", title: "QR 코드 · 간편 접속 주소", desc: "스마트폰/아이패드 QR 스캔 접속", kw: "qr 접속 주소 모바일", run: function() { openQrAccessModal(); } });
+      items.push({ cat: "도구", title: "카카오톡 대화방 보내기 · 반별 카톡방 연동", desc: "공식 카톡 공유(0원) · 반별 오픈채팅방 등록 및 원클릭 공지 전송", kw: "카카오톡 카톡 공유 대화방 단톡방 오픈채팅 공지", run: function() { if (typeof openKakaoShareModal === "function") openKakaoShareModal({ preset: STATE.view || "daily" }); } });
       items.push({ cat: "출석 · 학생", title: "학생 · 학부모 연락처 · 반별 엑셀 다운로드", desc: "CREVERSE ERP 자동 동기화 · 반별 .xlsx 다운로드 · 전화/문자", kw: "연락처 전화 학부모 번호 엑셀 xlsx 다운로드 erp", run: function() { if (typeof openStudentContactsManagerModal === "function") openStudentContactsManagerModal("ALL", ""); } });
       items.push({ cat: "도구", title: "글씨 크기 크게 보기 (112% · 125% · 140%)", desc: "앱 전체 글씨·화면을 한 단계 크게 확대", kw: "글씨 크기 크게 확대 폰트 보기 zoom", run: function() { stepTextScale(1); } });
       items.push({ cat: "도구", title: "글씨 크기 기본값(100%) 복원", desc: "글씨 크기를 원래 100%로 되돌리기", kw: "글씨 크기 기본 보통 원래 100%", run: function() { applyTextScale(1); } });
@@ -16210,6 +16218,7 @@
               '</div>' +
               '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
                 '<button type="button" class="cms-ctc-btn sm" onclick="cmsToggleContactsMgrReveal_()">' + (CTC.mgrReveal ? '🙈 마스킹' : '👁 전체 번호') + '</button>' +
+                '<button type="button" class="cms-ctc-btn sm" style="background:#fee500; border-color:#f5d000; color:#191919; font-weight:800;" onclick="if(typeof openKakaoShareModal===\'function\') openKakaoShareModal({ preset: \'class\', ban: \'' + escCtc_(CTC.mgrBan || "") + '\', track: \'' + escCtc_(CTC.mgrTrack || "ALL") + '\' })" title="선택한 반 공지를 카카오톡 대화방으로 바로 전송합니다">💬 카톡 공지</button>' +
                 '<button type="button" class="cms-ctc-btn em sm" onclick="cmsDownloadFilteredContactsXlsx_()" title="현재 선택한 반·검색 결과 ' + rows.length + '명을 진짜 엑셀(.xlsx) 파일로 다운로드합니다">📊 엑셀(.xlsx) 다운로드 (' + rows.length + '명)</button>' +
                 '<button type="button" class="cms-ctc-btn sm" onclick="cmsDownloadFilteredContactsCsv_()" title="CSV 파일 다운로드">CSV</button>' +
               '</div>' +
@@ -16634,6 +16643,611 @@
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function() { URL.revokeObjectURL(url); }, 2500);
         if (typeof toast === "function") toast("📄 CSV 다운로드 완료: " + exp.tag + " (" + exp.body.length + "명)");
+      };
+    })();
+  </script>
+
+  <!-- =========================================================================
+       카카오톡 공식 대화방 공유 연동 (무료 0원 Kakao JS SDK + 반별 카톡방 원클릭 연결)
+       ========================================================================= -->
+  <style>
+    .hero-kakao-tab {
+      display: inline-flex; align-items: center; gap: 4px;
+      height: 30px; padding: 0 10px; border-radius: 9px;
+      border: 1px solid #f0d000; background: #fee500; color: #191919;
+      font-family: inherit; font-size: 12px; font-weight: 800; letter-spacing: -0.015em;
+      cursor: pointer; white-space: nowrap; transition: transform 0.12s ease, filter 0.14s ease;
+    }
+    .hero-kakao-tab:hover { filter: brightness(0.96); }
+    .hero-kakao-tab:active { transform: scale(0.96); }
+    [data-theme="dark"] .hero-kakao-tab { background: #facc15; border-color: #eab308; color: #0f172a; }
+    body.st-student-readonly .hero-kakao-tab { display: none !important; }
+    @media (max-width: 768px) {
+      .hero-kakao-tab { height: 34px; padding: 0 11px; font-size: 12.5px; border-radius: 10px; }
+    }
+    .cms-kk-tabs {
+      display: flex; gap: 4px; padding: 3px; border-radius: 10px;
+      background: var(--surface-pill, #eef1f5); border: 1px solid var(--line);
+    }
+    .cms-kk-tab {
+      flex: 1; height: 33px; border: none; border-radius: 8px;
+      background: transparent; color: var(--text-2);
+      font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .cms-kk-tab.active {
+      background: var(--surface); color: var(--text-1); font-weight: 800;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .cms-kk-btn-yellow {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 38px; padding: 0 15px; border-radius: 10px;
+      border: 1px solid #e5c800; background: #fee500; color: #191919;
+      font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .cms-kk-btn-yellow:hover { filter: brightness(0.95); }
+    .cms-kk-preview {
+      border-radius: 14px; padding: 13px 14px;
+      background: #bacee0; border: 1px solid rgba(15, 23, 42, 0.10);
+    }
+    [data-theme="dark"] .cms-kk-preview { background: #1e293b; border-color: rgba(255,255,255,0.12); }
+    .cms-kk-bubble {
+      max-width: 340px; background: #ffffff; color: #191919;
+      border-radius: 12px; padding: 12px 13px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+    }
+    .cms-kk-bubble-ttl { font-size: 13px; font-weight: 800; color: #111827; margin-bottom: 4px; }
+    .cms-kk-bubble-txt {
+      font-size: 12px; line-height: 1.5; color: #374151;
+      white-space: pre-wrap; word-break: break-word; max-height: 128px; overflow-y: auto;
+    }
+    .cms-kk-bubble-cta {
+      margin-top: 9px; padding: 7px 10px; border-radius: 8px;
+      background: #f3f4f6; color: #111827; font-size: 12px; font-weight: 700; text-align: center;
+    }
+    .cms-kk-textarea {
+      width: 100%; min-height: 136px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-1);
+      font-family: inherit; font-size: 13px; line-height: 1.55; resize: vertical; outline: none;
+    }
+    .cms-kk-textarea:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+    .cms-kk-room-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 12px; border-radius: 11px;
+      background: var(--surface-sub); border: 1px solid var(--line);
+    }
+    @media (max-width: 768px) {
+      .cms-kk-textarea { font-size: 16px !important; }
+    }
+  </style>
+
+  <div id="cmsKakaoShareBackdrop" class="cms-ctc-backdrop" onclick="if(event.target===this) closeKakaoShareModal()">
+    <div id="cmsKakaoShareModal" class="cms-ctc-card wide" style="width:min(760px, 100%);" role="dialog" aria-modal="true" aria-label="카카오톡 대화방 보내기"></div>
+  </div>
+
+  <script>
+    (function() {
+      const KK = {
+        loaded: false,
+        loading: false,
+        sdkLoadedKey: "",
+        config: { jsKey: "", defaultLinkUrl: "https://cms-pc.github.io/score/", senderPrefix: "[CMS 평촌]" },
+        rooms: [],
+        tab: "compose", // compose | rooms | settings
+        title: "",
+        body: "",
+        linkUrl: "https://cms-pc.github.io/score/",
+        btnTitle: "자세히 보기",
+        selectedRoomId: "",
+        banContext: "",
+        editRoomId: ""
+      };
+
+      function escK_(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      function fetchKakaoBundle_(force, cb) {
+        if (KK.loaded && !force) { if (cb) cb(true); return; }
+        if (KK.loading) { setTimeout(function() { fetchKakaoBundle_(false, cb); }, 220); return; }
+        KK.loading = true;
+        google.script.run
+          .withSuccessHandler(function(res) {
+            KK.loading = false;
+            if (res && res.success) {
+              KK.loaded = true;
+              KK.config = res.config || KK.config;
+              KK.rooms = Array.isArray(res.rooms) ? res.rooms : [];
+              if (!KK.linkUrl && KK.config.defaultLinkUrl) KK.linkUrl = KK.config.defaultLinkUrl;
+              if (KK.banContext && !KK.selectedRoomId) {
+                const hit = KK.rooms.find(function(r) {
+                  return r && (String(r.banName || "").trim() === KK.banContext || String(r.roomName || "").indexOf(KK.banContext) !== -1);
+                });
+                if (hit) KK.selectedRoomId = hit.id;
+              }
+              if (cb) cb(true);
+            } else {
+              if (cb) cb(false);
+            }
+          })
+          .withFailureHandler(function() {
+            KK.loading = false;
+            if (cb) cb(false);
+          })
+          .getKakaoShareBundle();
+      }
+
+      function loadKakaoSdk_(jsKey) {
+        return new Promise(function(resolve, reject) {
+          const cleanKey = String(jsKey || "").trim();
+          if (!cleanKey) { reject(new Error("NO_KEY")); return; }
+          const initNow = function() {
+            try {
+              if (!window.Kakao) { reject(new Error("SDK_MISSING")); return; }
+              if (window.Kakao.isInitialized() && KK.sdkLoadedKey && KK.sdkLoadedKey !== cleanKey) {
+                try { window.Kakao.cleanup(); } catch (_) {}
+              }
+              if (!window.Kakao.isInitialized()) {
+                window.Kakao.init(cleanKey);
+              }
+              KK.sdkLoadedKey = cleanKey;
+              resolve(window.Kakao);
+            } catch (e) { reject(e); }
+          };
+          if (window.Kakao) { initNow(); return; }
+          const sc = document.createElement("script");
+          sc.src = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js";
+          sc.async = true;
+          sc.onload = initNow;
+          sc.onerror = function() { reject(new Error("SDK_LOAD_FAIL")); };
+          document.head.appendChild(sc);
+        });
+      }
+
+      function buildPresetDraft_(preset, opts) {
+        const pfx = (KK.config && KK.config.senderPrefix) ? KK.config.senderPrefix : "[CMS 평촌]";
+        const o = opts || {};
+        if (preset === "daily") {
+          const dt = (typeof STATE !== "undefined" && STATE.selectedDate) || (typeof PORTAL !== "undefined" && PORTAL && PORTAL.today) || "";
+          const notices = (typeof PORTAL !== "undefined" && PORTAL && Array.isArray(PORTAL.notices))
+            ? PORTAL.notices.filter(function(n) {
+                if (!n || !n.title) return false;
+                const s = String(n.startDate || ""), e = String(n.endDate || s);
+                return !dt || (!s || (dt >= s && dt <= e));
+              }).slice(0, 6)
+            : [];
+          const lines = [];
+          lines.push("안녕하세요, CMS 평촌입니다.");
+          if (dt) lines.push("📅 기준일: " + dt);
+          if (notices.length) {
+            lines.push("");
+            lines.push("📌 주요 공지 · 일정");
+            notices.forEach(function(n) {
+              lines.push("• " + (n.target ? "[" + n.target + "] " : "") + n.title);
+            });
+          } else {
+            lines.push("");
+            lines.push("오늘 주요 안내 사항을 전달드립니다.");
+          }
+          return {
+            title: pfx + " " + (dt ? (dt + " 브리핑 안내") : "오늘 브리핑 안내"),
+            body: lines.join("\n"),
+            linkUrl: "https://cms-pc.github.io/",
+            btnTitle: "포털 바로가기"
+          };
+        }
+        if (preset === "monthly") {
+          const y = (typeof STATE !== "undefined" && STATE.calYear) || new Date().getFullYear();
+          const m = (typeof STATE !== "undefined" && STATE.calMonth != null) ? (STATE.calMonth + 1) : (new Date().getMonth() + 1);
+          const ym = y + "-" + ("0" + m).slice(-2);
+          const evs = (typeof PORTAL !== "undefined" && PORTAL && Array.isArray(PORTAL.notices))
+            ? PORTAL.notices.filter(function(n) {
+                const s = String((n && n.startDate) || "");
+                const e = String((n && n.endDate) || s);
+                return s.indexOf(ym) === 0 || e.indexOf(ym) === 0;
+              }).slice(0, 12)
+            : [];
+          const lines = ["안녕하세요, CMS 평촌입니다.", "🗓️ " + y + "년 " + m + "월 주요 학사일정 안내드립니다.", ""];
+          if (evs.length) {
+            evs.forEach(function(n) {
+              const dLbl = String(n.startDate || "").slice(5).replace("-", "/");
+              lines.push("• " + (dLbl ? dLbl + " " : "") + (n.target ? "[" + n.target + "] " : "") + n.title);
+            });
+          } else {
+            lines.push("• 등록된 월간 일정을 입력해 주세요.");
+          }
+          return {
+            title: pfx + " " + y + "년 " + m + "월 주요 일정 안내",
+            body: lines.join("\n"),
+            linkUrl: "https://cms-pc.github.io/score/",
+            btnTitle: "학부모 포털 보기"
+          };
+        }
+        if (preset === "weekly") {
+          const wk = (typeof STATE !== "undefined" && STATE.selectedWeek) || "이번 주";
+          return {
+            title: pfx + " " + wk + " 시간표 · 수업 안내",
+            body: "안녕하세요, CMS 평촌입니다.\n📆 " + wk + " 정규·특강 시간표 및 주요 전달사항 안내드립니다.\n\n• ",
+            linkUrl: "https://cms-pc.github.io/",
+            btnTitle: "시간표 확인하기"
+          };
+        }
+        if (preset === "score") {
+          return {
+            title: pfx + " 학생 성적표 · 주간출석부 확인 안내",
+            body: "안녕하세요, CMS 평촌입니다.\n🎓 수학·내신 성적표 및 주간출석부(보강영상·교안)가 업데이트되었습니다.\n아래 버튼에서 학생 이름과 비밀번호로 확인하실 수 있습니다.",
+            linkUrl: "https://cms-pc.github.io/score/",
+            btnTitle: "학부모 포털 열기"
+          };
+        }
+        if (preset === "class") {
+          const ban = String(o.ban || "").trim();
+          const trk = String(o.track || "").trim();
+          const label = ban || (trk && trk !== "ALL" ? (trk + "반") : "전체 반");
+          return {
+            title: pfx + " " + label + " 안내 공지",
+            body: "안녕하세요, CMS 평촌 " + label + " 담임입니다.\n\n📌 안내 사항:\n• \n\n문의 사항이 있으시면 언제든 연락 부탁드립니다.",
+            linkUrl: "https://cms-pc.github.io/score/",
+            btnTitle: "학부모 포털 열기"
+          };
+        }
+        return {
+          title: o.title || (pfx + " 공지 안내"),
+          body: o.body || "",
+          linkUrl: o.linkUrl || (KK.config && KK.config.defaultLinkUrl) || "https://cms-pc.github.io/score/",
+          btnTitle: o.btnTitle || "자세히 보기"
+        };
+      }
+
+      function renderKakaoModal_() {
+        const box = document.getElementById("cmsKakaoShareModal");
+        if (!box) return;
+        const hasKey = Boolean(KK.config && KK.config.jsKey);
+        const selRoom = KK.rooms.find(function(r) { return r && r.id === KK.selectedRoomId; }) || null;
+
+        let tabBody = "";
+        if (KK.tab === "compose") {
+          const previewDesc = String(KK.body || "").trim() || "(여기에 공지 본문이 미리보기로 표시됩니다)";
+          tabBody =
+            '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">' +
+              '<span style="font-size:11.5px; font-weight:800; color:var(--text-3); margin-right:2px;">자동 채우기:</span>' +
+              '<button type="button" class="cms-ctc-chip" onclick="cmsApplyKakaoPreset_(\'daily\')">📅 오늘 브리핑</button>' +
+              '<button type="button" class="cms-ctc-chip" onclick="cmsApplyKakaoPreset_(\'monthly\')">🗓️ 이번 달 일정</button>' +
+              '<button type="button" class="cms-ctc-chip" onclick="cmsApplyKakaoPreset_(\'weekly\')">📆 주간 시간표</button>' +
+              '<button type="button" class="cms-ctc-chip" onclick="cmsApplyKakaoPreset_(\'score\')">🎓 학부모 성적표 링크</button>' +
+            '</div>' +
+            '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
+              '<div>' +
+                '<label class="cms-ctc-lbl">등록된 반별 카톡방 선택 (선택)</label>' +
+                '<select class="cms-ctc-inp" onchange="cmsSelectKakaoRoom_(this.value)">' +
+                  '<option value="">카톡 대화방 직접 선택 (공식 공유창)</option>' +
+                  KK.rooms.map(function(r) {
+                    const lbl = "[" + (r.category || "반") + (r.banName ? " · " + r.banName : "") + "] " + r.roomName;
+                    return '<option value="' + escK_(r.id) + '"' + (KK.selectedRoomId === r.id ? ' selected' : '') + '>' + escK_(lbl) + '</option>';
+                  }).join("") +
+                '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label class="cms-ctc-lbl">카드 하단 바로가기 링크</label>' +
+                '<select class="cms-ctc-inp" onchange="cmsChangeKakaoLinkPreset_(this.value)">' +
+                  '<option value="https://cms-pc.github.io/score/"' + (KK.linkUrl === "https://cms-pc.github.io/score/" ? ' selected' : '') + '>학부모 성적표 포털 (/score/)</option>' +
+                  '<option value="https://cms-pc.github.io/"' + (KK.linkUrl === "https://cms-pc.github.io/" ? ' selected' : '') + '>교사 통합 포털 (cms-pc.github.io)</option>' +
+                  '<option value="https://cms-pc.github.io/stu/"' + (KK.linkUrl === "https://cms-pc.github.io/stu/" ? ' selected' : '') + '>학생 주간시간표 (/stu/)</option>' +
+                  '<option value=""' + (!KK.linkUrl ? ' selected' : '') + '>링크 버튼 없음 (문구만)</option>' +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="cms-ctc-lbl">메시지 제목</label>' +
+              '<input id="cmsKkTitleInp" class="cms-ctc-inp" value="' + escK_(KK.title) + '" placeholder="예: [CMS 평촌] 12월 주요 학사일정 안내" oninput="cmsUpdateKakaoDraftField_(\'title\', this.value)">' +
+            '</div>' +
+            '<div>' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">' +
+                '<label class="cms-ctc-lbl">전송할 공지 본문</label>' +
+                '<span id="cmsKkCharCnt" style="font-size:11px; color:var(--text-3); font-weight:600;">' + String(KK.body || "").length + '자</span>' +
+              '</div>' +
+              '<textarea id="cmsKkBodyInp" class="cms-kk-textarea" placeholder="반별 공지·일정·안내 문구를 작성하세요" oninput="cmsUpdateKakaoDraftField_(\'body\', this.value)">' + escK_(KK.body) + '</textarea>' +
+            '</div>' +
+            '<div class="cms-kk-preview">' +
+              '<div style="font-size:11px; font-weight:800; color:#334155; margin-bottom:6px;">💬 카카오톡 전송 미리보기</div>' +
+              '<div class="cms-kk-bubble">' +
+                '<div id="cmsKkPrevTtl" class="cms-kk-bubble-ttl">' + escK_(KK.title || "[CMS 평촌] 공지") + '</div>' +
+                '<div id="cmsKkPrevTxt" class="cms-kk-bubble-txt">' + escK_(previewDesc) + '</div>' +
+                (KK.linkUrl ? ('<div class="cms-kk-bubble-cta">' + escK_(KK.btnTitle || "자세히 보기") + '</div>') : '') +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-top:4px;">' +
+              '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
+                '<button type="button" class="cms-kk-btn-yellow" onclick="cmsSendViaKakaoOfficial_()">💬 카카오톡 대화방 선택해서 보내기</button>' +
+                (selRoom ? '<button type="button" class="cms-ctc-btn pri" style="height:38px;" onclick="cmsOpenRegisteredKakaoRoom_(\'' + escK_(selRoom.id) + '\', true)">🚪 ' + escK_(selRoom.roomName) + ' 열기 (복사+이동)</button>' : '') +
+              '</div>' +
+              '<div style="display:flex; align-items:center; gap:6px;">' +
+                '<button type="button" class="cms-ctc-btn" style="height:38px;" onclick="cmsCopyKakaoTextOnly_()">📋 문구만 복사</button>' +
+              '</div>' +
+            '</div>' +
+            (!hasKey
+              ? '<div style="font-size:11.5px; color:var(--text-3); background:var(--surface-sub); border:1px solid var(--line); border-radius:9px; padding:8px 11px;">💡 <strong>[⚙️ 공식 API 설정]</strong> 탭에 무료 카카오 JavaScript 키를 1회 입력하시면 PC·모바일 모두에서 <strong>카카오톡 대화방 선택창</strong>이 바로 열립니다. (등록 전에도 모바일 공유 및 반별 카톡방 원클릭 열기는 바로 동작합니다!)</div>'
+              : '');
+        } else if (KK.tab === "rooms") {
+          const er = KK.editRoomId ? KK.rooms.find(function(x) { return x.id === KK.editRoomId; }) : null;
+          tabBody =
+            '<div style="padding:12px; border-radius:12px; background:var(--surface-sub); border:1px solid var(--line); display:flex; flex-direction:column; gap:8px;">' +
+              '<div style="font-size:12.5px; font-weight:800; color:var(--text-1);">' + (er ? '✏️ 카톡방 수정' : '➕ 새 반별 카톡방 · 오픈채팅방 등록') + '</div>' +
+              '<div style="display:grid; grid-template-columns:100px 120px 1fr; gap:6px;">' +
+                '<select id="cmsKkRmCat" class="cms-ctc-inp"><option value="G반"' + (er && er.category === "G반" ? ' selected' : '') + '>G반</option><option value="M반"' + (er && er.category === "M반" ? ' selected' : '') + '>M반</option><option value="교사"' + (er && er.category === "교사" ? ' selected' : '') + '>교사</option><option value="공통"' + (er && er.category === "공통" ? ' selected' : '') + '>공통</option></select>' +
+                '<input id="cmsKkRmBan" class="cms-ctc-inp" placeholder="반명 (예: G1P)" value="' + escK_(er ? er.banName : "") + '">' +
+                '<input id="cmsKkRmName" class="cms-ctc-inp" placeholder="방 이름 (예: G1P 학부모 공지방)" value="' + escK_(er ? er.roomName : "") + '">' +
+              '</div>' +
+              '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                '<input id="cmsKkRmUrl" class="cms-ctc-inp" style="flex:1; min-width:220px;" placeholder="https://open.kakao.com/o/... 또는 https://pf.kakao.com/..." value="' + escK_(er ? er.url : "") + '">' +
+                '<button type="button" class="cms-ctc-btn pri" onclick="cmsSaveKakaoRoomForm_()">' + (er ? '수정 저장' : '+ 방 등록') + '</button>' +
+                (er ? '<button type="button" class="cms-ctc-btn" onclick="cmsCancelEditKakaoRoom_()">취소</button>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex; flex-direction:column; gap:7px; max-height:36dvh; overflow-y:auto;">' +
+              (!KK.rooms.length
+                ? '<div style="padding:26px; text-align:center; color:var(--text-3); font-size:12.5px;">등록된 반별 카톡방이 아직 없습니다. 오픈채팅방 또는 카카오 채널 링크를 등록하면 1클릭으로 문구 복사 + 바로 열기가 가능합니다.</div>'
+                : KK.rooms.map(function(r) {
+                    return '<div class="cms-kk-room-item">' +
+                      '<div style="min-width:0;">' +
+                        '<div style="font-size:13px; font-weight:800; color:var(--text-1);">' +
+                          '<span style="display:inline-block; font-size:10.5px; padding:1px 6px; border-radius:99px; background:var(--blue-soft); color:var(--blue); margin-right:5px;">' + escK_(r.category || "반") + (r.banName ? (" · " + r.banName) : "") + '</span>' +
+                          escK_(r.roomName) +
+                        '</div>' +
+                        '<div style="font-size:11px; color:var(--text-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:420px; margin-top:2px;">' + escK_(r.url) + '</div>' +
+                      '</div>' +
+                      '<div style="display:flex; gap:5px; flex-wrap:wrap;">' +
+                        '<button type="button" class="cms-ctc-btn sm" style="background:#fee500; border-color:#f0d000; color:#191919;" onclick="cmsComposeForKakaoRoom_(\'' + escK_(r.id) + '\')">💬 공지 쓰기</button>' +
+                        '<button type="button" class="cms-ctc-btn sm pri" onclick="cmsOpenRegisteredKakaoRoom_(\'' + escK_(r.id) + '\', false)">🚪 열기</button>' +
+                        '<button type="button" class="cms-ctc-btn sm" onclick="cmsEditKakaoRoom_(\'' + escK_(r.id) + '\')">수정</button>' +
+                        '<button type="button" class="cms-ctc-btn sm" style="color:#dc2626;" onclick="cmsDeleteKakaoRoom_(\'' + escK_(r.id) + '\')">삭제</button>' +
+                      '</div>' +
+                    '</div>';
+                  }).join("")) +
+            '</div>';
+        } else {
+          tabBody =
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:11px; background:' + (hasKey ? '#ecfdf5' : 'var(--surface-sub)') + '; border:1px solid ' + (hasKey ? '#a7f3d0' : 'var(--line)') + ';">' +
+              '<span style="font-size:12.5px; font-weight:800; color:' + (hasKey ? '#047857' : 'var(--text-2)') + ';">' + (hasKey ? '🟢 카카오 공식 공유 API 연결됨 (무료 0원)' : '⚪ 카카오 JavaScript 키 미등록 (아래 3분 가이드로 무료 등록)') + '</span>' +
+              (hasKey ? '<button type="button" class="cms-ctc-btn sm pri" onclick="cmsTestKakaoSdkNow_()">🧪 연결 테스트</button>' : '') +
+            '</div>' +
+            '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
+              '<div style="grid-column:1/-1;">' +
+                '<label class="cms-ctc-lbl">카카오 Developers JavaScript 키 (무료)</label>' +
+                '<input id="cmsKkJsKeyInp" class="cms-ctc-inp" placeholder="예: a1b2c3d4e5f6... (32자리 영숫자)" value="' + escK_((KK.config && KK.config.jsKey) || "") + '">' +
+              '</div>' +
+              '<div>' +
+                '<label class="cms-ctc-lbl">기본 머리말</label>' +
+                '<input id="cmsKkPrefixInp" class="cms-ctc-inp" value="' + escK_((KK.config && KK.config.senderPrefix) || "[CMS 평촌]") + '">' +
+              '</div>' +
+              '<div>' +
+                '<label class="cms-ctc-lbl">기본 바로가기 URL</label>' +
+                '<input id="cmsKkDefUrlInp" class="cms-ctc-inp" value="' + escK_((KK.config && KK.config.defaultLinkUrl) || "https://cms-pc.github.io/score/") + '">' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex; justify-content:flex-end; gap:6px;">' +
+              '<button type="button" class="cms-ctc-btn pri" onclick="cmsSaveKakaoConfigForm_()">💾 설정 저장</button>' +
+            '</div>' +
+            '<div style="padding:12px 14px; border-radius:12px; background:var(--surface-sub); border:1px solid var(--line); font-size:12px; line-height:1.65; color:var(--text-2);">' +
+              '<div style="font-weight:800; color:var(--text-1); margin-bottom:5px;">📖 무료 0원 카카오 JavaScript 키 3분 발급 가이드</div>' +
+              '<div>1. <a href="https://developers.kakao.com/console/app" target="_blank" rel="noopener" style="color:var(--blue); font-weight:700;">developers.kakao.com ↗</a> 접속 후 카카오 계정 로그인 → <strong>[애플리케이션 추가하기]</strong> (앱 이름: <code>CMS 평촌</code>)</div>' +
+              '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">2. 좌측 <strong>[앱 설정 → 플랫폼 → Web 플랫폼 등록]</strong>에 아래 도메인 등록:' +
+                '<button type="button" class="cms-ctc-btn sm" onclick="copyStr(\'https://cms-pc.github.io\', \'Web 도메인\')">📋 https://cms-pc.github.io</button>' +
+                '<button type="button" class="cms-ctc-btn sm" onclick="copyStr(\'https://script.google.com\', \'GAS 도메인\')">📋 https://script.google.com</button>' +
+              '</div>' +
+              '<div>3. 좌측 <strong>[앱 설정 → 앱 키]</strong>에서 <strong>JavaScript 키</strong>를 복사해 위 입력칸에 붙여넣고 <strong>[💾 설정 저장]</strong>을 누르면 완료! (영구 무료)</div>' +
+            '</div>';
+        }
+
+        box.innerHTML =
+          '<div class="cms-ctc-hdr">' +
+            '<div>' +
+              '<div class="cms-ctc-title">💬 카카오톡 대화방 공식 연동 (무료 0원)</div>' +
+              '<div class="cms-ctc-sub">공지·일정·반별 안내를 카카오톡 대화방으로 바로 전송하거나 등록된 오픈채팅방을 즉시 엽니다</div>' +
+            '</div>' +
+            '<button type="button" class="cms-ctc-close" onclick="closeKakaoShareModal()" aria-label="닫기">✕</button>' +
+          '</div>' +
+          '<div class="cms-ctc-body">' +
+            '<div class="cms-kk-tabs">' +
+              '<button type="button" class="cms-kk-tab' + (KK.tab === "compose" ? " active" : "") + '" onclick="cmsSwitchKakaoTab_(\'compose\')">💬 공지 작성 · 전송</button>' +
+              '<button type="button" class="cms-kk-tab' + (KK.tab === "rooms" ? " active" : "") + '" onclick="cmsSwitchKakaoTab_(\'rooms\')">🚪 반별 카톡방 (' + KK.rooms.length + ')</button>' +
+              '<button type="button" class="cms-kk-tab' + (KK.tab === "settings" ? " active" : "") + '" onclick="cmsSwitchKakaoTab_(\'settings\')">⚙️ API 설정 ' + (hasKey ? '🟢' : '⚪') + '</button>' +
+            '</div>' +
+            tabBody +
+          '</div>';
+      }
+
+      window.openKakaoShareModal = function(opts) {
+        const o = opts || {};
+        KK.tab = o.tab || "compose";
+        KK.banContext = String(o.ban || "").trim();
+        KK.selectedRoomId = "";
+        const draft = buildPresetDraft_(o.preset || "custom", o);
+        KK.title = draft.title;
+        KK.body = draft.body;
+        KK.linkUrl = draft.linkUrl;
+        KK.btnTitle = draft.btnTitle;
+        const bd = document.getElementById("cmsKakaoShareBackdrop");
+        if (bd) bd.classList.add("open");
+        renderKakaoModal_();
+        fetchKakaoBundle_(false, function() {
+          if (o.preset && !o.body) {
+            const d2 = buildPresetDraft_(o.preset, o);
+            KK.title = d2.title; KK.body = d2.body; KK.linkUrl = d2.linkUrl; KK.btnTitle = d2.btnTitle;
+          }
+          renderKakaoModal_();
+        });
+      };
+      window.closeKakaoShareModal = function() {
+        const bd = document.getElementById("cmsKakaoShareBackdrop");
+        if (bd) bd.classList.remove("open");
+      };
+      window.cmsSwitchKakaoTab_ = function(t) { KK.tab = t; renderKakaoModal_(); };
+      window.cmsApplyKakaoPreset_ = function(p) {
+        const d = buildPresetDraft_(p, { ban: KK.banContext });
+        KK.title = d.title; KK.body = d.body; KK.linkUrl = d.linkUrl; KK.btnTitle = d.btnTitle;
+        renderKakaoModal_();
+      };
+      window.cmsSelectKakaoRoom_ = function(id) { KK.selectedRoomId = String(id || ""); renderKakaoModal_(); };
+      window.cmsChangeKakaoLinkPreset_ = function(url) {
+        KK.linkUrl = String(url || "");
+        KK.btnTitle = url.indexOf("/score/") !== -1 ? "학부모 포털 열기" : (url.indexOf("/stu/") !== -1 ? "학생 시간표 보기" : "포털 바로가기");
+        renderKakaoModal_();
+      };
+      window.cmsUpdateKakaoDraftField_ = function(field, val) {
+        KK[field] = String(val || "");
+        const ttlEl = document.getElementById("cmsKkPrevTtl");
+        const txtEl = document.getElementById("cmsKkPrevTxt");
+        const cntEl = document.getElementById("cmsKkCharCnt");
+        if (ttlEl) ttlEl.textContent = KK.title || "[CMS 평촌] 공지";
+        if (txtEl) txtEl.textContent = KK.body || "(여기에 공지 본문이 미리보기로 표시됩니다)";
+        if (cntEl) cntEl.textContent = String(KK.body || "").length + "자";
+      };
+
+      function getFullKakaoCopyText_() {
+        const parts = [];
+        if (KK.title) parts.push(KK.title.trim());
+        if (KK.body) parts.push(KK.body.trim());
+        if (KK.linkUrl) parts.push("🔗 " + KK.linkUrl.trim());
+        return parts.join("\n\n");
+      }
+
+      window.cmsCopyKakaoTextOnly_ = function() {
+        const txt = getFullKakaoCopyText_();
+        if (!txt) return;
+        if (typeof copyStr === "function") copyStr(txt, "카카오톡 공지 문구");
+        else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt);
+      };
+
+      window.cmsOpenRegisteredKakaoRoom_ = function(roomId, withCopy) {
+        const r = KK.rooms.find(function(x) { return x && x.id === roomId; });
+        if (!r || !r.url) return;
+        if (withCopy) window.cmsCopyKakaoTextOnly_();
+        window.open(r.url, "_blank", "noopener");
+        if (typeof toast === "function") {
+          toast(withCopy ? ("💬 문구 복사 완료! [" + r.roomName + "] 대화방에 붙여넣기(Ctrl+V) 하세요.") : ("🚪 [" + r.roomName + "] 카톡방을 열었습니다."));
+        }
+      };
+
+      window.cmsSendViaKakaoOfficial_ = async function() {
+        const fullTxt = getFullKakaoCopyText_();
+        if (!fullTxt) { if (typeof toast === "function") toast("전송할 내용을 입력해 주세요.", "warn"); return; }
+        // 긴 공지도 유실되지 않도록 항상 클립보드에 전문 백업 복사
+        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(fullTxt); } catch (_) {}
+
+        const jsKey = String((KK.config && KK.config.jsKey) || "").trim();
+        if (jsKey) {
+          try {
+            const Kakao = await loadKakaoSdk_(jsKey);
+            const targetUrl = (KK.linkUrl && /^https?:\/\//i.test(KK.linkUrl)) ? KK.linkUrl : "https://cms-pc.github.io/";
+            const combined = (KK.title ? (KK.title.trim() + "\n\n") : "") + (KK.body || "").trim();
+            Kakao.Share.sendDefault({
+              objectType: "text",
+              text: combined.slice(0, 200),
+              link: { mobileWebUrl: targetUrl, webUrl: targetUrl },
+              buttonTitle: KK.btnTitle || "자세히 보기"
+            });
+            if (typeof toast === "function") {
+              toast(combined.length > 200
+                ? "💬 카톡 대화방 선택창을 열었습니다! (200자 초과 전문은 클립보드에도 함께 복사됨)"
+                : "💬 카카오톡 대화방 선택창을 열었습니다!");
+            }
+            return;
+          } catch (err) {
+            if (typeof toast === "function") toast("카카오 SDK 호출 오류 (" + (err && err.message ? err.message : err) + ") — Web 도메인 등록을 확인해 주세요.", "warn");
+          }
+        }
+
+        // 키 미등록 시: 모바일·아이패드는 OS 네이티브 공유 시트로 카카오톡 바로 연결!
+        if (navigator && typeof navigator.share === "function") {
+          try {
+            await navigator.share({ title: KK.title || "[CMS 평촌]", text: fullTxt });
+            return;
+          } catch (_) {}
+        }
+
+        // PC에서 키 미등록 시: 문구 자동 복사 + 3분 무료 API 설정 탭으로 안내
+        window.cmsCopyKakaoTextOnly_();
+        KK.tab = "settings";
+        renderKakaoModal_();
+        if (typeof toast === "function") {
+          toast("📋 문구 복사 완료! PC 카톡 대화방 선택창을 쓰려면 무료 JavaScript 키를 1회 등록해 주세요.", "info");
+        }
+      };
+
+      window.cmsSaveKakaoConfigForm_ = function() {
+        const g = function(id) { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+        const payload = {
+          jsKey: g("cmsKkJsKeyInp"),
+          senderPrefix: g("cmsKkPrefixInp") || "[CMS 평촌]",
+          defaultLinkUrl: g("cmsKkDefUrlInp") || "https://cms-pc.github.io/score/"
+        };
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success) {
+              KK.config = res.config || payload;
+              renderKakaoModal_();
+              if (typeof toast === "function") toast("✓ 카카오 공식 공유 설정이 저장되었습니다!");
+            } else {
+              if (typeof toast === "function") toast((res && res.message) || "설정 저장 실패", "warn");
+            }
+          })
+          .saveKakaoShareConfig(payload);
+      };
+
+      window.cmsTestKakaoSdkNow_ = async function() {
+        try {
+          await loadKakaoSdk_(KK.config && KK.config.jsKey);
+          if (typeof toast === "function") toast("🟢 카카오 공식 JS SDK 초기화 성공! 이제 [💬 공지 작성 · 전송]에서 바로 보낼 수 있습니다.");
+        } catch (err) {
+          if (typeof toast === "function") toast("SDK 초기화 실패: " + (err && err.message ? err.message : err), "warn");
+        }
+      };
+
+      window.cmsSaveKakaoRoomForm_ = function() {
+        const g = function(id) { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success) {
+              KK.rooms = res.rooms || KK.rooms;
+              KK.editRoomId = "";
+              renderKakaoModal_();
+              if (typeof toast === "function") toast("✓ 반별 카톡방이 저장되었습니다!");
+            } else {
+              if (typeof toast === "function") toast((res && res.message) || "저장 실패", "warn");
+            }
+          })
+          .saveKakaoRoomItem({
+            id: KK.editRoomId || "",
+            category: g("cmsKkRmCat") || "G반",
+            banName: g("cmsKkRmBan"),
+            roomName: g("cmsKkRmName"),
+            url: g("cmsKkRmUrl")
+          });
+      };
+      window.cmsEditKakaoRoom_ = function(id) { KK.editRoomId = id; renderKakaoModal_(); };
+      window.cmsCancelEditKakaoRoom_ = function() { KK.editRoomId = ""; renderKakaoModal_(); };
+      window.cmsDeleteKakaoRoom_ = function(id) {
+        if (!confirm("등록된 카톡방 링크를 삭제하시겠습니까?")) return;
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success) {
+              KK.rooms = res.rooms || [];
+              if (KK.selectedRoomId === id) KK.selectedRoomId = "";
+              renderKakaoModal_();
+              if (typeof toast === "function") toast("삭제되었습니다.");
+            }
+          })
+          .deleteKakaoRoomItem(id);
+      };
+      window.cmsComposeForKakaoRoom_ = function(id) {
+        const r = KK.rooms.find(function(x) { return x && x.id === id; });
+        KK.selectedRoomId = id;
+        KK.tab = "compose";
+        if (r && !KK.body) {
+          const d = buildPresetDraft_("class", { ban: r.banName || r.roomName, track: r.category });
+          KK.title = d.title; KK.body = d.body; KK.linkUrl = d.linkUrl; KK.btnTitle = d.btnTitle;
+        }
+        renderKakaoModal_();
       };
     })();
   </script>
