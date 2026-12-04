@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261203144105"></script>
+  <script src="./cms-gas-shim.js?v=20261204034938"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -6621,6 +6621,16 @@
       })()
     };
 
+    function getCmsTextScalePresets_() {
+      return [
+        { v: 0.9,  lbl: "작게",  pct: "90%" },
+        { v: 1.0,  lbl: "보통",  pct: "100%" },
+        { v: 1.12, lbl: "크게",  pct: "112%" },
+        { v: 1.25, lbl: "더크게", pct: "125%" },
+        { v: 1.4,  lbl: "최대",  pct: "140%" }
+      ];
+    }
+
     applyTheme(STATE.theme);
     applyTextScale(STATE.textScale, true);
 
@@ -7611,14 +7621,6 @@
     // =========================================================================
     // 전역 글씨 · 화면 크기 조절 엔진 (작게 90% · 보통 100% · 크게 112% · 더 크게 125% · 매우 크게 140%)
     // =========================================================================
-    const CMS_TEXT_SCALE_PRESETS_ = [
-      { v: 0.9,  lbl: "작게",  pct: "90%" },
-      { v: 1.0,  lbl: "보통",  pct: "100%" },
-      { v: 1.12, lbl: "크게",  pct: "112%" },
-      { v: 1.25, lbl: "더크게", pct: "125%" },
-      { v: 1.4,  lbl: "최대",  pct: "140%" }
-    ];
-
     function broadcastTextScaleToExtFrames_(scale) {
       try {
         document.querySelectorAll("#extWorkspaceWrap iframe.ext-iframe").forEach(function(fr) {
@@ -7632,12 +7634,13 @@
     function renderTextScalePop_() {
       const pop = document.getElementById("cmsTextScalePop");
       if (!pop) return;
+      const presets = getCmsTextScalePresets_();
       const cur = Number(STATE.textScale || 1);
       const curPct = Math.round(cur * 100);
-      const curItem = CMS_TEXT_SCALE_PRESETS_.find(function(x) { return Math.abs(x.v - cur) < 0.02; });
-      const idx = CMS_TEXT_SCALE_PRESETS_.findIndex(function(x) { return Math.abs(x.v - cur) < 0.02; });
+      const curItem = presets.find(function(x) { return Math.abs(x.v - cur) < 0.02; });
+      const idx = presets.findIndex(function(x) { return Math.abs(x.v - cur) < 0.02; });
       const canDec = idx > 0 || (idx === -1 && cur > 0.9);
-      const canInc = (idx >= 0 && idx < CMS_TEXT_SCALE_PRESETS_.length - 1) || (idx === -1 && cur < 1.4);
+      const canInc = (idx >= 0 && idx < presets.length - 1) || (idx === -1 && cur < 1.4);
 
       pop.innerHTML =
         '<div class="cms-ts-head">' +
@@ -7650,7 +7653,7 @@
           '<button type="button" class="cms-ts-step-btn" ' + (canInc ? '' : 'disabled') + ' onclick="stepTextScale(1)" title="글씨 크게">가+</button>' +
         '</div>' +
         '<div class="cms-ts-presets">' +
-          CMS_TEXT_SCALE_PRESETS_.map(function(p) {
+          presets.map(function(p) {
             const on = Math.abs(p.v - cur) < 0.02;
             return '<button type="button" class="cms-ts-preset' + (on ? ' active' : '') + '" onclick="applyTextScale(' + p.v + ')">' +
               '<div>' + p.lbl + '</div><div style="font-size:9.5px; opacity:0.85;">' + p.pct + '</div>' +
@@ -7686,20 +7689,21 @@
         requestAnimationFrame(syncExtWorkspaceBounds);
       }
       if (!silent && typeof toast === "function") {
-        const hit = CMS_TEXT_SCALE_PRESETS_.find(function(x) { return Math.abs(x.v - s) < 0.02; });
+        const hit = getCmsTextScalePresets_().find(function(x) { return Math.abs(x.v - s) < 0.02; });
         toast("🔤 글씨 크기: " + pct + "%" + (hit ? (" (" + hit.lbl + ")") : ""));
       }
     }
 
     function stepTextScale(delta) {
+      const presets = getCmsTextScalePresets_();
       const cur = Number(STATE.textScale || 1);
-      let idx = CMS_TEXT_SCALE_PRESETS_.findIndex(function(x) { return Math.abs(x.v - cur) < 0.02; });
+      let idx = presets.findIndex(function(x) { return Math.abs(x.v - cur) < 0.02; });
       if (idx === -1) {
-        idx = CMS_TEXT_SCALE_PRESETS_.findIndex(function(x) { return x.v >= cur; });
-        if (idx === -1) idx = CMS_TEXT_SCALE_PRESETS_.length - 1;
+        idx = presets.findIndex(function(x) { return x.v >= cur; });
+        if (idx === -1) idx = presets.length - 1;
       }
-      const nextIdx = Math.max(0, Math.min(CMS_TEXT_SCALE_PRESETS_.length - 1, idx + (delta > 0 ? 1 : -1)));
-      applyTextScale(CMS_TEXT_SCALE_PRESETS_[nextIdx].v);
+      const nextIdx = Math.max(0, Math.min(presets.length - 1, idx + (delta > 0 ? 1 : -1)));
+      applyTextScale(presets[nextIdx].v);
     }
 
     function toggleTextScalePopover(ev) {
