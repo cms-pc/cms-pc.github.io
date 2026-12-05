@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261205123157"></script>
+  <script src="./cms-gas-shim.js?v=20261205124933"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -9599,6 +9599,9 @@
           '<span class="cms-sb-item-main">' + icTrophy + '<span class="cms-sb-label">영재·과고 입시실적</span></span>' +
           '<span class="cms-sb-badge" id="vtBadgeAdmission" style="display:none;"></span>' +
         '</button>' +
+        '<button type="button" id="qlBtn_admission_board" class="cms-sb-item" data-ql-item="admission_board" title="영재학교·과학고 실시간 합격예측 전광판 (26·27 실증 239명 + 내신 B/C 연동 · 교사 전용)" onmouseenter="cmsWarmWorkspace_(\'admission_board\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'admission_board\');">' +
+          '<span class="cms-sb-item-main">' + icSpark + '<span class="cms-sb-label">합격예측 전광판</span></span>' +
+        '</button>' +
       '</div>';
 
       // 그룹 2: 출석 · 학생
@@ -9607,9 +9610,6 @@
         '<button type="button" id="qlBtn_absence_board" class="cms-sb-item" data-ql-item="absence_board" title="실시간 총 결석 현황 전광판 (G반·M반·내신 통합 · 전광판 풀스크린)" onmouseenter="cmsWarmWorkspace_(\'absence_board\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'absence_board\'); if(typeof window.abResetToTodayAndRefresh_===\'function\') window.abResetToTodayAndRefresh_();">' +
           '<span class="cms-sb-item-main">' + icBoard + '<span class="cms-sb-label">총 결석 전광판</span></span>' +
           '<span class="cms-sb-badge" id="vtBadgeAbsenceBoard" style="display:none;"></span>' +
-        '</button>' +
-        '<button type="button" id="qlBtn_admission_board" class="cms-sb-item" data-ql-item="admission_board" title="영재학교·과학고 실시간 합격예측 전광판 (26·27 실증 239명 + 내신 B/C 연동 · 교사 전용)" onmouseenter="cmsWarmWorkspace_(\'admission_board\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'admission_board\');">' +
-          '<span class="cms-sb-item-main">' + icSpark + '<span class="cms-sb-label">합격예측 전광판</span></span>' +
         '</button>' +
         '<button type="button" id="qlBtn_gatt" class="cms-sb-item" data-ql-item="gatt_main" title="G반 통합 출석부 (수업·영상·독서실·연명부)" onmouseenter="if(typeof prefetchGAttendanceSilently===\'function\') prefetchGAttendanceSilently()" onclick="jumpQlGattSub(\'class\')">' +
           '<span class="cms-sb-item-main">' + icCheck + '<span class="cms-sb-label">G반 통합 출석부</span></span>' +
@@ -9809,7 +9809,7 @@
         crumbCur = "총 결석 현황 전광판";
       } else if (isAdmissionBoard) {
         activeItemKey = "admission_board";
-        crumbCat = "출석 · 학생";
+        crumbCat = "브리핑 · 일정";
         crumbCur = "영재·과고 합격예측 전광판";
       } else if (isNaesinToday) {
         activeItemKey = "naesin_today";
@@ -10220,9 +10220,9 @@
         { cat: "브리핑 · 일정", title: "주간 시간표", desc: "전 반 요일별 정규 수업 시간표", kw: "주간 시간표 트랙 요일", run: function() { jumpQlPortalSub("weekly"); } },
         { cat: "브리핑 · 일정", title: "월간 일정", desc: "월별 학사 · 시험 · 행사 캘린더", kw: "월간 캘린더 달력 학사", run: function() { jumpQlPortalSub("monthly"); } },
         { cat: "브리핑 · 일정", title: "회의 · 규정", desc: "주간 회의자료 및 학원 운영 규정", kw: "회의 규정 매뉴얼 설명회", run: function() { jumpQlPortalSub("meeting"); } },
+        { cat: "브리핑 · 일정", title: "영재·과고 합격예측 전광판", desc: "역대 26·27 실증 합격생 + 재원생 성적·내신 비교 · 영재/과고/불가 실시간 전광판", kw: "영재학교 과학고 합격예측 전광판 진학 서울 경기 한과영 대전 세종 인천 대구 경기북 부천 분당중앙 내신", run: function() { closeAllQlDropdowns(); switchGlobalWorkspace("admission_board"); } },
 
         { cat: "출석 · 학생", title: "총 결석 현황 전광판", desc: "G반·M반·G내신·M내신 실시간 결석·지각·조퇴 전광판 · TV 풀스크린", kw: "결석 지각 조퇴 전광판 현황 출석률 실시간 보드 g반 m반 내신", run: function() { closeAllQlDropdowns(); switchGlobalWorkspace("absence_board"); } },
-        { cat: "출석 · 학생", title: "영재·과고 합격예측 전광판", desc: "역대 26·27 실증 합격생 + 재원생 성적·내신 비교 · 영재/과고/불가 실시간 전광판", kw: "영재학교 과학고 합격예측 전광판 진학 서울 경기 한과영 대전 세종 인천 대구 경기북 부천 분당중앙 내신", run: function() { closeAllQlDropdowns(); switchGlobalWorkspace("admission_board"); } },
         { cat: "출석 · 학생", title: "G반 수업 출석부", desc: "반별 출결 · 교시별 영상제공 체크", kw: "출석부 g반 출결", run: function() { jumpQlGattSub("class"); } },
         { cat: "출석 · 학생", title: "M반 통합 출석부", desc: "M반 출결 · 과제(A~M) · 오답(2~0) · M내신 연동", kw: "출석부 m반 과제 오답 출결 경시", run: function() { jumpQlMattSub("class"); } },
         { cat: "출석 · 학생", title: "학생별 시간표 조회", desc: "G반·M반 개인 주간시간표 · 출결 · 보강영상", kw: "학생 시간표 보강 영상 결석 m반 g반", run: function() { jumpQlPortalSub("stutt"); } },
