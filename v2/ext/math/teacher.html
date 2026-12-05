@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261205124933" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261205131838" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1504,6 +1504,43 @@
         .tr-adm-xai-grid, .tr-adm-charts-grid, .tr-adm-seniors { grid-template-columns: 1fr; }
       }
 
+      /* ★ 교사용 M반 모의고사 성적표 (+ 전국 학력평가 환산 카드 · 다크모드/인쇄 대응) */
+      .tr-mmk-card {
+        background: var(--bg-card, #ffffff); border: 1px solid var(--border-subtle, #e2e8f0);
+        border-radius: 16px; padding: 22px 24px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      }
+      .tr-mmk-head {
+        display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+        padding-bottom: 16px; border-bottom: 2px solid var(--navy-950, #0f172a); margin-bottom: 16px;
+      }
+      .tr-mmk-nat-card {
+        border: 1px solid #bae6fd; background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+        border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
+      }
+      [data-theme="dark"] .tr-mmk-nat-card {
+        border-color: rgba(56, 189, 248, 0.35); background: rgba(14, 165, 233, 0.08);
+      }
+      .tr-mmk-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+      .tr-mmk-box {
+        background: var(--bg-card, #ffffff); border: 1px solid var(--border-subtle, #e2e8f0);
+        border-radius: 11px; padding: 10px 12px;
+      }
+      .tr-mmk-items-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .tr-mmk-tbl { width: 100%; border-collapse: collapse; font-size: 12px; border: 1px solid var(--border-subtle, #e2e8f0); }
+      .tr-mmk-tbl th { background: var(--bg-subtle, #f8fafc); color: var(--slate-600, #475569); font-weight: 800; padding: 6px 5px; border-bottom: 1px solid var(--border-subtle, #e2e8f0); font-size: 11px; text-align: center; }
+      .tr-mmk-tbl td { padding: 5.5px 5px; border-bottom: 1px solid var(--border-subtle, #f1f5f9); text-align: center; font-variant-numeric: tabular-nums; }
+      .tr-mmk-tbl tr.is-wrong td { background: rgba(220, 38, 38, 0.06); }
+      @media (max-width: 860px) {
+        .tr-mmk-grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .tr-mmk-items-2col { grid-template-columns: 1fr; }
+      }
+      @media print {
+        .tr-mmk-grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+        .tr-mmk-items-2col { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+        .tr-mmk-tbl td, .tr-mmk-tbl th { padding: 4px !important; font-size: 10.5px !important; }
+        .tr-mmk-no-print { display: none !important; }
+      }
+
       @media print {
         [data-theme="dark"] .tr-adm-card {
           --tr-adm-bg: #ffffff !important; --tr-adm-soft: #f5f5f7 !important; --tr-adm-bdr: rgba(0, 0, 0, 0.12) !important;
@@ -1567,6 +1604,7 @@
             <button type="button" class="btn-stu-step" id="btnNextStu" onclick="stepStudent(1)" disabled title="다음 학생 (Alt+▶)">다음 학생 ▶</button>
           </div>
           <button type="button" class="btn-stu-step" id="btnToggleNaesinReport" style="display:none; border-color:#818cf8; color:#4338ca; background:#eef2ff; font-weight:800;" onclick="toggleTeacherNaesinMode_()" title="정규 성적표와 내신대비 성적표를 전환합니다">📘 내신성적표 보기</button>
+          <button type="button" class="btn-stu-step" id="btnToggleMMockReport" style="display:none; border-color:#38bdf8; color:#0369a1; background:#f0f9ff; font-weight:800;" onclick="toggleTeacherMMockMode_()" title="M반 모의고사 및 전국 학력평가 환산 성적표를 확인합니다">📝 모의고사 성적표</button>
           <button type="button" class="btn-stu-step" id="btnOpenParentHubPreview" style="display:none; border-color:#a5b4fc; color:#312e81; background:#f5f3ff; font-weight:800;" onclick="openParentHubPreviewFromTeacher_()" title="선택한 학생의 학부모·학생 포털 화면을 선생님 권한으로 그대로 확인합니다">👁️ 학부모 포털 보기</button>
           <button type="button" class="btn-print-class-annot" id="btnOpenClassAnnotPrint" onclick="openClassAnnotPrintFromReport_()" title="선택한 반 학생들의 채점·첨삭 시험지를 한 번에 인쇄하거나 PDF로 저장합니다">🖨 반별 시험지 출력</button>
           <button type="button" class="btn-print-top" onclick="window.print()">인쇄</button>
@@ -1625,6 +1663,7 @@
       </div>
 
       <div id="trNaesinStage" style="display: none; margin-top: 10px;"></div>
+      <div id="trMMockStage" style="display: none; margin-top: 10px;"></div>
 
       <div class="report-empty-state" id="reportEmptyState">
         상단 필터에서 학년도 · 대분류 · 중분류 · 반 · 학생 · 교재 · 회차를 선택하시면 학생별 상세 성적표가 출력됩니다.
@@ -2106,11 +2145,16 @@
       function trHideNaesinStage_() {
         const st = document.getElementById("trNaesinStage");
         const bt = document.getElementById("btnToggleNaesinReport");
+        const mmSt = document.getElementById("trMMockStage");
+        const mmBt = document.getElementById("btnToggleMMockReport");
         const em = document.getElementById("reportEmptyState");
         if (st) st.style.display = "none";
         if (bt) bt.style.display = "none";
+        if (mmSt) mmSt.style.display = "none";
+        if (mmBt) mmBt.style.display = "none";
         if (em) em.style.display = "";
         trNaesinMode_ = false;
+        trMMockMode_ = false;
       }
 
       function onYearChange() {
@@ -2405,6 +2449,7 @@
 
         if (!erpId) {
           resetStudentCacheState();
+          trHideNaesinStage_();
           const admBox = document.getElementById("teacherAdmissionCard");
           if (admBox) admBox.style.display = "none";
           return;
@@ -2433,10 +2478,17 @@
         }
 
         const hasAutoRound = !!document.getElementById("selRound").value;
+        const curStuMeta = (y && g && ban && tHierarchy[y][g][ban][erpId]) ? tHierarchy[y][g][ban][erpId] : null;
         trNaesinMode_ = false;
-        trLoadNaesinForStudent_(erpId, (y && g && ban && tHierarchy[y][g][ban][erpId]) ? tHierarchy[y][g][ban][erpId] : null, !hasAutoRound);
+        trMMockMode_ = false;
+        trMMockSelectedExamId_ = "";
+        trHasRegularRound_ = hasAutoRound;
+        const mmStageEl = document.getElementById("trMMockStage");
+        if (mmStageEl) mmStageEl.style.display = "none";
+        trLoadNaesinForStudent_(erpId, curStuMeta, !hasAutoRound);
+        trLoadMMockForStudent_(erpId, curStuMeta, !hasAutoRound);
         if (!hasAutoRound) {
-          // 정규 성적 데이터가 아직 없는 학생(예: M반)은 내신성적표 패널을 즉시 자동 표시
+          // 정규 성적 데이터가 아직 없는 학생(예: M반)은 모의고사/내신 성적표 패널을 즉시 자동 표시
           loadedStudentErp = erpId;
           globalRecords = [];
           return;
@@ -2456,9 +2508,42 @@
       const trNaesinCache_ = new Map();
       let trNaesinMode_ = false;
       let trNaesinReqSeq_ = 0;
+      const trMMockCache_ = new Map();
+      let trMMockMode_ = false;
+      let trMMockReqSeq_ = 0;
+      let trMMockSelectedExamId_ = "";
+      let trHasRegularRound_ = false;
 
       function trEscNaesin_(s) {
         return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function trSyncSpecialReportButtons_(erpId) {
+        const nsnBtn = document.getElementById("btnToggleNaesinReport");
+        const mmkBtn = document.getElementById("btnToggleMMockReport");
+        const nsnData = erpId ? trNaesinCache_.get(erpId) : null;
+        const mmkData = erpId ? trMMockCache_.get(erpId) : null;
+        const hasNsn = Boolean(nsnData && nsnData.success && nsnData.eligible && Array.isArray(nsnData.seasons) && nsnData.seasons.length > 0);
+        const hasMmk = Boolean(mmkData && mmkData.success && mmkData.eligible && Array.isArray(mmkData.exams) && mmkData.exams.length > 0);
+        const mmkCnt = hasMmk ? mmkData.exams.length : 0;
+
+        if (nsnBtn) {
+          const showNsn = hasNsn && (trHasRegularRound_ || hasMmk || !trNaesinMode_);
+          nsnBtn.style.display = showNsn ? "inline-flex" : "none";
+          if (trNaesinMode_) {
+            nsnBtn.textContent = trHasRegularRound_ ? "📊 정규 성적표 보기" : "📘 내신성적표 (열림)";
+          } else {
+            nsnBtn.textContent = "📘 내신성적표 보기";
+          }
+        }
+        if (mmkBtn) {
+          mmkBtn.style.display = hasMmk ? "inline-flex" : "none";
+          if (trMMockMode_) {
+            mmkBtn.textContent = trHasRegularRound_ ? "📊 정규 성적표 보기" : ("📝 모의고사 성적표 (" + mmkCnt + "회)");
+          } else {
+            mmkBtn.textContent = "📝 모의고사 성적표 (" + mmkCnt + "회)";
+          }
+        }
       }
 
       function trRenderNaesinCard_(data, stuMeta, erpId) {
@@ -2530,23 +2615,216 @@
           }
         }
         stage.style.display = "block";
+        const mmStage = document.getElementById("trMMockStage");
+        if (mmStage) mmStage.style.display = "none";
         if (repEl) repEl.style.display = "none";
         if (emptyEl) emptyEl.style.display = "none";
+      }
+
+      function trRenderMMockCard_(data, stuMeta, erpId) {
+        const stage = document.getElementById("trMMockStage");
+        const nsnStage = document.getElementById("trNaesinStage");
+        const repEl = document.getElementById("reportContent");
+        const emptyEl = document.getElementById("reportEmptyState");
+        if (!stage) return;
+        const exams = (data && data.eligible && Array.isArray(data.exams)) ? data.exams : [];
+        if (!exams.length) {
+          stage.style.display = "none";
+          return;
+        }
+        const ex = exams.find(function(x) { return x.examId === trMMockSelectedExamId_; }) || exams[0];
+        trMMockSelectedExamId_ = ex.examId;
+        const stu = (data && data.student) || stuMeta || {};
+        const fmtSign_ = function(v) { const n = Number(v) || 0; return (n >= 0 ? "+" : "") + n.toFixed(1) + "점"; };
+        const diffCol_ = function(v) { return (Number(v) || 0) >= 0 ? "#059669" : "#dc2626"; };
+
+        const examOpts = exams.map(function(item) {
+          return '<option value="' + trEscNaesin_(item.examId) + '"' + (item.examId === ex.examId ? ' selected' : '') + '>' +
+            trEscNaesin_(item.title + (item.examDate ? (" (" + item.examDate + ")") : "") + " · " + item.totalScore + "점") +
+          '</option>';
+        }).join("");
+
+        let natHtml = "";
+        if (ex.national) {
+          const n = ex.national;
+          const cutsBar = (n.gradeCuts || []).map(function(c, idx) {
+            const g = idx + 1;
+            const stdTxt = (n.stdCuts && n.stdCuts[idx]) ? (" / 표" + n.stdCuts[idx]) : "";
+            const isMine = n.grade === g;
+            return '<span style="font-size:11px;font-weight:' + (isMine ? '900' : '700') + ';padding:3px 8px;border-radius:7px;border:1px solid ' + (isMine ? '#0284c7' : '#cbd5e1') + ';background:' + (isMine ? '#0284c7' : 'var(--bg-card,#fff)') + ';color:' + (isMine ? '#fff' : 'var(--slate-600,#475569)') + ';">' + g + '등급 ' + c + '↑' + stdTxt + '</span>';
+          }).join("");
+          const gradeSub = n.grade === 1
+            ? "최상위 1등급 달성"
+            : (n.nextGrade + "등급까지 +" + n.nextGradeGap + "점 (컷 " + n.nextGradeCut + "점)");
+          natHtml =
+            '<div class="tr-mmk-nat-card">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
+                '<div style="font-size:13.5px;font-weight:900;color:#0284c7;">🌐 전국연합학력평가 기준 환산 성적 · ' + trEscNaesin_(n.label) + '</div>' +
+                '<span style="font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;padding:3px 9px;border-radius:999px;">' + trEscNaesin_(n.host) + (n.examinees ? (" · 전국 " + n.examinees.toLocaleString() + "명") : "") + '</span>' +
+              '</div>' +
+              '<div class="tr-mmk-grid4">' +
+                '<div class="tr-mmk-box"><div style="font-size:11px;font-weight:700;color:var(--slate-500,#64748b);">전국 추정 등급</div><div style="font-size:20px;font-weight:900;color:#0284c7;margin-top:2px;">' + n.grade + '등급</div><div style="font-size:11px;color:var(--slate-500,#64748b);margin-top:2px;">' + trEscNaesin_(gradeSub) + '</div></div>' +
+                '<div class="tr-mmk-box"><div style="font-size:11px;font-weight:700;color:var(--slate-500,#64748b);">추정 표준점수</div><div style="font-size:20px;font-weight:900;color:var(--navy-950,#0f172a);margin-top:2px;">' + (n.stdScore != null ? (n.stdScore + "점") : "-") + '</div><div style="font-size:11px;color:var(--slate-500,#64748b);margin-top:2px;">만점 ' + (n.maxStdScore || "-") + ' · σ ' + n.nationalSd + '</div></div>' +
+                '<div class="tr-mmk-box"><div style="font-size:11px;font-weight:700;color:var(--slate-500,#64748b);">추정 전국 백분위</div><div style="font-size:20px;font-weight:900;color:var(--navy-950,#0f172a);margin-top:2px;">' + (n.percentile != null ? (n.percentile + "%") : "-") + '</div><div style="font-size:11px;color:var(--slate-500,#64748b);margin-top:2px;">' + (n.topPct != null ? ("전국 상위 " + n.topPct + "%") : "") + (n.estNationalRank ? (" · 약 " + n.estNationalRank.toLocaleString() + "등") : "") + '</div></div>' +
+                '<div class="tr-mmk-box"><div style="font-size:11px;font-weight:700;color:var(--slate-500,#64748b);">전국 평균 대비</div><div style="font-size:20px;font-weight:900;color:' + diffCol_(n.diffVsMean) + ';margin-top:2px;">' + (n.diffVsMean != null ? fmtSign_(n.diffVsMean) : "-") + '</div><div style="font-size:11px;color:var(--slate-500,#64748b);margin-top:2px;">전국 평균 ' + n.nationalMean + '점 · CMS M반 ' + ex.avgScore + '점</div></div>' +
+              '</div>' +
+              (cutsBar ? ('<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;padding-top:9px;border-top:1px dashed rgba(2,132,199,0.3);align-items:center;"><span style="font-size:11px;font-weight:800;color:#0284c7;margin-right:3px;">확정 등급컷</span>' + cutsBar + '</div>') : '') +
+            '</div>';
+        }
+
+        const weakHtml = (Array.isArray(ex.weakTopics) && ex.weakTopics.length)
+          ? '<div style="margin:12px 0;"><div style="font-size:13px;font-weight:800;color:var(--navy-950,#0f172a);margin-bottom:6px;">보완 추천 단원 (오답: ' + (ex.wrongNums && ex.wrongNums.length ? ex.wrongNums.join(", ") + "번" : "없음") + ')</div><div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+              ex.weakTopics.slice(0, 8).map(function(w) {
+                return '<span style="font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:8px;background:#fff1f2;border:1px solid #fecdd3;color:#be123c;">' + trEscNaesin_(w.topic) + ' · ' + w.wrongNums.join(",") + '번 (-' + w.ptsLost + '점)</span>';
+              }).join("") + '</div></div>'
+          : '';
+
+        const buildTbl = function(slice) {
+          return '<table class="tr-mmk-tbl"><thead><tr><th>번호</th><th>배점</th><th>학생답</th><th>정답</th><th>정오</th><th>M반 정답률</th><th style="text-align:left;">출제 단원</th></tr></thead><tbody>' +
+            slice.map(function(it) {
+              return '<tr class="' + (it.isCorrect ? '' : 'is-wrong') + '">' +
+                '<td><strong>' + it.q + '</strong></td>' +
+                '<td style="color:var(--slate-500,#64748b);">' + (it.type === "short" ? "단" : "객") + it.pts + '</td>' +
+                '<td style="font-weight:800;color:' + (it.isCorrect ? 'var(--navy-950,#0f172a)' : '#dc2626') + ';">' + trEscNaesin_(it.studentAns || "-") + '</td>' +
+                '<td style="font-weight:700;">' + trEscNaesin_(it.correctAns || "-") + '</td>' +
+                '<td style="font-weight:900;color:' + (it.isCorrect ? '#15803d' : '#dc2626') + ';">' + (it.isCorrect ? 'O' : 'X') + '</td>' +
+                '<td style="color:var(--slate-500,#64748b);">' + it.cohortAccPct + '%</td>' +
+                '<td style="text-align:left;font-size:11px;max-width:165px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + trEscNaesin_(it.topic) + '">' + trEscNaesin_(it.topic || "-") + '</td>' +
+              '</tr>';
+            }).join("") + '</tbody></table>';
+        };
+        const items = Array.isArray(ex.items) ? ex.items : [];
+        const mid = Math.ceil(items.length / 2);
+
+        stage.innerHTML =
+          '<div class="tr-mmk-card">' +
+            '<div class="tr-mmk-no-print" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border-subtle,#e2e8f0);">' +
+              '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                '<span style="font-size:12px;font-weight:800;color:var(--slate-600,#475569);">모의고사 회차</span>' +
+                '<select class="styled-select" style="min-width:240px;" onchange="trOnMMockExamSelect_(this.value)">' + examOpts + '</select>' +
+              '</div>' +
+              '<span style="font-size:11.5px;font-weight:700;color:#059669;background:#ecfdf5;border:1px solid #a7f3d0;padding:4px 10px;border-radius:999px;">✅ M반 모의고사 · 학부모 포털 실시간 연동 중</span>' +
+            '</div>' +
+            '<div class="tr-mmk-head">' +
+              '<div>' +
+                '<div style="font-size:11px;font-weight:800;color:#0284c7;letter-spacing:0.06em;">CMS PYEONGCHON · M-CLASS MOCK EXAM REPORT</div>' +
+                '<h2 style="margin:4px 0 6px;font-size:21px;font-weight:900;color:var(--navy-950,#0f172a);">' + trEscNaesin_(ex.title) + '</h2>' +
+                '<div style="font-size:13px;color:var(--slate-600,#475569);font-weight:700;">' +
+                  trEscNaesin_(stu.name || erpId) + ' (' + trEscNaesin_(ex.ban || stu.ban || "M반") + ')' +
+                  (ex.school || stu.school ? (' · ' + trEscNaesin_(ex.school || stu.school)) : '') +
+                  (ex.examDate ? (' · 시행일 ' + trEscNaesin_(ex.examDate)) : '') +
+                  ' · 정답 ' + ex.correctCount + '/' + ex.totalQ + '문항' +
+                '</div>' +
+              '</div>' +
+              '<div style="min-width:170px;padding:12px 18px;border-radius:14px;background:linear-gradient(145deg,#0f172a,#1e293b);color:#fff;text-align:right;">' +
+                '<div style="font-size:10px;font-weight:700;opacity:0.78;letter-spacing:0.06em;">TOTAL SCORE</div>' +
+                '<div style="font-size:30px;font-weight:900;line-height:1.15;">' + ex.totalScore + '<span style="font-size:14px;opacity:0.7;"> / ' + ex.maxScore + '</span></div>' +
+                '<div style="font-size:11.5px;font-weight:700;color:#7dd3fc;">CMS M반 ' + ex.rank + '등 / ' + ex.totalExaminees + '명 (상위 ' + ex.topPct + '%)</div>' +
+              '</div>' +
+            '</div>' +
+            natHtml +
+            '<div class="tr-mmk-grid4" style="margin-bottom:14px;">' +
+              '<div class="tr-mmk-box"><div style="font-size:11px;font-weight:700;color:var(--slate-500,#64748b);">CMS M반 평균 대비</div><div style="font-size:18px;font-weight:900;color:' + diffCol_(ex.scoreVsAvg) + ';margin-top:2px;">' + fmtSign_(ex.scoreVsAvg) + '</div><div style="font-size:11px;color:var(--slate-500,#64748b);margin-top:2px;">전체 평균 ' + ex.avgScore + '점 · 최고 ' + ex.maxScoreActual + '점</div></div>' +
+              '<div class="tr-mmk-box"><div style="font-size:11px;font-weight:700;color:var(--slate-500,#64748b);">반(' + trEscNaesin_(ex.ban || "M반") + ') 평균 대비</div><div style="font-size:18px;font-weight:900;color:' + diffCol_(ex.scoreVsClassAvg) + ';margin-top:2px;">' + fmtSign_(ex.scoreVsClassAvg) + '</div><div style="font-size:11px;color:var(--slate-500,#64748b);margin-top:2px;">반 평균 ' + ex.classAvg + '점 · 반 ' + ex.classRank + '/' + ex.classExaminees + '등</div></div>' +
+              '<div class="tr-mmk-box"><div style="font-size:11px;font-weight:700;color:var(--slate-500,#64748b);">객관식 / 단답형</div><div style="font-size:18px;font-weight:900;color:var(--navy-950,#0f172a);margin-top:2px;">' + ex.mcScore + ' / ' + ex.shortScore + '점</div><div style="font-size:11px;color:var(--slate-500,#64748b);margin-top:2px;">1~21 객관식 · 22~30 단답형</div></div>' +
+              '<div class="tr-mmk-box"><div style="font-size:11px;font-weight:700;color:var(--slate-500,#64748b);">정답 / 오답 문항</div><div style="font-size:18px;font-weight:900;color:#059669;margin-top:2px;">' + ex.correctCount + ' <span style="font-size:13px;color:#dc2626;">/ ' + ex.wrongCount + '오답</span></div><div style="font-size:11px;color:var(--slate-500,#64748b);margin-top:2px;">채점시각 ' + trEscNaesin_(ex.gradedAt || "-") + '</div></div>' +
+            '</div>' +
+            weakHtml +
+            '<div style="font-size:13px;font-weight:800;color:var(--navy-950,#0f172a);margin:12px 0 8px;">문항별 채점 결과 (1~' + items.length + '번)</div>' +
+            '<div class="tr-mmk-items-2col"><div>' + buildTbl(items.slice(0, mid)) + '</div><div>' + buildTbl(items.slice(mid)) + '</div></div>' +
+          '</div>';
+        stage.style.display = "block";
+        if (nsnStage) nsnStage.style.display = "none";
+        if (repEl) repEl.style.display = "none";
+        if (emptyEl) emptyEl.style.display = "none";
+      }
+
+      function trOnMMockExamSelect_(examId) {
+        trMMockSelectedExamId_ = String(examId || "");
+        const erpId = document.getElementById("selStudent") ? document.getElementById("selStudent").value : "";
+        if (!erpId) return;
+        const cached = trMMockCache_.get(erpId);
+        if (cached) trRenderMMockCard_(cached, null, erpId);
+      }
+
+      function toggleTeacherMMockMode_() {
+        const erpId = document.getElementById("selStudent") ? document.getElementById("selStudent").value : "";
+        if (!erpId) return;
+        const mmStage = document.getElementById("trMMockStage");
+        const nsnStage = document.getElementById("trNaesinStage");
+        if (trMMockMode_) {
+          trMMockMode_ = false;
+          if (mmStage) mmStage.style.display = "none";
+          if (trHasRegularRound_) {
+            renderSelectedRoundNow();
+          } else {
+            trNaesinMode_ = true;
+            const nsnCached = trNaesinCache_.get(erpId);
+            trRenderNaesinCard_(nsnCached, null, erpId);
+          }
+        } else {
+          trMMockMode_ = true;
+          trNaesinMode_ = false;
+          if (nsnStage) nsnStage.style.display = "none";
+          const cached = trMMockCache_.get(erpId);
+          if (cached) trRenderMMockCard_(cached, null, erpId);
+        }
+        trSyncSpecialReportButtons_(erpId);
       }
 
       function toggleTeacherNaesinMode_() {
         const erpId = document.getElementById("selStudent") ? document.getElementById("selStudent").value : "";
         if (!erpId) return;
-        const btn = document.getElementById("btnToggleNaesinReport");
         const stage = document.getElementById("trNaesinStage");
-        trNaesinMode_ = !trNaesinMode_;
-        if (btn) btn.textContent = trNaesinMode_ ? "📊 정규 성적표 보기" : "📘 내신성적표 보기";
-        if (trNaesinMode_) {
-          const cached = trNaesinCache_.get(erpId);
-          if (cached) trRenderNaesinCard_(cached, null, erpId);
-        } else {
+        const mmStage = document.getElementById("trMMockStage");
+        if (trNaesinMode_ && trHasRegularRound_) {
+          trNaesinMode_ = false;
           if (stage) stage.style.display = "none";
           renderSelectedRoundNow();
+        } else {
+          trNaesinMode_ = true;
+          trMMockMode_ = false;
+          if (mmStage) mmStage.style.display = "none";
+          const cached = trNaesinCache_.get(erpId);
+          if (cached) trRenderNaesinCard_(cached, null, erpId);
+        }
+        trSyncSpecialReportButtons_(erpId);
+      }
+
+      function trLoadMMockForStudent_(erpId, stuMeta, autoOpenIfNoRegular) {
+        const btn = document.getElementById("btnToggleMMockReport");
+        const stage = document.getElementById("trMMockStage");
+        if (btn) btn.style.display = "none";
+        if (stage) stage.style.display = "none";
+        if (!erpId) return;
+        const applyMmk = function(res) {
+          const hasMmk = Boolean(res && res.success && res.eligible && Array.isArray(res.exams) && res.exams.length > 0);
+          if (autoOpenIfNoRegular && hasMmk) {
+            const nsnCached = trNaesinCache_.get(erpId);
+            const nsnHasSolved = Boolean(nsnCached && nsnCached.eligible && Array.isArray(nsnCached.seasons) && nsnCached.seasons[0] && nsnCached.seasons[0].totalSolved > 0);
+            if (!nsnHasSolved) {
+              trMMockMode_ = true;
+              trNaesinMode_ = false;
+              trRenderMMockCard_(res, stuMeta, erpId);
+            }
+          }
+          trSyncSpecialReportButtons_(erpId);
+        };
+        if (trMMockCache_.has(erpId)) {
+          applyMmk(trMMockCache_.get(erpId));
+          return;
+        }
+        const seq = ++trMMockReqSeq_;
+        if (typeof google !== "undefined" && google.script && google.script.run) {
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res && res.success) trMMockCache_.set(erpId, res);
+              if (seq !== trMMockReqSeq_) return;
+              if ((document.getElementById("selStudent") && document.getElementById("selStudent").value) !== erpId) return;
+              applyMmk(res);
+            })
+            .withFailureHandler(function() {})
+            .getStudentMMockReportData(erpId, (stuMeta && stuMeta.name) || "");
         }
       }
 
@@ -2558,14 +2836,20 @@
         if (!erpId) return;
         const applyRes = function(res) {
           const hasNsn = Boolean(res && res.success && res.eligible && Array.isArray(res.seasons) && res.seasons.length > 0);
-          if (btn) {
-            btn.style.display = (!autoOpen && hasNsn) ? "inline-flex" : "none";
-            btn.textContent = "📘 내신성적표 보기";
-          }
+          const nsnHasSolved = Boolean(hasNsn && res.seasons[0] && res.seasons[0].totalSolved > 0);
+          const mmkCached = trMMockCache_.get(erpId);
+          const hasMmk = Boolean(mmkCached && mmkCached.success && mmkCached.eligible && Array.isArray(mmkCached.exams) && mmkCached.exams.length > 0);
           if (autoOpen) {
-            trNaesinMode_ = true;
-            trRenderNaesinCard_(res, stuMeta, erpId);
+            if (hasMmk && !nsnHasSolved) {
+              trMMockMode_ = true;
+              trNaesinMode_ = false;
+              trRenderMMockCard_(mmkCached, stuMeta, erpId);
+            } else if (!trMMockMode_) {
+              trNaesinMode_ = true;
+              trRenderNaesinCard_(res, stuMeta, erpId);
+            }
           }
+          trSyncSpecialReportButtons_(erpId);
         };
         if (trNaesinCache_.has(erpId)) {
           applyRes(trNaesinCache_.get(erpId));
