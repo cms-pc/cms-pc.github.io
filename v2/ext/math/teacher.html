@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261205084413" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261205091857" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1200,6 +1200,123 @@
       [data-theme="dark"] table th { background: #21283a; color: #94a3b8; border-color: rgba(255,255,255,0.08); }
       [data-theme="dark"] table td { background: #1b2130; color: #e2e8f0; border-color: rgba(255,255,255,0.07); }
 
+      /* ★ 교사 전용 영재·과학고 진학 적합도 분석 카드 (학부모/학생 페이지 100% 비노출) */
+      .tr-adm-card {
+        margin-top: 14px; border-radius: 16px; border: 1px solid #cbd5e1;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06); overflow: hidden;
+      }
+      .tr-adm-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        padding: 11px 16px; background: #0f172a; color: #f8fafc;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      }
+      .tr-adm-head-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .tr-adm-title { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; color: #f8fafc; }
+      .tr-adm-lock-pill {
+        font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+        background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
+      }
+      .tr-adm-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .tr-adm-tone-seg {
+        display: inline-flex; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+        border-radius: 999px; padding: 2px; gap: 2px;
+      }
+      .tr-adm-tone-btn {
+        border: none; background: transparent; color: #cbd5e1; font-size: 11px; font-weight: 700;
+        padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: all 0.15s;
+      }
+      .tr-adm-tone-btn.active.direct { background: #ef4444; color: #ffffff; box-shadow: 0 1px 6px rgba(239,68,68,0.45); }
+      .tr-adm-tone-btn.active.consult { background: #10b981; color: #ffffff; box-shadow: 0 1px 6px rgba(16,185,129,0.45); }
+      .tr-adm-mini-btn {
+        border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #e2e8f0;
+        font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 8px; cursor: pointer;
+      }
+      .tr-adm-mini-btn:hover { background: rgba(255,255,255,0.16); }
+      .tr-adm-print-chk {
+        display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #cbd5e1; cursor: pointer;
+      }
+      .tr-adm-body { padding: 14px 16px 16px; }
+      .tr-adm-verdict {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        padding: 12px 15px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #cbd5e1;
+      }
+      .tr-adm-verdict.v-gifted { background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%); border-color: #6ee7b7; }
+      .tr-adm-verdict.v-scihigh { background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%); border-color: #93c5fd; }
+      .tr-adm-verdict.v-naesin { background: linear-gradient(135deg, #fffbeb 0%, #fef2f2 100%); border-color: #fca5a5; }
+      .tr-adm-verdict.v-none { background: linear-gradient(135deg, #fef2f2 0%, #f8fafc 100%); border-color: #fca5a5; }
+      .tr-adm-v-badge {
+        display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 900;
+        letter-spacing: -0.02em; padding: 4px 12px; border-radius: 999px;
+      }
+      .v-gifted .tr-adm-v-badge { background: #059669; color: #fff; }
+      .v-scihigh .tr-adm-v-badge { background: #2563eb; color: #fff; }
+      .v-naesin .tr-adm-v-badge { background: #d97706; color: #fff; }
+      .v-none .tr-adm-v-badge { background: #dc2626; color: #fff; }
+      .tr-adm-v-desc { font-size: 12.5px; font-weight: 600; color: #1e293b; line-height: 1.5; margin-top: 6px; }
+      .tr-adm-v-target { text-align: right; min-width: 150px; }
+      .tr-adm-v-target-lbl { font-size: 10.5px; font-weight: 700; color: #64748b; }
+      .tr-adm-v-target-val { font-size: 14px; font-weight: 900; color: #0f172a; margin-top: 2px; }
+      .tr-adm-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+      .tr-adm-kpi {
+        background: #ffffff; border: 1px solid #e2e8f0; border-radius: 11px; padding: 10px 12px;
+      }
+      .tr-adm-kpi-lbl { font-size: 10.5px; font-weight: 700; color: #64748b; margin-bottom: 4px; }
+      .tr-adm-kpi-val { font-size: 15.5px; font-weight: 900; color: #0f172a; font-variant-numeric: tabular-nums; }
+      .tr-adm-kpi-sub { font-size: 11px; color: #475569; margin-top: 3px; line-height: 1.4; }
+      .tr-adm-kpi.risk-critical { border-color: #ef4444; background: #fef2f2; }
+      .tr-adm-kpi.risk-danger { border-color: #f97316; background: #fff7ed; }
+      .tr-adm-kpi.risk-caution { border-color: #f59e0b; background: #fffbeb; }
+      .tr-adm-sec-title {
+        font-size: 11.5px; font-weight: 800; color: #334155; margin: 10px 0 6px;
+        display: flex; align-items: center; justify-content: space-between;
+      }
+      .tr-adm-schools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; margin-bottom: 8px; }
+      .tr-adm-sch-chip {
+        border: 1px solid #e2e8f0; border-radius: 9px; padding: 7px 9px; background: #fff;
+        display: flex; flex-direction: column; gap: 2px;
+      }
+      .tr-adm-sch-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+      .tr-adm-sch-nm { font-size: 12px; font-weight: 800; color: #0f172a; }
+      .tr-adm-sch-st { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; }
+      .st-4 { background: #dcfce7; color: #166534; }
+      .st-3 { background: #dbeafe; color: #1d4ed8; }
+      .st-2 { background: #fef3c7; color: #92400e; }
+      .st-1 { background: #fee2e2; color: #b91c1c; }
+      .st-0 { background: #f1f5f9; color: #64748b; }
+      .tr-adm-sch-sub { font-size: 10px; color: #64748b; font-variant-numeric: tabular-nums; }
+      .tr-adm-sch-note { font-size: 9.5px; font-weight: 700; color: #dc2626; }
+      .tr-adm-sem-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+      .tr-adm-sem-pill {
+        font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 7px;
+        background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0;
+      }
+      .tr-adm-sem-pill.warn { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+      .tr-adm-seniors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .tr-adm-senior {
+        background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 11px; font-size: 11.5px;
+      }
+      .tr-adm-senior-head { display: flex; align-items: center; justify-content: space-between; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+      .tr-adm-senior-out { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px; display: inline-block; margin-bottom: 4px; }
+      .tr-adm-senior-out.win-g { background: #dcfce7; color: #166534; }
+      .tr-adm-senior-out.win-s { background: #dbeafe; color: #1d4ed8; }
+      .tr-adm-senior-out.win-n { background: #f1f5f9; color: #475569; }
+      .tr-adm-loading { padding: 14px 16px; font-size: 12px; color: #64748b; display: flex; align-items: center; gap: 8px; }
+      @media (max-width: 900px) {
+        .tr-adm-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .tr-adm-seniors { grid-template-columns: 1fr; }
+      }
+      [data-theme="dark"] .tr-adm-card { background: #141925; border-color: rgba(255,255,255,0.12); }
+      [data-theme="dark"] .tr-adm-verdict.v-gifted { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.35); }
+      [data-theme="dark"] .tr-adm-verdict.v-scihigh { background: rgba(59,130,246,0.12); border-color: rgba(59,130,246,0.35); }
+      [data-theme="dark"] .tr-adm-verdict.v-naesin { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.4); }
+      [data-theme="dark"] .tr-adm-verdict.v-none { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.35); }
+      [data-theme="dark"] .tr-adm-v-desc, [data-theme="dark"] .tr-adm-v-target-val,
+      [data-theme="dark"] .tr-adm-kpi-val, [data-theme="dark"] .tr-adm-sch-nm, [data-theme="dark"] .tr-adm-senior-head { color: #f1f5f9; }
+      [data-theme="dark"] .tr-adm-kpi, [data-theme="dark"] .tr-adm-sch-chip, [data-theme="dark"] .tr-adm-senior { background: #1b2233; border-color: rgba(255,255,255,0.1); }
+      [data-theme="dark"] .tr-adm-kpi-sub, [data-theme="dark"] .tr-adm-sec-title, [data-theme="dark"] .tr-adm-sch-sub { color: #94a3b8; }
+      [data-theme="dark"] .tr-adm-sem-pill { background: #232c41; color: #cbd5e1; border-color: rgba(255,255,255,0.1); }
+
       @media print {
         [data-theme="dark"] {
           --bg-page: #ffffff !important; --bg-card: #ffffff !important; --bg-subtle: #f8fafc !important;
@@ -1301,6 +1418,7 @@
           <div id="overallSignalBanner" class="overall-signal-banner" style="display: none;"></div>
           <div id="chonggwalSummaryBanner" class="chonggwal-summary-banner" style="display: none;"></div>
           <div id="annotPendingSlot" style="margin-top: 8px;"></div>
+          <div id="teacherAdmissionCard" class="tr-adm-card annot-no-print" style="display: none;"></div>
         </div>
 
         <div class="content-wrapper">
@@ -2076,6 +2194,7 @@
         const stuSel = document.getElementById("selStudent");
         document.getElementById("rName").innerText = stuSel.options[stuSel.selectedIndex].text.split(' ')[0];
         renderReport(y, g, b, pureRound);
+        loadTeacherAdmissionPrediction_(erpId, false);
       }
 
       function onStudentChange() {
@@ -2093,6 +2212,8 @@
 
         if (!erpId) {
           resetStudentCacheState();
+          const admBox = document.getElementById("teacherAdmissionCard");
+          if (admBox) admBox.style.display = "none";
           return;
         }
 
@@ -4055,6 +4176,248 @@
             students: students
           });
         }
+      }
+
+      // =========================================================================
+      // ★ 교사용 수학성적표 전용: 영재학교·과학고 실증 진학 적합도 분석 패널
+      //   - 학부모/학생 성적표(Index.html)와 100% 물리적 분리
+      //   - 교사 직설 / 학부모 상담 1-클릭 전환 + 인쇄 시 기본 비노출(포함 체크 시 자동 완곡 모드)
+      // =========================================================================
+      const teacherAdmCache_ = new Map();
+      let teacherAdmReqSeq_ = 0;
+      let teacherAdmCurrentErp_ = "";
+      let teacherAdmTone_ = (function() {
+        try {
+          const saved = localStorage.getItem("CMS_ADM_TONE_V1");
+          return saved === "consult" ? "consult" : "direct";
+        } catch (_) { return "direct"; }
+      })();
+      let teacherAdmIncludePrint_ = false;
+      let teacherAdmCollapsed_ = false;
+      let teacherAdmToneBeforePrint_ = null;
+
+      function escAdmHtml_(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      function setTeacherAdmTone_(tone) {
+        teacherAdmTone_ = (tone === "consult") ? "consult" : "direct";
+        try { localStorage.setItem("CMS_ADM_TONE_V1", teacherAdmTone_); } catch (_) {}
+        if (teacherAdmCurrentErp_ && teacherAdmCache_.has(teacherAdmCurrentErp_)) {
+          renderTeacherAdmissionCard_(teacherAdmCache_.get(teacherAdmCurrentErp_));
+        }
+      }
+
+      function toggleTeacherAdmPrint_(checked) {
+        teacherAdmIncludePrint_ = Boolean(checked);
+        const box = document.getElementById("teacherAdmissionCard");
+        if (box) {
+          if (teacherAdmIncludePrint_) box.classList.remove("annot-no-print");
+          else box.classList.add("annot-no-print");
+        }
+      }
+
+      function toggleTeacherAdmCollapse_() {
+        teacherAdmCollapsed_ = !teacherAdmCollapsed_;
+        if (teacherAdmCurrentErp_ && teacherAdmCache_.has(teacherAdmCurrentErp_)) {
+          renderTeacherAdmissionCard_(teacherAdmCache_.get(teacherAdmCurrentErp_));
+        }
+      }
+
+      window.addEventListener("beforeprint", function() {
+        if (teacherAdmIncludePrint_ && teacherAdmTone_ === "direct" && teacherAdmCurrentErp_ && teacherAdmCache_.has(teacherAdmCurrentErp_)) {
+          teacherAdmToneBeforePrint_ = teacherAdmTone_;
+          teacherAdmTone_ = "consult";
+          renderTeacherAdmissionCard_(teacherAdmCache_.get(teacherAdmCurrentErp_));
+        }
+      });
+      window.addEventListener("afterprint", function() {
+        if (teacherAdmToneBeforePrint_) {
+          teacherAdmTone_ = teacherAdmToneBeforePrint_;
+          teacherAdmToneBeforePrint_ = null;
+          if (teacherAdmCurrentErp_ && teacherAdmCache_.has(teacherAdmCurrentErp_)) {
+            renderTeacherAdmissionCard_(teacherAdmCache_.get(teacherAdmCurrentErp_));
+          }
+        }
+      });
+
+      function loadTeacherAdmissionPrediction_(erpId, forceRefresh) {
+        const cleanErp = String(erpId || "").trim();
+        const box = document.getElementById("teacherAdmissionCard");
+        if (!box) return;
+        if (!cleanErp) { box.style.display = "none"; return; }
+        teacherAdmCurrentErp_ = cleanErp;
+
+        if (!forceRefresh && teacherAdmCache_.has(cleanErp)) {
+          renderTeacherAdmissionCard_(teacherAdmCache_.get(cleanErp));
+          return;
+        }
+        const seq = ++teacherAdmReqSeq_;
+        box.style.display = "block";
+        box.innerHTML =
+          '<div class="tr-adm-head"><div class="tr-adm-head-left"><span class="tr-adm-title">🎯 영재·과학고 진학 적합도 분석</span><span class="tr-adm-lock-pill">교사 전용</span></div></div>' +
+          '<div class="tr-adm-loading">역대 26·27 합격생 벤치마크 + 실시간 내신·등화 성적을 비교 분석하는 중입니다...</div>';
+
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (seq !== teacherAdmReqSeq_ || cleanErp !== teacherAdmCurrentErp_) return;
+            if (res && res.success) {
+              if (forceRefresh) teacherAdmCache_.clear();
+              teacherAdmCache_.set(cleanErp, res);
+              renderTeacherAdmissionCard_(res);
+            } else {
+              box.innerHTML =
+                '<div class="tr-adm-head"><div class="tr-adm-head-left"><span class="tr-adm-title">🎯 영재·과학고 진학 적합도 분석</span><span class="tr-adm-lock-pill">교사 전용</span></div></div>' +
+                '<div class="tr-adm-loading" style="color:#dc2626;">진학 분석을 불러오지 못했습니다: ' + escAdmHtml_((res && (res.message || res.msg)) || "알 수 없는 오류") + '</div>';
+            }
+          })
+          .withFailureHandler(function(err) {
+            if (seq !== teacherAdmReqSeq_ || cleanErp !== teacherAdmCurrentErp_) return;
+            box.innerHTML =
+              '<div class="tr-adm-head"><div class="tr-adm-head-left"><span class="tr-adm-title">🎯 영재·과학고 진학 적합도 분석</span><span class="tr-adm-lock-pill">교사 전용</span></div></div>' +
+              '<div class="tr-adm-loading" style="color:#dc2626;">진학 분석 요청 실패: ' + escAdmHtml_(err && err.message ? err.message : String(err)) + '</div>';
+          })
+          .getStudentAdmissionPrediction(cleanErp, Boolean(forceRefresh));
+      }
+
+      function renderTeacherAdmissionCard_(res) {
+        const box = document.getElementById("teacherAdmissionCard");
+        if (!box) return;
+        if (!res || !res.success) { box.style.display = "none"; return; }
+        box.style.display = "block";
+        if (teacherAdmIncludePrint_) box.classList.remove("annot-no-print");
+        else box.classList.add("annot-no-print");
+
+        const isDirect = teacherAdmTone_ !== "consult";
+        const metaTxt = res.histMeta ? ("26·27 실증 " + res.histMeta.totalSeniors + "명 · 합격 " + (res.histMeta.giftedWinners + res.histMeta.scihighWinners) + "명 기준") : "실증 데이터 기준";
+
+        const headHtml =
+          '<div class="tr-adm-head">' +
+            '<div class="tr-adm-head-left">' +
+              '<span class="tr-adm-title">🎯 영재·과학고 진학 적합도 분석</span>' +
+              '<span class="tr-adm-lock-pill">' + (isDirect ? "🔒 교사 내부용" : "🤝 학부모 상담용") + '</span>' +
+              '<span style="font-size:11px; color:#94a3b8;">' + escAdmHtml_(metaTxt) + (res.generatedAt ? (' · ' + escAdmHtml_(res.generatedAt)) : '') + '</span>' +
+            '</div>' +
+            '<div class="tr-adm-head-right annot-no-print">' +
+              '<div class="tr-adm-tone-seg">' +
+                '<button type="button" class="tr-adm-tone-btn direct' + (isDirect ? ' active' : '') + '" onclick="setTeacherAdmTone_(\'direct\')">🔒 직설</button>' +
+                '<button type="button" class="tr-adm-tone-btn consult' + (!isDirect ? ' active' : '') + '" onclick="setTeacherAdmTone_(\'consult\')">🤝 상담용</button>' +
+              '</div>' +
+              '<label class="tr-adm-print-chk" title="체크 시 인쇄할 때 자동으로 완곡한 상담용 문구로 전환되어 포함됩니다">' +
+                '<input type="checkbox" ' + (teacherAdmIncludePrint_ ? 'checked' : '') + ' onchange="toggleTeacherAdmPrint_(this.checked)"> 인쇄포함(상담용)' +
+              '</label>' +
+              '<button type="button" class="tr-adm-mini-btn" onclick="loadTeacherAdmissionPrediction_(teacherAdmCurrentErp_, true)" title="최신 성적·내신 시트 다시 불러오기">↻ 새로고침</button>' +
+              '<button type="button" class="tr-adm-mini-btn" onclick="toggleTeacherAdmCollapse_()">' + (teacherAdmCollapsed_ ? '펼치기 ▾' : '접기 ▴') + '</button>' +
+            '</div>' +
+          '</div>';
+
+        if (!res.supported || !res.student) {
+          box.innerHTML = headHtml + (teacherAdmCollapsed_ ? '' : '<div class="tr-adm-loading">' + escAdmHtml_(res.message || "영재(G·G2) 재원생 대상 분석입니다.") + '</div>');
+          return;
+        }
+        if (teacherAdmCollapsed_) {
+          const s0 = res.student;
+          const v0 = s0.verdict || {};
+          box.innerHTML = headHtml +
+            '<div style="padding:8px 16px; font-size:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
+              '<span><strong>' + escAdmHtml_(isDirect ? v0.directBadge : v0.consultBadge) + '</strong> · 통합 #' + (s0.rank || '-') + '/' + (s0.totalScored || '-') + ' (상위 ' + (s0.topPct != null ? s0.topPct + '%' : '-') + ') · 내신: ' + escAdmHtml_((s0.naesin && s0.naesin.summaryText) || '-') + '</span>' +
+              '<span style="font-weight:800; color:#2563eb;">추천: ' + escAdmHtml_(v0.primaryTarget || '-') + '</span>' +
+            '</div>';
+          return;
+        }
+
+        const s = res.student;
+        const v = s.verdict || {};
+        const n = s.naesin || {};
+        const vClass = v.bucket === "gifted" ? "v-gifted" : (v.bucket === "scihigh" ? "v-scihigh" : (v.bucket === "naesin" ? "v-naesin" : "v-none"));
+        const zTxt = s.stdZ != null ? ((s.stdZ >= 0 ? "+" : "") + s.stdZ.toFixed(2) + "σ") : "-";
+        const trendTxt = s.trend != null ? (s.trend >= 0.15 ? ("▲ +" + s.trend.toFixed(2) + " 상승") : (s.trend <= -0.15 ? ("▼ " + s.trend.toFixed(2) + " 하락") : "▬ 안정")) : "4STEP 누적 중";
+        const riskCls = n.riskLevel === "critical" ? "risk-critical" : (n.riskLevel === "danger" ? "risk-danger" : (n.riskLevel === "caution" ? "risk-caution" : ""));
+
+        // 학기별 내신 칩
+        const semPills = (n.semesters || []).map(function(sem) {
+          const m = sem["수학"] != null ? ("수" + sem["수학"] + (sem["수학_g"] ? "(" + sem["수학_g"] + ")" : "")) : "";
+          const sc = sem["과학"] != null ? ("과" + sem["과학"] + (sem["과학_g"] ? "(" + sem["과학_g"] + ")" : "")) : "";
+          const parts = [m, sc].filter(Boolean).join("·");
+          const isWarn = (sem["수학_g"] && sem["수학_g"] !== "A") || (sem["과학_g"] && sem["과학_g"] !== "A") || (!sem.isFinal && ((sem["수학"] != null && sem["수학"] < 90) || (sem["과학"] != null && sem["과학"] < 90)));
+          return '<span class="tr-adm-sem-pill' + (isWarn ? ' warn' : '') + '">' + escAdmHtml_(sem.sem) + (parts ? (" " + escAdmHtml_(parts)) : "") + '</span>';
+        }).join("");
+
+        // 11개 학교 매트릭스 (영재 8교 / 과고 3교)
+        const giftedSchs = (s.schools || []).filter(function(x) { return x.type === "gifted"; });
+        const sciSchs = (s.schools || []).filter(function(x) { return x.type === "scihigh"; });
+        const renderSchChip = function(x) {
+          return '<div class="tr-adm-sch-chip">' +
+            '<div class="tr-adm-sch-top"><span class="tr-adm-sch-nm">' + escAdmHtml_(x.shortName) + '</span><span class="tr-adm-sch-st st-' + x.statusCode + '">' + escAdmHtml_(x.status) + '</span></div>' +
+            '<div class="tr-adm-sch-sub">추정 ' + x.probPct + '%</div>' +
+            (x.note ? ('<div class="tr-adm-sch-note">' + escAdmHtml_(x.note) + '</div>') : '') +
+          '</div>';
+        };
+
+        // 유사 선배 TOP 3
+        const emp = s.empStats;
+        const empLine = emp ? ("유사 선배 " + emp.k + "명 실증: 영재 " + emp.giftedCnt + "명(" + emp.giftedPct + "%) · 과고 " + emp.scihighCnt + "명(" + emp.scihighPct + "%) · 총 합격 " + emp.anyPassPct + "%") : "선배 매칭 데이터 부족";
+        const seniorsHtml = (s.similarSeniors || []).map(function(sn) {
+          const outCls = sn.outcomeCat === "영재최종합격" ? "win-g" : (sn.outcomeCat === "과고최종합격" ? "win-s" : "win-n");
+          const outTxt = sn.winSchool ? (sn.winSchool + " 최종합격") : (sn.outcomeCat + (sn.appliedGifted ? (" (" + sn.appliedGifted + ")") : ""));
+          const snNaesin = (sn.msB || 0) + (sn.msC || 0) > 0 ? ("수과 B/C " + ((sn.msB || 0) + (sn.msC || 0)) + "개") : (sn.msAvg != null ? ("수과 " + sn.msAvg) : "올A권");
+          return '<div class="tr-adm-senior">' +
+            '<div class="tr-adm-senior-head"><span>' + sn.year + ' ' + escAdmHtml_(sn.name) + ' (' + escAdmHtml_(sn.school) + ')</span><span style="color:#2563eb;">유사 ' + sn.similarityPct + '%</span></div>' +
+            '<div class="tr-adm-senior-out ' + outCls + '">' + escAdmHtml_(outTxt) + '</div>' +
+            '<div style="color:#64748b; font-size:11px;">Z ' + (sn.compZ != null ? ((sn.compZ >= 0 ? "+" : "") + Number(sn.compZ).toFixed(2)) : '-') + ' (상위 ' + (sn.topPct != null ? sn.topPct + '%' : '-') + ') · ' + escAdmHtml_(snNaesin) + '</div>' +
+          '</div>';
+        }).join("");
+
+        box.innerHTML =
+          headHtml +
+          '<div class="tr-adm-body">' +
+            '<div class="tr-adm-verdict ' + vClass + '">' +
+              '<div style="flex:1; min-width:240px;">' +
+                '<span class="tr-adm-v-badge">' + escAdmHtml_(isDirect ? v.directBadge : v.consultBadge) + '</span>' +
+                '<div class="tr-adm-v-desc">' + escAdmHtml_(isDirect ? v.directSummary : v.consultSummary) + '</div>' +
+              '</div>' +
+              '<div class="tr-adm-v-target">' +
+                '<div class="tr-adm-v-target-lbl">' + (isDirect ? '핵심 추천 진학군' : '권장 지원 전략') + '</div>' +
+                '<div class="tr-adm-v-target-val">' + escAdmHtml_(v.primaryTarget || '-') + '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="tr-adm-kpi-grid">' +
+              '<div class="tr-adm-kpi">' +
+                '<div class="tr-adm-kpi-lbl">등화 통합석차 · Z-Score</div>' +
+                '<div class="tr-adm-kpi-val">' + (s.rank ? ('#' + s.rank + ' / ' + s.totalScored + '명') : '-') + ' <span style="font-size:12px; color:#2563eb;">(' + (s.topPct != null ? ('상위 ' + s.topPct + '%') : '-') + ')</span></div>' +
+                '<div class="tr-adm-kpi-sub">Z ' + zTxt + ' · ' + s.examCount + '회 응시 · ' + escAdmHtml_(trendTxt) + '</div>' +
+              '</div>' +
+              '<div class="tr-adm-kpi">' +
+                '<div class="tr-adm-kpi-lbl">정규반 · 심화 이수</div>' +
+                '<div class="tr-adm-kpi-val">' + escAdmHtml_(s.regBan || s.regTier) + '</div>' +
+                '<div class="tr-adm-kpi-sub">' + (s.badges && s.badges.length ? escAdmHtml_(s.badges.join(' · ')) : '기본 정규 트랙') + (s.hwPct != null ? (' · 과제 ' + s.hwPct + '%') : '') + '</div>' +
+              '</div>' +
+              '<div class="tr-adm-kpi ' + riskCls + '">' +
+                '<div class="tr-adm-kpi-lbl">실시간 학교 내신 (수과학 B/C 판정)</div>' +
+                '<div class="tr-adm-kpi-val">' + (n.msAvg != null ? ('수과 ' + n.msAvg + '점') : '미입력') + '</div>' +
+                '<div class="tr-adm-kpi-sub">' + escAdmHtml_(n.summaryText || '-') + ' (수과B:' + (n.msB || 0) + ' C:' + (n.msC || 0) + ' · 주요B:' + (n.majB || 0) + ')</div>' +
+              '</div>' +
+              '<div class="tr-adm-kpi">' +
+                '<div class="tr-adm-kpi-lbl">유사 선배 실증 (k=' + (emp ? emp.k : 0) + ')</div>' +
+                '<div class="tr-adm-kpi-val">' + (emp ? ('영재 ' + emp.giftedPct + '% · 과고 ' + emp.scihighPct + '%') : '-') + '</div>' +
+                '<div class="tr-adm-kpi-sub">' + (emp ? ('총 영재+과고 합격률 ' + emp.anyPassPct + '% (' + (emp.giftedCnt + emp.scihighCnt) + '/' + emp.k + '명)') : '-') + '</div>' +
+              '</div>' +
+            '</div>' +
+
+            (semPills ? ('<div class="tr-adm-sem-row">' + semPills + '</div>') : '') +
+
+            '<div class="tr-adm-sec-title"><span>🏫 영재학교 8교 적합도</span><span style="font-weight:600; color:#64748b;">역대 26·27 합격생 수과학 B/C = 0/91명 규칙 적용</span></div>' +
+            '<div class="tr-adm-schools-grid">' + giftedSchs.map(renderSchChip).join("") + '</div>' +
+
+            '<div class="tr-adm-sec-title"><span>🔬 경기권 과학고 3교 적합도</span><span style="font-weight:600; color:#64748b;">경기북 · 분당중앙 · 부천</span></div>' +
+            '<div class="tr-adm-schools-grid">' + sciSchs.map(renderSchChip).join("") + '</div>' +
+
+            '<div class="tr-adm-sec-title"><span>🧭 가장 유사한 역대 CMS 선배 TOP 3</span><span style="font-weight:600; color:#2563eb;">' + escAdmHtml_(empLine) + '</span></div>' +
+            '<div class="tr-adm-seniors">' + (seniorsHtml || '<div style="font-size:12px; color:#64748b;">비교 가능한 선배 기록이 없습니다.</div>') + '</div>' +
+          '</div>';
       }
     </script>
 
