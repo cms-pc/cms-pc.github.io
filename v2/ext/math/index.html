@@ -1,13 +1,50 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
   <head>
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261205060011" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261205084413" data-ext-app="math"></script>
   <title>CMS평촌 - 수학 성적표</title>
+    <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+      (function installCmsMathLegacyProxy_() {
+        if (window.__CMS_STANDALONE_V2__ || window.__CMS_MATH_STU_PROXY_INSTALLED__) return;
+        if (typeof google === "undefined" || !google.script || !google.script.run) return;
+        window.__CMS_MATH_STU_PROXY_INSTALLED__ = true;
+        window.__CMS_MATH_STUDENT_TOKEN__ = "";
+        var origScript = google.script;
+        var origDesc = Object.getOwnPropertyDescriptor(origScript, "run");
+        var origRunRef = origScript.run;
+        function getRawRun_() { return (origDesc && origDesc.get) ? origDesc.get.call(origScript) : origRunRef; }
+        var DIRECT = { loginAndGetStudentReport: 1, changeStudentKey: 1 };
+        function createProxy_(onOk, onErr, userObj) {
+          return new Proxy({}, {
+            get: function(_t, prop) {
+              if (prop === "withSuccessHandler") return function(fn) { return createProxy_(fn, onErr, userObj); };
+              if (prop === "withFailureHandler") return function(fn) { return createProxy_(onOk, fn, userObj); };
+              if (prop === "withUserObject") return function(obj) { return createProxy_(onOk, onErr, obj); };
+              if (typeof prop === "symbol" || prop === "then") return undefined;
+              return function() {
+                var args = Array.prototype.slice.call(arguments);
+                var m = String(prop);
+                var r = getRawRun_();
+                if (userObj !== undefined && typeof r.withUserObject === "function") r = r.withUserObject(userObj);
+                if (onOk) r = r.withSuccessHandler(onOk);
+                if (onErr) r = r.withFailureHandler(onErr);
+                if (DIRECT[m]) return r[m].apply(r, args);
+                return r.mathStudentRpc(String(window.__CMS_MATH_STUDENT_TOKEN__ || ""), m, args);
+              };
+            }
+          });
+        }
+        var installed = false;
+        try { Object.defineProperty(origScript, "run", { get: function() { return createProxy_(null, null, undefined); }, configurable: true }); installed = true; } catch (_) {}
+        if (!installed) { try { origScript.run = createProxy_(null, null, undefined); installed = true; } catch (_) {} }
+      })();
+    </script>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
     <noscript></noscript>
@@ -21,6 +58,7 @@
         --border-control: #d0d5dd;
         --border-row: #f1f3f5;
         --navy-950: #111827;
+        --navy-900: #111827;
         --navy-800: #1f2937;
         --slate-600: #374151;
         --slate-500: #6b7280;
@@ -1089,6 +1127,7 @@
           .withSuccessHandler(function(res) {
             if (res && res.success) { 
               currentStudentInfo = res.info;
+              window.__CMS_MATH_STUDENT_TOKEN__ = String(res.mathToken || "").trim();
               if (res.report && res.report.success) {
                 advanceProgressStage(89, "성적표와 분석 차트를 생성하는 중입니다...");
                 setTimeout(function() {

@@ -1,12 +1,160 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
   <head>
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261205060011" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261205084413" data-ext-app="math"></script>
+    <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+      (function installCmsMathTeacherGate_() {
+        if (window.__CMS_STANDALONE_V2__ || window.__CMS_MATH_TCH_GATE_INSTALLED__) return;
+        if (typeof google === "undefined" || !google.script || !google.script.run) return;
+        window.__CMS_MATH_TCH_GATE_INSTALLED__ = true;
+        var TOK_KEY = "CMS_EXT_TCH_TOK_V1";
+        var origScript = google.script;
+        var origDesc = Object.getOwnPropertyDescriptor(origScript, "run");
+        var origRunRef = origScript.run;
+        function getRawRun_() { return (origDesc && origDesc.get) ? origDesc.get.call(origScript) : origRunRef; }
+        var memTok = "";
+        try { memTok = sessionStorage.getItem(TOK_KEY) || ""; } catch (_) {}
+        var pending = [];
+        var modalOpen = false;
+        var inFrame = (function() { try { return window.self !== window.top; } catch (_) { return true; } })();
+        var handoffTimer = null;
+        window.__CMS_MATH_TCH_HAS_AUTH__ = function() { return Boolean(memTok); };
+        function isTrustedOrigin_(o) {
+          var s = String(o || "").toLowerCase();
+          return s === "https://cms-pc.github.io" || s === "https://cholonglim.github.io" || s === "https://script.google.com" || /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(s);
+        }
+        function setTok_(t) {
+          memTok = String(t || "").trim();
+          try { if (memTok) sessionStorage.setItem(TOK_KEY, memTok); else sessionStorage.removeItem(TOK_KEY); } catch (_) {}
+        }
+        function hideModal_() { modalOpen = false; var el = document.getElementById("cmsMathTchAuthOverlay_"); if (el) el.style.display = "none"; }
+        function flushPending_() { if (!memTok) return; hideModal_(); var q = pending.splice(0, pending.length); for (var i = 0; i < q.length; i++) dispatch_(q[i]); }
+        function showModal_(errMsg) {
+          if (memTok) return;
+          var render_ = function() {
+            var ov = document.getElementById("cmsMathTchAuthOverlay_");
+            if (!ov) {
+              ov = document.createElement("div");
+              ov.id = "cmsMathTchAuthOverlay_";
+              ov.style.cssText = "position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,0.52);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;";
+              ov.innerHTML =
+                '<div style="width:100%;max-width:360px;background:rgba(255,255,255,0.96);border:1px solid rgba(15,23,42,0.08);border-radius:20px;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(15,23,42,0.22);color:#0f172a;">' +
+                  '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">' +
+                    '<div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;">🔐</div>' +
+                    '<div><div style="font-size:16px;font-weight:800;letter-spacing:-0.02em;">CMS 교사용 성적조회 인증</div><div style="font-size:12px;color:#64748b;">교사 전용 리포트 접근을 위해 로그인해 주세요</div></div>' +
+                  '</div>' +
+                  '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                    '<input id="cmsMathTchName_" type="text" placeholder="선생님 성함 (선택)" autocomplete="username" style="width:100%;height:42px;padding:0 13px;border:1px solid #cbd5e1;border-radius:11px;font-size:14px;outline:none;box-sizing:border-box;">' +
+                    '<input id="cmsMathTchPw_" type="password" placeholder="선생님 비밀번호 입력" autocomplete="current-password" style="width:100%;height:42px;padding:0 13px;border:1px solid #cbd5e1;border-radius:11px;font-size:14px;outline:none;box-sizing:border-box;">' +
+                    '<div id="cmsMathTchErr_" style="display:none;font-size:12px;color:#dc2626;font-weight:600;padding:2px 2px;"></div>' +
+                    '<button id="cmsMathTchBtn_" type="button" style="height:44px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-top:2px;">인증하고 열기</button>' +
+                  '</div>' +
+                '</div>';
+              document.body.appendChild(ov);
+              var submit_ = function() {
+                var nm = (document.getElementById("cmsMathTchName_").value || "").trim();
+                var pw = (document.getElementById("cmsMathTchPw_").value || "").trim();
+                var errEl = document.getElementById("cmsMathTchErr_");
+                var btn = document.getElementById("cmsMathTchBtn_");
+                if (!pw) { errEl.textContent = "비밀번호를 입력해 주세요."; errEl.style.display = "block"; return; }
+                errEl.style.display = "none"; btn.disabled = true; btn.textContent = "인증 확인 중...";
+                getRawRun_()
+                  .withSuccessHandler(function(r) {
+                    btn.disabled = false; btn.textContent = "인증하고 열기";
+                    if (r && r.success && r.token) { document.getElementById("cmsMathTchPw_").value = ""; setTok_(r.token); flushPending_(); }
+                    else { errEl.textContent = (r && r.msg) || "인증에 실패했습니다."; errEl.style.display = "block"; }
+                  })
+                  .withFailureHandler(function(e) {
+                    btn.disabled = false; btn.textContent = "인증하고 열기";
+                    errEl.textContent = "통신 오류: " + (e && e.message ? e.message : String(e)); errEl.style.display = "block";
+                  })
+                  .verifyTeacherLogin(nm, pw);
+              };
+              document.getElementById("cmsMathTchBtn_").onclick = submit_;
+              document.getElementById("cmsMathTchPw_").onkeydown = function(ev) { if (ev.key === "Enter") submit_(); };
+            }
+            ov.style.display = "flex"; modalOpen = true;
+            if (errMsg) { var eEl = document.getElementById("cmsMathTchErr_"); if (eEl) { eEl.textContent = errMsg; eEl.style.display = "block"; } }
+          };
+          if (document.body) render_(); else document.addEventListener("DOMContentLoaded", render_, { once: true });
+        }
+        function requestPortalAuth_() {
+          if (!inFrame || memTok) return;
+          try { window.parent.postMessage({ type: "CMS_EXT_NEED_AUTH", app: "math" }, "*"); } catch (_) {}
+          try { if (window.top && window.top !== window.parent) window.top.postMessage({ type: "CMS_EXT_NEED_AUTH", app: "math" }, "*"); } catch (_) {}
+        }
+        window.addEventListener("message", function(ev) {
+          if (!isTrustedOrigin_(ev.origin)) return;
+          var d = ev && ev.data;
+          if (d && d.type === "CMS_EXT_TEACHER_AUTH" && d.token) {
+            if (handoffTimer) { clearTimeout(handoffTimer); handoffTimer = null; }
+            setTok_(d.token); flushPending_();
+          }
+        });
+        function promptOrWait_(errMsg) {
+          if (inFrame && !modalOpen && !errMsg) {
+            requestPortalAuth_();
+            if (!handoffTimer) {
+              setTimeout(requestPortalAuth_, 300); setTimeout(requestPortalAuth_, 800);
+              handoffTimer = setTimeout(function() { handoffTimer = null; if (!memTok) showModal_(); }, 1800);
+            }
+          } else { showModal_(errMsg); }
+        }
+        function dispatch_(job) {
+          var r = getRawRun_();
+          if (job.userObj !== undefined && typeof r.withUserObject === "function") r = r.withUserObject(job.userObj);
+          r = r.withSuccessHandler(function(res, uo) {
+            if (res && res.__cmsAuthError) { setTok_(""); pending.push(job); promptOrWait_(res.msg || "교사 로그인이 필요합니다."); return; }
+            if (typeof job.onOk === "function") job.onOk(res, uo);
+          });
+          if (typeof job.onErr === "function") r = r.withFailureHandler(job.onErr);
+          r.mathTeacherRpc(memTok, job.method, job.args);
+        }
+        function createProxy_(onOk, onErr, userObj) {
+          return new Proxy({}, {
+            get: function(_t, prop) {
+              if (prop === "withSuccessHandler") return function(fn) { return createProxy_(fn, onErr, userObj); };
+              if (prop === "withFailureHandler") return function(fn) { return createProxy_(onOk, fn, userObj); };
+              if (prop === "withUserObject") return function(obj) { return createProxy_(onOk, onErr, obj); };
+              if (typeof prop === "symbol" || prop === "then") return undefined;
+              return function() {
+                var args = Array.prototype.slice.call(arguments);
+                var m = String(prop);
+                if (m === "verifyTeacherLogin") {
+                  var r = getRawRun_();
+                  if (userObj !== undefined) r = r.withUserObject(userObj);
+                  if (onOk) r = r.withSuccessHandler(onOk);
+                  if (onErr) r = r.withFailureHandler(onErr);
+                  return r[m].apply(r, args);
+                }
+                var job = { method: m, args: args, onOk: onOk, onErr: onErr, userObj: userObj };
+                if (!memTok) { pending.push(job); promptOrWait_(); return; }
+                dispatch_(job);
+              };
+            }
+          });
+        }
+        var installed = false;
+        try { Object.defineProperty(origScript, "run", { get: function() { return createProxy_(null, null, undefined); }, configurable: true }); installed = true; } catch (_) {}
+        if (!installed) { try { origScript.run = createProxy_(null, null, undefined); installed = true; } catch (_) {} }
+        if (!installed) {
+          try {
+            var ws = Object.create(origScript);
+            Object.defineProperty(ws, "run", { get: function() { return createProxy_(null, null, undefined); }, configurable: true });
+            var wg = Object.create(window.google);
+            Object.defineProperty(wg, "script", { value: ws, configurable: true });
+            window.google = wg;
+          } catch (_) {}
+        }
+        if (!memTok && inFrame) requestPortalAuth_();
+      })();
+    </script>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
     <noscript></noscript>
@@ -23,6 +171,7 @@
         --border-control: #d0d5dd;
         --border-row: #f1f3f5;
         --navy-950: #111827;
+        --navy-900: #111827;
         --navy-800: #1f2937;
         --slate-600: #374151;
         --slate-500: #6b7280;
@@ -1057,6 +1206,9 @@
           --navy-950: #0f172a !important; --slate-600: #334155 !important; --slate-500: #64748b !important;
           --border-subtle: #e2e8f0 !important;
         }
+        [data-theme="dark"] table th { background: #f8fafc !important; color: #334155 !important; border-color: #cbd5e1 !important; }
+        [data-theme="dark"] table td { background: #ffffff !important; color: #0f172a !important; border-color: #e2e8f0 !important; }
+        [data-theme="dark"] .report-container, [data-theme="dark"] .type-panel, [data-theme="dark"] .radar-box { background: #ffffff !important; color: #0f172a !important; border-color: #e2e8f0 !important; }
         body { background: #fff !important; color: #0f172a !important; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .report-container { box-shadow: none !important; border: none !important; padding: 10px; max-width: 100%; background: #fff !important; }
         .dashboard-top-header, .filter-box, .pagination-container, .mobile-subject-tabs, .mobile-type-tabs, .mobile-radar-tabs, .csb-jump-btn, .annot-no-print, #annotLightboxModal { display: none !important; }
@@ -1389,6 +1541,7 @@
       }
 
       function readTeacherHierSnap_() {
+        if (!window.__CMS_STANDALONE_V2__ && window.__CMS_MATH_TCH_HAS_AUTH__ && !window.__CMS_MATH_TCH_HAS_AUTH__()) return null;
         try {
           const raw = localStorage.getItem(TREPORT_HIER_SNAP_KEY_);
           if (!raw) return null;

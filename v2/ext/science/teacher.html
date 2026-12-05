@@ -4,11 +4,12 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261205060011" data-ext-app="science"></script>
+  <script src="../cms-ext-shim.js?v=20261205084413" data-ext-app="science"></script>
   <title>CMS 과학 성적조회</title>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
     <noscript></noscript>
@@ -332,7 +333,7 @@
       .score-muted { color: var(--slate-500); font-weight: 600; }
       .pct-pill { display: inline-block; background: var(--primary-soft); color: var(--primary-dark); font-weight: 800; font-size: 11.5px; padding: 2px 7px; border-radius: 5px; }
 
-      .section-sub-row { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; margin-bottom: 8px; }
+      .section-sub-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 16px; margin-bottom: 8px; }
       .section-sub-title { display: flex; align-items: center; gap: 6px; font-weight: 800; color: var(--navy-950); font-size: 13px; }
       .section-sub-title .dot { width: 3px; height: 12px; border-radius: 1.5px; background: var(--primary); }
       .section-sub-title .dot.slate { background: var(--slate-400); }
@@ -342,22 +343,176 @@
       .achv-mini-fill { height: 100%; border-radius: 2px; background: var(--primary); }
       .achv-mini-fill.below { background: var(--slate-400); }
 
-      .q-chip-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-      .q-chip {
-        min-width: 35px; padding: 4px 5px; border-radius: 7px; text-align: center;
-        border: 1px solid var(--border-subtle); background: #ffffff;
-        display: flex; flex-direction: column; align-items: center;
+      /* ★ 문항별 정밀 분석 스튜디오 (모노톤 · 1초 핵심 브리핑 ➔ 10×2 매트릭스 ➔ 오답 우선 세부 확인) */
+      .qa-focus-strip {
+        display: grid; grid-template-columns: minmax(195px, 0.92fr) minmax(0, 2.08fr);
+        border-radius: 16px; background: #ffffff; border: 1px solid #e4e4e7;
+        overflow: hidden; margin-bottom: 12px;
       }
-      .q-chip-num { font-size: 10px; font-weight: 700; color: var(--slate-500); }
-      .q-chip-mark { font-size: 11.5px; font-weight: 800; }
-      .q-chip.st-full { background: #eff6ff; border-color: #bfdbfe; } .q-chip.st-full .q-chip-mark { color: #1d4ed8; }
-      .q-chip.st-partial { background: #fffbeb; border-color: #fde68a; } .q-chip.st-partial .q-chip-mark { color: #b45309; }
-      .q-chip.st-zero { background: #fef2f2; border-color: #fecaca; } .q-chip.st-zero .q-chip-mark { color: #dc2626; }
-      .q-chip.st-empty { background: #f9fafb; border-color: #e5e7eb; } .q-chip.st-empty .q-chip-mark { color: #9ca3af; }
-      .q-status-pill { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 800; }
-      .q-status-pill.st-full { background: #eff6ff; color: #1d4ed8; }
-      .q-status-pill.st-partial { background: #fffbeb; color: #b45309; }
-      .q-status-pill.st-zero { background: #fef2f2; color: #dc2626; }
+      .qa-brief-hero {
+        padding: 15px 18px; background: #fafafa; border-right: 1px solid #ececef;
+        display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+      }
+      .qa-brief-eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; color: #71717a; }
+      .qa-brief-num-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+      .qa-brief-big { font-size: 26px; font-weight: 800; letter-spacing: -0.04em; color: #18181b; line-height: 1; font-variant-numeric: tabular-nums; }
+      .qa-brief-big small { font-size: 14px; font-weight: 600; color: #71717a; margin-left: 2px; }
+      .qa-brief-pct { font-size: 12px; font-weight: 800; color: #18181b; background: #ececef; padding: 3px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+      .qa-mono-bar { height: 4px; border-radius: 999px; background: #e4e4e7; overflow: hidden; margin: 2px 0; }
+      .qa-mono-bar i { display: block; height: 100%; border-radius: 999px; background: #18181b; }
+      .qa-brief-meta { font-size: 11px; font-weight: 600; color: #71717a; }
+
+      .qa-brief-metrics {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .qa-metric-btn {
+        appearance: none; -webkit-appearance: none; border: none; background: transparent;
+        border-right: 1px solid #ececef; padding: 14px 16px; text-align: left; font-family: inherit;
+        display: flex; flex-direction: column; justify-content: center; gap: 4px; cursor: pointer;
+        transition: background 0.14s ease;
+      }
+      .qa-metric-btn:last-child { border-right: none; }
+      .qa-metric-btn:hover { background: #f7f7f8; }
+      .qa-metric-btn.is-active { background: #f4f4f5; box-shadow: inset 0 -2px 0 #18181b; }
+      .qa-metric-lbl { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; color: #71717a; }
+      .qa-dot-alert { width: 6px; height: 6px; border-radius: 999px; background: #b91c1c; flex-shrink: 0; }
+      .qa-dot-ink { width: 6px; height: 6px; border-radius: 999px; background: #18181b; flex-shrink: 0; }
+      .qa-metric-val { font-size: 16px; font-weight: 800; letter-spacing: -0.03em; color: #18181b; line-height: 1.25; word-break: keep-all; }
+      .qa-metric-val.is-muted { color: #a1a1aa; font-weight: 700; }
+      .qa-metric-val.is-alert { color: #b91c1c; }
+      .qa-metric-sub { font-size: 11px; font-weight: 600; color: #71717a; line-height: 1.35; word-break: keep-all; }
+
+      .qa-detail-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        margin-bottom: 10px; padding-top: 2px;
+      }
+      .qa-detail-hint { font-size: 12px; font-weight: 700; color: #52525b; }
+      .qa-filter-pills { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: #f4f4f5; border: 1px solid #e4e4e7; flex-wrap: wrap; max-width: 100%; }
+      .qa-fpill {
+        height: 26px; padding: 0 11px; border-radius: 999px; border: none; background: transparent;
+        color: #52525b; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+        transition: all 0.14s ease;
+      }
+      .qa-fpill:hover { color: #18181b; }
+      .qa-fpill.active { background: #18181b; color: #ffffff; }
+
+      /* 10×2 모노톤 문항 매트릭스 */
+      .q-chip-grid {
+        display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px;
+      }
+      .q-chip {
+        position: relative; appearance: none; -webkit-appearance: none; font-family: inherit; cursor: pointer;
+        height: 50px; padding: 5px 4px 6px; border-radius: 10px; text-align: center;
+        border: 1px solid #e4e4e7; background: #ffffff;
+        display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+        transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .q-chip:hover { transform: translateY(-1.5px); border-color: #71717a; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06); }
+      .q-chip-num { font-size: 10px; font-weight: 700; color: #71717a; line-height: 1; font-variant-numeric: tabular-nums; }
+      .q-chip-mark { font-size: 13px; font-weight: 800; line-height: 1; }
+      .q-chip-bar { width: 72%; height: 2.5px; border-radius: 999px; background: #ececef; overflow: hidden; }
+      .q-chip-bar i { display: block; height: 100%; border-radius: 999px; background: #a1a1aa; }
+
+      .q-chip.st-full { background: #ffffff; border-color: #e4e4e7; }
+      .q-chip.st-full .q-chip-mark { color: #a1a1aa; }
+      .q-chip.st-full.is-killer-hit {
+        background: #18181b; border-color: #18181b;
+      }
+      .q-chip.st-full.is-killer-hit .q-chip-num { color: #d4d4d8; }
+      .q-chip.st-full.is-killer-hit .q-chip-mark { color: #ffffff; }
+      .q-chip.st-full.is-killer-hit .q-chip-bar { background: rgba(255,255,255,0.22); }
+      .q-chip.st-full.is-killer-hit .q-chip-bar i { background: #ffffff; }
+
+      .q-chip.st-partial { background: #f4f4f5; border-color: #a1a1aa; }
+      .q-chip.st-partial .q-chip-num { color: #27272a; }
+      .q-chip.st-partial .q-chip-mark { color: #3f3f46; }
+      .q-chip.st-partial .q-chip-bar i { background: #52525b; }
+
+      .q-chip.st-zero { background: #fafafa; border-color: #d4d4d8; }
+      .q-chip.st-zero .q-chip-num { color: #18181b; font-weight: 800; }
+      .q-chip.st-zero .q-chip-mark { color: #b91c1c; }
+      .q-chip.st-zero .q-chip-bar i { background: #b91c1c; }
+      .q-chip.st-zero.is-priority-miss {
+        background: #ffffff; border-color: rgba(185, 28, 28, 0.48);
+        box-shadow: inset 0 2px 0 #b91c1c;
+      }
+      .q-chip.st-empty { background: #fafafa; border-color: #e4e4e7; }
+      .q-chip.st-empty .q-chip-mark { color: #a1a1aa; }
+      .q-chip-star {
+        position: absolute; top: 3px; right: 4px; font-size: 8px; font-weight: 900; color: #e4e4e7; line-height: 1;
+      }
+
+      /* 2열 모노톤 문항 진단 카드 그리드 */
+      .q-card-grid {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+      }
+      .q-diag-card {
+        display: flex; align-items: center; justify-content: space-between; gap: 11px;
+        padding: 10px 13px; border-radius: 12px; background: #ffffff;
+        border: 1px solid #e4e4e7;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .q-diag-card:hover { border-color: #a1a1aa; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04); }
+      .q-diag-card.is-hidden-q { display: none; }
+      .q-diag-card.st-zero { border-left: 3px solid #b91c1c; }
+      .q-diag-card.st-partial { border-left: 3px solid #71717a; }
+      .q-diag-card.is-killer-hit { border-left: 3px solid #18181b; background: #fafafa; }
+      @keyframes qCardPulse {
+        0% { box-shadow: 0 0 0 0 rgba(24, 24, 27, 0.35); border-color: #18181b; }
+        100% { box-shadow: 0 0 0 8px rgba(24, 24, 27, 0); }
+      }
+      .q-diag-card.q-row-flash { animation: qCardPulse 0.85s ease 2; }
+      .q-diag-num {
+        width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 12px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+        background: #f4f4f5; color: #52525b;
+      }
+      .q-diag-card.is-killer-hit .q-diag-num { background: #18181b; color: #ffffff; }
+      .q-diag-card.st-zero .q-diag-num { background: rgba(185, 28, 28, 0.08); color: #b91c1c; }
+      .q-diag-card.st-partial .q-diag-num { background: #e4e4e7; color: #27272a; }
+
+      .q-diag-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+      .q-diag-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .q-diag-unit { font-size: 13px; font-weight: 800; color: #18181b; letter-spacing: -0.02em; }
+      .q-tag {
+        display: inline-flex; align-items: center; padding: 1.5px 7px; border-radius: 999px;
+        font-size: 10px; font-weight: 700; white-space: nowrap; letter-spacing: -0.01em;
+      }
+      .q-tag.killer-hit { background: #18181b; color: #ffffff; }
+      .q-tag.priority-miss { background: #ffffff; color: #b91c1c; border: 1px solid rgba(185, 28, 28, 0.4); }
+      .q-tag.most-wrong { background: #f4f4f5; color: #52525b; border: 1px solid #d4d4d8; }
+
+      .q-rate-row { display: flex; align-items: center; gap: 8px; }
+      .q-rate-track { flex: 1; height: 4px; border-radius: 999px; background: #ececef; overflow: hidden; max-width: 145px; }
+      .q-rate-fill { height: 100%; border-radius: 999px; background: #52525b; }
+      .q-rate-fill.hi { background: #a1a1aa; }
+      .q-rate-fill.mid { background: #52525b; }
+      .q-rate-fill.lo { background: #18181b; }
+      .q-rate-txt { font-size: 11px; font-weight: 600; color: #71717a; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+      .q-diag-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+      .q-diag-score { font-size: 12.5px; font-weight: 800; color: #18181b; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      .q-status-pill { display: inline-flex; align-items: center; justify-content: center; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+      .q-status-pill.st-full { background: #f4f4f5; color: #71717a; }
+      .q-status-pill.st-partial { background: #e4e4e7; color: #27272a; }
+      .q-status-pill.st-zero { background: rgba(185, 28, 28, 0.08); color: #b91c1c; }
+      .q-empty-banner { grid-column: 1 / -1; text-align: center; padding: 16px; border-radius: 12px; background: #fafafa; border: 1px solid #e4e4e7; color: #3f3f46; font-size: 12.5px; font-weight: 700; }
+      @media screen and (max-width: 980px) {
+        .qa-focus-strip { grid-template-columns: 1fr; }
+        .qa-brief-hero { border-right: none; border-bottom: 1px solid #ececef; }
+        .q-card-grid { grid-template-columns: 1fr; }
+      }
+      @media screen and (max-width: 640px) {
+        .info-and-score-area { flex-direction: column; }
+        .main-score-box { width: 100%; }
+        .qa-brief-metrics { grid-template-columns: 1fr; }
+        .qa-metric-btn { border-right: none; border-bottom: 1px solid #ececef; padding: 11px 14px; }
+        .qa-metric-btn:last-child { border-bottom: none; }
+        .q-chip-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+        .qa-filter-pills { width: 100%; justify-content: flex-start; border-radius: 14px; }
+        .qa-fpill { padding: 0 9px; font-size: 11px; }
+      }
 
       .radar-box { border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; text-align: center; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between; }
       .radar-title { background: var(--bg-subtle); color: var(--navy-950); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 800; margin-bottom: 6px; }
@@ -1146,7 +1301,7 @@
         .tr-syl-backdrop { display: none !important; }
         body { background: #ffffff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .report-container { box-shadow: none; border: none; padding: 6px; max-width: 100%; }
-        .dashboard-top-header, .filter-box, .top-popover-menu, .no-print { display: none !important; }
+        .dashboard-top-header, .filter-box, .top-popover-menu, .sci-global-bar, .sci-settings-backdrop, .sci-settings-sheet, .sci-cmdk-backdrop, .no-print { display: none !important; }
         .tr-cmt-card.is-empty-cmt { display: none !important; }
         .tr-cmt-print-mirror { display: block !important; }
         .tr-report-tree-grid { display: grid !important; grid-template-columns: minmax(0, 1fr) 270px !important; gap: 10px !important; }
@@ -1175,6 +1330,15 @@
         .tr-charts-row { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important; gap: 10px !important; margin-bottom: 10px !important; }
         .tr-charts-row.is-batch { grid-template-columns: 1fr !important; }
         .radar-chart-container, .dist-chart-container { height: 185px !important; }
+        .qa-filter-pills, .q-filter-empty, .qa-detail-hint { display: none !important; }
+        .qa-focus-strip { grid-template-columns: minmax(170px, 0.9fr) minmax(0, 2.1fr) !important; margin-bottom: 8px !important; break-inside: avoid; page-break-inside: avoid; }
+        .qa-brief-hero, .qa-metric-btn { padding: 8px 10px !important; }
+        .qa-brief-big { font-size: 20px !important; }
+        .q-chip-grid { grid-template-columns: repeat(10, minmax(0, 1fr)) !important; gap: 4px !important; margin-bottom: 8px !important; }
+        .q-chip { height: 40px !important; padding: 3px 2px !important; border-radius: 7px !important; }
+        .q-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
+        .q-diag-card { padding: 7px 9px !important; border-radius: 9px !important; break-inside: avoid; page-break-inside: avoid; }
+        .q-diag-card.is-hidden-q { display: flex !important; }
         body.batch-printing #dashboard { display: none !important; }
         body.batch-printing #batchPrintRoot {
           display: block !important; position: static !important; left: auto !important;
@@ -1253,24 +1417,30 @@
           </div>
         </div>
         <div class="dashboard-top-right">
-          <button type="button" class="btn-preview-ghost" onclick="openCurrentStudentParentPreview()" title="현재 학생의 학부모 성적표 미리보기">📱 학부모 보기</button>
+          <button type="button" class="btn-preview-ghost" onclick="openCurrentStudentParentPreview()" title="현재 학생의 학부모 성적표 미리보기">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span>학부모 보기</span>
+          </button>
           <div class="top-menu-wrap" id="printMenuWrap">
             <div class="split-print-group">
-              <button type="button" class="btn-split-main" onclick="closeTopPopovers_(); window.print()" title="현재 학생 성적표 인쇄">🖨 인쇄</button>
+              <button type="button" class="btn-split-main" onclick="closeTopPopovers_(); window.print()" title="현재 학생 성적표 인쇄">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <span>인쇄</span>
+              </button>
               <button type="button" class="btn-split-caret" id="btnPrintMenu" onclick="toggleTopPopover_('printActionMenu', event)" title="일괄 인쇄 옵션" aria-haspopup="true">▾</button>
             </div>
             <div class="top-popover-menu" id="printActionMenu">
-              <button type="button" class="top-pop-item" onclick="closeTopPopovers_(); window.print()"><span>🖨 현재 학생 인쇄</span><span class="top-pop-hint">A4 단건</span></button>
-              <button type="button" class="top-pop-item accent" onclick="closeTopPopovers_(); printAllStudentsInExam()"><span>📚 시험 전체 일괄 인쇄</span><span class="top-pop-hint">응시 전원</span></button>
+              <button type="button" class="top-pop-item" onclick="closeTopPopovers_(); window.print()"><span>현재 학생 인쇄</span><span class="top-pop-hint">A4 단건</span></button>
+              <button type="button" class="top-pop-item accent" onclick="closeTopPopovers_(); printAllStudentsInExam()"><span>시험 전체 일괄 인쇄</span><span class="top-pop-hint">응시 전원</span></button>
             </div>
           </div>
           <div class="top-menu-wrap" id="moreMenuWrap">
             <button type="button" class="btn-more-icon" id="btnMoreMenu" onclick="toggleTopPopover_('moreActionMenu', event)" title="더보기 (새로고침 · 학부모 포털 · 로그아웃)" aria-haspopup="true">⋯</button>
             <div class="top-popover-menu" id="moreActionMenu">
-              <button type="button" class="top-pop-item" onclick="closeTopPopovers_(); loadTeacherData(true)"><span>↻ 시트 새로고침</span><span class="top-pop-hint">최신화</span></button>
-              <a class="top-pop-item" id="navParent" href="javascript:void(0)" onclick="closeTopPopovers_()"><span>🔗 학부모 포털 전체</span><span class="top-pop-hint">미리보기</span></a>
+              <button type="button" class="top-pop-item" onclick="closeTopPopovers_(); loadTeacherData(true)"><span>시트 새로고침</span><span class="top-pop-hint">최신화</span></button>
+              <a class="top-pop-item" id="navParent" href="javascript:void(0)" onclick="closeTopPopovers_()"><span>학부모 포털 전체</span><span class="top-pop-hint">미리보기</span></a>
               <div class="top-pop-sep"></div>
-              <button type="button" class="top-pop-item danger" onclick="closeTopPopovers_(); doTeacherLogout()"><span>⎋ 로그아웃</span></button>
+              <button type="button" class="top-pop-item danger" onclick="closeTopPopovers_(); doTeacherLogout()"><span>로그아웃</span></button>
             </div>
           </div>
         </div>
@@ -1283,12 +1453,18 @@
         <select id="selSchool" class="styled-select" onchange="onFilterChange()" title="학교 필터"><option value="">전체 학교</option></select>
         <select id="selStudent" class="styled-select" onchange="onStudentSelectChange()" title="학생 선택"></select>
         <div class="stu-nav-group" title="학생 이동 (Alt+← / Alt+→)">
-          <button type="button" class="btn-stu-step" id="btnPrevStu" onclick="stepStudent(-1)" title="이전 학생 (Alt+←)">◀</button>
+          <button type="button" class="btn-stu-step" id="btnPrevStu" onclick="stepStudent(-1)" title="이전 학생 (Alt+←)" aria-label="이전 학생">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
           <span class="stu-pos-chip" id="stuPosChip">0 / 0</span>
-          <button type="button" class="btn-stu-step" id="btnNextStu" onclick="stepStudent(1)" title="다음 학생 (Alt+→)">▶</button>
+          <button type="button" class="btn-stu-step" id="btnNextStu" onclick="stepStudent(1)" title="다음 학생 (Alt+→)" aria-label="다음 학생">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
         </div>
         <div class="search-field-wrap">
-          <span class="search-field-icon">⌕</span>
+          <span class="search-field-icon" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
           <input type="text" id="txtSearch" class="styled-search" placeholder="이름·ERP 검색" oninput="onFilterChange()">
         </div>
       </div>
@@ -1310,7 +1486,7 @@
         else document.addEventListener("DOMContentLoaded", setD, { once: true });
       })();
 
-      const SSR_CONFIG = {"centerName":"CMS 영재관","reportSubtitle":"과학 성적표","loginSubtitle":"학부모 및 학생 전용 과학 성적 분석 시스템","initialPwHint":"최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.","passCutScore":70,"hiddenSheets":[]} || {};
+      const SSR_CONFIG = {"centerName":"CMS 영재관","reportSubtitle":"과학 성적표","loginSubtitle":"학부모 및 학생 전용 과학 성적 분석 시스템","initialPwHint":"최초 비밀번호는 학원 안내 문자를 확인해 주세요.","passCutScore":70,"hiddenSheets":[]} || {};
       const BASE_URL = "./router.html" || "";
       let appConfig = Object.assign({ centerName: "CMS 영재관", reportSubtitle: "과학 성적표" }, SSR_CONFIG);
 
@@ -1749,7 +1925,7 @@
           ["navManage", "?mode=manage", "/manage/"],
           ["navInput", "?mode=input", "/input/"],
           ["navTestbank", "?mode=testbank", "/bank/"],
-          ["navParent", "?preview=1", "/?preview=1"]
+          ["navParent", "?mode=preview", "/teacher/preview/"]
         ];
         map.forEach(function(it) {
           const el = document.getElementById(it[0]);
@@ -1767,9 +1943,12 @@
         const stu = filteredStudents[currentStuIdx] || null;
         if (!BASE_URL) { alert("웹앱 기본 주소를 확인할 수 없습니다."); return; }
         const q = stu && stu.erp
-          ? ("?preview=1&erp=" + encodeURIComponent(stu.erp) + "&view=report")
-          : "?preview=1";
-        sciShellNav_(q, "/" + q);
+          ? ("?mode=preview&erp=" + encodeURIComponent(stu.erp) + "&view=report")
+          : "?mode=preview";
+        const sp = stu && stu.erp
+          ? ("/teacher/preview/?erp=" + encodeURIComponent(stu.erp) + "&view=report")
+          : "/teacher/preview/";
+        sciShellNav_(q, sp);
       }
 
       function closeTopPopovers_() {
@@ -1848,7 +2027,7 @@
 
       const TEACHER_AUTH_LS_KEY_ = "sci_teacher_auth_v1";
       const TEACHER_BUNDLE_SS_KEY_ = "sci_teacher_bundle_v2";
-      const TEACHER_AUTH_TTL_MS_ = 12 * 60 * 60 * 1000;
+      const TEACHER_AUTH_TTL_MS_ = 6 * 60 * 60 * 1000;
 
       function saveTeacherAuth_(pw, name) {
         try {
@@ -1863,17 +2042,19 @@
       function readSavedTeacherAuth_() {
         try {
           const spw = sessionStorage.getItem("sci_teacher_pw");
-          if (spw) return { pw: spw, name: sessionStorage.getItem("sci_teacher_name") || "선생님" };
+          if (spw && spw.indexOf("STOK_") === 0) return { pw: spw, name: sessionStorage.getItem("sci_teacher_name") || "선생님" };
+          if (spw) sessionStorage.removeItem("sci_teacher_pw");
         } catch (e) {}
         try {
           const raw = localStorage.getItem(TEACHER_AUTH_LS_KEY_);
           if (raw) {
             const obj = JSON.parse(raw);
-            if (obj && obj.pw && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
+            if (obj && typeof obj.pw === "string" && obj.pw.indexOf("STOK_") === 0 && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
               sessionStorage.setItem("sci_teacher_pw", obj.pw);
               sessionStorage.setItem("sci_teacher_name", obj.name || "선생님");
               return { pw: obj.pw, name: obj.name || "선생님" };
             }
+            localStorage.removeItem(TEACHER_AUTH_LS_KEY_);
           }
         } catch (e) {}
         return null;
@@ -1936,9 +2117,11 @@
               errBox.style.display = "block";
               return;
             }
+            const authCred = (res && res.sessionToken) ? res.sessionToken : pw;
             teacherNameSession = name;
-            teacherPwSession = pw;
-            saveTeacherAuth_(pw, name);
+            teacherPwSession = authCred;
+            saveTeacherAuth_(authCred, name);
+            document.getElementById("tPw").value = "";
             applyBrand_(res.config);
             loadTeacherData(false);
           })
@@ -1989,8 +2172,11 @@
 
       function doTeacherLogout() {
         flushTeacherCommentNow_();
+        const oldTok = teacherPwSession;
         teacherPwSession = "";
         clearTeacherAuth_();
+        try { if (oldTok && String(oldTok).indexOf("STOK_") === 0) google.script.run.revokeScienceTeacherToken(oldTok); } catch (e) {}
+        try { if (window.__SCI_UI__ && window.__SCI_UI__.wipeSessionCaches) window.__SCI_UI__.wipeSessionCaches(); } catch (e) {}
         document.getElementById("tPw").value = "";
         document.getElementById("bootCard").style.display = "none";
         document.getElementById("dashboard").style.display = "none";
@@ -2926,27 +3112,118 @@
           });
         }
 
-        const qChips = ex.questions.map(function(q, qi) {
+        const qList = ex.questions || [];
+        const totalQ = Math.max(1, qList.length);
+        const fullPct = Math.round((stu.fullCount / totalQ) * 100);
+        const partPct = Math.round((stu.partialCount / totalQ) * 100);
+        const zeroPct = Math.max(0, 100 - fullPct - partPct);
+
+        const killerHitNums = [];
+        const priorityMissNums = [];
+        const lostByUnit = {};
+        qList.forEach(function(q, qi) {
           const stCode = stu.qStatuses[qi] || "empty";
-          const mark = stCode === "full" ? "O" : (stCode === "partial" ? "△" : (stCode === "zero" ? "X" : "-"));
-          return "<div class=\"q-chip st-" + stCode + "\"><span class=\"q-chip-num\">" + escHtml_(q.num) + "</span><span class=\"q-chip-mark\">" + mark + "</span></div>";
+          const isMostWrong = !!mostWrongNumSet[String(q.num)];
+          if (stCode === "full" && isMostWrong) killerHitNums.push(q.num + "번");
+          if (stCode !== "full" && stCode !== "empty" && Number(q.avgRate) >= 50) priorityMissNums.push(q.num + "번");
+          const lost = Math.max(0, (Number(q.maxPts) || 0) - (Number(stu.qScores[qi]) || 0));
+          if (lost > 0 && q.sub) lostByUnit[q.sub] = (lostByUnit[q.sub] || 0) + lost;
+        });
+        let topLostUnit = "";
+        let topLostPts = 0;
+        Object.keys(lostByUnit).forEach(function(u) {
+          if (lostByUnit[u] > topLostPts) { topLostPts = lostByUnit[u]; topLostUnit = u; }
+        });
+
+        const wrongCount = stu.zeroCount + stu.partialCount;
+        const defaultFilterMode = (!isBatchPrint && wrongCount > 0) ? "wrong" : "all";
+        const qaHudHtml =
+          "<div class=\"qa-focus-strip\">" +
+            "<div class=\"qa-brief-hero\">" +
+              "<span class=\"qa-brief-eyebrow\">정답 현황</span>" +
+              "<div class=\"qa-brief-num-row\">" +
+                "<span class=\"qa-brief-big\">" + stu.fullCount + "<small>/ " + qList.length + "</small></span>" +
+                "<span class=\"qa-brief-pct\">" + fullPct + "%</span>" +
+              "</div>" +
+              "<div class=\"qa-mono-bar\"><i style=\"width:" + fullPct + "%;\"></i></div>" +
+              "<div class=\"qa-brief-meta\">정답 " + stu.fullCount + " · 부분 " + stu.partialCount + " · 오답 " + stu.zeroCount + "</div>" +
+            "</div>" +
+            "<div class=\"qa-brief-metrics\">" +
+              "<button type=\"button\" class=\"qa-metric-btn\" data-qa-kpi=\"priority\" onclick=\"filterTrQuestions('priority', null)\">" +
+                "<span class=\"qa-metric-lbl\">" + (priorityMissNums.length > 0 ? "<span class=\"qa-dot-alert\"></span>" : "") + "01 우선 복습</span>" +
+                "<div class=\"qa-metric-val " + (priorityMissNums.length > 0 ? "is-alert" : "is-muted") + "\">" + (priorityMissNums.length > 0 ? escHtml_(priorityMissNums.slice(0, 4).join(", ")) : "없음") + "</div>" +
+                "<div class=\"qa-metric-sub\">" + (priorityMissNums.length > 0 ? ("정답률 50%+ 실수 " + priorityMissNums.length + "문항") : "고정답률 실수 없음") + "</div>" +
+              "</button>" +
+              "<button type=\"button\" class=\"qa-metric-btn\" data-qa-kpi=\"unit\" data-q-unit=\"" + escHtml_(topLostUnit) + "\" onclick=\"filterTrQuestions('unit', null, this.getAttribute('data-q-unit'))\">" +
+                "<span class=\"qa-metric-lbl\">02 최대 감점 단원</span>" +
+                "<div class=\"qa-metric-val " + (topLostPts > 0 ? "" : "is-muted") + "\">" + (topLostUnit ? escHtml_(topLostUnit) : "전 단원 만점") + "</div>" +
+                "<div class=\"qa-metric-sub\">" + (topLostPts > 0 ? ("총 -" + (Math.round(topLostPts * 10) / 10) + "점 집중 감점") : "감점 문항 없음") + "</div>" +
+              "</button>" +
+              "<button type=\"button\" class=\"qa-metric-btn\" data-qa-kpi=\"killer\" onclick=\"filterTrQuestions('killer', null)\">" +
+                "<span class=\"qa-metric-lbl\">" + (killerHitNums.length > 0 ? "<span class=\"qa-dot-ink\"></span>" : "") + "03 킬러 적중</span>" +
+                "<div class=\"qa-metric-val " + (killerHitNums.length > 0 ? "" : "is-muted") + "\">" + (killerHitNums.length > 0 ? escHtml_(killerHitNums.slice(0, 4).join(", ")) : "없음") + "</div>" +
+                "<div class=\"qa-metric-sub\">" + (killerHitNums.length > 0 ? ("최다오답 " + killerHitNums.length + "문항 해결") : "최다오답 적중 없음") + "</div>" +
+              "</button>" +
+            "</div>" +
+          "</div>";
+
+        const qChips = qList.map(function(q, qi) {
+          const stCode = stu.qStatuses[qi] || "empty";
+          const mark = stCode === "full" ? "✓" : (stCode === "partial" ? "△" : (stCode === "zero" ? "✕" : "-"));
+          const isMostWrong = !!mostWrongNumSet[String(q.num)];
+          const isKillerHit = stCode === "full" && isMostWrong;
+          const isPriorityMiss = stCode !== "full" && stCode !== "empty" && Number(q.avgRate) >= 50;
+          const numPad = String(q.num).length === 1 ? ("0" + q.num) : String(q.num);
+          const extraCls = (isKillerHit ? " is-killer-hit" : "") + (isPriorityMiss ? " is-priority-miss" : "");
+          const starHtml = isKillerHit ? "<span class=\"q-chip-star\" title=\"킬러 문항 적중\">★</span>" : "";
+          const clickAttr = isBatchPrint ? "" : (" data-q-num=\"" + escHtml_(q.num) + "\" onclick=\"focusTrQuestionCard(this.getAttribute('data-q-num'))\"");
+          return "<button type=\"button\" class=\"q-chip st-" + stCode + extraCls + "\"" + clickAttr + " title=\"" + escHtml_(q.num + "번 · " + q.sub + " · 정답률 " + q.avgRate + "%") + "\">" +
+            starHtml +
+            "<span class=\"q-chip-num\">" + escHtml_(numPad) + "</span>" +
+            "<span class=\"q-chip-mark\">" + mark + "</span>" +
+            "<span class=\"q-chip-bar\"><i style=\"width:" + Math.max(8, Math.min(100, Number(q.avgRate) || 0)) + "%;\"></i></span>" +
+          "</button>";
         }).join("");
 
-        const wrongRows = ex.questions.map(function(q, qi) {
+        const qCardsHtml = qList.map(function(q, qi) {
           const stCode = stu.qStatuses[qi] || "empty";
           if (isBatchPrint && stCode === "full") return "";
           const lbl = stCode === "full" ? "정답" : (stCode === "partial" ? "부분" : "오답");
-          const wrongTagHtml = mostWrongNumSet[String(q.num)]
-            ? " <span style=\"display:inline-block; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; font-size:9.5px; font-weight:800; padding:1px 4px; border-radius:4px; vertical-align:middle; white-space:nowrap;\">최다오답</span>"
-            : "";
-          return "<tr>" +
-            "<td style=\"font-weight:800;\">" + escHtml_(q.num) + "번</td>" +
-            "<td style=\"text-align:left; padding-left:10px; font-weight:600;\">" + escHtml_(q.sub) + "</td>" +
-            "<td style=\"font-weight:700;\">" + stu.qScores[qi] + " / " + q.maxPts + "</td>" +
-            "<td><span class=\"q-status-pill st-" + stCode + "\">" + lbl + "</span></td>" +
-            "<td style=\"font-weight:700; color:var(--slate-600);\">" + q.avgRate + "%" + wrongTagHtml + "</td>" +
-          "</tr>";
-        }).join("") || "<tr><td colspan=\"5\" style=\"padding:12px; color:#16a34a; font-weight:700;\">감점/오답 문항 없음 (전 문항 만점)</td></tr>";
+          const isMostWrong = !!mostWrongNumSet[String(q.num)];
+          const isKillerHit = stCode === "full" && isMostWrong;
+          const isPriorityMiss = stCode !== "full" && stCode !== "empty" && Number(q.avgRate) >= 50;
+          const rateNum = Math.max(0, Math.min(100, Number(q.avgRate) || 0));
+          const rateTier = rateNum >= 75 ? "hi" : (rateNum >= 45 ? "mid" : "lo");
+          let tagHtml = "";
+          if (isKillerHit) tagHtml = "<span class=\"q-tag killer-hit\">킬러 적중</span>";
+          else if (isPriorityMiss) tagHtml = "<span class=\"q-tag priority-miss\">우선 복습</span>";
+          else if (isMostWrong) tagHtml = "<span class=\"q-tag most-wrong\">최다오답</span>";
+          const numPad = String(q.num).length === 1 ? ("0" + q.num) : String(q.num);
+          const initHidden = (defaultFilterMode === "wrong" && stCode === "full") ? " is-hidden-q" : "";
+          return "<div id=\"trq_" + escHtml_(q.num) + "\" class=\"q-diag-card st-" + stCode + (isKillerHit ? " is-killer-hit" : "") + initHidden + "\" data-q-wrong=\"" + (stCode !== "full" ? "1" : "0") + "\" data-q-killer=\"" + (isKillerHit ? "1" : "0") + "\" data-q-priority=\"" + (isPriorityMiss ? "1" : "0") + "\" data-q-unit=\"" + escHtml_(q.sub) + "\">" +
+            "<div class=\"q-diag-num\">" + escHtml_(numPad) + "</div>" +
+            "<div class=\"q-diag-mid\">" +
+              "<div class=\"q-diag-top\"><span class=\"q-diag-unit\">" + escHtml_(q.sub) + "</span>" + tagHtml + "</div>" +
+              "<div class=\"q-rate-row\"><div class=\"q-rate-track\"><div class=\"q-rate-fill " + rateTier + "\" style=\"width:" + rateNum + "%;\"></div></div><span class=\"q-rate-txt\">정답률 " + rateNum + "%</span></div>" +
+            "</div>" +
+            "<div class=\"q-diag-right\">" +
+              "<span class=\"q-diag-score\">" + stu.qScores[qi] + " / " + q.maxPts + "</span>" +
+              "<span class=\"q-status-pill st-" + stCode + "\">" + lbl + "</span>" +
+            "</div>" +
+          "</div>";
+        }).join("") || "<div class=\"q-empty-banner\">감점/오답 문항 없음 — 전 문항 만점입니다.</div>";
+
+        const qaDetailBarHtml = isBatchPrint ? "" : (
+          "<div class=\"qa-detail-bar no-print\">" +
+            "<span id=\"trQFilterHint\" class=\"qa-detail-hint\">" + (defaultFilterMode === "wrong" ? ("오답·감점 " + wrongCount + "문항 우선 표시 · 위 번호를 누르면 해당 문항으로 이동") : ("전체 " + qList.length + "문항 표시 중")) + "</span>" +
+            "<div class=\"qa-filter-pills\">" +
+              (wrongCount > 0 ? ("<button type=\"button\" data-q-filter=\"wrong\" class=\"qa-fpill" + (defaultFilterMode === "wrong" ? " active" : "") + "\" onclick=\"filterTrQuestions('wrong', this)\">오답·감점 " + wrongCount + "</button>") : "") +
+              (priorityMissNums.length > 0 ? ("<button type=\"button\" data-q-filter=\"priority\" class=\"qa-fpill\" onclick=\"filterTrQuestions('priority', this)\">우선 복습 " + priorityMissNums.length + "</button>") : "") +
+              (killerHitNums.length > 0 ? ("<button type=\"button\" data-q-filter=\"killer\" class=\"qa-fpill\" onclick=\"filterTrQuestions('killer', this)\">킬러 적중 " + killerHitNums.length + "</button>") : "") +
+              "<button type=\"button\" data-q-filter=\"all\" class=\"qa-fpill" + (defaultFilterMode === "all" ? " active" : "") + "\" onclick=\"filterTrQuestions('all', this)\">전체 " + qList.length + "</button>" +
+            "</div>" +
+          "</div>"
+        );
 
         const chartsRowHtml = isBatchPrint
           ? ("<div class=\"tr-charts-row is-batch\"><div class=\"radar-box\"><div class=\"radar-title\">세부 단원별 성취도 분포도</div>" + buildInlineSvgRadar_(stu.subStats) + "<div class=\"chart-note\">파란 영역: 학생 · 회색 점선: 시험 평균</div></div></div>")
@@ -2971,15 +3248,77 @@
                   "<div class=\"table-card\"><table><tr><th style=\"width:26%;\">대단원</th><th style=\"width:21%;\">출제 비중</th><th style=\"width:18%;\">성취도</th><th style=\"width:15%;\">평균</th><th style=\"width:20%;\">백분율(정규분포)</th></tr>" + majorRows + "</table></div>" +
                   "<div class=\"section-sub-row\"><div class=\"section-sub-title\"><span class=\"dot\"></span>세부 단원별 성취도</div></div>" +
                   "<div class=\"table-card\"><table><tr><th style=\"width:34%;\">세부 단원</th><th style=\"width:14%;\">문항</th><th style=\"width:17%;\">성취도</th><th style=\"width:15%;\">평균</th><th style=\"width:20%;\">백분율(정규분포)</th></tr>" + subRows + "</table></div>" +
-                  "<div class=\"section-sub-row\"><div class=\"section-sub-title\"><span class=\"dot slate\"></span>" + (isBatchPrint ? "문항별 정오표 및 오답·감점 문항" : "문항별 정오표 및 정답률") + "</div></div>" +
+                  "<div class=\"section-sub-row\"><div class=\"section-sub-title\"><span class=\"dot slate\"></span>" + (isBatchPrint ? "문항별 정오표 및 오답·감점 문항" : "문항별 정밀 분석 · 정답률") + "</div></div>" +
+                  qaHudHtml +
                   "<div class=\"q-chip-grid\">" + qChips + "</div>" +
-                  "<div class=\"table-card\"><table><tr><th style=\"width:13%;\">번호</th><th style=\"width:37%;\">세부 단원</th><th style=\"width:18%;\">득점/배점</th><th style=\"width:14%;\">결과</th><th style=\"width:18%;\">전체 정답률</th></tr>" + wrongRows + "</table></div>" +
+                  qaDetailBarHtml +
+                  "<div class=\"q-card-grid\" id=\"trQCardGrid\">" + qCardsHtml + "</div>" +
                 "</div>" +
               "</div>" +
             "</div>" +
           "</div>" +
           treeRailHtml +
         "</div>";
+      }
+
+      // === 문항 정밀 분석 인터랙티브 필터 & 칩-카드 점프 ===
+      function filterTrQuestions(mode, btn, unitFilter) {
+        const grid = document.getElementById("trQCardGrid");
+        if (!grid) return;
+        const pillsWrap = document.querySelector(".qa-detail-bar .qa-filter-pills");
+        if (pillsWrap) {
+          pillsWrap.querySelectorAll(".qa-fpill").forEach(function(b) {
+            const match = btn ? (b === btn) : (b.getAttribute("data-q-filter") === mode);
+            b.classList.toggle("active", match);
+          });
+        }
+        document.querySelectorAll(".qa-brief-metrics .qa-metric-btn").forEach(function(kb) {
+          kb.classList.toggle("is-active", kb.getAttribute("data-qa-kpi") === mode);
+        });
+        let visibleCount = 0;
+        grid.querySelectorAll(".q-diag-card").forEach(function(card) {
+          let show = true;
+          if (mode === "wrong") show = card.getAttribute("data-q-wrong") === "1";
+          else if (mode === "killer") show = card.getAttribute("data-q-killer") === "1";
+          else if (mode === "priority") show = card.getAttribute("data-q-priority") === "1";
+          else if (mode === "unit" && unitFilter) show = (card.getAttribute("data-q-unit") === unitFilter);
+          card.classList.toggle("is-hidden-q", !show);
+          if (show) visibleCount++;
+        });
+        const hintEl = document.getElementById("trQFilterHint");
+        if (hintEl) {
+          if (mode === "wrong") hintEl.textContent = "오답·감점 " + visibleCount + "문항 우선 표시 · 위 번호를 누르면 해당 문항으로 이동";
+          else if (mode === "priority") hintEl.textContent = "우선 복습(정답률 50%+ 오답) " + visibleCount + "문항 집중 표시";
+          else if (mode === "killer") hintEl.textContent = "킬러 적중(최다오답 해결) " + visibleCount + "문항 표시";
+          else if (mode === "unit" && unitFilter) hintEl.textContent = "'" + unitFilter + "' 단원 " + visibleCount + "문항 집중 표시";
+          else hintEl.textContent = "전체 " + visibleCount + "문항 표시 중";
+        }
+        let emptyEl = grid.querySelector(".q-filter-empty");
+        if (visibleCount === 0 && grid.querySelectorAll(".q-diag-card").length > 0) {
+          if (!emptyEl) {
+            emptyEl = document.createElement("div");
+            emptyEl.className = "q-empty-banner q-filter-empty";
+            grid.appendChild(emptyEl);
+          }
+          emptyEl.textContent = mode === "wrong"
+            ? "감점 또는 오답 문항이 없습니다. 전 문항 만점입니다."
+            : "선택한 조건에 해당하는 문항이 없습니다.";
+        } else if (emptyEl) {
+          emptyEl.remove();
+        }
+      }
+
+      function focusTrQuestionCard(qNum) {
+        const card = document.getElementById("trq_" + qNum);
+        if (!card) return;
+        if (card.classList.contains("is-hidden-q")) {
+          const allBtn = document.querySelector(".qa-detail-bar .qa-fpill[data-q-filter='all']");
+          filterTrQuestions("all", allBtn);
+        }
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.classList.remove("q-row-flash");
+        void card.offsetWidth;
+        card.classList.add("q-row-flash");
       }
 
       // === 담당 선생님 총평 편집 · 자동 저장 · 초안 생성 + 진급 판정 연동 엔진 ===
@@ -3345,5 +3684,1477 @@
         bootTeacherSession_();
       }
     </script>
+    <!-- =========================================================================
+     임초롱Tr. 물리 · Apple.co.kr 통합 디자인 최적화 + AI 팀채팅 (Antigravity 실시간 연동)
+     - @media screen 전용 (A4 시험지·성적표 @media print 100% 무손실 보존)
+     - 6개 선생님 페이지 공통 인클루드 (GAS + cholonglim.github.io 동시 지원)
+     ========================================================================= -->
+<style id="sci-apple-unified-css">
+@media screen {
+  :root {
+    --apple-canvas: #f5f5f7;
+    --apple-surface: #ffffff;
+    --apple-surface-2: #fbfbfd;
+    --apple-glass: rgba(255, 255, 255, 0.84);
+    --apple-ink: #1d1d1f;
+    --apple-ink-2: #424245;
+    --apple-ink-3: #6e6e73;
+    --apple-ink-4: #86868b;
+    --apple-blue: #0071e3;
+    --apple-blue-hover: #0077ed;
+    --apple-blue-soft: rgba(0, 113, 227, 0.09);
+    --apple-green: #248a3d;
+    --apple-green-dot: #34c759;
+    --apple-hairline: rgba(0, 0, 0, 0.08);
+    --apple-hairline-strong: rgba(0, 0, 0, 0.14);
+    --apple-shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+    --apple-shadow-float: 0 18px 48px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
+    --apple-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Apple.co.kr 캔버스 & 타이포그래피 위계 (GAS 직접 실행용 폴백 — cholonglim.github.io v3 DS에서는 비간섭) */
+  html:not([data-sci-ds="v3"]) {
+    background-color: var(--apple-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  html:not([data-sci-ds="v3"]) body {
+    background-color: var(--apple-canvas);
+    color: var(--apple-ink);
+    font-feature-settings: "tnum" 1;
+    letter-spacing: -0.014em;
+  }
+
+  /* 공통 상단 반투명 글래스 헤더 (GAS 폴백) */
+  html:not([data-sci-ds="v3"]) body .header-box,
+  html:not([data-sci-ds="v3"]) body .dashboard-top-header {
+    background: var(--apple-glass);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid var(--apple-hairline);
+    border-radius: 18px;
+    box-shadow: var(--apple-shadow-card);
+  }
+  html:not([data-sci-ds="v3"]) body .page-h1,
+  html:not([data-sci-ds="v3"]) body .dashboard-main-title {
+    color: var(--apple-ink);
+    letter-spacing: -0.032em;
+    font-weight: 800;
+  }
+
+  /* Apple Segmented Navigation Track (GAS 폴백) */
+  html:not([data-sci-ds="v3"]) body .mode-nav-pills {
+    background: rgba(0, 0, 0, 0.048);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  html:not([data-sci-ds="v3"]) body .mode-pill {
+    border-radius: 999px;
+    color: var(--apple-ink-3);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    transition: background-color 0.18s var(--apple-ease), color 0.18s var(--apple-ease), box-shadow 0.18s var(--apple-ease);
+  }
+  html:not([data-sci-ds="v3"]) body .mode-pill:hover {
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--apple-ink);
+  }
+  html:not([data-sci-ds="v3"]) body .mode-pill.active {
+    background: var(--apple-ink);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  }
+
+  /* 공통 카드 & 툴바 시각 정돈 (GAS 폴백) */
+  html:not([data-sci-ds="v3"]) body .card,
+  html:not([data-sci-ds="v3"]) body .report-container,
+  html:not([data-sci-ds="v3"]) body .admin-panel {
+    background: var(--apple-surface);
+    border: 1px solid var(--apple-hairline);
+    border-radius: 20px;
+    box-shadow: var(--apple-shadow-card);
+  }
+  html:not([data-sci-ds="v3"]) body .filter-box,
+  html:not([data-sci-ds="v3"]) body .filter-grid,
+  html:not([data-sci-ds="v3"]) body .meta-settings-bar,
+  html:not([data-sci-ds="v3"]) body .toolbar {
+    border-radius: 14px;
+    border-color: var(--apple-hairline);
+  }
+  html:not([data-sci-ds="v3"]) body .view-tabs {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 12px;
+    padding: 3px;
+    border: none;
+  }
+  html:not([data-sci-ds="v3"]) body .vtab-btn {
+    border-radius: 9px;
+    color: var(--apple-ink-3);
+    font-weight: 600;
+    border: none;
+    transition: all 0.18s var(--apple-ease);
+  }
+  html:not([data-sci-ds="v3"]) body .vtab-btn.active {
+    background: #ffffff;
+    color: var(--apple-ink);
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+  html:not([data-sci-ds="v3"]) body .btn-top,
+  html:not([data-sci-ds="v3"]) body .btn-soft {
+    border-radius: 999px;
+    border: 1px solid var(--apple-hairline-strong);
+    background: #ffffff;
+    color: var(--apple-ink-2);
+    font-weight: 600;
+    transition: all 0.16s var(--apple-ease);
+  }
+  html:not([data-sci-ds="v3"]) body .btn-top:hover,
+  html:not([data-sci-ds="v3"]) body .btn-soft:hover {
+    background: #f5f5f7;
+    color: var(--apple-ink);
+    border-color: rgba(0, 0, 0, 0.22);
+  }
+  html:not([data-sci-ds="v3"]) body .btn-save,
+  html:not([data-sci-ds="v3"]) body .btn-primary,
+  html:not([data-sci-ds="v3"]) body .btn-blue-primary {
+    background: var(--apple-blue);
+    border-color: var(--apple-blue);
+    color: #ffffff;
+    border-radius: 999px;
+  }
+  html:not([data-sci-ds="v3"]) body .btn-save:hover,
+  html:not([data-sci-ds="v3"]) body .btn-primary:hover,
+  html:not([data-sci-ds="v3"]) body .btn-blue-primary:hover {
+    background: var(--apple-blue-hover);
+    border-color: var(--apple-blue-hover);
+  }
+  html:not([data-sci-ds="v3"]) body select:focus,
+  html:not([data-sci-ds="v3"]) body input:focus,
+  html:not([data-sci-ds="v3"]) body textarea:focus {
+    outline: none;
+    border-color: var(--apple-blue);
+    box-shadow: 0 0 0 3.5px rgba(0, 113, 227, 0.15);
+  }
+
+  /* =====================================================================
+     AI 팀채팅 (Apple iMessage × Antigravity 실시간 연동 드로어)
+     ===================================================================== */
+  .sci-tc-trigger {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 113, 227, 0.24);
+    background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
+    color: #1d1d1f;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    transition: transform 0.15s var(--apple-ease), background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+  .sci-tc-trigger:hover {
+    background: #eef6ff;
+    border-color: rgba(0, 113, 227, 0.45);
+    box-shadow: 0 3px 10px rgba(0, 113, 227, 0.14);
+    transform: translateY(-0.5px);
+  }
+  .sci-tc-trigger:active { transform: scale(0.97); }
+  .sci-tc-trigger.is-working {
+    border-color: rgba(0, 113, 227, 0.55);
+    background: rgba(0, 113, 227, 0.08);
+    color: #005bb5;
+  }
+
+  .sci-tc-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 9400;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(29, 29, 31, 0.92);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+    transition: transform 0.18s var(--apple-ease), box-shadow 0.18s ease;
+  }
+  .sci-tc-fab:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.30); }
+
+  .sci-tc-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #aeaeb2;
+    flex-shrink: 0;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .sci-tc-dot.online {
+    background: #34c759;
+    box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.24);
+    animation: sciTcPulse 2.4s ease-in-out infinite;
+  }
+  .sci-tc-dot.working {
+    background: #0071e3;
+    box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.26);
+    animation: sciTcPulse 1.2s ease-in-out infinite;
+  }
+  @keyframes sciTcPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.52; transform: scale(0.86); }
+  }
+
+  .sci-tc-badge {
+    display: none;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ff3b30;
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 18px;
+    text-align: center;
+  }
+  .sci-tc-badge.show { display: inline-block; }
+
+  .sci-tc-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    background: rgba(0, 0, 0, 0.24);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s var(--apple-ease);
+  }
+  .sci-tc-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sci-tc-drawer {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    bottom: 10px;
+    z-index: 9600;
+    width: min(448px, calc(100vw - 20px));
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: saturate(180%) blur(28px);
+    -webkit-backdrop-filter: saturate(180%) blur(28px);
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    border-radius: 24px;
+    box-shadow: var(--apple-shadow-float);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateX(calc(100% + 24px));
+    transition: transform 0.30s var(--apple-ease);
+    font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    color: #1d1d1f;
+  }
+  .sci-tc-drawer:not(.open) {
+    box-shadow: none !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .sci-tc-drawer.open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .sci-tc-head {
+    padding: 16px 16px 12px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+    background: rgba(251, 251, 253, 0.85);
+    flex-shrink: 0;
+  }
+  .sci-tc-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .sci-tc-title-group {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .sci-tc-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #1d1d1f 0%, #0071e3 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 113, 227, 0.24);
+  }
+  .sci-tc-title-text {
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #1d1d1f;
+    line-height: 1.2;
+  }
+  .sci-tc-sub-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #6e6e73;
+    margin-top: 2px;
+  }
+  .sci-tc-sub-status.online { color: #248a3d; }
+
+  .sci-tc-head-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .sci-tc-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: #ffffff;
+    color: #424245;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .sci-tc-icon-btn:hover { background: #f2f2f7; color: #1d1d1f; }
+
+  .sci-tc-live-banner {
+    display: none;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    background: rgba(0, 113, 227, 0.08);
+    border: 1px solid rgba(0, 113, 227, 0.18);
+    color: #005bb5;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .sci-tc-live-banner.show { display: flex; }
+
+  .sci-tc-seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: rgba(0, 0, 0, 0.055);
+    border-radius: 11px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .sci-tc-seg-btn {
+    height: 30px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #6e6e73;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.16s var(--apple-ease);
+  }
+  .sci-tc-seg-btn.active {
+    background: #ffffff;
+    color: #1d1d1f;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+  .sci-tc-seg-cnt {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(0, 113, 227, 0.12);
+    color: #0071e3;
+    font-size: 10.5px;
+    font-weight: 800;
+  }
+
+  /* 메시지 피드 */
+  .sci-tc-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 14px 18px;
+    background: #fbfbfd;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scroll-behavior: smooth;
+  }
+  .sci-tc-empty {
+    margin: auto 0;
+    text-align: center;
+    padding: 26px 14px;
+    color: #6e6e73;
+  }
+  .sci-tc-empty-ico {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 12px;
+    border-radius: 15px;
+    background: rgba(0, 113, 227, 0.10);
+    color: #0071e3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+  .sci-tc-empty-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #1d1d1f;
+    margin-bottom: 5px;
+  }
+  .sci-tc-empty-desc {
+    font-size: 12px;
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+  .sci-tc-prompts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sci-tc-prompt-chip {
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: #ffffff;
+    color: #1d1d1f;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .sci-tc-prompt-chip:hover {
+    border-color: rgba(0, 113, 227, 0.35);
+    background: #f5f9ff;
+  }
+
+  .sci-tc-msg-row {
+    display: flex;
+    flex-direction: column;
+    max-width: 88%;
+    gap: 4px;
+  }
+  .sci-tc-msg-row.mine {
+    align-self: flex-end;
+    align-items: flex-end;
+  }
+  .sci-tc-msg-row.ai {
+    align-self: flex-start;
+    align-items: flex-start;
+  }
+  .sci-tc-msg-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #86868b;
+    padding: 0 4px;
+  }
+  .sci-tc-bubble {
+    padding: 10px 13px;
+    font-size: 13px;
+    line-height: 1.52;
+    word-break: break-word;
+    white-space: pre-wrap;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+  .sci-tc-msg-row.mine .sci-tc-bubble {
+    background: #0071e3;
+    color: #ffffff;
+    border-radius: 18px 18px 5px 18px;
+  }
+  .sci-tc-msg-row.ai .sci-tc-bubble {
+    background: #f2f2f7;
+    color: #1d1d1f;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    border-radius: 18px 18px 18px 5px;
+  }
+  .sci-tc-bubble code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.08);
+  }
+  .sci-tc-msg-row.mine .sci-tc-bubble code {
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .sci-tc-msg-img {
+    display: block;
+    max-width: 240px;
+    max-height: 180px;
+    border-radius: 12px;
+    margin-top: 7px;
+    cursor: zoom-in;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+  }
+  .sci-tc-msg-tags {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    padding: 0 2px;
+  }
+  .sci-tc-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(0, 0, 0, 0.05);
+    color: #6e6e73;
+  }
+  .sci-tc-pill.queued { background: #fff4e5; color: #b25000; }
+  .sci-tc-pill.working { background: #e8f3ff; color: #005bb5; }
+  .sci-tc-pill.done { background: #eaf7ee; color: #248a3d; }
+  .sci-tc-pill.failed { background: #ffeceb; color: #c91d12; }
+  .sci-tc-del-btn {
+    border: none;
+    background: transparent;
+    color: #aeaeb2;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 1px 4px;
+  }
+  .sci-tc-del-btn:hover { color: #ff3b30; }
+
+  /* 작업함 카드 */
+  .sci-tc-task-card {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 16px;
+    padding: 12px 13px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+  }
+  .sci-tc-task-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .sci-tc-task-id {
+    font-size: 11px;
+    font-weight: 800;
+    color: #0071e3;
+    letter-spacing: 0.01em;
+  }
+  .sci-tc-task-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1d1d1f;
+    line-height: 1.4;
+    margin-bottom: 5px;
+  }
+  .sci-tc-task-summary {
+    margin-top: 7px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #f5f5f7;
+    color: #424245;
+    font-size: 11.5px;
+    line-height: 1.48;
+    white-space: pre-wrap;
+  }
+  .sci-tc-task-foot {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 10.5px;
+    color: #86868b;
+  }
+  .sci-tc-mini-btn {
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    background: #ffffff;
+    color: #1d1d1f;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sci-tc-mini-btn:hover { background: #f2f2f7; }
+
+  /* 입력 컴포저 */
+  .sci-tc-foot {
+    padding: 10px 13px 13px;
+    border-top: 1px solid rgba(0, 0, 0, 0.07);
+    background: rgba(255, 255, 255, 0.96);
+    flex-shrink: 0;
+  }
+  .sci-tc-opt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .sci-tc-ai-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 113, 227, 0.25);
+    background: rgba(0, 113, 227, 0.08);
+    color: #005bb5;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .sci-tc-ai-toggle.off {
+    border-color: rgba(0, 0, 0, 0.10);
+    background: #f5f5f7;
+    color: #6e6e73;
+  }
+  .sci-tc-ctx-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #86868b;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sci-tc-img-preview {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 9px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    background: #f5f5f7;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  .sci-tc-img-preview.show { display: flex; }
+  .sci-tc-img-preview img {
+    height: 44px;
+    border-radius: 7px;
+    object-fit: cover;
+  }
+
+  .sci-tc-composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 7px;
+    padding: 6px 7px 6px 10px;
+    border-radius: 22px;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    background: #f5f5f7;
+    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .sci-tc-composer:focus-within {
+    background: #ffffff;
+    border-color: #0071e3;
+    box-shadow: 0 0 0 3.5px rgba(0, 113, 227, 0.14);
+  }
+  .sci-tc-attach-btn {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #6e6e73;
+    font-size: 15px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sci-tc-attach-btn:hover { background: rgba(0, 0, 0, 0.06); color: #1d1d1f; }
+  .sci-tc-input {
+    flex: 1;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    resize: none;
+    min-height: 28px;
+    max-height: 112px;
+    padding: 5px 2px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.42;
+    color: #1d1d1f;
+  }
+  .sci-tc-send-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: #0071e3;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, transform 0.12s ease;
+  }
+  .sci-tc-send-btn:hover { background: #0077ed; }
+  .sci-tc-send-btn:active { transform: scale(0.92); }
+  .sci-tc-send-btn:disabled { background: #c7c7cc; cursor: not-allowed; }
+
+  .sci-tc-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9800;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    cursor: zoom-out;
+  }
+  .sci-tc-lightbox.show { display: flex; }
+  .sci-tc-lightbox img {
+    max-width: 92vw;
+    max-height: 88vh;
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  @media (max-width: 640px) {
+    .sci-tc-drawer {
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100vw;
+      border-radius: 0;
+    }
+  }
+}
+
+@media print {
+  .sci-tc-trigger,
+  .sci-tc-fab,
+  .sci-tc-backdrop,
+  .sci-tc-drawer,
+  .sci-tc-lightbox {
+    display: none !important;
+  }
+}
+</style>
+
+<!-- AI 팀채팅 플로팅 폴백 버튼 & 슬라이드오버 드로어 -->
+<button type="button" class="sci-tc-fab no-print" id="sciTcFab" onclick="window.SciTeamChat && window.SciTeamChat.open()">
+  <span class="sci-tc-dot" id="sciTcFabDot"></span>
+  <span>AI 팀채팅</span>
+  <span class="sci-tc-badge" id="sciTcFabBadge"></span>
+</button>
+
+<div class="sci-tc-backdrop no-print" id="sciTcBackdrop" onclick="window.SciTeamChat && window.SciTeamChat.close()"></div>
+
+<aside class="sci-tc-drawer no-print" id="sciTcDrawer" aria-label="AI 팀채팅">
+  <div class="sci-tc-head">
+    <div class="sci-tc-head-row">
+      <div class="sci-tc-title-group">
+        <div class="sci-tc-avatar" aria-hidden="true">✦</div>
+        <div style="min-width:0;">
+          <div class="sci-tc-title-text">AI 팀채팅</div>
+          <div class="sci-tc-sub-status" id="sciTcConnStatus">
+            <span class="sci-tc-dot" id="sciTcHeadDot"></span>
+            <span id="sciTcConnLabel">Antigravity 상태 확인 중…</span>
+          </div>
+        </div>
+      </div>
+      <div class="sci-tc-head-btns">
+        <button type="button" class="sci-tc-icon-btn" title="새로고침" onclick="window.SciTeamChat && window.SciTeamChat.refresh(true)">↻</button>
+        <button type="button" class="sci-tc-icon-btn" title="닫기 (Esc)" onclick="window.SciTeamChat && window.SciTeamChat.close()">✕</button>
+      </div>
+    </div>
+
+    <div class="sci-tc-live-banner" id="sciTcLiveBanner">
+      <span class="sci-tc-dot working"></span>
+      <span id="sciTcLiveBannerText">Antigravity 작업 진행 중…</span>
+    </div>
+
+    <div class="sci-tc-seg" role="tablist">
+      <button type="button" class="sci-tc-seg-btn active" id="sciTcTabChat" onclick="window.SciTeamChat && window.SciTeamChat.setTab('chat')">💬 팀채팅</button>
+      <button type="button" class="sci-tc-seg-btn" id="sciTcTabTasks" onclick="window.SciTeamChat && window.SciTeamChat.setTab('tasks')">
+        <span>⚡ AI 작업함</span>
+        <span class="sci-tc-seg-cnt" id="sciTcTaskCnt">0</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="sci-tc-body" id="sciTcBody"></div>
+
+  <div class="sci-tc-foot">
+    <div class="sci-tc-opt-row">
+      <button type="button" class="sci-tc-ai-toggle" id="sciTcAutoAiBtn" onclick="window.SciTeamChat && window.SciTeamChat.toggleAutoAi()">
+        🤖 Antigravity 자동작업 ON
+      </button>
+      <span class="sci-tc-ctx-label" id="sciTcCtxLabel">📍 과학성적표</span>
+    </div>
+
+    <div class="sci-tc-img-preview" id="sciTcImgPreview">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <img id="sciTcImgPreviewTag" src="" alt="첨부 미리보기" />
+        <span style="font-size:11.5px;font-weight:700;color:#424245;">캡처 이미지 첨부됨</span>
+      </div>
+      <button type="button" class="sci-tc-mini-btn" onclick="window.SciTeamChat && window.SciTeamChat.clearImage()">제거</button>
+    </div>
+
+    <div class="sci-tc-composer">
+      <input type="file" id="sciTcFileInput" accept="image/*" style="display:none;" onchange="window.SciTeamChat && window.SciTeamChat.onFileChange(event)" />
+      <button type="button" class="sci-tc-attach-btn" title="캡처 이미지 첨부 (또는 Ctrl+V 붙여넣기)" onclick="document.getElementById('sciTcFileInput').click()">📎</button>
+      <textarea class="sci-tc-input" id="sciTcInput" rows="1" placeholder="요청을 입력하면 내 Antigravity에 바로 전달됩니다 (캡처 Ctrl+V 가능)" onkeydown="window.SciTeamChat && window.SciTeamChat.onKeyDown(event)" oninput="window.SciTeamChat && window.SciTeamChat.autoResize()" onpaste="window.SciTeamChat && window.SciTeamChat.onPaste(event)"></textarea>
+      <button type="button" class="sci-tc-send-btn" id="sciTcSendBtn" title="전송 (Enter)" onclick="window.SciTeamChat && window.SciTeamChat.send()">↑</button>
+    </div>
+  </div>
+</aside>
+
+<div class="sci-tc-lightbox no-print" id="sciTcLightbox" onclick="this.classList.remove('show')">
+  <img id="sciTcLightboxImg" src="" alt="확대 이미지" />
+</div>
+
+<script>
+(function () {
+  "use strict";
+  if (window.SciTeamChat) return;
+
+  var AUTH_LS_KEY = "sci_teacher_auth_v1";
+  var LAST_SEEN_KEY = "sci_tc_last_seen_v1";
+  var state = {
+    open: false,
+    tab: "chat",
+    autoAi: true,
+    rev: "",
+    messages: [],
+    tasks: [],
+    antigravity: { online: false, lastSeenAt: "", hostLabel: "내 Antigravity", activeTicketId: "", liveStatus: "" },
+    pendingImg: "",
+    sending: false,
+    loading: false,
+    mounted: false,
+    pollTimer: null
+  };
+
+  function isSafeRasterDataUrl_(s) {
+    return typeof s === "string" && /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(s.trim());
+  }
+
+  function readAuth_() {
+    var pw = "";
+    var name = "";
+    try {
+      var spw = sessionStorage.getItem("sci_teacher_pw") || "";
+      if (spw.indexOf("STOK_") === 0) pw = spw;
+      name = sessionStorage.getItem("sci_teacher_name") || "";
+    } catch (_) {}
+    if (!pw) {
+      try {
+        var raw = localStorage.getItem(AUTH_LS_KEY);
+        if (raw) {
+          var obj = JSON.parse(raw);
+          if (obj && typeof obj.pw === "string" && obj.pw.indexOf("STOK_") === 0) {
+            pw = String(obj.pw);
+            name = String(obj.name || name || "");
+          }
+        }
+      } catch (_) {}
+    }
+    return { pw: String(pw || "").trim(), name: String(name || "임초롱 선생님").trim() || "임초롱 선생님" };
+  }
+
+  function detectPageCtx_() {
+    var h1 = document.querySelector(".page-h1, .dashboard-main-title");
+    if (h1 && h1.textContent && h1.textContent.trim()) {
+      return h1.textContent.replace(/\s+/g, " ").trim().slice(0, 42);
+    }
+    var p = (location.pathname || "").toLowerCase();
+    if (p.indexOf("/att") >= 0) return "출석부 · 보강영상";
+    if (p.indexOf("/teacher") >= 0) return "학생별 성적조회";
+    if (p.indexOf("/pivot") >= 0) return "피벗 · 문항분석";
+    if (p.indexOf("/manage") >= 0) return "반 · 학생 관리";
+    if (p.indexOf("/input") >= 0) return "성적 입력 · 설정";
+    if (p.indexOf("/bank") >= 0) return "테스트 · 문제은행";
+    return (document.title || "과학성적표").replace(/^임초롱Tr\.\s*물리\s*·?\s*/i, "").trim().slice(0, 40) || "과학성적표";
+  }
+
+  function esc_(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatBubbleText_(text) {
+    var safe = esc_(text || "");
+    safe = safe.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+    safe = safe.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+    safe = safe.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">$1</a>');
+    return safe;
+  }
+
+  function statusLabel_(st) {
+    if (st === "queued") return "⏳ 작업 대기";
+    if (st === "working") return "⚡ Antigravity 작업중";
+    if (st === "done") return "✅ 완료";
+    if (st === "failed") return "⚠️ 확인 필요";
+    return "";
+  }
+
+  function shortTime_(ts) {
+    var s = String(ts || "").trim();
+    if (s.length >= 16) return s.slice(5, 16);
+    return s;
+  }
+
+  function mountTrigger_() {
+    var auth = readAuth_();
+    if (!auth.pw) return false;
+    var existing = document.getElementById("sciTcHeaderBtn");
+    if (existing) return true;
+
+    var host =
+      document.querySelector(".sci-global-right") ||
+      document.querySelector(".header-actions") ||
+      document.querySelector(".dashboard-top-right") ||
+      document.querySelector(".top-actions") ||
+      document.querySelector(".header-top-row > div:last-child");
+
+    var ctxEl = document.getElementById("sciTcCtxLabel");
+    if (ctxEl) ctxEl.textContent = "📍 " + detectPageCtx_();
+
+    if (host && host !== document.querySelector(".header-brand-wrap")) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "sciTcHeaderBtn";
+      btn.className = "sci-tc-trigger no-print";
+      btn.title = "Antigravity 실시간 연결 AI 팀채팅 열기";
+      btn.innerHTML =
+        '<span class="sci-tc-dot" id="sciTcBtnDot"></span>' +
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
+        '<span>AI 팀채팅</span>' +
+        '<span class="sci-tc-badge" id="sciTcBtnBadge"></span>';
+      btn.addEventListener("click", function () { SciTeamChat.open(); });
+      host.insertBefore(btn, host.firstChild);
+      state.mounted = true;
+    } else {
+      var fab = document.getElementById("sciTcFab");
+      if (fab) fab.style.display = "inline-flex";
+      state.mounted = true;
+    }
+    return true;
+  }
+
+  function updateIndicators_() {
+    var agy = state.antigravity || {};
+    var activeTasks = (state.tasks || []).filter(function (t) { return t.status === "queued" || t.status === "working"; });
+    var isWorking = Boolean(agy.activeTicketId || activeTasks.some(function (t) { return t.status === "working"; }));
+    var dotCls = isWorking ? "sci-tc-dot working" : (agy.online ? "sci-tc-dot online" : "sci-tc-dot");
+
+    ["sciTcBtnDot", "sciTcFabDot", "sciTcHeadDot"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.className = dotCls;
+    });
+
+    var hdrBtn = document.getElementById("sciTcHeaderBtn");
+    if (hdrBtn) hdrBtn.classList.toggle("is-working", isWorking);
+
+    var connWrap = document.getElementById("sciTcConnStatus");
+    var connLbl = document.getElementById("sciTcConnLabel");
+    if (connWrap) connWrap.classList.toggle("online", Boolean(agy.online));
+    if (connLbl) {
+      if (agy.online) {
+        connLbl.textContent = "Antigravity 연결됨 · " + (agy.hostLabel || "내 PC");
+      } else {
+        connLbl.textContent = "Antigravity 대기 중 (메시지는 자동 저장됨)";
+      }
+    }
+
+    var banner = document.getElementById("sciTcLiveBanner");
+    var bannerTxt = document.getElementById("sciTcLiveBannerText");
+    if (banner && bannerTxt) {
+      if (agy.liveStatus || agy.activeTicketId) {
+        bannerTxt.textContent = (agy.activeTicketId ? ("[" + agy.activeTicketId + "] ") : "") + (agy.liveStatus || "Antigravity 작업 실행 중…");
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
+      }
+    }
+
+    var taskCntEl = document.getElementById("sciTcTaskCnt");
+    if (taskCntEl) taskCntEl.textContent = String((state.tasks || []).length);
+
+    // 미확인 배지 계산
+    var unread = 0;
+    if (!state.open) {
+      var seenId = "";
+      try { seenId = localStorage.getItem(LAST_SEEN_KEY) || ""; } catch (_) {}
+      var msgs = state.messages || [];
+      if (msgs.length) {
+        if (!seenId) {
+          unread = activeTasks.length;
+        } else {
+          for (var i = msgs.length - 1; i >= 0; i--) {
+            if (msgs[i].id === seenId) break;
+            if (msgs[i].role === "ai") unread++;
+          }
+          unread = Math.max(unread, activeTasks.length);
+        }
+      }
+    }
+    ["sciTcBtnBadge", "sciTcFabBadge"].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (!b) return;
+      if (unread > 0) {
+        b.textContent = unread > 9 ? "9+" : String(unread);
+        b.classList.add("show");
+      } else {
+        b.classList.remove("show");
+      }
+    });
+  }
+
+  function renderBody_(scrollBottom) {
+    var body = document.getElementById("sciTcBody");
+    if (!body) return;
+    updateIndicators_();
+
+    if (state.tab === "tasks") {
+      var tasks = state.tasks || [];
+      if (!tasks.length) {
+        body.innerHTML =
+          '<div class="sci-tc-empty">' +
+            '<div class="sci-tc-empty-ico">⚡</div>' +
+            '<div class="sci-tc-empty-title">아직 등록된 AI 작업이 없습니다</div>' +
+            '<div class="sci-tc-empty-desc">채팅창에 수정 요청을 올리면 티켓이 자동 생성되어<br>내 PC의 Antigravity로 즉시 전달됩니다.</div>' +
+          '</div>';
+        return;
+      }
+      body.innerHTML = tasks.map(function (t) {
+        var st = String(t.status || "queued");
+        return (
+          '<div class="sci-tc-task-card">' +
+            '<div class="sci-tc-task-top">' +
+              '<span class="sci-tc-task-id">' + esc_(t.ticketId) + '</span>' +
+              '<span class="sci-tc-pill ' + esc_(st) + '">' + esc_(statusLabel_(st) || st) + '</span>' +
+            '</div>' +
+            '<div class="sci-tc-task-title">' + esc_(t.title || t.detail) + '</div>' +
+            '<div style="font-size:11px;color:#6e6e73;">📍 ' + esc_(t.pageCtx || "과학성적표") + ' · ' + esc_(t.author || "선생님") + '</div>' +
+            (t.aiSummary ? ('<div class="sci-tc-task-summary">' + formatBubbleText_(t.aiSummary) + '</div>') : '') +
+            '<div class="sci-tc-task-foot">' +
+              '<span>' + esc_(shortTime_(t.updatedAt || t.createdAt)) + '</span>' +
+              '<div style="display:flex;gap:5px;">' +
+                (st !== "queued" ? '<button type="button" class="sci-tc-mini-btn" data-tid="' + esc_(t.ticketId) + '" onclick="window.SciTeamChat.setTaskStatus(this.getAttribute(\'data-tid\'),\'queued\')">↻ 재요청</button>' : '') +
+                (st !== "done" ? '<button type="button" class="sci-tc-mini-btn" data-tid="' + esc_(t.ticketId) + '" onclick="window.SciTeamChat.setTaskStatus(this.getAttribute(\'data-tid\'),\'done\')">✓ 완료</button>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+      return;
+    }
+
+    // 채팅 탭
+    var msgs = state.messages || [];
+    if (!msgs.length) {
+      body.innerHTML =
+        '<div class="sci-tc-empty">' +
+          '<div class="sci-tc-empty-ico">✦</div>' +
+          '<div class="sci-tc-empty-title">Antigravity AI 팀채팅</div>' +
+          '<div class="sci-tc-empty-desc">여기에 수정·디자인·데이터 요청을 올리면<br>내 PC의 Antigravity가 자동으로 수신해 작업하고 결과를 회신합니다.</div>' +
+          '<div class="sci-tc-prompts">' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'12월 출석부 반별 인원이 구글시트 명단과 정확히 맞는지 확인해줘\')">📋 12월 출석부 반별 인원 점검 요청</button>' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'현재 보고 있는 화면에서 가독성을 더 깔끔하게 다듬어줘\')">✨ 현재 화면 Apple 스타일 UI 개선 요청</button>' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'문제은행에 새 창의물리 문항을 추가해줘\')">🧪 문제은행 신규 문항 출제 요청</button>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
+    var taskStatusMap = {};
+    (state.tasks || []).forEach(function (t) { taskStatusMap[t.ticketId] = t.status; });
+
+    body.innerHTML = msgs.map(function (m) {
+      var isAi = m.role === "ai";
+      var cls = isAi ? "ai" : "mine";
+      var liveSt = (m.ticketId && taskStatusMap[m.ticketId]) ? taskStatusMap[m.ticketId] : m.status;
+      var stLbl = statusLabel_(liveSt);
+      return (
+        '<div class="sci-tc-msg-row ' + cls + '">' +
+          '<div class="sci-tc-msg-meta">' +
+            '<span>' + esc_(isAi ? (m.author || "Antigravity AI") : (m.author || "선생님")) + '</span>' +
+            '<span>·</span>' +
+            '<span>' + esc_(shortTime_(m.createdAt)) + '</span>' +
+          '</div>' +
+          '<div class="sci-tc-bubble">' +
+            formatBubbleText_(m.text) +
+            (isSafeRasterDataUrl_(m.imageData) ? ('<img class="sci-tc-msg-img" src="' + esc_(m.imageData) + '" alt="첨부 이미지" onclick="window.SciTeamChat.openImage(this.src)" />') : '') +
+          '</div>' +
+          '<div class="sci-tc-msg-tags">' +
+            (m.ticketId ? ('<span class="sci-tc-pill ' + esc_(liveSt || "") + '">' + esc_(m.ticketId) + (stLbl ? (" · " + esc_(stLbl)) : "") + '</span>') : '') +
+            (m.pageCtx && !isAi ? ('<span class="sci-tc-pill">📍 ' + esc_(m.pageCtx) + '</span>') : '') +
+            (!isAi ? ('<button type="button" class="sci-tc-del-btn" data-mid="' + esc_(m.id) + '" onclick="window.SciTeamChat.deleteMsg(this.getAttribute(\'data-mid\'))">삭제</button>') : '') +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    if (scrollBottom) {
+      requestAnimationFrame(function () { body.scrollTop = body.scrollHeight; });
+    }
+  }
+
+  function markSeen_() {
+    var msgs = state.messages || [];
+    if (!msgs.length) return;
+    try { localStorage.setItem(LAST_SEEN_KEY, msgs[msgs.length - 1].id); } catch (_) {}
+  }
+
+  function callServer_(method, args, onOk, onErr) {
+    if (typeof google === "undefined" || !google.script || !google.script.run) {
+      if (onErr) onErr(new Error("서버 브릿지를 찾지 못했습니다."));
+      return;
+    }
+    var runner = google.script.run
+      .withSuccessHandler(function (res) { if (onOk) onOk(res); })
+      .withFailureHandler(function (err) { if (onErr) onErr(err); });
+    if (typeof runner[method] !== "function") {
+      if (onErr) onErr(new Error("지원되지 않는 메서드: " + method));
+      return;
+    }
+    runner[method].apply(runner, args || []);
+  }
+
+  function poll_(forceFull) {
+    if (state.loading) return;
+    var auth = readAuth_();
+    if (!auth.pw) return;
+    state.loading = true;
+    callServer_("getSciTeamChatState", [auth.pw, forceFull ? "" : state.rev], function (res) {
+      state.loading = false;
+      if (!res || !res.success) return;
+      if (res.antigravity) state.antigravity = res.antigravity;
+      if (res.rev) state.rev = res.rev;
+      if (!res.unchanged) {
+        var prevLen = state.messages.length;
+        state.messages = Array.isArray(res.messages) ? res.messages : [];
+        state.tasks = Array.isArray(res.tasks) ? res.tasks : [];
+        if (state.open) {
+          markSeen_();
+          renderBody_(state.messages.length > prevLen);
+        } else {
+          updateIndicators_();
+        }
+      } else {
+        updateIndicators_();
+      }
+    }, function () {
+      state.loading = false;
+    });
+  }
+
+  function schedulePoll_() {
+    if (state.pollTimer) clearTimeout(state.pollTimer);
+    var interval = state.open ? 4500 : 25000;
+    state.pollTimer = setTimeout(function () {
+      if (!document.hidden && readAuth_().pw) {
+        if (!state.mounted) mountTrigger_();
+        poll_(false);
+      }
+      schedulePoll_();
+    }, interval);
+  }
+
+  function compressImageFile_(file) {
+    if (!file || !file.type || file.type.indexOf("image/") !== 0) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var maxDim = 960;
+        var w = img.width;
+        var h = img.height;
+        if (w > maxDim || h > maxDim) {
+          var ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.max(1, Math.round(w * ratio));
+          h = Math.max(1, Math.round(h * ratio));
+        }
+        var canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        var q = 0.72;
+        var dataUrl = canvas.toDataURL("image/jpeg", q);
+        while (dataUrl.length > 41000 && q > 0.28) {
+          q -= 0.12;
+          dataUrl = canvas.toDataURL("image/jpeg", q);
+        }
+        if (dataUrl.length > 43000) {
+          var c2 = document.createElement("canvas");
+          c2.width = Math.max(1, Math.round(w * 0.65));
+          c2.height = Math.max(1, Math.round(h * 0.65));
+          c2.getContext("2d").drawImage(img, 0, 0, c2.width, c2.height);
+          dataUrl = c2.toDataURL("image/jpeg", 0.52);
+        }
+        state.pendingImg = dataUrl;
+        var prev = document.getElementById("sciTcImgPreview");
+        var imgTag = document.getElementById("sciTcImgPreviewTag");
+        if (imgTag) imgTag.src = dataUrl;
+        if (prev) prev.classList.add("show");
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  var SciTeamChat = {
+    open: function () {
+      if (!readAuth_().pw) {
+        alert("선생님 로그인 후 AI 팀채팅을 사용할 수 있습니다.");
+        return;
+      }
+      state.open = true;
+      var ctxEl = document.getElementById("sciTcCtxLabel");
+      if (ctxEl) ctxEl.textContent = "📍 " + detectPageCtx_();
+      document.getElementById("sciTcBackdrop").classList.add("open");
+      document.getElementById("sciTcDrawer").classList.add("open");
+      markSeen_();
+      renderBody_(true);
+      poll_(true);
+      schedulePoll_();
+      setTimeout(function () {
+        var inp = document.getElementById("sciTcInput");
+        if (inp) inp.focus();
+      }, 220);
+    },
+    close: function () {
+      state.open = false;
+      document.getElementById("sciTcBackdrop").classList.remove("open");
+      document.getElementById("sciTcDrawer").classList.remove("open");
+      schedulePoll_();
+    },
+    setTab: function (tab) {
+      state.tab = tab === "tasks" ? "tasks" : "chat";
+      document.getElementById("sciTcTabChat").classList.toggle("active", state.tab === "chat");
+      document.getElementById("sciTcTabTasks").classList.toggle("active", state.tab === "tasks");
+      renderBody_(state.tab === "chat");
+    },
+    toggleAutoAi: function () {
+      state.autoAi = !state.autoAi;
+      var btn = document.getElementById("sciTcAutoAiBtn");
+      if (btn) {
+        btn.classList.toggle("off", !state.autoAi);
+        btn.textContent = state.autoAi ? "🤖 Antigravity 자동작업 ON" : "💬 일반 메모 모드 (AI 호출 안함)";
+      }
+    },
+    refresh: function (force) {
+      poll_(force !== false);
+    },
+    fillPrompt: function (txt) {
+      var inp = document.getElementById("sciTcInput");
+      if (!inp) return;
+      inp.value = txt;
+      this.autoResize();
+      inp.focus();
+    },
+    autoResize: function () {
+      var inp = document.getElementById("sciTcInput");
+      if (!inp) return;
+      inp.style.height = "auto";
+      inp.style.height = Math.min(112, Math.max(28, inp.scrollHeight)) + "px";
+    },
+    onKeyDown: function (e) {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
+        e.preventDefault();
+        this.send();
+      }
+    },
+    onPaste: function (e) {
+      var items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.indexOf("image/") === 0) {
+          var f = items[i].getAsFile();
+          if (f) {
+            e.preventDefault();
+            compressImageFile_(f);
+            break;
+          }
+        }
+      }
+    },
+    onFileChange: function (e) {
+      var f = e.target && e.target.files && e.target.files[0];
+      if (f) compressImageFile_(f);
+      if (e.target) e.target.value = "";
+    },
+    clearImage: function () {
+      state.pendingImg = "";
+      var prev = document.getElementById("sciTcImgPreview");
+      if (prev) prev.classList.remove("show");
+    },
+    openImage: function (src) {
+      if (!isSafeRasterDataUrl_(src)) return;
+      var lb = document.getElementById("sciTcLightbox");
+      var img = document.getElementById("sciTcLightboxImg");
+      if (img) img.src = src;
+      if (lb) lb.classList.add("show");
+    },
+    send: function () {
+      if (state.sending) return;
+      var auth = readAuth_();
+      if (!auth.pw) {
+        alert("선생님 로그인이 필요합니다.");
+        return;
+      }
+      var inp = document.getElementById("sciTcInput");
+      var text = inp ? inp.value.trim() : "";
+      var imgData = state.pendingImg || "";
+      if (!text && !imgData) return;
+
+      state.sending = true;
+      var sendBtn = document.getElementById("sciTcSendBtn");
+      if (sendBtn) sendBtn.disabled = true;
+
+      var payload = {
+        text: text,
+        imageData: imgData,
+        author: auth.name,
+        pageCtx: detectPageCtx_(),
+        autoAi: state.autoAi
+      };
+
+      if (inp) { inp.value = ""; this.autoResize(); }
+      this.clearImage();
+      if (state.tab !== "chat") this.setTab("chat");
+
+      callServer_("sendSciTeamChatMessage", [auth.pw, payload], function (res) {
+        state.sending = false;
+        if (sendBtn) sendBtn.disabled = false;
+        if (!res || !res.success) {
+          alert((res && res.msg) || "전송 중 오류가 발생했습니다.");
+          return;
+        }
+        if (res.rev) state.rev = res.rev;
+        if (res.antigravity) state.antigravity = res.antigravity;
+        if (res.messageObj) state.messages.push(res.messageObj);
+        if (res.taskObj) state.tasks.unshift(res.taskObj);
+        markSeen_();
+        renderBody_(true);
+      }, function (err) {
+        state.sending = false;
+        if (sendBtn) sendBtn.disabled = false;
+        alert("전송 실패: " + (err && err.message ? err.message : String(err)));
+      });
+    },
+    setTaskStatus: function (ticketId, nextStatus) {
+      var auth = readAuth_();
+      if (!auth.pw || !ticketId) return;
+      callServer_("updateSciTeamChatTask", [auth.pw, { ticketId: ticketId, status: nextStatus }], function (res) {
+        if (res && res.success) poll_(true);
+      });
+    },
+    deleteMsg: function (msgId) {
+      if (!confirm("이 메시지를 삭제할까요?")) return;
+      var auth = readAuth_();
+      if (!auth.pw || !msgId) return;
+      callServer_("deleteSciTeamChatMessage", [auth.pw, msgId], function (res) {
+        if (res && res.success) poll_(true);
+      });
+    }
+  };
+
+  window.SciTeamChat = SciTeamChat;
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && state.open) SciTeamChat.close();
+  });
+
+  function bootWatch_() {
+    if (mountTrigger_()) {
+      poll_(true);
+      schedulePoll_();
+      return;
+    }
+    var tries = 0;
+    var waitInt = setInterval(function () {
+      tries++;
+      if (mountTrigger_()) {
+        clearInterval(waitInt);
+        poll_(true);
+        schedulePoll_();
+      } else if (tries > 120) {
+        clearInterval(waitInt);
+      }
+    }, 1500);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootWatch_, { once: true });
+  } else {
+    bootWatch_();
+  }
+})();
+</script>
+
   </body>
 </html>

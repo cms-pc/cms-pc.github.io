@@ -3725,12 +3725,23 @@
     '</div>';
   }
 
+  function isAllowedOmrApiUrl_(rawUrl) {
+    const u = String(rawUrl || "").trim();
+    if (!u) return false;
+    return u === "https://script.google.com/macros/s/AKfycbySbnvHNJoO18RIu8ZrRd7MQxJflIXaMgQNiKn0nEi9nB8NNo3NdlgaghYThL26MAbh/exec"
+      || u === "https://cms-edge-api.cms-edge-api.workers.dev";
+  }
+
   function parseAuthFromHash_() {
     const hash = String(location.hash || "").replace(/^#/, "");
     const params = new URLSearchParams(hash);
     let api = params.get("api") || "";
     let tok = params.get("tok") || "";
     let sc = params.get("sc") || "";
+    if (api && !isAllowedOmrApiUrl_(api)) {
+      api = "";
+      tok = "";
+    }
     if (api && tok) {
       try {
         sessionStorage.setItem("cms_no_api", api);
@@ -3744,6 +3755,7 @@
         tok = sessionStorage.getItem("cms_no_tok") || "";
         sc = sessionStorage.getItem("cms_no_sc") || "";
       } catch (_) {}
+      if (api && !isAllowedOmrApiUrl_(api)) api = "";
     }
     S.apiUrl = api;
     S.tok = tok;

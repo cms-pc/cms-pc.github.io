@@ -12,9 +12,9 @@
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   var AUTH_KEY = "CMS_PORTAL_AUTH_V1";
-  var PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261204_V31","NaesinOmrView":"NO_20261204_V64","NaesinView":"NS_20261204_V11","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261205_V1","MAttendanceView":"MA_20261204_V6","StudentTimetableView":"ST_20261203_V6","PortalAdminView":"PA_20261203_V3","TeamChatView":"TC_20261204_V1","AbsenceBoardView":"AB_20261204_V6","MMockView":"MM_20261204_V1"};
-  var BUILD_TAG = "20261205060011";
-  var INDEX_HASH = "c6bca89882f2";
+  var PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261204_V31","NaesinOmrView":"NO_20261204_V64","NaesinView":"NS_20261204_V11","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261205_V1","MAttendanceView":"MA_20261205_V1","StudentTimetableView":"ST_20261205_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261205_V1","AbsenceBoardView":"AB_20261204_V6","MMockView":"MM_20261205_V1"};
+  var BUILD_TAG = "20261205084413";
+  var INDEX_HASH = "5050856e85f7";
 
   window.__CMS_STANDALONE_V2__ = true;
   window.__CMS_V2_BUILD__ = BUILD_TAG;
@@ -79,14 +79,19 @@
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
 
-  function postSingleUrl(url, payload) {
-    return fetch(url, {
+  function postSingleUrl(url, payload, timeoutMs) {
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, timeoutMs || 35000) : null;
+    var opts = {
       method: "POST",
       mode: "cors",
       redirect: "follow",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload)
-    }).then(function (resp) {
+    };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(url, opts).then(function (resp) {
+      if (tm) clearTimeout(tm);
       return resp.text().then(function (txt) {
         var json = null;
         try { json = JSON.parse(txt); } catch (_) {
@@ -94,17 +99,23 @@
         }
         return json;
       });
+    }, function (err) {
+      if (tm) clearTimeout(tm);
+      throw err;
     });
   }
 
   function postGas(payload) {
+    var isReadOrAuth = !payload || payload.action !== "v2_rpc" || Object.prototype.hasOwnProperty.call(PORTAL_READ_FORCE_IDX, payload.method);
     if (EDGE_API_URL) {
-      return postSingleUrl(EDGE_API_URL, payload).catch(function (edgeErr) {
+      return postSingleUrl(EDGE_API_URL, payload, isReadOrAuth ? 30000 : 45000).catch(function (edgeErr) {
+        // ★ 비멱등 쓰기(저장·삭제)는 엣지에서 이미 실행됐을 수 있으므로 자동 중복 재전송 차단 (읽기·인증만 GAS 폴백)
+        if (!isReadOrAuth) throw edgeErr;
         console.warn("[V2] Edge API fallback -> GAS:", edgeErr && edgeErr.message ? edgeErr.message : edgeErr);
-        return postSingleUrl(GAS_API_URL, payload);
+        return postSingleUrl(GAS_API_URL, payload, 40000);
       });
     }
-    return postSingleUrl(GAS_API_URL, payload);
+    return postSingleUrl(GAS_API_URL, payload, 40000);
   }
 
   function handleAuthExpired() {

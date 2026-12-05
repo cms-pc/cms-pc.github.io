@@ -1,13 +1,70 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
   <head>
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261205060011" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261205084413" data-ext-app="math"></script>
   <title>CMS평촌 - 학부모·학생 포털</title>
+    <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+      (function installCmsMathStudentProxy_() {
+        if (window.__CMS_STANDALONE_V2__ || window.__CMS_MATH_STU_PROXY_INSTALLED__) return;
+        if (typeof google === "undefined" || !google.script || !google.script.run) return;
+        window.__CMS_MATH_STU_PROXY_INSTALLED__ = true;
+        window.__CMS_MATH_STUDENT_TOKEN__ = "";
+        var origScript = google.script;
+        var origDesc = Object.getOwnPropertyDescriptor(origScript, "run");
+        var origRunRef = origScript.run;
+        function getRawRun_() { return (origDesc && origDesc.get) ? origDesc.get.call(origScript) : origRunRef; }
+        var DIRECT = {
+          loginAndGetStudentReport: 1,
+          changeStudentKey: 1,
+          getTeacherPreviewStudentDirectory: 1,
+          teacherPreviewStudentReport: 1
+        };
+        function getActiveTok_() {
+          try {
+            if (typeof tpState_ !== "undefined" && tpState_ && tpState_.active && tpState_.ticket) return String(tpState_.ticket);
+          } catch (_) {}
+          return String(window.__CMS_MATH_STUDENT_TOKEN__ || "");
+        }
+        function createProxy_(onOk, onErr, userObj) {
+          return new Proxy({}, {
+            get: function(_t, prop) {
+              if (prop === "withSuccessHandler") return function(fn) { return createProxy_(fn, onErr, userObj); };
+              if (prop === "withFailureHandler") return function(fn) { return createProxy_(onOk, fn, userObj); };
+              if (prop === "withUserObject") return function(obj) { return createProxy_(onOk, onErr, obj); };
+              if (typeof prop === "symbol" || prop === "then") return undefined;
+              return function() {
+                var args = Array.prototype.slice.call(arguments);
+                var m = String(prop);
+                var r = getRawRun_();
+                if (userObj !== undefined && typeof r.withUserObject === "function") r = r.withUserObject(userObj);
+                if (onOk) r = r.withSuccessHandler(onOk);
+                if (onErr) r = r.withFailureHandler(onErr);
+                if (DIRECT[m]) return r[m].apply(r, args);
+                return r.mathStudentRpc(getActiveTok_(), m, args);
+              };
+            }
+          });
+        }
+        var installed = false;
+        try { Object.defineProperty(origScript, "run", { get: function() { return createProxy_(null, null, undefined); }, configurable: true }); installed = true; } catch (_) {}
+        if (!installed) { try { origScript.run = createProxy_(null, null, undefined); installed = true; } catch (_) {} }
+        if (!installed) {
+          try {
+            var ws = Object.create(origScript);
+            Object.defineProperty(ws, "run", { get: function() { return createProxy_(null, null, undefined); }, configurable: true });
+            var wg = Object.create(window.google);
+            Object.defineProperty(wg, "script", { value: ws, configurable: true });
+            window.google = wg;
+          } catch (_) {}
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
     <noscript></noscript>
@@ -21,6 +78,7 @@
         --border-control: #d0d5dd;
         --border-row: #f1f3f5;
         --navy-950: #111827;
+        --navy-900: #111827;
         --navy-800: #1f2937;
         --slate-600: #374151;
         --slate-500: #6b7280;
@@ -1536,27 +1594,6 @@
       body.is-teacher-preview.tp-bar-collapsed #tpRestorePill { display: inline-flex; align-items: center; gap: 5px; }
       body.is-teacher-preview:not(.tp-bar-collapsed) .hub-sub-nav { top: var(--tp-bar-h, 44px); }
 
-      .tp-login-divider {
-        margin: 14px 0 10px; border-top: 1px dashed #e2e8f0;
-      }
-      .btn-toggle-tp {
-        width: 100%; background: transparent; border: none; color: #64748b;
-        font-family: inherit; font-size: 12px; font-weight: 700; padding: 4px 0; cursor: pointer;
-      }
-      .btn-toggle-tp:hover { color: #312e81; }
-      .tp-login-box {
-        display: none; margin-top: 10px; padding: 13px 14px; border-radius: 12px;
-        background: #f5f3ff; border: 1px solid #ddd6fe; text-align: left;
-      }
-      .tp-login-box.open { display: block; }
-      .tp-login-title { font-size: 13px; font-weight: 800; color: #312e81; margin-bottom: 4px; }
-      .tp-login-hint { font-size: 11px; font-weight: 600; color: #6366f1; margin-bottom: 10px; line-height: 1.45; }
-      .btn-tp-login {
-        width: 100%; padding: 10px; border: none; border-radius: 9px;
-        background: #312e81; color: #ffffff; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
-      }
-      .btn-tp-login:hover { background: #1e1b4b; }
-
       .tp-picker-card {
         display: none; width: 100%; max-width: 720px; background: #ffffff;
         border: 1px solid #e2e8f0; border-radius: 18px; padding: 22px 20px;
@@ -1863,22 +1900,6 @@
             <input type="password" id="sNewKeyConfirm" placeholder="새로운 비밀번호 재입력">
           </div>
           <button class="btn-change-pw" onclick="doChangePw()">변경 내용 저장</button>
-        </div>
-
-        <div class="tp-login-divider"></div>
-        <button type="button" class="btn-toggle-tp" onclick="toggleTeacherPreviewLoginBox_()">👨‍🏫 선생님 권한으로 학부모 포털 미리보기 ▼</button>
-        <div class="tp-login-box" id="tpLoginBox">
-          <div class="tp-login-title">선생님 전용 학부모 포털 확인</div>
-          <div class="tp-login-hint">학생 비밀번호 없이 G반·M반 모든 학생의 학부모 화면(성적표·출석부·내신답지)을 그대로 확인할 수 있습니다.<br>교사 포털 개인 PIN · 성적조회 공용 비번 · 관리자 암호 모두 사용 가능합니다.</div>
-          <div class="input-group">
-            <label>선생님 성함</label>
-            <input type="text" id="tpNameInp" placeholder="예: 홍길동 (공용비번 시 생략 가능)">
-          </div>
-          <div class="input-group">
-            <label>선생님 비밀번호</label>
-            <input type="password" id="tpPwInp" placeholder="비밀번호 입력" onkeypress="if(event.key==='Enter') doTeacherPreviewLogin_()">
-          </div>
-          <button type="button" class="btn-tp-login" onclick="doTeacherPreviewLogin_()">선생님 미리보기 시작</button>
         </div>
       </div>
 
@@ -2345,6 +2366,7 @@
       let hubReportInitialized = false;
       let hubPrewarmedErp = "";
       let hubStuttFrameLoaded = false;
+      let studentStuttToken = "";
 
       if (typeof google !== "undefined" && google.script && google.script.url && typeof google.script.url.getLocation === "function") {
         google.script.url.getLocation(function(loc) {
@@ -2360,7 +2382,8 @@
       function buildStudentTimetableUrl_(erpId, stuName) {
         return PORTAL_STUTT_WEBAPP_URL
           + "?mode=stutt&student=1&erp=" + encodeURIComponent(String(erpId || "").trim())
-          + "&name=" + encodeURIComponent(String(stuName || "").trim());
+          + "&name=" + encodeURIComponent(String(stuName || "").trim())
+          + (studentStuttToken ? ("&st=" + encodeURIComponent(studentStuttToken)) : "");
       }
 
       function updateHubStudentHeaderUI_() {
@@ -3667,7 +3690,8 @@
       });
 
       // =========================================================================
-      // ★ 선생님 권한 학부모 포털 미리보기 컨트롤러
+      // ★ 교사 포털 내부(?inportal=1) 전용 학부모 화면 미리보기 컨트롤러
+      //   - 일반 학부모 단독 접속(!IN_PORTAL_EMBED)에서는 절대 활성화되지 않음
       // =========================================================================
       const TP_STORAGE_KEY_ = "CMS_PARENT_TP_V1";
       let tpState_ = {
@@ -3683,55 +3707,14 @@
         loadingDir: false
       };
 
-      function toggleTeacherPreviewLoginBox_() {
-        const box = document.getElementById("tpLoginBox");
-        if (!box) return;
-        box.classList.toggle("open");
-        if (box.classList.contains("open")) {
-          const inp = document.getElementById("tpNameInp");
-          if (inp) setTimeout(function() { inp.focus(); }, 40);
-        }
-      }
-
-      function doTeacherPreviewLogin_() {
-        const name = (document.getElementById("tpNameInp") && document.getElementById("tpNameInp").value || "").trim();
-        const pw = (document.getElementById("tpPwInp") && document.getElementById("tpPwInp").value || "").trim();
-        if (!pw) { alert("선생님 비밀번호를 입력해 주세요."); return; }
-
-        showProgress("선생님 권한을 확인하는 중입니다...", "tp_login", 1200, [
-          { at: 45, msg: "G반 · M반 전체 학생 명단을 준비 중입니다..." }
-        ]);
-        google.script.run
-          .withSuccessHandler(function(res) {
-            hideProgress(Boolean(res && res.success));
-            if (res && res.success && res.ticket) {
-              const pwEl = document.getElementById("tpPwInp");
-              if (pwEl) pwEl.value = "";
-              activateTeacherPreviewSession_(res.ticket, res.teacherName, res.role, res.students || null, null);
-            } else {
-              alert((res && res.msg) ? res.msg : "선생님 인증에 실패했습니다.");
-            }
-          })
-          .withFailureHandler(function(err) {
-            hideProgress(false);
-            alert("서버 연결 오류: " + (err && err.message ? err.message : err));
-          })
-          .loginTeacherForParentPreview(name, pw);
-      }
-
       function activateTeacherPreviewSession_(ticket, teacherName, role, optStudents, optTargetStu) {
+        // 보안 격리: 외부 학부모 단독 접속 페이지에서는 선생님 미리보기 기능 원천 차단
+        if (!IN_PORTAL_EMBED || window.parent === window) return;
         if (!ticket) return;
         tpState_.active = true;
         tpState_.ticket = String(ticket);
         tpState_.teacherName = String(teacherName || "선생님").trim();
         tpState_.role = role === "admin" ? "admin" : "teacher";
-        try {
-          sessionStorage.setItem(TP_STORAGE_KEY_, JSON.stringify({
-            ticket: tpState_.ticket,
-            teacherName: tpState_.teacherName,
-            role: tpState_.role
-          }));
-        } catch (_) {}
 
         if (document.body) document.body.classList.add("is-teacher-preview");
         const badge = document.getElementById("tpBarTeacherBadge");
@@ -3976,6 +3959,8 @@
           .withSuccessHandler(function(res) {
             if (res && res.success) {
               currentStudentInfo = res.info;
+              studentStuttToken = String(res.stuttToken || "").trim();
+              window.__CMS_MATH_STUDENT_TOKEN__ = String(res.mathToken || "").trim();
               studentGlobalRecords = (res.report && res.report.success && Array.isArray(res.report.records))
                 ? res.report.records
                 : [];
@@ -4041,28 +4026,36 @@
       });
 
       window.addEventListener("DOMContentLoaded", function() {
-        if (!IN_PORTAL_EMBED) {
-          try {
-            const saved = sessionStorage.getItem(TP_STORAGE_KEY_);
-            if (saved) {
-              const obj = JSON.parse(saved);
-              if (obj && obj.ticket) {
-                activateTeacherPreviewSession_(obj.ticket, obj.teacherName, obj.role, null, null);
-              }
-            }
-          } catch (_) {}
+        // 보안 격리: 외부 학부모 포털 단독 접속 시 잔존 선생님 미리보기 세션·DOM 즉시 제거
+        if (!IN_PORTAL_EMBED || window.parent === window) {
+          try { sessionStorage.removeItem(TP_STORAGE_KEY_); } catch (_) {}
+          const barEl = document.getElementById("teacherPreviewBar");
+          if (barEl && barEl.parentNode) barEl.parentNode.removeChild(barEl);
+          const pickEl = document.getElementById("teacherPickerCard");
+          if (pickEl && pickEl.parentNode) pickEl.parentNode.removeChild(pickEl);
         }
       });
+
+      function isTrustedCmsOrigin_(origin) {
+        const o = String(origin || "").toLowerCase();
+        if (!o) return false;
+        return o === "https://cms-pc.github.io"
+          || o === "https://cholonglim.github.io"
+          || o === "https://script.google.com"
+          || /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(o);
+      }
 
       window.addEventListener("message", function(ev) {
         const d = ev && ev.data;
         if (!d) return;
+        if (!isTrustedCmsOrigin_(ev.origin)) return;
         if (d.type === "CMS_STUTT_BOOTED") {
           hubStuttFrameLoaded = true;
           stopAttFrameHud_();
           return;
         }
         if (d.type === "CMS_PORTAL_TEACHER_PREVIEW" && d.ticket) {
+          if (!IN_PORTAL_EMBED || window.parent === window) return;
           const targetStu = d.targetErp ? { erpId: String(d.targetErp), name: String(d.targetName || "") } : null;
           activateTeacherPreviewSession_(d.ticket, d.teacherName, d.role, null, targetStu);
           return;
@@ -4186,6 +4179,8 @@
           .withSuccessHandler(function(res) {
             if (res && res.success) { 
               currentStudentInfo = res.info;
+              studentStuttToken = String(res.stuttToken || "").trim();
+              window.__CMS_MATH_STUDENT_TOKEN__ = String(res.mathToken || "").trim();
               studentGlobalRecords = (res.report && res.report.success && Array.isArray(res.report.records))
                 ? res.report.records
                 : [];
@@ -4331,6 +4326,8 @@
         if (document.body) document.body.classList.remove("is-att-mode");
         studentGlobalRecords = [];
         currentStudentInfo = {};
+        studentStuttToken = "";
+        window.__CMS_MATH_STUDENT_TOKEN__ = "";
         studentNaesinData = null;
         resetNaesinAnswerState_();
         hubReportInitialized = false;

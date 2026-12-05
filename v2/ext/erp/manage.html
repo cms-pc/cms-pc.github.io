@@ -1,12 +1,160 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261205060011" data-ext-app="erp"></script>
+  <script src="../cms-ext-shim.js?v=20261205084413" data-ext-app="erp"></script>
   <title>CMS평촌 - 반 관리 시스템</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
+  <script>
+    (function installCmsErpAuthGate_() {
+      if (window.__CMS_STANDALONE_V2__ || window.__CMS_ERP_AUTH_GATE_INSTALLED__) return;
+      if (typeof google === "undefined" || !google.script || !google.script.run) return;
+      window.__CMS_ERP_AUTH_GATE_INSTALLED__ = true;
+      var TOK_KEY = "CMS_EXT_TCH_TOK_V1";
+      var origScript = google.script;
+      var origDesc = Object.getOwnPropertyDescriptor(origScript, "run");
+      var origRunRef = origScript.run;
+      function getRawRun_() { return (origDesc && origDesc.get) ? origDesc.get.call(origScript) : origRunRef; }
+      var memTok = "";
+      try { memTok = sessionStorage.getItem(TOK_KEY) || ""; } catch (_) {}
+      var pending = [];
+      var modalOpen = false;
+      var inFrame = (function() { try { return window.self !== window.top; } catch (_) { return true; } })();
+      var handoffTimer = null;
+      function isTrustedOrigin_(o) {
+        var s = String(o || "").toLowerCase();
+        return s === "https://cms-pc.github.io" || s === "https://cholonglim.github.io" || s === "https://script.google.com" || /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(s);
+      }
+      function setTok_(t) {
+        memTok = String(t || "").trim();
+        try { if (memTok) sessionStorage.setItem(TOK_KEY, memTok); else sessionStorage.removeItem(TOK_KEY); } catch (_) {}
+      }
+      function hideModal_() { modalOpen = false; var el = document.getElementById("cmsErpAuthOverlay_"); if (el) el.style.display = "none"; }
+      function flushPending_() { if (!memTok) return; hideModal_(); var q = pending.splice(0, pending.length); for (var i = 0; i < q.length; i++) dispatch_(q[i]); }
+      function showModal_(errMsg) {
+        if (memTok) return;
+        var render_ = function() {
+          var ov = document.getElementById("cmsErpAuthOverlay_");
+          if (!ov) {
+            ov = document.createElement("div");
+            ov.id = "cmsErpAuthOverlay_";
+            ov.style.cssText = "position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,0.52);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;";
+            ov.innerHTML =
+              '<div style="width:100%;max-width:360px;background:rgba(255,255,255,0.96);border:1px solid rgba(15,23,42,0.08);border-radius:20px;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(15,23,42,0.22);color:#0f172a;">' +
+                '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">' +
+                  '<div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;">🔐</div>' +
+                  '<div><div style="font-size:16px;font-weight:800;letter-spacing:-0.02em;">CMS 교사 인증</div><div style="font-size:12px;color:#64748b;">보안 강화를 위해 교사 로그인 후 이용합니다</div></div>' +
+                '</div>' +
+                '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                  '<input id="cmsErpAuthName_" type="text" placeholder="선생님 성함 (관리자는 비워두셔도 됩니다)" autocomplete="username" style="width:100%;height:42px;padding:0 13px;border:1px solid #cbd5e1;border-radius:11px;font-size:14px;outline:none;box-sizing:border-box;">' +
+                  '<input id="cmsErpAuthPw_" type="password" placeholder="비밀번호 입력" autocomplete="current-password" style="width:100%;height:42px;padding:0 13px;border:1px solid #cbd5e1;border-radius:11px;font-size:14px;outline:none;box-sizing:border-box;">' +
+                  '<div id="cmsErpAuthErr_" style="display:none;font-size:12px;color:#dc2626;font-weight:600;padding:2px 2px;"></div>' +
+                  '<button id="cmsErpAuthBtn_" type="button" style="height:44px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-top:2px;">인증하고 열기</button>' +
+                '</div>' +
+              '</div>';
+            document.body.appendChild(ov);
+            var submit_ = function() {
+              var nm = (document.getElementById("cmsErpAuthName_").value || "").trim();
+              var pw = (document.getElementById("cmsErpAuthPw_").value || "").trim();
+              var errEl = document.getElementById("cmsErpAuthErr_");
+              var btn = document.getElementById("cmsErpAuthBtn_");
+              if (!pw) { errEl.textContent = "비밀번호를 입력해 주세요."; errEl.style.display = "block"; return; }
+              errEl.style.display = "none"; btn.disabled = true; btn.textContent = "인증 확인 중...";
+              getRawRun_()
+                .withSuccessHandler(function(r) {
+                  btn.disabled = false; btn.textContent = "인증하고 열기";
+                  if (r && r.success && r.token) { document.getElementById("cmsErpAuthPw_").value = ""; setTok_(r.token); flushPending_(); }
+                  else { errEl.textContent = (r && r.message) || "인증에 실패했습니다."; errEl.style.display = "block"; }
+                })
+                .withFailureHandler(function(e) {
+                  btn.disabled = false; btn.textContent = "인증하고 열기";
+                  errEl.textContent = "통신 오류: " + (e && e.message ? e.message : String(e)); errEl.style.display = "block";
+                })
+                .verifyErpTeacherLogin(nm, pw);
+            };
+            document.getElementById("cmsErpAuthBtn_").onclick = submit_;
+            document.getElementById("cmsErpAuthPw_").onkeydown = function(ev) { if (ev.key === "Enter") submit_(); };
+          }
+          ov.style.display = "flex"; modalOpen = true;
+          if (errMsg) { var eEl = document.getElementById("cmsErpAuthErr_"); if (eEl) { eEl.textContent = errMsg; eEl.style.display = "block"; } }
+        };
+        if (document.body) render_(); else document.addEventListener("DOMContentLoaded", render_, { once: true });
+      }
+      function requestPortalAuth_() {
+        if (!inFrame || memTok) return;
+        try { window.parent.postMessage({ type: "CMS_EXT_NEED_AUTH", app: "erp" }, "*"); } catch (_) {}
+        try { if (window.top && window.top !== window.parent) window.top.postMessage({ type: "CMS_EXT_NEED_AUTH", app: "erp" }, "*"); } catch (_) {}
+      }
+      window.addEventListener("message", function(ev) {
+        if (!isTrustedOrigin_(ev.origin)) return;
+        var d = ev && ev.data;
+        if (d && d.type === "CMS_EXT_TEACHER_AUTH" && d.token) {
+          if (handoffTimer) { clearTimeout(handoffTimer); handoffTimer = null; }
+          setTok_(d.token); flushPending_();
+        }
+      });
+      function promptOrWait_(errMsg) {
+        if (inFrame && !modalOpen && !errMsg) {
+          requestPortalAuth_();
+          if (!handoffTimer) {
+            setTimeout(requestPortalAuth_, 300); setTimeout(requestPortalAuth_, 800);
+            handoffTimer = setTimeout(function() { handoffTimer = null; if (!memTok) showModal_(); }, 1800);
+          }
+        } else { showModal_(errMsg); }
+      }
+      function dispatch_(job) {
+        var r = getRawRun_();
+        if (job.userObj !== undefined && typeof r.withUserObject === "function") r = r.withUserObject(job.userObj);
+        r = r.withSuccessHandler(function(res, uo) {
+          if (res && res.__cmsAuthError) { setTok_(""); pending.push(job); promptOrWait_(res.message || "교사 로그인이 필요합니다."); return; }
+          if (typeof job.onOk === "function") job.onOk(res, uo);
+        });
+        if (typeof job.onErr === "function") r = r.withFailureHandler(job.onErr);
+        r.erpAuthRpc(memTok, job.method, job.args);
+      }
+      function createProxy_(onOk, onErr, userObj) {
+        return new Proxy({}, {
+          get: function(_t, prop) {
+            if (prop === "withSuccessHandler") return function(fn) { return createProxy_(fn, onErr, userObj); };
+            if (prop === "withFailureHandler") return function(fn) { return createProxy_(onOk, fn, userObj); };
+            if (prop === "withUserObject") return function(obj) { return createProxy_(onOk, onErr, obj); };
+            if (typeof prop === "symbol" || prop === "then") return undefined;
+            return function() {
+              var args = Array.prototype.slice.call(arguments);
+              var m = String(prop);
+              if (m === "verifyErpTeacherLogin") {
+                var r = getRawRun_();
+                if (userObj !== undefined) r = r.withUserObject(userObj);
+                if (onOk) r = r.withSuccessHandler(onOk);
+                if (onErr) r = r.withFailureHandler(onErr);
+                return r[m].apply(r, args);
+              }
+              var job = { method: m, args: args, onOk: onOk, onErr: onErr, userObj: userObj };
+              if (!memTok) { pending.push(job); promptOrWait_(); return; }
+              dispatch_(job);
+            };
+          }
+        });
+      }
+      var installed = false;
+      try { Object.defineProperty(origScript, "run", { get: function() { return createProxy_(null, null, undefined); }, configurable: true }); installed = true; } catch (_) {}
+      if (!installed) { try { origScript.run = createProxy_(null, null, undefined); installed = true; } catch (_) {} }
+      if (!installed) {
+        try {
+          var ws = Object.create(origScript);
+          Object.defineProperty(ws, "run", { get: function() { return createProxy_(null, null, undefined); }, configurable: true });
+          var wg = Object.create(window.google);
+          Object.defineProperty(wg, "script", { value: ws, configurable: true });
+          window.google = wg;
+        } catch (_) {}
+      }
+      if (!memTok && inFrame) requestPortalAuth_();
+    })();
+  </script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
   <noscript></noscript>
@@ -310,14 +458,19 @@
     .cms-hud-fill { background: linear-gradient(90deg, #60a5fa 0%, #3b82f6 60%, #38bdf8 100%) !important; }
     [data-theme="dark"] {
       --bg-page: #131722; --bg-card: #1b2130; --bg-subtle: #21283a;
-      --border-subtle: rgba(255, 255, 255, 0.08); --border-ctrl: rgba(255, 255, 255, 0.14);
-      --navy-950: #e2e8f0; --slate-600: #b8c4d6; --slate-500: #8695ab;
+      --border-line: rgba(255, 255, 255, 0.08); --border-subtle: rgba(255, 255, 255, 0.08); --border-ctrl: rgba(255, 255, 255, 0.14);
+      --ink-primary: #f1f5f9; --ink-secondary: #cbd5e1; --ink-tertiary: #94a3b8; --ink-muted: #64748b;
+      --navy-950: #f1f5f9; --slate-600: #cbd5e1; --slate-500: #94a3b8;
+      --accent: #3b82f6; --accent-hover: #60a5fa; --accent-soft: rgba(59, 130, 246, 0.16); --accent-border: rgba(96, 165, 250, 0.34);
+      --danger: #f87171; --danger-soft: rgba(244, 63, 94, 0.14); --danger-border: rgba(251, 113, 133, 0.32);
     }
-    [data-theme="dark"] body { background: #131722 !important; color: #e2e8f0 !important; }
-    [data-theme="dark"] .card, [data-theme="dark"] .header-box, [data-theme="dark"] .panel, [data-theme="dark"] .table-wrap { background: #1b2130 !important; border-color: rgba(255,255,255,0.08) !important; color: #e2e8f0 !important; }
-    [data-theme="dark"] select, [data-theme="dark"] input { background: #21283a !important; color: #e2e8f0 !important; border-color: rgba(255,255,255,0.13) !important; }
-    [data-theme="dark"] th { background: #21283a !important; color: #94a3b8 !important; border-color: rgba(255,255,255,0.08) !important; }
-    [data-theme="dark"] td { background: #1b2130 !important; color: #e2e8f0 !important; border-color: rgba(255,255,255,0.07) !important; }
+    [data-theme="dark"] body, [data-theme="dark"] body.in-portal-embed { background: #131722 !important; color: #f1f5f9 !important; }
+    [data-theme="dark"] .card, [data-theme="dark"] .header-box, [data-theme="dark"] .bulk-action-bar, [data-theme="dark"] .panel, [data-theme="dark"] .table-wrap { background: #1b2130 !important; border-color: rgba(255,255,255,0.08) !important; color: #f1f5f9 !important; }
+    [data-theme="dark"] select, [data-theme="dark"] input, [data-theme="dark"] textarea { background: #21283a !important; color: #f1f5f9 !important; border-color: rgba(255,255,255,0.13) !important; }
+    [data-theme="dark"] th { background: #21283a !important; color: #cbd5e1 !important; border-color: rgba(255,255,255,0.08) !important; }
+    [data-theme="dark"] td { background: #1b2130 !important; color: #f1f5f9 !important; border-color: rgba(255,255,255,0.07) !important; }
+    :focus-visible { outline: 2px solid var(--accent, #2563eb); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
   </style>
   <style>@media print{html{zoom:1!important;}}</style>
   <script>(function(){function applySc(v){var s=parseFloat(v);if(!isFinite(s)||s<0.85||s>1.5)return;document.documentElement.style.zoom=(Math.round(s*100)===100)?"":String(s);}try{var t=localStorage.getItem("CMS_MIN_THEME");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);applySc(localStorage.getItem("CMS_TEXT_SCALE_V1"));}catch(_){}window.addEventListener("message",function(e){if(!e||!e.data)return;if(e.data.type==="CMS_THEME_SYNC"&&(e.data.theme==="dark"||e.data.theme==="light"))document.documentElement.setAttribute("data-theme",e.data.theme);if(e.data.type==="CMS_TEXT_SCALE_SYNC"&&e.data.scale!=null)applySc(e.data.scale);});})();</script>
@@ -1206,6 +1359,9 @@
             items.forEach(it => addCourseCfgRow(it));
           }
         })
+        .withFailureHandler(err => {
+          tbody.innerHTML = `<tr><td colspan="7" style="padding:18px; color:#dc2626;">통신 오류: ${err && err.message ? err.message : String(err)}</td></tr>`;
+        })
         .getCourseScheduleAdminData(y);
     }
 
@@ -1394,7 +1550,7 @@
       if(globalMasterGBMap[gName]) return alert(`이미 존재하는 계열([${gName}])입니다. 반 추가 기능을 이용하세요.`);
       
       showManageLoading(true, '새 계열 정보를 등록하는 중...');
-      google.script.run.withSuccessHandler(adminCallback).addManageGyeyeol(gName, initialBan);
+      google.script.run.withSuccessHandler(adminCallback).withFailureHandler(err => { showManageLoading(false, '', true); alert('통신 오류: ' + (err && err.message ? err.message : String(err))); }).addManageGyeyeol(gName, initialBan);
     }
 
     function delG() {
@@ -1403,7 +1559,7 @@
       if(!confirm(`[${gName}] 계열과 그 안의 모든 반 데이터가 영구 삭제됩니다.\n정말 삭제하시겠습니까?`)) return;
       
       showManageLoading(true, '계열 정보를 삭제하는 중...');
-      google.script.run.withSuccessHandler(adminCallback).deleteManageGyeyeol(gName);
+      google.script.run.withSuccessHandler(adminCallback).withFailureHandler(err => { showManageLoading(false, '', true); alert('통신 오류: ' + (err && err.message ? err.message : String(err))); }).deleteManageGyeyeol(gName);
     }
 
     function addB() {
@@ -1414,7 +1570,7 @@
       if(globalMasterGBMap[gName] && globalMasterGBMap[gName].includes(bName)) return alert("해당 계열에 이미 존재하는 반입니다.");
       
       showManageLoading(true, '새 반 정보를 등록하는 중...');
-      google.script.run.withSuccessHandler(adminCallback).addManageBan(gName, bName);
+      google.script.run.withSuccessHandler(adminCallback).withFailureHandler(err => { showManageLoading(false, '', true); alert('통신 오류: ' + (err && err.message ? err.message : String(err))); }).addManageBan(gName, bName);
     }
 
     function delB() {
@@ -1424,7 +1580,7 @@
       if(!confirm(`[${gName}] 계열의 [${bName}] 반을 삭제하시겠습니까?`)) return;
       
       showManageLoading(true, '반 정보를 삭제하는 중...');
-      google.script.run.withSuccessHandler(adminCallback).deleteManageBan(gName, bName);
+      google.script.run.withSuccessHandler(adminCallback).withFailureHandler(err => { showManageLoading(false, '', true); alert('통신 오류: ' + (err && err.message ? err.message : String(err))); }).deleteManageBan(gName, bName);
     }
 
     function adminCallback(res) {
@@ -1596,6 +1752,9 @@
           document.getElementById('rosterToolbar').style.display = currentRosterList.length > 0 ? "flex" : "none";
           refreshAllRowActionUIs_();
         }
+      }).withFailureHandler(err => {
+        showManageLoading(false, '', true);
+        alert("명단 조회 통신 오류: " + (err && err.message ? err.message : String(err)));
       }).getManageStudentList(payload);
     }
 
@@ -2475,6 +2634,9 @@
       
       google.script.run.withSuccessHandler(function() {
         initApp(true);
+      }).withFailureHandler(function(err) {
+        showManageLoading(false, '', true);
+        alert("동기화 오류: " + (err && err.message ? err.message : String(err)));
       }).clearManageCache();
     }
   </script>

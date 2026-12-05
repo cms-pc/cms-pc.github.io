@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261205060011"></script>
+  <script src="./cms-gas-shim.js?v=20261205084413"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -6067,7 +6067,7 @@
 
       <div class="portal-login-field">
         <label id="portalLoginPinLabel" for="portalLoginPinInp">비밀번호</label>
-        <input type="password" id="portalLoginPinInp" class="portal-login-inp" placeholder="초기 비밀번호: 1111" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault(); submitPortalLogin();}">
+        <input type="password" id="portalLoginPinInp" class="portal-login-inp" placeholder="비밀번호 입력" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault(); submitPortalLogin();}">
       </div>
 
       <div id="portalLoginErr" class="portal-login-err"></div>
@@ -6075,7 +6075,7 @@
       <button type="button" id="portalLoginSubmitBtn" class="portal-login-submit" onclick="submitPortalLogin()">로그인하고 포털 열기</button>
 
       <div id="portalLoginHint" class="portal-login-hint">
-        💡 처음 접속하는 선생님의 기본 비밀번호는 <strong>1111</strong> 입니다.<br>
+        💡 최초 로그인 비밀번호는 관리자에게 문의해 주세요.<br>
         로그인 후 상단 본인 이름 메뉴에서 개인 비밀번호로 언제든 변경할 수 있습니다.
       </div>
     </div>
@@ -6091,7 +6091,7 @@
       <div style="padding:18px; display:flex; flex-direction:column; gap:12px;">
         <div class="portal-login-field">
           <label for="portalCurPinInp">현재 비밀번호</label>
-          <input type="password" id="portalCurPinInp" class="portal-login-inp" placeholder="현재 비밀번호 (처음이면 1111)">
+          <input type="password" id="portalCurPinInp" class="portal-login-inp" placeholder="현재 비밀번호 입력">
         </div>
         <div class="portal-login-field">
           <label for="portalNewPinInp">새 비밀번호 (4자리 이상)</label>
@@ -6705,17 +6705,29 @@
       if (INITIAL_STUDENT_READONLY || window.__CMS_IDLE_PREFETCH_STARTED__) return;
       if (window.__CMS_STANDALONE_V2__ && !localStorage.getItem("CMS_V2_TOKEN_V1")) return;
       window.__CMS_IDLE_PREFETCH_STARTED__ = true;
-      const queue = ["naesin_today", "naesin", "gatt", "matt", "weeklytest", "naesinprep", "naesingrade"];
-      const stepDelay = window.__CMS_STANDALONE_V2__ ? 220 : 1050;
-      const startDelay = window.__CMS_STANDALONE_V2__ ? 200 : 850;
+      // ★ Wave 1 속도 최적화: 부팅 직후 4.2MB 동시 컴파일 스파이크 제거
+      //   - 초대형 모듈(WeeklyTestView 2.23MB 등)은 호버/클릭 온디맨드 유지
+      //   - 핵심 경량 모듈만 브라우저 완전 유휴(requestIdleCallback) 상태에서 저강도 순차 워밍
+      const queue = ["naesin_today", "gatt", "matt"];
+      const stepDelay = window.__CMS_STANDALONE_V2__ ? 1200 : 2200;
+      const startDelay = window.__CMS_STANDALONE_V2__ ? 1800 : 2600;
       let idx = 0;
-      const step_ = function() {
+      const runStep_ = function() {
         if (idx >= queue.length) return;
         const k = queue[idx++];
         window.cmsWarmWorkspace_(k);
-        setTimeout(step_, stepDelay);
+        if (idx < queue.length) {
+          setTimeout(scheduleIdleStep_, stepDelay);
+        }
       };
-      setTimeout(step_, startDelay);
+      const scheduleIdleStep_ = function() {
+        if (typeof window.requestIdleCallback === "function") {
+          window.requestIdleCallback(runStep_, { timeout: 3000 });
+        } else {
+          setTimeout(runStep_, 200);
+        }
+      };
+      setTimeout(scheduleIdleStep_, startDelay);
     }
 
     // 공용 워크스페이스 전역 상태(지연 로드 모듈 간 마운트 순서 무관 참조 보장)
@@ -6761,7 +6773,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261204_V31","NaesinOmrView":"NO_20261204_V64","NaesinView":"NS_20261204_V11","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261205_V1","MAttendanceView":"MA_20261204_V6","StudentTimetableView":"ST_20261203_V6","PortalAdminView":"PA_20261203_V3","TeamChatView":"TC_20261204_V1","AbsenceBoardView":"AB_20261204_V6","MMockView":"MM_20261204_V1"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261204_V31","NaesinOmrView":"NO_20261204_V64","NaesinView":"NS_20261204_V11","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261205_V1","MAttendanceView":"MA_20261205_V1","StudentTimetableView":"ST_20261205_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261205_V1","AbsenceBoardView":"AB_20261204_V6","MMockView":"MM_20261205_V1"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -7358,6 +7370,14 @@
         });
       }
     })();
+    function cmsSafeLsGet_(k, fb) {
+      try {
+        const v = localStorage.getItem(k);
+        return (v !== null && v !== undefined) ? v : (fb !== undefined ? fb : "");
+      } catch (_) {
+        return fb !== undefined ? fb : "";
+      }
+    }
     let PORTAL = null;
     let PREWARM_STARTED = false;
     let STATE = {
@@ -7365,18 +7385,18 @@
       validLinks: [],
       frameLoaded: {},
       // 기본값은 원본 구글 시트 전체 기능(행·열 고정, 툴바, 메뉴바 100% 동일)을 그대로 쓰는 'full' 모드로 설정
-      sheetMode: localStorage.getItem("CMS_SHEET_RENDER_MODE_V2") || "full",
+      sheetMode: cmsSafeLsGet_("CMS_SHEET_RENDER_MODE_V2", "full") || "full",
       view: "daily",
       selectedDate: "",
       selectedWeek: "",
       _userPickedDate: false,
       _userPickedWeek: false,
       weeklyGroup: "ALL",
-      weeklyLayout: localStorage.getItem("CMS_MIN_WK_LAYOUT") || "board_track",
+      weeklyLayout: cmsSafeLsGet_("CMS_MIN_WK_LAYOUT", "board_track") || "board_track",
       calYear: 2026,
       calMonth: 11,
-      teacher: localStorage.getItem("CMS_MIN_TEACHER") || "",
-      focus: localStorage.getItem("CMS_MIN_FOCUS") === "true",
+      teacher: cmsSafeLsGet_("CMS_MIN_TEACHER", ""),
+      focus: cmsSafeLsGet_("CMS_MIN_FOCUS", "") === "true",
       query: "",
       meetingTab: "ALL",
       admissionYear: "",
@@ -7386,7 +7406,7 @@
       showUpcomingExams: false,
       qrTarget: "portal",
       qrIncludeTeacher: true,
-      theme: INITIAL_STUDENT_READONLY ? "light" : (localStorage.getItem("CMS_MIN_THEME") || "light"),
+      theme: INITIAL_STUDENT_READONLY ? "light" : (cmsSafeLsGet_("CMS_MIN_THEME", "light") || "light"),
       textScale: (function() {
         try {
           const v = parseFloat(localStorage.getItem("CMS_TEXT_SCALE_V1") || "1");
@@ -9871,8 +9891,9 @@
         actHtml += '<button type="button" class="ql-ext-btn" onclick="cycleSheetRenderMode()">' + modeLabel + '</button>';
         actHtml += '<a class="ql-ext-btn" href="' + esc(getGoogleSheetsAppUrl(activeMeta.url)) + '">시트 앱</a>';
       }
+      const safeExtUrl = /^https?:\/\//i.test(String(activeMeta.url || "").trim()) ? String(activeMeta.url).trim() : "#";
       actHtml += '<button type="button" class="ql-ext-btn" onclick="reloadActiveExtFrame()" title="현재 화면 새로고침">새로고침</button>';
-      actHtml += '<a class="ql-ext-btn" href="' + esc(activeMeta.url) + '" target="_blank" rel="noopener" title="새 탭으로 열기">새 창 ↗</a>';
+      actHtml += '<a class="ql-ext-btn" href="' + esc(safeExtUrl) + '" target="_blank" rel="noopener noreferrer" title="새 탭으로 열기">새 창 ↗</a>';
       actHtml += '</div>';
       host.innerHTML = actHtml;
     }
@@ -10435,14 +10456,19 @@
           if (isGoogleSheetsUrl(meta.url)) {
             nudgeIframeLayout(frame);
             setTimeout(function() { nudgeIframeLayout(frame); }, 450);
-          } else if (meta.key === findErpScoreExtKey_()) {
-            setTimeout(function() {
-              if (PENDING_ERP_ATT_OPEN) {
-                postToErpScoreFrame_(PENDING_ERP_ATT_OPEN);
-              } else {
-                syncErpAttendanceCatalogNow_();
-              }
-            }, window.__CMS_STANDALONE_V2__ ? 120 : 450);
+          } else {
+            if (typeof deliverExtTeacherAuth_ === "function" && frame.contentWindow) {
+              setTimeout(function() { deliverExtTeacherAuth_(frame.contentWindow); }, window.__CMS_STANDALONE_V2__ ? 80 : 350);
+            }
+            if (meta.key === findErpScoreExtKey_()) {
+              setTimeout(function() {
+                if (PENDING_ERP_ATT_OPEN) {
+                  postToErpScoreFrame_(PENDING_ERP_ATT_OPEN);
+                } else {
+                  syncErpAttendanceCatalogNow_();
+                }
+              }, window.__CMS_STANDALONE_V2__ ? 120 : 450);
+            }
           }
         };
         if (window.__CMS_STANDALONE_V2__ && String(targetUrl).indexOf("./ext/") === 0) {
@@ -10762,9 +10788,90 @@
       ERP_ATT_RETRY_TIMER = setInterval(trySend_, 550);
     }
 
+    let EXT_TEACHER_TOKEN_MEM = null;
+    function deliverExtTeacherAuth_(targetWin) {
+      try {
+        if (typeof isPortalLoginBypassed_ === "function" && isPortalLoginBypassed_()) return;
+        const auth = (typeof window.getPortalAuthState === "function") ? window.getPortalAuthState() : { loggedIn: false };
+        if (!auth || !auth.loggedIn) return;
+        const sendTok = function(tok, tName, tRole) {
+          if (!tok) return;
+          const msg = {
+            type: "CMS_EXT_TEACHER_AUTH",
+            token: tok,
+            teacherName: tName || auth.teacher || "선생님",
+            role: tRole || auth.role || "teacher"
+          };
+          if (targetWin) {
+            postMessageToFrameTree_(targetWin, msg, 0);
+          } else {
+            document.querySelectorAll("#extWorkspaceWrap iframe.ext-iframe").forEach(function(fr) {
+              if (fr && fr.id !== "extFrame_parenthub" && fr.contentWindow) {
+                postMessageToFrameTree_(fr.contentWindow, msg, 0);
+              }
+            });
+          }
+        };
+        if (EXT_TEACHER_TOKEN_MEM && EXT_TEACHER_TOKEN_MEM.token && (Date.now() - EXT_TEACHER_TOKEN_MEM.ts) < 4 * 3600 * 1000) {
+          sendTok(EXT_TEACHER_TOKEN_MEM.token, EXT_TEACHER_TOKEN_MEM.teacherName, EXT_TEACHER_TOKEN_MEM.role);
+          return;
+        }
+        try {
+          const rawAuth = localStorage.getItem("CMS_PORTAL_AUTH_V1");
+          if (rawAuth) {
+            const parsed = JSON.parse(rawAuth);
+            if (parsed && parsed.extTeacherToken && parsed.extTeacherTokenTs && (Date.now() - Number(parsed.extTeacherTokenTs)) < 10 * 3600 * 1000) {
+              EXT_TEACHER_TOKEN_MEM = {
+                token: parsed.extTeacherToken,
+                teacherName: parsed.teacher || auth.teacher,
+                role: parsed.role || auth.role,
+                ts: Number(parsed.extTeacherTokenTs)
+              };
+              sendTok(parsed.extTeacherToken, parsed.teacher, parsed.role);
+              return;
+            }
+          }
+        } catch (_) {}
+        if (typeof google === "undefined" || !google.script || !google.script.run) return;
+        const v2Tok = (function() { try { return localStorage.getItem("CMS_V2_TOKEN_V1") || ""; } catch (_) { return ""; } })();
+        const aPin = (auth.role === "admin")
+          ? (function() { try { return sessionStorage.getItem("CMS_PORTAL_ADMIN_PIN") || ""; } catch (_) { return ""; } })()
+          : "";
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success && res.token) {
+              EXT_TEACHER_TOKEN_MEM = {
+                token: res.token,
+                teacherName: res.teacherName || auth.teacher,
+                role: res.role || auth.role,
+                ts: Date.now()
+              };
+              sendTok(res.token, res.teacherName, res.role);
+            }
+          })
+          .withFailureHandler(function() {})
+          .issueExtTeacherSessionToken({
+            teacherName: auth.teacher || "",
+            role: auth.role || "teacher",
+            v2Token: v2Tok,
+            adminPin: aPin
+          });
+      } catch (_) {}
+    }
+
+    function cmsIsTrustedFrameOrigin_(origin) {
+      const o = String(origin || "").toLowerCase();
+      if (!o) return false;
+      return o === "https://cms-pc.github.io"
+        || o === "https://cholonglim.github.io"
+        || o === "https://script.google.com"
+        || /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(o);
+    }
+
     window.addEventListener("message", function(ev) {
       const d = ev && ev.data;
       if (!d || typeof d !== "object") return;
+      if (!cmsIsTrustedFrameOrigin_(ev.origin)) return;
       if (d.type === "CMS_EXT_READY" && ev.source) {
         const frames = document.querySelectorAll("#extWorkspaceWrap iframe.ext-iframe");
         for (let i = 0; i < frames.length; i++) {
@@ -10783,8 +10890,13 @@
         }
         return;
       }
+      if (d.type === "CMS_EXT_NEED_AUTH") {
+        deliverExtTeacherAuth_(ev.source || null);
+        return;
+      }
       if (d.type === "CMS_ERP_SCORE_READY") {
         if (ev.source) ERP_SCORE_SOURCE_WIN = ev.source;
+        deliverExtTeacherAuth_(ev.source || null);
         if (PENDING_ERP_ATT_OPEN) {
           try { if (ev.source) ev.source.postMessage(PENDING_ERP_ATT_OPEN, "*"); } catch (e) {}
           postToErpScoreFrame_(PENDING_ERP_ATT_OPEN);
@@ -13245,10 +13357,10 @@
     let PORTAL_LOGIN_MODE_ = "teacher"; // "teacher" | "admin"
 
     function isPortalLoginBypassed_() {
-      if (typeof INITIAL_STUDENT_READONLY !== "undefined" && INITIAL_STUDENT_READONLY) return true;
-      if (document.body && document.body.classList && document.body.classList.contains("st-student-readonly")) return true;
+      // ★ 보안 격리: ?student=1 및 페어링 채널 없는 bare ?mode=mscan 로그인 우회 원천 차단
       const m = String(typeof INITIAL_PORTAL_MODE !== "undefined" ? INITIAL_PORTAL_MODE : "").toLowerCase();
-      if (m === "mscan") return true;
+      const pchan = (document.body && document.body.getAttribute ? String(document.body.getAttribute("data-initial-wt-pchan") || "").trim() : "");
+      if (m === "mscan" && pchan.length >= 4) return true;
       return false;
     }
 
@@ -13307,7 +13419,12 @@
             if (win && !win.closed) win.location.href = target;
             else window.open(target, "_blank");
           })
-          .issueV2SessionToken({ teacherName: curTeacher, role: auth.role || "teacher", adminPin: adminPin });
+          .issueV2SessionToken({
+            teacherName: curTeacher,
+            role: auth.role || "teacher",
+            v2Token: (function() { try { return localStorage.getItem("CMS_V2_TOKEN_V1") || ""; } catch (_) { return ""; } })(),
+            adminPin: adminPin
+          });
       } else {
         if (btnEl) btnEl.disabled = false;
         const target = V2_URL + "#v2ws=" + encodeURIComponent(curWs);
@@ -13408,12 +13525,12 @@
 
       if (PORTAL_LOGIN_MODE_ === "admin") {
         if (pinLbl) pinLbl.textContent = "관리자 비밀번호";
-        if (pinInp) { pinInp.value = ""; pinInp.placeholder = "기존 포털 관리자 비밀번호 입력"; pinInp.focus(); }
+        if (pinInp) { pinInp.value = ""; pinInp.placeholder = "관리자 비밀번호 입력"; pinInp.focus(); }
         if (hintEl) hintEl.innerHTML = '🔐 <strong>관리자 로그인</strong> 시 기존처럼 모든 선생님을 자유롭게 전환할 수 있으며, 포털 관리 · AI 승인 기능도 바로 활성화됩니다.';
       } else {
         if (pinLbl) pinLbl.textContent = "비밀번호";
-        if (pinInp) { pinInp.value = ""; pinInp.placeholder = "초기 비밀번호: 1111"; }
-        if (hintEl) hintEl.innerHTML = '💡 처음 접속하는 선생님의 기본 비밀번호는 <strong>1111</strong> 입니다.<br>로그인 후 상단 본인 이름 메뉴에서 개인 비밀번호로 언제든 변경할 수 있습니다.';
+        if (pinInp) { pinInp.value = ""; pinInp.placeholder = "비밀번호 입력"; }
+        if (hintEl) hintEl.innerHTML = '💡 최초 로그인 비밀번호는 관리자에게 문의해 주세요.<br>로그인 후 상단 본인 이름 메뉴에서 개인 비밀번호로 언제든 변경할 수 있습니다.';
       }
     }
 
@@ -13460,8 +13577,20 @@
             loggedInAt: String(res.loggedInAt || ""),
             previewTicket: String(res.previewTicket || ""),
             previewTicketTs: res.previewTicket ? Date.now() : 0,
+            extTeacherToken: String(res.extTeacherToken || ""),
+            extTeacherTokenTs: res.extTeacherToken ? Date.now() : 0,
             v: 1
           };
+          if (res.extTeacherToken) {
+            EXT_TEACHER_TOKEN_MEM = {
+              token: res.extTeacherToken,
+              teacherName: authObj.teacher,
+              role: authObj.role,
+              ts: Date.now()
+            };
+          } else {
+            EXT_TEACHER_TOKEN_MEM = null;
+          }
           if (res.previewTicket) {
             PARENT_HUB_PREVIEW_TICKET_MEM = {
               ticket: res.previewTicket,
@@ -13473,17 +13602,18 @@
             PARENT_HUB_PREVIEW_TICKET_MEM = null;
           }
           try { localStorage.setItem(PORTAL_AUTH_STORAGE_KEY_, JSON.stringify(authObj)); } catch (_) {}
+          try { if (res.v2Token) localStorage.setItem("CMS_V2_TOKEN_V1", String(res.v2Token)); } catch (_) {}
           try { localStorage.setItem("CMS_MIN_TEACHER", authObj.teacher); } catch (_) {}
           try { localStorage.setItem("CMS_TC_AUTHOR_V1", authObj.teacher); } catch (_) {}
 
+          // ★ 보안 강화: 관리자 비밀번호는 영구 localStorage에 절대 저장하지 않고 현재 탭 sessionStorage에만 유지
+          try { localStorage.removeItem("CMS_PORTAL_ADMIN_PIN"); } catch (_) {}
           if (authObj.role === "admin") {
-            const aPin = String(res.adminPin || password || "");
+            const aPin = String(password || "");
             if (aPin) {
-              try { localStorage.setItem("CMS_PORTAL_ADMIN_PIN", aPin); } catch (_) {}
               try { sessionStorage.setItem("CMS_PORTAL_ADMIN_PIN", aPin); } catch (_) {}
             }
           } else {
-            try { localStorage.removeItem("CMS_PORTAL_ADMIN_PIN"); } catch (_) {}
             try { sessionStorage.removeItem("CMS_PORTAL_ADMIN_PIN"); } catch (_) {}
           }
 
@@ -13508,7 +13638,7 @@
             if (authObj.role === "admin") {
               toast("🔐 관리자로 로그인되었습니다 (모든 선생님 자유 선택 가능)");
             } else if (res.isDefaultPin) {
-              toast("👋 " + authObj.teacher + " 선생님 환영합니다! (상단 이름 클릭 시 1111 비밀번호를 변경할 수 있습니다)");
+              toast("👋 " + authObj.teacher + " 선생님 환영합니다! 보안을 위해 상단 이름 메뉴에서 개인 비밀번호로 변경해 주세요.");
             } else {
               toast("👋 " + authObj.teacher + " 선생님 로그인 완료!");
             }
@@ -13572,11 +13702,22 @@
       try { localStorage.removeItem("CMS_PORTAL_ADMIN_PIN"); } catch (_) {}
       try { sessionStorage.removeItem("CMS_PORTAL_ADMIN_PIN"); } catch (_) {}
       try { localStorage.removeItem("CMS_TC_AUTHOR_V1"); } catch (_) {}
+      // ★ 공용 PC 보안 강화: 로그아웃 시 로컬 캐시된 학생·출결·내신·팀채팅 스냅샷 일괄 삭제
+      try {
+        const keepKeys = { CMS_MIN_THEME: 1, CMS_TEXT_SCALE_V1: 1, CMS_SIDEBAR_COLLAPSED_V1: 1, CMS_MIN_WK_LAYOUT: 1, CMS_SHEET_RENDER_MODE_V2: 1 };
+        const toDel = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.indexOf("CMS_") === 0 && !keepKeys[k]) toDel.push(k);
+        }
+        toDel.forEach(function(k) { try { localStorage.removeItem(k); } catch (_) {} });
+      } catch (_) {}
       PARENT_HUB_PREVIEW_TICKET_MEM = null;
+      EXT_TEACHER_TOKEN_MEM = null;
       PENDING_PARENTHUB_TARGET_STU = null;
       switchPortalLoginTab("teacher");
       applyPortalAuthToUI_();
-      if (typeof toast === "function") toast("로그아웃되었습니다.");
+      if (typeof toast === "function") toast("로그아웃되었습니다. 공용 기기 캐시 데이터도 안전하게 정리되었습니다.");
     }
 
     function openPortalChangePinModal() {
@@ -14182,7 +14323,12 @@
     }
 
     function cmsPostToBridgeExt_(msg) {
-      try { window.postMessage(msg, "*"); } catch (_) {}
+      const safeOrigin = (typeof window !== "undefined" && window.location && window.location.origin && window.location.origin !== "null")
+        ? window.location.origin
+        : "*";
+      try { window.postMessage(msg, safeOrigin); } catch (_) {}
+      // ★ 보안 강화(P0-8): hostKey가 포함된 호스트 설정 메시지는 절대 상위 외부 프레임(parent/top)으로 브로드캐스트하지 않음
+      if (msg && (msg.type === "CMS_BRIDGE_HOST_CONFIG" || msg.hostKey)) return;
       try {
         if (window.parent && window.parent !== window) {
           window.parent.postMessage(msg, "*");
@@ -15408,44 +15554,44 @@
   <style>
     .crv-backdrop { position:fixed; inset:0; z-index:9960; background:rgba(15,23,42,0.52); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; padding:16px; }
     .crv-backdrop.open { display:flex; }
-    .crv-modal { width:min(960px, 100%); max-height:90vh; background:var(--surface, #fff); color:var(--text-1, #0f172a); border:1px solid var(--border, #e2e8f0); border-radius:16px; box-shadow:0 24px 60px rgba(15,23,42,0.28); display:flex; flex-direction:column; overflow:hidden; }
-    .crv-head { padding:14px 18px; border-bottom:1px solid var(--border, #e2e8f0); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .crv-modal { width:min(960px, 100%); max-height:90vh; background:var(--surface, #fff); color:var(--text-1, #0f172a); border:1px solid var(--line-strong, #e2e8f0); border-radius:16px; box-shadow:0 24px 60px rgba(15,23,42,0.28); display:flex; flex-direction:column; overflow:hidden; }
+    .crv-head { padding:14px 18px; border-bottom:1px solid var(--line, #e2e8f0); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
     .crv-title { font-size:16px; font-weight:800; display:flex; align-items:center; gap:8px; }
-    .crv-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; border:1px solid var(--border, #cbd5e1); background:var(--surface-2, #f8fafc); }
-    .crv-pill.on { border-color:rgba(16,185,129,0.45); background:rgba(16,185,129,0.1); color:#047857; }
-    .crv-pill.off { border-color:rgba(148,163,184,0.45); color:#64748b; }
+    .crv-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; border:1px solid var(--line-strong, #cbd5e1); background:var(--surface-sub, #f8fafc); color:var(--text-2, #334155); }
+    .crv-pill.on { border-color:rgba(16,185,129,0.45); background:rgba(16,185,129,0.12); color:#10b981; }
+    .crv-pill.off { border-color:rgba(148,163,184,0.45); color:var(--text-3, #64748b); }
     .crv-dot { width:8px; height:8px; border-radius:50%; background:#94a3b8; }
     .crv-pill.on .crv-dot { background:#10b981; box-shadow:0 0 0 3px rgba(16,185,129,0.2); }
     .crv-body { padding:14px 18px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; }
     .crv-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .crv-input, .crv-select { height:34px; padding:0 10px; border-radius:8px; border:1px solid var(--border, #cbd5e1); background:var(--surface, #fff); color:var(--text-1, #0f172a); font-size:13px; font-weight:600; }
-    .crv-btn { height:34px; padding:0 12px; border-radius:8px; border:1px solid var(--border, #cbd5e1); background:var(--surface, #fff); color:var(--text-1, #0f172a); font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
-    .crv-btn:hover { background:var(--surface-2, #f1f5f9); }
+    .crv-input, .crv-select { height:34px; padding:0 10px; border-radius:8px; border:1px solid var(--line-strong, #cbd5e1); background:var(--surface-sub, #fff); color:var(--text-1, #0f172a); font-size:13px; font-weight:600; }
+    .crv-btn { height:34px; padding:0 12px; border-radius:8px; border:1px solid var(--line-strong, #cbd5e1); background:var(--surface, #fff); color:var(--text-1, #0f172a); font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    .crv-btn:hover { background:var(--surface-sub, #f1f5f9); }
     .crv-btn:disabled { opacity:0.5; cursor:not-allowed; }
     .crv-btn.primary { background:#059669; border-color:#059669; color:#fff; }
     .crv-btn.primary:hover { background:#047857; }
     .crv-btn.warn { background:#2563eb; border-color:#2563eb; color:#fff; }
     .crv-btn.warn:hover { background:#1d4ed8; }
     .crv-kpi-grid { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:8px; }
-    .crv-kpi { padding:10px 12px; border-radius:10px; border:1px solid var(--border, #e2e8f0); background:var(--surface-2, #f8fafc); }
+    .crv-kpi { padding:10px 12px; border-radius:10px; border:1px solid var(--line, #e2e8f0); background:var(--surface-sub, #f8fafc); }
     .crv-kpi .k { font-size:11px; font-weight:700; color:var(--text-3, #64748b); }
-    .crv-kpi .v { font-size:20px; font-weight:900; margin-top:2px; }
-    .crv-prog { padding:10px 12px; border-radius:10px; border:1px solid rgba(37,99,235,0.28); background:rgba(37,99,235,0.06); display:none; flex-direction:column; gap:6px; }
+    .crv-kpi .v { font-size:20px; font-weight:900; margin-top:2px; color:var(--text-1, #0f172a); }
+    .crv-prog { padding:10px 12px; border-radius:10px; border:1px solid rgba(37,99,235,0.28); background:rgba(37,99,235,0.08); display:none; flex-direction:column; gap:6px; }
     .crv-prog.show { display:flex; }
     .crv-prog-bar { height:7px; border-radius:999px; background:rgba(148,163,184,0.25); overflow:hidden; }
     .crv-prog-fill { height:100%; background:linear-gradient(90deg, #2563eb, #10b981); width:0%; transition:width 0.25s ease; }
-    .crv-table-wrap { border:1px solid var(--border, #e2e8f0); border-radius:10px; overflow:auto; max-height:310px; }
+    .crv-table-wrap { border:1px solid var(--line, #e2e8f0); border-radius:10px; overflow:auto; max-height:310px; }
     .crv-table { width:100%; border-collapse:collapse; font-size:12.5px; }
-    .crv-table th { position:sticky; top:0; background:var(--surface-2, #f8fafc); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border, #e2e8f0); font-weight:800; color:var(--text-2, #334155); }
-    .crv-table td { padding:7px 10px; border-bottom:1px solid var(--border, #f1f5f9); }
+    .crv-table th { position:sticky; top:0; background:var(--surface-sub, #f8fafc); text-align:left; padding:8px 10px; border-bottom:1px solid var(--line, #e2e8f0); font-weight:800; color:var(--text-2, #334155); }
+    .crv-table td { padding:7px 10px; border-bottom:1px solid var(--line, #f1f5f9); color:var(--text-1, #0f172a); }
     .crv-tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:800; }
-    .crv-tag.att { background:rgba(16,185,129,0.14); color:#047857; }
-    .crv-tag.late { background:rgba(245,158,11,0.16); color:#b45309; }
-    .crv-tag.abs { background:rgba(239,68,68,0.14); color:#b91c1c; }
-    .crv-tag.early { background:rgba(99,102,241,0.14); color:#4338ca; }
-    .crv-res-box { border:1px solid var(--border, #e2e8f0); border-radius:10px; padding:12px; background:var(--surface-2, #f8fafc); display:none; flex-direction:column; gap:8px; font-size:12.5px; }
+    .crv-tag.att { background:rgba(16,185,129,0.14); color:#10b981; }
+    .crv-tag.late { background:rgba(245,158,11,0.16); color:#f59e0b; }
+    .crv-tag.abs { background:rgba(239,68,68,0.14); color:#f87171; }
+    .crv-tag.early { background:rgba(99,102,241,0.14); color:#818cf8; }
+    .crv-res-box { border:1px solid var(--line, #e2e8f0); border-radius:10px; padding:12px; background:var(--surface-sub, #f8fafc); display:none; flex-direction:column; gap:8px; font-size:12.5px; }
     .crv-res-box.show { display:flex; }
-    .crv-foot { padding:12px 18px; border-top:1px solid var(--border, #e2e8f0); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:var(--surface-2, #f8fafc); }
+    .crv-foot { padding:12px 18px; border-top:1px solid var(--line, #e2e8f0); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:var(--surface-sub, #f8fafc); }
     @media (max-width: 720px) { .crv-kpi-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
   </style>
 
