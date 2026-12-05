@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261205095015" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261205101045" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1212,14 +1212,19 @@
         --tr-adm-ink3: #86868b;
         --tr-adm-pill-bg: #1d1d1f;
         --tr-adm-pill-fg: #ffffff;
-        --tr-adm-dot-gifted: #16a34a;
-        --tr-adm-dot-scihigh: #2563eb;
+        --tr-adm-accent: #0071e3;
+        --tr-adm-accent-soft: rgba(0, 113, 227, 0.10);
+        --tr-adm-em: #059669;
+        --tr-adm-em-soft: rgba(5, 150, 105, 0.10);
+        --tr-adm-amber-soft: rgba(217, 119, 6, 0.11);
+        --tr-adm-dot-gifted: #059669;
+        --tr-adm-dot-scihigh: #0071e3;
         --tr-adm-dot-naesin: #d97706;
         --tr-adm-dot-none: #8e8e93;
-        --tr-adm-pos: #15803d;
+        --tr-adm-pos: #059669;
         --tr-adm-neg: #be123c;
         --tr-adm-warn: #b45309;
-        --tr-adm-bar-pos: #1d1d1f;
+        --tr-adm-bar-pos: #0071e3;
         --tr-adm-bar-neg: #a1a1aa;
 
         margin-top: 16px;
@@ -1243,14 +1248,19 @@
         --tr-adm-ink3: #6e6e73;
         --tr-adm-pill-bg: #f5f5f7;
         --tr-adm-pill-fg: #111114;
+        --tr-adm-accent: #2997ff;
+        --tr-adm-accent-soft: rgba(41, 151, 255, 0.14);
+        --tr-adm-em: #34d399;
+        --tr-adm-em-soft: rgba(52, 211, 153, 0.13);
+        --tr-adm-amber-soft: rgba(251, 191, 36, 0.13);
         --tr-adm-dot-gifted: #34d399;
-        --tr-adm-dot-scihigh: #60a5fa;
+        --tr-adm-dot-scihigh: #2997ff;
         --tr-adm-dot-naesin: #fbbf24;
         --tr-adm-dot-none: #636366;
         --tr-adm-pos: #34d399;
         --tr-adm-neg: #fb7185;
         --tr-adm-warn: #fbbf24;
-        --tr-adm-bar-pos: #e5e5ea;
+        --tr-adm-bar-pos: #2997ff;
         --tr-adm-bar-neg: #52525b;
         box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.65);
       }
@@ -1294,18 +1304,28 @@
       .tr-adm-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 13px; }
       .tr-adm-loading { padding: 16px 18px; font-size: 12px; color: var(--tr-adm-ink3); }
 
-      /* Tier 1: 3초 즉시 이해 결론 카드 */
+      /* Tier 1: 3초 즉시 이해 결론 카드 (미세한 포컬 액센트 보더) */
       .tr-adm-gist {
         padding: 15px 17px; border-radius: 14px;
         background: var(--tr-adm-soft); border: 1px solid var(--tr-adm-bdr);
+        border-left: 3.5px solid var(--tr-adm-bdr-strong);
       }
+      .tr-adm-gist.g-gifted { border-left-color: var(--tr-adm-em); }
+      .tr-adm-gist.g-scihigh { border-left-color: var(--tr-adm-accent); }
+      .tr-adm-gist.g-naesin { border-left-color: var(--tr-adm-warn); }
       .tr-adm-gist-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
       .tr-adm-v-badge {
         display: inline-flex; align-items: center; gap: 7px;
-        font-size: 15.5px; font-weight: 800; letter-spacing: -0.025em; color: var(--tr-adm-ink1);
+        font-size: 14px; font-weight: 800; letter-spacing: -0.02em;
+        padding: 3.5px 11px; border-radius: 999px; background: var(--tr-adm-bg); color: var(--tr-adm-ink1);
       }
+      .tr-adm-v-badge.g-gifted { background: var(--tr-adm-em-soft); color: var(--tr-adm-em); }
+      .tr-adm-v-badge.g-scihigh { background: var(--tr-adm-accent-soft); color: var(--tr-adm-accent); }
+      .tr-adm-v-badge.g-naesin { background: var(--tr-adm-amber-soft); color: var(--tr-adm-warn); }
       .tr-adm-prob-wrap { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-      .tr-adm-prob-big { font-size: 24px; font-weight: 800; letter-spacing: -0.04em; color: var(--tr-adm-ink1); line-height: 1; }
+      .tr-adm-prob-big { font-size: 25px; font-weight: 800; letter-spacing: -0.04em; color: var(--tr-adm-ink1); line-height: 1; }
+      .tr-adm-prob-big.p-hi { color: var(--tr-adm-em); }
+      .tr-adm-prob-big.p-mid { color: var(--tr-adm-accent); }
       .tr-adm-prob-sub { font-size: 11px; color: var(--tr-adm-ink3); font-weight: 600; }
       .tr-adm-v-desc { font-size: 13px; font-weight: 500; color: var(--tr-adm-ink1); line-height: 1.6; margin-top: 8px; }
       .tr-adm-stat-strip {
@@ -1342,8 +1362,8 @@
       .tr-adm-shap-val.is-zero { color: var(--tr-adm-ink3); }
 
       .tr-adm-cf-box {
-        background: var(--tr-adm-soft); border-radius: 11px; padding: 11px 13px;
-        border-left: 3px solid var(--tr-adm-ink1);
+        background: var(--tr-adm-accent-soft); border-radius: 11px; padding: 11px 13px;
+        border-left: 3px solid var(--tr-adm-accent);
       }
       .tr-adm-cf-head { font-size: 12px; font-weight: 800; color: var(--tr-adm-ink1); margin-bottom: 3px; }
       .tr-adm-cf-desc { font-size: 11.5px; color: var(--tr-adm-ink2); line-height: 1.52; }
@@ -1425,6 +1445,52 @@
       }
       .tr-adm-senior-head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; color: var(--tr-adm-ink1); margin-bottom: 3px; }
       .tr-adm-senior-out { font-size: 11.5px; font-weight: 800; color: var(--tr-adm-ink1); margin-bottom: 2px; }
+
+      /* 실시간 경과·남은시간 모노톤 로딩 HUD */
+      .tr-adm-prog-wrap { padding: 16px 18px 18px; }
+      .tr-adm-prog-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+      .tr-adm-prog-ttl { font-size: 12.5px; font-weight: 700; color: var(--tr-adm-ink1); }
+      .tr-adm-prog-eta { font-size: 11.5px; font-weight: 700; color: var(--tr-adm-ink2); font-variant-numeric: tabular-nums; }
+      .tr-adm-prog-track { width: 100%; height: 4.5px; border-radius: 999px; background: var(--tr-adm-soft); overflow: hidden; }
+      .tr-adm-prog-fill { height: 100%; border-radius: 999px; background: var(--tr-adm-accent); transition: width 0.14s linear; }
+      .tr-adm-prog-steps { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 11px; color: var(--tr-adm-ink3); }
+      .tr-adm-prog-steps span.is-done { color: var(--tr-adm-ink2); }
+      .tr-adm-prog-steps span.is-active { color: var(--tr-adm-ink1); font-weight: 700; }
+      .tr-adm-prog-note { margin-top: 8px; font-size: 10.5px; color: var(--tr-adm-ink3); }
+
+      /* 절제된 호버 근거 툴팁 (마우스 오버 시 0ms 즉시 표시) */
+      .tr-adm-tip-target { border-bottom: 1px dotted var(--tr-adm-bdr-strong); cursor: help; }
+      .tr-adm-tip-target:hover { border-bottom-color: var(--tr-adm-ink1); }
+      .tr-adm-hover-tip {
+        position: fixed; z-index: 9990; pointer-events: none;
+        max-width: 340px; min-width: 210px; padding: 11px 13px; border-radius: 13px;
+        background: rgba(255, 255, 255, 0.96); color: #1d1d1f;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.06);
+        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        font-size: 11.5px; line-height: 1.48; display: none;
+      }
+      [data-theme="dark"] .tr-adm-hover-tip {
+        background: rgba(24, 24, 28, 0.96); color: #f5f5f7;
+        border-color: rgba(255, 255, 255, 0.14);
+        box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.72);
+      }
+      .tr-adm-hover-tip.show { display: block; }
+      .tr-ht-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        font-size: 11.5px; font-weight: 800; padding-bottom: 6px; margin-bottom: 6px;
+        border-bottom: 1px solid rgba(128, 128, 136, 0.2);
+      }
+      .tr-ht-sub { font-size: 10px; font-weight: 600; opacity: 0.68; }
+      .tr-ht-sems { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+      .tr-ht-sem-tag { font-size: 10px; font-weight: 700; padding: 1.5px 6px; border-radius: 5px; background: rgba(128, 128, 136, 0.14); }
+      .tr-ht-row { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; font-size: 11px; }
+      .tr-ht-k { font-weight: 700; opacity: 0.76; flex-shrink: 0; }
+      .tr-ht-v { text-align: right; font-variant-numeric: tabular-nums; }
+      .tr-ht-warn { color: #be123c; font-weight: 800; }
+      [data-theme="dark"] .tr-ht-warn { color: #fb7185; }
+      .tr-ht-foot { margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(128, 128, 136, 0.18); font-size: 10.5px; opacity: 0.76; }
+
       @media (max-width: 900px) {
         .tr-adm-stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .tr-adm-xai-grid, .tr-adm-charts-grid, .tr-adm-seniors { grid-template-columns: 1fr; }
@@ -4380,28 +4446,226 @@
         }
       });
 
+      const teacherAdmTipMap_ = new Map();
+      let teacherAdmProgTimer_ = null;
+      let teacherAdmProgStart_ = 0;
+      let teacherAdmProgEstMs_ = 4500;
+      let teacherAdmHasLoadedOnce_ = false;
+      const TR_ADM_STAGES_ = [
+        { at: 18, label: "① 역대 239명 벤치마크" },
+        { at: 50, label: "② 수학 등화 집계" },
+        { at: 80, label: "③ 학교 내신 9학기 대조" },
+        { at: 100, label: "④ SHAP·11개교 계산" }
+      ];
+
+      function trAdmHideTip_() {
+        const el = document.getElementById("trAdmHoverTip");
+        if (el) el.classList.remove("show");
+      }
+
+      function trAdmPositionTip_(x, y) {
+        const el = document.getElementById("trAdmHoverTip");
+        if (!el || !el.classList.contains("show")) return;
+        const vw = window.innerWidth || 1280, vh = window.innerHeight || 800;
+        const rc = el.getBoundingClientRect();
+        const tw = rc.width || 280, th = rc.height || 140;
+        let left = x + 14, top = y + 14;
+        if (left + tw > vw - 12) left = Math.max(12, x - tw - 14);
+        if (top + th > vh - 12) top = Math.max(12, y - th - 14);
+        el.style.left = left + "px";
+        el.style.top = top + "px";
+      }
+
+      (function bindTrAdmHoverTip_() {
+        const box = document.getElementById("teacherAdmissionCard");
+        if (!box) return;
+        box.addEventListener("mouseover", function(ev) {
+          const trg = ev.target && ev.target.closest ? ev.target.closest("[data-tr-tip]") : null;
+          if (!trg) return;
+          const html = teacherAdmTipMap_.get(trg.getAttribute("data-tr-tip"));
+          const tip = document.getElementById("trAdmHoverTip");
+          if (!html || !tip) return;
+          tip.innerHTML = html;
+          tip.classList.add("show");
+          trAdmPositionTip_(ev.clientX, ev.clientY);
+        });
+        box.addEventListener("mousemove", function(ev) {
+          const trg = ev.target && ev.target.closest ? ev.target.closest("[data-tr-tip]") : null;
+          if (!trg) { trAdmHideTip_(); return; }
+          trAdmPositionTip_(ev.clientX, ev.clientY);
+        });
+        box.addEventListener("mouseout", function(ev) {
+          const trg = ev.target && ev.target.closest ? ev.target.closest("[data-tr-tip]") : null;
+          if (!trg) return;
+          const rel = ev.relatedTarget;
+          if (rel && trg.contains(rel)) return;
+          trAdmHideTip_();
+        });
+      })();
+
+      function trAdmBuildNaesinTipHtml_(n, stuName) {
+        const sems = (n && Array.isArray(n.semesters)) ? n.semesters : [];
+        const semLabels = (n && Array.isArray(n.semLabels) && n.semLabels.length) ? n.semLabels : sems.map(function(sm) { return sm.sem; });
+        if (!n || !n.hasData || !sems.length) {
+          return '<div class="tr-ht-head"><span>학교 내신 누적 근거</span><span class="tr-ht-sub">미입력</span></div>' +
+            '<div style="font-size:11px; opacity:0.82;">조회 대상: 1-2기말 ~ 3-2기말 (9개 학기 탭)<br>현재 ' + escAdmHtml_(stuName || "학생") + '의 입력된 내신 성적이 없습니다.</div>';
+        }
+        const tags = semLabels.map(function(lb) { return '<span class="tr-ht-sem-tag">' + escAdmHtml_(lb) + '</span>'; }).join("");
+        const subjs = ["수학", "과학", "국어", "영어", "사회", "역사"];
+        const rows = sems.map(function(sm) {
+          const items = subjs.map(function(k) {
+            const val = sm[k], gr = sm[k + "_g"] || "";
+            if (val == null && !gr) return "";
+            const isWarn = (gr && gr !== "A") || (!sm.isFinal && (k === "수학" || k === "과학") && val < 90);
+            const txt = k.charAt(0) + " " + (val != null ? val : "") + (gr ? ("(" + gr + ")") : "");
+            return isWarn ? ('<span class="tr-ht-warn">' + escAdmHtml_(txt) + '</span>') : escAdmHtml_(txt);
+          }).filter(Boolean).join(" · ");
+          return '<div class="tr-ht-row"><span class="tr-ht-k">' + escAdmHtml_(sm.sem) + '</span><span class="tr-ht-v">' + (items || "-") + '</span></div>';
+        }).join("");
+        const warnLine = (n.midMsWarns && n.midMsWarns.length)
+          ? ('<div class="tr-ht-warn" style="margin-top:4px; font-size:10.5px;">중간 90점 미만 경계: ' + escAdmHtml_(n.midMsWarns.join(", ")) + '</div>') : '';
+        return '<div class="tr-ht-head"><span>학교 내신 누적 근거</span><span class="tr-ht-sub">반영 학기 ' + sems.length + '개</span></div>' +
+          '<div class="tr-ht-sems">' + tags + '</div>' + rows + warnLine +
+          '<div class="tr-ht-foot">수과학 평균 <strong>' + (n.msAvg != null ? (n.msAvg + '점') : '-') + '</strong>' + (n.msCount ? (' (' + n.msCount + '과목 누적)') : '') +
+          ' · 수과 B ' + (n.msB || 0) + ' / C ' + (n.msC || 0) + ' · 주요 B ' + (n.majB || 0) + '</div>';
+      }
+
+      function trAdmBuildRankTipHtml_(s) {
+        const bd = s.scoreBreakdown || {};
+        const steps = (s.stepSeries || []).map(function(st) {
+          return '<div class="tr-ht-row"><span class="tr-ht-k">' + escAdmHtml_(st.label) + ' (' + st.count + '회)</span><span class="tr-ht-v">' + (st.avgZ >= 0 ? "+" : "") + st.avgZ.toFixed(2) + 'σ</span></div>';
+        }).join("");
+        const fTxt = bd.examWeightPct != null
+          ? ('시험등화 ' + bd.examWeightPct + '% + 반보정(' + escAdmHtml_(bd.banTier) + ') ' + bd.banWeightPct + '%' + (bd.depthBonus ? (' + 심화 +' + bd.depthBonus) : '')) : '등화 성적 누적 중';
+        return '<div class="tr-ht-head"><span>수학 등화 성적 근거</span><span class="tr-ht-sub">총 ' + (s.examCount || 0) + '회 응시</span></div>' +
+          '<div class="tr-ht-row"><span class="tr-ht-k">통합 석차</span><span class="tr-ht-v"><strong>' + (s.rank ? ('#' + s.rank + ' / ' + s.totalScored + '명 (상위 ' + s.topPct + '%)') : '미응시') + '</strong></span></div>' +
+          (s.stdZ != null ? ('<div class="tr-ht-row"><span class="tr-ht-k">코호트 표준화</span><span class="tr-ht-v">' + (s.stdZ >= 0 ? "+" : "") + s.stdZ.toFixed(2) + 'σ</span></div>') : '') +
+          (s.hwPct != null ? ('<div class="tr-ht-row"><span class="tr-ht-k">과제·오답 성실도</span><span class="tr-ht-v">' + s.hwPct + '%</span></div>') : '') +
+          steps + '<div class="tr-ht-foot">' + fTxt + '</div>';
+      }
+
+      function trAdmBuildProbTipHtml_(s) {
+        const cal = (s.xai && s.xai.calibrated) || {};
+        const emp = s.empStats;
+        return '<div class="tr-ht-head"><span>보정 합격 확률 근거</span><span class="tr-ht-sub">ROC-AUC 0.815</span></div>' +
+          '<div class="tr-ht-row"><span class="tr-ht-k">영재+과고 합산</span><span class="tr-ht-v"><strong>' + (cal.anyPassProb != null ? (cal.anyPassProb + '%') : '-') + '</strong> (신뢰구간 ' + (cal.ciLow != null ? (cal.ciLow + '~' + cal.ciHigh + '%') : '-') + ')</span></div>' +
+          '<div class="tr-ht-row"><span class="tr-ht-k">영재학교 단독</span><span class="tr-ht-v">' + (cal.giftedProb != null ? (cal.giftedProb + '%') : '-') + ' · 확신도 ' + escAdmHtml_(cal.confidence || '-') + '</span></div>' +
+          (emp ? ('<div class="tr-ht-row"><span class="tr-ht-k">유사 선배 ' + emp.k + '명</span><span class="tr-ht-v">영재 ' + emp.giftedCnt + '명(' + emp.giftedPct + '%) · 과고 ' + emp.scihighCnt + '명(' + emp.scihighPct + '%)</span></div>') : '') +
+          '<div class="tr-ht-foot">26·27 실증 191명 로지스틱 보정 · 수과학 B/C 0/91명 규칙 반영</div>';
+      }
+
+      function trAdmBuildShapTipHtml_(s, idx) {
+        if (idx === 0) return trAdmBuildRankTipHtml_(s);
+        if (idx === 1) return trAdmBuildNaesinTipHtml_(s.naesin, s.name);
+        if (idx === 2) {
+          const bd = s.scoreBreakdown || {};
+          return '<div class="tr-ht-head"><span>반 레벨 · 심화 이수 근거</span><span class="tr-ht-sub">' + escAdmHtml_(s.regBan || s.regTier) + '</span></div>' +
+            '<div class="tr-ht-row"><span class="tr-ht-k">정규반 보정값</span><span class="tr-ht-v">' + (bd.banPrior != null ? ((bd.banPrior >= 0 ? "+" : "") + bd.banPrior + 'σ (가중 ' + bd.banWeightPct + '%)') : '-') + '</span></div>' +
+            '<div class="tr-ht-row"><span class="tr-ht-k">심화 과정 이수</span><span class="tr-ht-v">' + (s.badges && s.badges.length ? escAdmHtml_(s.badges.join(' · ')) : '기본 정규 트랙') + '</span></div>' +
+            '<div class="tr-ht-foot">KMO(2차)·미적분2·창수P 병행 시 역대 합격률 상승 가산 반영</div>';
+        }
+        const doms = (s.domainProfile || []).slice().sort(function(a, b) { return a.avgZ - b.avgZ; });
+        const weak = doms.length ? (doms[0].label + ' (' + (doms[0].avgZ >= 0 ? "+" : "") + doms[0].avgZ.toFixed(2) + 'σ)') : '-';
+        const strong = doms.length ? (doms[doms.length - 1].label + ' (' + (doms[doms.length - 1].avgZ >= 0 ? "+" : "") + doms[doms.length - 1].avgZ.toFixed(2) + 'σ)') : '-';
+        return '<div class="tr-ht-head"><span>최근 추이 · 성실도 근거</span><span class="tr-ht-sub">3STEP ➔ 4STEP</span></div>' +
+          '<div class="tr-ht-row"><span class="tr-ht-k">3STEP ➔ 4STEP</span><span class="tr-ht-v">' + (s.z3 != null ? ((s.z3 >= 0 ? "+" : "") + s.z3.toFixed(2)) : '-') + ' ➔ ' + (s.z4 != null ? ((s.z4 >= 0 ? "+" : "") + s.z4.toFixed(2)) : '-') + (s.trend != null ? (' (' + (s.trend >= 0 ? "+" : "") + s.trend.toFixed(2) + ')') : '') + '</span></div>' +
+          '<div class="tr-ht-row"><span class="tr-ht-k">과제·오답·워크북</span><span class="tr-ht-v">' + (s.hwPct != null ? (s.hwPct + '%') : '미집계') + '</span></div>' +
+          '<div class="tr-ht-row"><span class="tr-ht-k">강점 / 약점 영역</span><span class="tr-ht-v">' + escAdmHtml_(strong) + ' / ' + escAdmHtml_(weak) + '</span></div>';
+      }
+
+      function trAdmBuildSchoolTipHtml_(s, sch, profiles) {
+        const prof = (profiles || []).find(function(p) { return p.id === sch.id; });
+        const n = s.naesin || {};
+        const msBC = (n.msB || 0) + (n.msC || 0);
+        return '<div class="tr-ht-head"><span>' + escAdmHtml_(sch.name || sch.shortName) + ' 적합도 근거</span><span class="tr-ht-sub">' + escAdmHtml_(sch.status) + ' · ' + sch.probPct + '%</span></div>' +
+          (prof ? (
+            '<div class="tr-ht-row"><span class="tr-ht-k">역대 합격 중앙값</span><span class="tr-ht-v">' + (prof.medZ != null ? ((prof.medZ >= 0 ? "+" : "") + prof.medZ.toFixed(2) + 'σ') : '-') + '</span></div>' +
+            '<div class="tr-ht-row"><span class="tr-ht-k">소신 / 적정 / 안정</span><span class="tr-ht-v">' + (prof.reach >= 0 ? "+" : "") + prof.reach.toFixed(2) + ' / ' + (prof.fit >= 0 ? "+" : "") + prof.fit.toFixed(2) + ' / ' + (prof.safe >= 0 ? "+" : "") + prof.safe.toFixed(2) + '</span></div>'
+          ) : '') +
+          '<div class="tr-ht-row"><span class="tr-ht-k">현재 학생 위치</span><span class="tr-ht-v"><strong>' + (s.stdZ != null ? ((s.stdZ >= 0 ? "+" : "") + s.stdZ.toFixed(2) + 'σ') : '미응시') + '</strong></span></div>' +
+          '<div class="tr-ht-foot">' + (msBC >= 1 ? '<span class="tr-ht-warn">수과학 B/C ' + msBC + '개 감지 ➔ 결격 페널티 적용</span>' : ('내신 상태: ' + escAdmHtml_(n.summaryText || '미입력') + (sch.note ? (' · ' + escAdmHtml_(sch.note)) : ''))) + '</div>';
+      }
+
+      function trAdmStopProg_() {
+        if (teacherAdmProgTimer_) { clearInterval(teacherAdmProgTimer_); teacherAdmProgTimer_ = null; }
+      }
+
+      function trAdmStartProg_(forceRefresh) {
+        trAdmStopProg_();
+        teacherAdmProgStart_ = Date.now();
+        let est = (teacherAdmHasLoadedOnce_ && !forceRefresh) ? 1400 : 4800;
+        try {
+          const saved = Number(localStorage.getItem("CMS_TR_ADM_EST_MS_V1"));
+          if (saved && isFinite(saved) && saved >= 1200 && saved <= 22000 && (!teacherAdmHasLoadedOnce_ || forceRefresh)) {
+            est = saved;
+          }
+        } catch (_) {}
+        teacherAdmProgEstMs_ = est;
+
+        const tick = function() {
+          const box = document.getElementById("teacherAdmissionCard");
+          if (!box) { trAdmStopProg_(); return; }
+          const elapsed = Math.max(0, Date.now() - teacherAdmProgStart_);
+          const ratio = elapsed / Math.max(1200, teacherAdmProgEstMs_);
+          const pct = ratio < 0.85
+            ? Math.min(88, Math.round(8 + (ratio / 0.85) * 80))
+            : Math.min(97, Math.round(88 + (1 - Math.exp(-(ratio - 0.85) * 2.2)) * 9));
+          const secTxt = (elapsed / 1000).toFixed(1) + "초";
+          const remSec = Math.max(1, Math.ceil((teacherAdmProgEstMs_ - elapsed) / 1000));
+          const etaTxt = ratio < 0.94 ? ("약 " + remSec + "초 남음") : "시트 집계 마무리 중 (곧 완료)";
+          let activeIdx = 0;
+          for (let i = 0; i < TR_ADM_STAGES_.length; i++) {
+            if (pct >= (i === 0 ? 0 : TR_ADM_STAGES_[i - 1].at)) activeIdx = i;
+          }
+          const stepsHtml = TR_ADM_STAGES_.map(function(st, i) {
+            const cls = i < activeIdx ? "is-done" : (i === activeIdx ? "is-active" : "");
+            return '<span class="' + cls + '">' + (i < activeIdx ? "✓ " : (i === activeIdx ? "● " : "")) + escAdmHtml_(st.label) + '</span>';
+          }).join("");
+          box.innerHTML =
+            '<div class="tr-adm-head"><div class="tr-adm-head-left"><span class="tr-adm-title">영재·과학고 진학 적합도</span><span class="tr-adm-lock-pill">교사 전용 · 분석 중</span></div></div>' +
+            '<div class="tr-adm-prog-wrap">' +
+              '<div class="tr-adm-prog-top">' +
+                '<span class="tr-adm-prog-ttl">역대 26·27 실증 239명 · 성적·내신 비교 분석 중</span>' +
+                '<span class="tr-adm-prog-eta">' + pct + '% · 경과 ' + secTxt + ' · ' + escAdmHtml_(etaTxt) + '</span>' +
+              '</div>' +
+              '<div class="tr-adm-prog-track"><div class="tr-adm-prog-fill" style="width:' + pct + '%;"></div></div>' +
+              '<div class="tr-adm-prog-steps">' + stepsHtml + '</div>' +
+              '<div class="tr-adm-prog-note">첫 조회·재계산 시 보통 3~7초 소요되며, 이후 다른 학생 전환은 1초 이내로 즉시 표시됩니다.</div>' +
+            '</div>';
+        };
+        tick();
+        teacherAdmProgTimer_ = setInterval(tick, 120);
+      }
+
       function loadTeacherAdmissionPrediction_(erpId, forceRefresh) {
         const cleanErp = String(erpId || "").trim();
         const box = document.getElementById("teacherAdmissionCard");
         if (!box) return;
-        if (!cleanErp) { box.style.display = "none"; return; }
+        if (!cleanErp) { trAdmStopProg_(); trAdmHideTip_(); box.style.display = "none"; return; }
         teacherAdmCurrentErp_ = cleanErp;
 
         if (!forceRefresh && teacherAdmCache_.has(cleanErp)) {
+          trAdmStopProg_();
           renderTeacherAdmissionCard_(teacherAdmCache_.get(cleanErp));
           return;
         }
         const seq = ++teacherAdmReqSeq_;
+        const tReq = Date.now();
         box.style.display = "block";
-        box.innerHTML =
-          '<div class="tr-adm-head"><div class="tr-adm-head-left"><span class="tr-adm-title">영재·과학고 진학 적합도</span><span class="tr-adm-lock-pill">교사 전용 · ROC-AUC 0.82</span></div></div>' +
-          '<div class="tr-adm-loading">역대 26·27 실증 239명과 실시간 등화 성적·내신을 비교 분석하는 중입니다...</div>';
+        trAdmStartProg_(Boolean(forceRefresh));
 
         google.script.run
           .withSuccessHandler(function(res) {
             if (seq !== teacherAdmReqSeq_ || cleanErp !== teacherAdmCurrentErp_) return;
+            trAdmStopProg_();
+            const wallMs = Date.now() - tReq;
             if (res && res.success) {
+              teacherAdmHasLoadedOnce_ = true;
+              if (!res.fromCache && wallMs >= 1000 && wallMs <= 25000) {
+                try { localStorage.setItem("CMS_TR_ADM_EST_MS_V1", String(Math.round(wallMs))); } catch (_) {}
+              }
               if (forceRefresh) teacherAdmCache_.clear();
+              res._wallMs = wallMs;
               teacherAdmCache_.set(cleanErp, res);
               renderTeacherAdmissionCard_(res);
             } else {
@@ -4412,6 +4676,7 @@
           })
           .withFailureHandler(function(err) {
             if (seq !== teacherAdmReqSeq_ || cleanErp !== teacherAdmCurrentErp_) return;
+            trAdmStopProg_();
             box.innerHTML =
               '<div class="tr-adm-head"><div class="tr-adm-head-left"><span class="tr-adm-title">영재·과학고 진학 적합도</span><span class="tr-adm-lock-pill">교사 전용</span></div></div>' +
               '<div class="tr-adm-loading" style="color:var(--tr-adm-neg);">진학 분석 요청 실패: ' + escAdmHtml_(err && err.message ? err.message : String(err)) + '</div>';
@@ -4627,17 +4892,27 @@
         }
 
         const naesinStatCls = (n.riskLevel === "critical" || n.riskLevel === "danger") ? " is-crit" : (n.riskLevel === "caution" ? " is-warn" : "");
-        const naesinShort = n.hasData ? ((n.msAvg != null ? ("수과 " + n.msAvg + " · ") : "") + (n.riskLevel === "clean" ? "올A" : n.summaryText)) : "내신 미입력";
+        const semCnt = (n.semesters && n.semesters.length) ? n.semesters.length : 0;
+        const naesinShort = n.hasData
+          ? ((n.msAvg != null ? ("수과 " + n.msAvg + " · ") : "") + (n.riskLevel === "clean" ? "올A" : n.summaryText) + (semCnt ? (" (" + semCnt + "학기)") : ""))
+          : "내신 미입력";
 
-        // Tier 2A: SHAP 4대 요인 기여도 바
-        const shapHtml = (xai.shapFactors || []).map(function(f) {
+        trAdmHideTip_();
+        teacherAdmTipMap_.clear();
+        teacherAdmTipMap_.set("rk", trAdmBuildRankTipHtml_(s));
+        teacherAdmTipMap_.set("na", trAdmBuildNaesinTipHtml_(n, s.name));
+        teacherAdmTipMap_.set("pr", trAdmBuildProbTipHtml_(s));
+
+        // Tier 2A: SHAP 4대 요인 기여도 바 (호버 시 세부 근거 툴팁)
+        const shapHtml = (xai.shapFactors || []).map(function(f, fi) {
           const dlt = Number(f.delta || 0);
           const wPct = Math.min(48, Math.abs(dlt) * 1.15);
           const leftPct = dlt >= 0 ? 50 : (50 - wPct);
           const barClr = dlt > 0 ? "var(--tr-adm-bar-pos)" : (dlt < 0 ? "var(--tr-adm-neg)" : "var(--tr-adm-bdr)");
           const vCls = dlt > 0 ? "is-pos" : (dlt < 0 ? "is-neg" : "is-zero");
-          return '<div class="tr-adm-shap-row">' +
-            '<div><span class="tr-adm-shap-lbl">' + escAdmHtml_(f.label) + '</span><span class="tr-adm-shap-sub">' + escAdmHtml_(f.sub) + '</span></div>' +
+          teacherAdmTipMap_.set("sh" + fi, trAdmBuildShapTipHtml_(s, fi));
+          return '<div class="tr-adm-shap-row" data-tr-tip="sh' + fi + '" style="cursor:help;">' +
+            '<div><span class="tr-adm-shap-lbl tr-adm-tip-target" style="display:inline-block;">' + escAdmHtml_(f.label) + '</span><span class="tr-adm-shap-sub">' + escAdmHtml_(f.sub) + '</span></div>' +
             '<div class="tr-adm-shap-track"><div class="tr-adm-shap-mid"></div><div class="tr-adm-shap-fill" style="left:' + leftPct.toFixed(1) + '%; width:' + Math.max(2, wPct).toFixed(1) + '%; background:' + barClr + ';"></div></div>' +
             '<span class="tr-adm-shap-val tr-adm-num ' + vCls + '">' + (dlt > 0 ? "+" : "") + dlt + '%p</span>' +
           '</div>';
@@ -4648,9 +4923,11 @@
           ? ('<div class="tr-adm-emp-mini"><strong style="color:var(--tr-adm-ink1);">역대 유사 선배 실증 (근접 ' + emp.k + '명)</strong><br>영재 ' + emp.giftedCnt + '명(' + emp.giftedPct + '%) · 과고 ' + emp.scihighCnt + '명(' + emp.scihighPct + '%) · 총 합격률 <strong style="color:var(--tr-adm-ink1);">' + emp.anyPassPct + '%</strong></div>')
           : '';
 
-        // Tier 2B: 11개 학교 적합도 (모노톤)
+        // Tier 2B: 11개 학교 적합도 (모노톤 + 호버 시 역대 합격선 근거)
         const schGridHtml = (s.schools || []).map(function(x) {
-          return '<div class="tr-adm-sch-chip sc-' + x.statusCode + '">' +
+          const skey = "sc_" + x.id;
+          teacherAdmTipMap_.set(skey, trAdmBuildSchoolTipHtml_(s, x, hb.schoolZProfiles));
+          return '<div class="tr-adm-sch-chip sc-' + x.statusCode + '" data-tr-tip="' + escAdmHtml_(skey) + '" style="cursor:help;">' +
             '<div class="tr-adm-sch-top"><span class="tr-adm-sch-nm">' + escAdmHtml_(x.shortName) + '</span><span class="tr-adm-sch-st st-' + x.statusCode + '">' + escAdmHtml_(x.status) + '</span></div>' +
             '<div class="tr-adm-sch-sub">추정 ' + x.probPct + '%</div>' +
             (x.note ? ('<div class="tr-adm-sch-note">' + escAdmHtml_(x.note) + '</div>') : '') +
@@ -4723,25 +5000,28 @@
             tabBody;
         }
 
+        const gToneCls = v.bucket === "gifted" ? "g-gifted" : (v.bucket === "scihigh" ? "g-scihigh" : (v.bucket === "naesin" ? "g-naesin" : ""));
+        const pToneCls = (cal.anyPassProb != null && cal.anyPassProb >= 70) ? "p-hi" : ((cal.anyPassProb != null && cal.anyPassProb >= 40) ? "p-mid" : "");
+
         box.innerHTML =
           headHtml +
           '<div class="tr-adm-body">' +
             /* TIER 1: 3초 즉시 이해 — 한 줄 쉬운 결론 */
-            '<div class="tr-adm-gist">' +
+            '<div class="tr-adm-gist ' + gToneCls + '">' +
               '<div class="tr-adm-gist-top">' +
-                '<span class="tr-adm-v-badge"><i class="tr-adm-dot ' + dotCls + '"></i>' + escAdmHtml_(isDirect ? v.directBadge : v.consultBadge) + '</span>' +
+                '<span class="tr-adm-v-badge ' + gToneCls + '"><i class="tr-adm-dot ' + dotCls + '"></i>' + escAdmHtml_(isDirect ? v.directBadge : v.consultBadge) + '</span>' +
                 (cal.anyPassProb != null ? (
                   '<div class="tr-adm-prob-wrap tr-adm-num">' +
-                    '<span class="tr-adm-prob-big">' + cal.anyPassProb + '<span style="font-size:12.5px; font-weight:600; color:var(--tr-adm-ink3);">%</span></span>' +
+                    '<span class="tr-adm-prob-big ' + pToneCls + ' tr-adm-tip-target" data-tr-tip="pr">' + cal.anyPassProb + '<span style="font-size:12.5px; font-weight:600; color:var(--tr-adm-ink3);">%</span></span>' +
                     '<span class="tr-adm-prob-sub">영재 ' + cal.giftedProb + '% · 신뢰구간 ' + cal.ciLow + '~' + cal.ciHigh + '% · 확신도 ' + escAdmHtml_(cal.confidence) + '</span>' +
                   '</div>'
                 ) : '') +
               '</div>' +
               '<div class="tr-adm-v-desc">' + escAdmHtml_(isDirect ? (xai.gistDirect || v.directSummary) : (xai.gistConsult || v.consultSummary)) + '</div>' +
               '<div class="tr-adm-stat-strip">' +
-                '<div class="tr-adm-stat-cell"><div class="tr-adm-stat-lbl">등화 통합석차</div><div class="tr-adm-stat-val tr-adm-num">' + (s.rank ? ('#' + s.rank + '/' + s.totalScored + ' · 상위 ' + s.topPct + '%') : '미응시') + '</div></div>' +
+                '<div class="tr-adm-stat-cell"><div class="tr-adm-stat-lbl">등화 통합석차</div><div class="tr-adm-stat-val tr-adm-num"><span class="tr-adm-tip-target" data-tr-tip="rk">' + (s.rank ? ('#' + s.rank + '/' + s.totalScored + ' · 상위 ' + s.topPct + '%') : '미응시') + '</span></div></div>' +
                 '<div class="tr-adm-stat-cell"><div class="tr-adm-stat-lbl">정규반 · 심화</div><div class="tr-adm-stat-val">' + escAdmHtml_(s.regBan || s.regTier) + (s.badges && s.badges.length ? (' · ' + escAdmHtml_(s.badges.join('·'))) : '') + '</div></div>' +
-                '<div class="tr-adm-stat-cell"><div class="tr-adm-stat-lbl">실시간 학교 내신</div><div class="tr-adm-stat-val' + naesinStatCls + '">' + escAdmHtml_(naesinShort) + '</div></div>' +
+                '<div class="tr-adm-stat-cell"><div class="tr-adm-stat-lbl">실시간 학교 내신</div><div class="tr-adm-stat-val' + naesinStatCls + '"><span class="tr-adm-tip-target" data-tr-tip="na">' + escAdmHtml_(naesinShort) + '</span></div></div>' +
                 '<div class="tr-adm-stat-cell"><div class="tr-adm-stat-lbl">' + (isDirect ? '핵심 추천 진학군' : '권장 지원 전략') + '</div><div class="tr-adm-stat-val">' + escAdmHtml_(v.primaryTarget || '-') + '</div></div>' +
               '</div>' +
             '</div>' +
@@ -4780,6 +5060,7 @@
       }
     </script>
 
+    <div id="trAdmHoverTip" class="tr-adm-hover-tip annot-no-print" role="tooltip"></div>
     <div id="annotLightboxModal" onclick="if(event.target===this) closeAnnotLightbox_()">
       <div class="annot-lb-card" onclick="event.stopPropagation()">
         <div class="annot-lb-head">

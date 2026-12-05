@@ -12,8 +12,8 @@
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   var AUTH_KEY = "CMS_PORTAL_AUTH_V1";
-  var PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261204_V31","NaesinOmrView":"NO_20261204_V64","NaesinView":"NS_20261204_V11","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261205_V1","MAttendanceView":"MA_20261205_V1","StudentTimetableView":"ST_20261205_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261205_V1","AbsenceBoardView":"AB_20261205_V7","AdmissionBoardView":"ADM_20261205_V4","MMockView":"MM_20261205_V1"};
-  var BUILD_TAG = "20261205095015";
+  var PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261204_V31","NaesinOmrView":"NO_20261204_V64","NaesinView":"NS_20261204_V11","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261205_V1","MAttendanceView":"MA_20261205_V1","StudentTimetableView":"ST_20261205_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261205_V1","AbsenceBoardView":"AB_20261205_V7","AdmissionBoardView":"ADM_20261205_V5","MMockView":"MM_20261205_V1"};
+  var BUILD_TAG = "20261205101045";
   var INDEX_HASH = "63c6903f0e78";
 
   window.__CMS_STANDALONE_V2__ = true;
@@ -106,7 +106,7 @@
   }
 
   function postGas(payload) {
-    var isReadOrAuth = !payload || payload.action !== "v2_rpc" || Object.prototype.hasOwnProperty.call(PORTAL_READ_FORCE_IDX, payload.method);
+    var isReadOrAuth = !payload || payload.action !== "v2_rpc" || Object.prototype.hasOwnProperty.call(PORTAL_READ_FORCE_IDX, payload.method) || payload.method === "getAdmissionPredictionBoard";
     if (EDGE_API_URL) {
       return postSingleUrl(EDGE_API_URL, payload, isReadOrAuth ? 30000 : 45000).catch(function (edgeErr) {
         // ★ 비멱등 쓰기(저장·삭제)는 엣지에서 이미 실행됐을 수 있으므로 자동 중복 재전송 차단 (읽기·인증만 GAS 폴백)
@@ -179,7 +179,7 @@
         var normArgs = (args || []).slice();
         if (forceIdx >= 0) normArgs[forceIdx] = false;
         rpcMemCache[method + "|" + JSON.stringify(normArgs)] = { ts: Date.now(), res: res };
-      } else if (!hasReadRule && res && res.success && method !== "revalidatePortalDataIfChanged" && method !== "v2Me" && method !== "issueParentHubPreviewTicket" && method !== "getTeamChatBundle" && method !== "getTeamChatFile" && method !== "getTeamTicketPrediction") {
+      } else if (!hasReadRule && res && res.success && method !== "revalidatePortalDataIfChanged" && method !== "v2Me" && method !== "issueParentHubPreviewTicket" && method !== "getTeamChatBundle" && method !== "getTeamChatFile" && method !== "getTeamTicketPrediction" && method !== "getAdmissionPredictionBoard") {
         clearPortalRpcMem();
       }
       return res;
