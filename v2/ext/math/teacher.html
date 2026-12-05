@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261205092503" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261205093345" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1302,10 +1302,47 @@
       .tr-adm-senior-out.win-s { background: #dbeafe; color: #1d4ed8; }
       .tr-adm-senior-out.win-n { background: #f1f5f9; color: #475569; }
       .tr-adm-loading { padding: 14px 16px; font-size: 12px; color: #64748b; display: flex; align-items: center; gap: 8px; }
+      .tr-adm-ev-box {
+        margin: 12px 0; padding: 12px 14px; border-radius: 12px;
+        background: #f8fafc; border: 1px solid #e2e8f0;
+      }
+      .tr-adm-ev-list { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 8px; }
+      .tr-adm-ev-item {
+        display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.48; color: #1e293b;
+      }
+      .tr-adm-ev-tag {
+        flex-shrink: 0; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px; min-width: 72px; text-align: center;
+      }
+      .tr-adm-ev-tag.k-pos { background: #dcfce7; color: #166534; }
+      .tr-adm-ev-tag.k-info { background: #dbeafe; color: #1d4ed8; }
+      .tr-adm-ev-tag.k-warn { background: #fef3c7; color: #92400e; }
+      .tr-adm-ev-tag.k-neg { background: #fee2e2; color: #b91c1c; }
+      .tr-adm-formula {
+        font-size: 11px; color: #475569; padding-top: 8px; border-top: 1px dashed #cbd5e1;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .tr-adm-charts-grid {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0;
+      }
+      .tr-adm-chart-card {
+        background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px 13px;
+      }
+      .tr-adm-chart-title {
+        font-size: 11.5px; font-weight: 800; color: #0f172a; margin-bottom: 6px;
+        display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      }
+      .tr-adm-chart-sub { font-size: 10px; font-weight: 600; color: #64748b; }
+      .tr-adm-svg { width: 100%; height: auto; display: block; overflow: visible; }
       @media (max-width: 900px) {
         .tr-adm-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .tr-adm-seniors { grid-template-columns: 1fr; }
+        .tr-adm-charts-grid { grid-template-columns: 1fr; }
       }
+      [data-theme="dark"] .tr-adm-ev-box { background: #182032; border-color: rgba(255,255,255,0.1); }
+      [data-theme="dark"] .tr-adm-ev-item, [data-theme="dark"] .tr-adm-chart-title { color: #e2e8f0; }
+      [data-theme="dark"] .tr-adm-formula { color: #94a3b8; border-top-color: rgba(255,255,255,0.12); }
+      [data-theme="dark"] .tr-adm-chart-card { background: #1b2233; border-color: rgba(255,255,255,0.1); }
       [data-theme="dark"] .tr-adm-card { background: #141925; border-color: rgba(255,255,255,0.12); }
       [data-theme="dark"] .tr-adm-verdict.v-gifted { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.35); }
       [data-theme="dark"] .tr-adm-verdict.v-scihigh { background: rgba(59,130,246,0.12); border-color: rgba(59,130,246,0.35); }
@@ -4282,6 +4319,171 @@
           .getStudentAdmissionPrediction(cleanErp, Boolean(forceRefresh));
       }
 
+      function buildTrAdmHistSvg_(histBins, stdZ, stuName) {
+        if (!Array.isArray(histBins) || !histBins.length) return '<div style="font-size:11px; color:#64748b;">분포 데이터 없음</div>';
+        const W = 380, H = 148, padL = 22, padR = 12, padT = 22, padB = 26;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const maxTot = Math.max(8, Math.max.apply(null, histBins.map(function(b) { return b.total || 0; })));
+        const barW = plotW / histBins.length;
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const gridClr = isDark ? "rgba(148,163,184,0.18)" : "#e2e8f0";
+        const txtClr = isDark ? "#94a3b8" : "#64748b";
+        let svg = '<svg class="tr-adm-svg" viewBox="0 0 ' + W + ' ' + H + '">';
+        svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="' + gridClr + '" stroke-width="1"/>';
+        histBins.forEach(function(b, i) {
+          const x = padL + i * barW + 2;
+          const bw = Math.max(8, barW - 4);
+          let curY = padT + plotH;
+          const segs = [
+            { v: b.fail || 0, c: isDark ? "#475569" : "#cbd5e1" },
+            { v: b.r2 || 0, c: "#f59e0b" },
+            { v: b.scihigh || 0, c: "#3b82f6" },
+            { v: b.gifted || 0, c: "#10b981" }
+          ];
+          segs.forEach(function(sg) {
+            if (!sg.v) return;
+            const h = (sg.v / maxTot) * plotH;
+            curY -= h;
+            svg += '<rect x="' + x.toFixed(1) + '" y="' + curY.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1.5, h).toFixed(1) + '" rx="2" fill="' + sg.c + '"/>';
+          });
+          if (i % 2 === 0 || i === histBins.length - 1) {
+            svg += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="9" fill="' + txtClr + '">' + (b.mid >= 0 ? "+" : "") + b.mid.toFixed(1) + '</text>';
+          }
+        });
+        if (stdZ !== null && stdZ !== undefined) {
+          const clamped = Math.max(-2.2, Math.min(2.2, Number(stdZ)));
+          const px = padL + ((clamped - (-2.2)) / 4.4) * plotW;
+          const lbl = "★ " + escAdmHtml_(stuName || "내 위치") + " (" + (stdZ >= 0 ? "+" : "") + Number(stdZ).toFixed(2) + "σ)";
+          const anchor = px > W - 115 ? "end" : (px < 95 ? "start" : "middle");
+          const tx = anchor === "end" ? Math.min(W - 6, px + 4) : (anchor === "start" ? Math.max(6, px - 4) : px);
+          svg += '<line x1="' + px.toFixed(1) + '" y1="' + (padT - 4) + '" x2="' + px.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="3 2"/>';
+          svg += '<circle cx="' + px.toFixed(1) + '" cy="' + (padT - 4) + '" r="3.5" fill="#e11d48"/>';
+          svg += '<text x="' + tx.toFixed(1) + '" y="' + (padT - 9) + '" text-anchor="' + anchor + '" font-size="10" font-weight="800" fill="#e11d48">' + lbl + '</text>';
+        }
+        svg += '</svg>';
+        svg += '<div style="display:flex; gap:10px; flex-wrap:wrap; font-size:10px; color:' + txtClr + '; margin-top:4px;">' +
+          '<span><b style="color:#10b981;">■</b> 영재합격</span><span><b style="color:#3b82f6;">■</b> 과고합격</span><span><b style="color:#f59e0b;">■</b> 영재2차합</span><span><b style="color:#94a3b8;">■</b> 미합격</span></div>';
+        return svg;
+      }
+
+      function buildTrAdmCutlineSvg_(profiles, stdZ, naesin) {
+        if (!Array.isArray(profiles) || !profiles.length) return "";
+        const W = 380, rowH = 16.5, padL = 56, padR = 16, padT = 18, padB = 22;
+        const H = padT + profiles.length * rowH + padB;
+        const plotW = W - padL - padR;
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const txtClr = isDark ? "#cbd5e1" : "#334155";
+        const mutedClr = isDark ? "#64748b" : "#94a3b8";
+        const toX = function(z) {
+          const c = Math.max(-1.6, Math.min(2.2, Number(z)));
+          return padL + ((c - (-1.6)) / 3.8) * plotW;
+        };
+        let svg = '<svg class="tr-adm-svg" viewBox="0 0 ' + W + ' ' + H + '">';
+        [-1.0, 0.0, 1.0, 2.0].forEach(function(tick) {
+          const tx = toX(tick);
+          svg += '<line x1="' + tx.toFixed(1) + '" y1="' + padT + '" x2="' + tx.toFixed(1) + '" y2="' + (H - padB) + '" stroke="' + (isDark ? "rgba(148,163,184,0.15)" : "#e2e8f0") + '" stroke-width="1"/>';
+          svg += '<text x="' + tx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="9" fill="' + mutedClr + '">' + (tick >= 0 ? "+" : "") + tick.toFixed(0) + 'σ</text>';
+        });
+        profiles.forEach(function(p, idx) {
+          const y = padT + idx * rowH + rowH / 2;
+          const xReach = toX(p.reach), xFit = toX(p.fit), xSafe = toX(p.safe), xEnd = toX(2.2);
+          svg += '<text x="' + (padL - 5) + '" y="' + (y + 3.2).toFixed(1) + '" text-anchor="end" font-size="9.5" font-weight="700" fill="' + txtClr + '">' + escAdmHtml_(p.shortName) + '</text>';
+          svg += '<rect x="' + xReach.toFixed(1) + '" y="' + (y - 3.5).toFixed(1) + '" width="' + Math.max(2, xFit - xReach).toFixed(1) + '" height="7" rx="2" fill="rgba(245,158,11,0.38)"/>';
+          svg += '<rect x="' + xFit.toFixed(1) + '" y="' + (y - 3.5).toFixed(1) + '" width="' + Math.max(2, xSafe - xFit).toFixed(1) + '" height="7" rx="2" fill="rgba(59,130,246,0.45)"/>';
+          svg += '<rect x="' + xSafe.toFixed(1) + '" y="' + (y - 3.5).toFixed(1) + '" width="' + Math.max(2, xEnd - xSafe).toFixed(1) + '" height="7" rx="2" fill="rgba(16,185,129,0.42)"/>';
+          if (p.medZ !== null && p.medZ !== undefined) {
+            const mx = toX(p.medZ);
+            svg += '<polygon points="' + mx.toFixed(1) + ',' + (y - 4.2).toFixed(1) + ' ' + (mx + 3.6).toFixed(1) + ',' + y.toFixed(1) + ' ' + mx.toFixed(1) + ',' + (y + 4.2).toFixed(1) + ' ' + (mx - 3.6).toFixed(1) + ',' + y.toFixed(1) + '" fill="' + (isDark ? "#f8fafc" : "#0f172a") + '"/>';
+          }
+        });
+        if (stdZ !== null && stdZ !== undefined) {
+          const px = toX(stdZ);
+          svg += '<line x1="' + px.toFixed(1) + '" y1="' + (padT - 5) + '" x2="' + px.toFixed(1) + '" y2="' + (H - padB + 2) + '" stroke="#e11d48" stroke-width="2"/>';
+          svg += '<text x="' + Math.min(W - 8, Math.max(padL + 10, px)).toFixed(1) + '" y="11" text-anchor="middle" font-size="9.5" font-weight="800" fill="#e11d48">▼ 내 위치 (' + (stdZ >= 0 ? "+" : "") + Number(stdZ).toFixed(2) + 'σ)</text>';
+        }
+        svg += '</svg>';
+        const msBC = (naesin && ((naesin.msB || 0) + (naesin.msC || 0))) || 0;
+        svg += '<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:10px; color:' + mutedClr + '; margin-top:2px;">' +
+          '<span><b style="color:#f59e0b;">■</b>소신 <b style="color:#3b82f6;">■</b>적정 <b style="color:#10b981;">■</b>안정 ◆역대합격중앙값</span>' +
+          (msBC >= 1 ? '<span style="color:#dc2626; font-weight:800;">⚠ 수과학 B/C 결격 적용</span>' : '') + '</div>';
+        return svg;
+      }
+
+      function buildTrAdmStepSvg_(stepSeries) {
+        const core = (stepSeries || []).filter(function(p) { return p.key.indexOf("STEP") !== -1; });
+        const extras = (stepSeries || []).filter(function(p) { return p.key.indexOf("STEP") === -1; });
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const txtClr = isDark ? "#cbd5e1" : "#334155";
+        const mutedClr = isDark ? "#94a3b8" : "#64748b";
+        let html = "";
+        if (core.length >= 1) {
+          const W = 360, H = 126, padL = 32, padR = 22, padT = 18, padB = 24;
+          const plotW = W - padL - padR, plotH = H - padT - padB;
+          const toY = function(z) {
+            const c = Math.max(-2.0, Math.min(2.0, Number(z)));
+            return padT + ((2.0 - c) / 4.0) * plotH;
+          };
+          const y0 = toY(0);
+          let svg = '<svg class="tr-adm-svg" viewBox="0 0 ' + W + ' ' + H + '">';
+          [-1.5, 0, 1.5].forEach(function(tk) {
+            const ty = toY(tk);
+            svg += '<line x1="' + padL + '" y1="' + ty.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + ty.toFixed(1) + '" stroke="' + (tk === 0 ? "#64748b" : (isDark ? "rgba(148,163,184,0.15)" : "#e2e8f0")) + '" stroke-dasharray="' + (tk === 0 ? "3 2" : "") + '"/>';
+            svg += '<text x="' + (padL - 5) + '" y="' + (ty + 3).toFixed(1) + '" text-anchor="end" font-size="8.5" fill="' + mutedClr + '">' + (tk > 0 ? "+" : "") + tk.toFixed(1) + '</text>';
+          });
+          const pts = core.map(function(p, i) {
+            const x = core.length === 1 ? (padL + plotW / 2) : (padL + (i / (core.length - 1)) * plotW);
+            const y = toY(p.avgZ);
+            return { x: x, y: y, p: p };
+          });
+          if (pts.length >= 2) {
+            const poly = pts.map(function(pt) { return pt.x.toFixed(1) + "," + pt.y.toFixed(1); }).join(" ");
+            svg += '<polyline points="' + poly + '" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+          }
+          pts.forEach(function(pt) {
+            const clr = pt.p.avgZ >= 0 ? "#10b981" : "#f59e0b";
+            svg += '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="4.5" fill="' + clr + '" stroke="' + (isDark ? "#1b2233" : "#ffffff") + '" stroke-width="1.8"/>';
+            svg += '<text x="' + pt.x.toFixed(1) + '" y="' + (pt.y - 8).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="' + txtClr + '">' + (pt.p.avgZ >= 0 ? "+" : "") + pt.p.avgZ.toFixed(2) + '</text>';
+            svg += '<text x="' + pt.x.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + mutedClr + '">' + escAdmHtml_(pt.p.label) + '(' + pt.p.count + ')</text>';
+          });
+          svg += '</svg>';
+          html += svg;
+        } else {
+          html += '<div style="font-size:11px; color:' + mutedClr + '; padding:12px 0;">정규 1~4STEP 추이 데이터 누적 중</div>';
+        }
+        if (extras.length) {
+          html += '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">' + extras.map(function(ex) {
+            return '<span class="tr-adm-sem-pill">' + escAdmHtml_(ex.label) + ': <strong>' + (ex.avgZ >= 0 ? "+" : "") + ex.avgZ.toFixed(2) + 'σ</strong> (' + ex.count + '회)</span>';
+          }).join("") + '</div>';
+        }
+        return html;
+      }
+
+      function buildTrAdmDomainSvg_(domainProfile) {
+        if (!Array.isArray(domainProfile) || !domainProfile.length) return '<div style="font-size:11px; color:#64748b; padding:12px 0;">영역별 응시 데이터 없음</div>';
+        const W = 360, rowH = 23, padL = 56, padR = 54, padT = 8, padB = 10;
+        const H = padT + domainProfile.length * rowH + padB;
+        const plotW = W - padL - padR;
+        const midX = padL + plotW / 2;
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const txtClr = isDark ? "#cbd5e1" : "#334155";
+        const mutedClr = isDark ? "#94a3b8" : "#64748b";
+        let svg = '<svg class="tr-adm-svg" viewBox="0 0 ' + W + ' ' + H + '">';
+        svg += '<line x1="' + midX.toFixed(1) + '" y1="' + padT + '" x2="' + midX.toFixed(1) + '" y2="' + (H - padB) + '" stroke="' + mutedClr + '" stroke-dasharray="3 2"/>';
+        domainProfile.forEach(function(d, i) {
+          const y = padT + i * rowH + rowH / 2;
+          const clamped = Math.max(-2.0, Math.min(2.0, Number(d.avgZ || 0)));
+          const barLen = (Math.abs(clamped) / 2.0) * (plotW / 2);
+          const x = clamped >= 0 ? midX : (midX - barLen);
+          const clr = clamped >= 0.5 ? "#10b981" : (clamped >= 0 ? "#3b82f6" : (clamped >= -0.5 ? "#f59e0b" : "#ef4444"));
+          svg += '<text x="' + (padL - 6) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="800" fill="' + txtClr + '">' + escAdmHtml_(d.label) + '</text>';
+          svg += '<rect x="' + padL + '" y="' + (y - 5).toFixed(1) + '" width="' + plotW + '" height="10" rx="5" fill="' + (isDark ? "rgba(255,255,255,0.06)" : "#f1f5f9") + '"/>';
+          svg += '<rect x="' + x.toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" width="' + Math.max(3, barLen).toFixed(1) + '" height="10" rx="5" fill="' + clr + '"/>';
+          svg += '<text x="' + (W - padR + 6) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="start" font-size="10" font-weight="800" fill="' + clr + '">' + (d.avgZ >= 0 ? "+" : "") + Number(d.avgZ).toFixed(2) + 'σ <tspan fill="' + mutedClr + '" font-weight="600">(' + d.count + ')</tspan></text>';
+        });
+        svg += '</svg>';
+        return svg;
+      }
+
       function renderTeacherAdmissionCard_(res) {
         const box = document.getElementById("teacherAdmissionCard");
         if (!box) return;
@@ -4331,10 +4533,51 @@
         const s = res.student;
         const v = s.verdict || {};
         const n = s.naesin || {};
+        const hb = res.histBench || {};
         const vClass = v.bucket === "gifted" ? "v-gifted" : (v.bucket === "scihigh" ? "v-scihigh" : (v.bucket === "naesin" ? "v-naesin" : "v-none"));
         const zTxt = s.stdZ != null ? ((s.stdZ >= 0 ? "+" : "") + s.stdZ.toFixed(2) + "σ") : "-";
         const trendTxt = s.trend != null ? (s.trend >= 0.15 ? ("▲ +" + s.trend.toFixed(2) + " 상승") : (s.trend <= -0.15 ? ("▼ " + s.trend.toFixed(2) + " 하락") : "▬ 안정")) : "4STEP 누적 중";
         const riskCls = n.riskLevel === "critical" ? "risk-critical" : (n.riskLevel === "danger" ? "risk-danger" : (n.riskLevel === "caution" ? "risk-caution" : ""));
+
+        // 판정 근거 5항목 + 산출 공식 바
+        const evListHtml = (s.reasons || []).map(function(rs) {
+          return '<div class="tr-adm-ev-item">' +
+            '<span class="tr-adm-ev-tag k-' + escAdmHtml_(rs.kind || "info") + '">' + escAdmHtml_(rs.tag) + '</span>' +
+            '<span>' + escAdmHtml_(isDirect ? rs.direct : rs.consult) + '</span>' +
+          '</div>';
+        }).join("");
+        const bd = s.scoreBreakdown;
+        const formulaHtml = bd
+          ? ('<div class="tr-adm-formula"><span>📐 <strong>산출 공식:</strong> 등화시험 Z(' + (bd.examZ >= 0 ? "+" : "") + bd.examZ + ' × ' + bd.examWeightPct + '%) + 반 보정(' + escAdmHtml_(bd.banTier) + ' ' + (bd.banPrior >= 0 ? "+" : "") + bd.banPrior + ' × ' + bd.banWeightPct + '%) + 심화가산(+' + bd.depthBonus + ') ➔ 코호트 표준화 <strong>' + zTxt + '</strong></span><span>역대 내신법칙: 수과학 B/C 합격 ' + (hb.naesinLaw ? (hb.naesinLaw.msBCWinners + '/' + hb.naesinLaw.totalWinners + '명') : '0/91명') + '</span></div>')
+          : '';
+        const evidenceHtml = evListHtml
+          ? ('<div class="tr-adm-ev-box">' +
+              '<div style="font-size:11.5px; font-weight:900; color:#2563eb; margin-bottom:6px;">🧾 왜 이 판정인가? — 정량 판정 근거 요약</div>' +
+              '<div class="tr-adm-ev-list">' + evListHtml + '</div>' +
+              formulaHtml +
+            '</div>')
+          : '';
+
+        // 4대 실증 SVG 그래프 (분포·학교컷·STEP추이·영역강약점)
+        const chartsHtml =
+          '<div class="tr-adm-charts-grid">' +
+            '<div class="tr-adm-chart-card">' +
+              '<div class="tr-adm-chart-title"><span>📊 역대 26·27 선배 Z-분포 & 내 위치</span><span class="tr-adm-chart-sub">성적 산출 191명 실증</span></div>' +
+              buildTrAdmHistSvg_(hb.histBins, s.stdZ, s.name) +
+            '</div>' +
+            '<div class="tr-adm-chart-card">' +
+              '<div class="tr-adm-chart-title"><span>🎯 11개 학교 역대 합격선 vs 내 위치</span><span class="tr-adm-chart-sub">소신·적정·안정 구간</span></div>' +
+              buildTrAdmCutlineSvg_(hb.schoolZProfiles, s.stdZ, n) +
+            '</div>' +
+            '<div class="tr-adm-chart-card">' +
+              '<div class="tr-adm-chart-title"><span>📈 STEP별 성적 추이 (평균 0.0σ 기준)</span><span class="tr-adm-chart-sub">최근 4STEP 가중치 2.2배</span></div>' +
+              buildTrAdmStepSvg_(s.stepSeries) +
+            '</div>' +
+            '<div class="tr-adm-chart-card">' +
+              '<div class="tr-adm-chart-title"><span>🧩 5대 영역 강·약점 프로필</span><span class="tr-adm-chart-sub">대수·기하·조합·공심·창의</span></div>' +
+              buildTrAdmDomainSvg_(s.domainProfile) +
+            '</div>' +
+          '</div>';
 
         // 학기별 내신 칩
         const semPills = (n.semesters || []).map(function(sem) {
@@ -4408,6 +4651,9 @@
             '</div>' +
 
             (semPills ? ('<div class="tr-adm-sem-row">' + semPills + '</div>') : '') +
+
+            evidenceHtml +
+            chartsHtml +
 
             '<div class="tr-adm-sec-title"><span>🏫 영재학교 8교 적합도</span><span style="font-weight:600; color:#64748b;">역대 26·27 합격생 수과학 B/C = 0/91명 규칙 적용</span></div>' +
             '<div class="tr-adm-schools-grid">' + giftedSchs.map(renderSchChip).join("") + '</div>' +
