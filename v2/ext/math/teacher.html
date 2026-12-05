@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261205114717" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261205122117" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1412,15 +1412,23 @@
         background: var(--tr-adm-soft); border: 1px solid var(--tr-adm-bdr); border-radius: 12px; padding: 12px 14px; min-width: 0;
       }
       .tr-adm-chart-title {
-        font-size: 11.5px; font-weight: 800; color: var(--tr-adm-ink1); margin-bottom: 7px;
+        font-size: 11.5px; font-weight: 800; color: var(--tr-adm-ink1); margin-bottom: 5px;
         display: flex; align-items: center; justify-content: space-between; gap: 6px;
       }
       .tr-adm-chart-sub { font-size: 10px; font-weight: 600; color: var(--tr-adm-ink3); }
+      .tr-adm-chart-guide {
+        font-size: 10.5px; color: var(--tr-adm-ink3); line-height: 1.45; margin: 0 0 8px; font-weight: 500;
+      }
+      .tr-adm-chart-guide strong { color: var(--tr-adm-ink2); font-weight: 700; }
       .tr-adm-svg { width: 100%; height: auto; display: block; overflow: visible; }
+      .tr-adm-svg-hit { fill: transparent; cursor: help; transition: fill 0.12s; }
+      .tr-adm-svg-hit:hover { fill: rgba(128, 128, 136, 0.13); }
       .tr-adm-band-row {
         display: grid; grid-template-columns: 76px 1fr 78px; align-items: center; gap: 8px;
-        font-size: 11px; margin-bottom: 5px; padding: 3px 6px; border-radius: 7px;
+        font-size: 11px; margin-bottom: 5px; padding: 3.5px 6px; border-radius: 7px;
+        cursor: help; transition: background 0.12s;
       }
+      .tr-adm-band-row:hover { background: var(--tr-adm-hover); }
       .tr-adm-band-row.is-me { background: var(--tr-adm-bg); border: 1px solid var(--tr-adm-ink1); }
       .tr-adm-band-bar { height: 7px; border-radius: 999px; background: var(--tr-adm-bdr); overflow: hidden; display: flex; }
       .tr-adm-ev-item {
@@ -4390,6 +4398,25 @@
           .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
       }
 
+      function trAdmZToTopPct_(z) {
+        if (z == null || !isFinite(Number(z))) return null;
+        const x = Number(z) / Math.SQRT2;
+        const sign = x < 0 ? -1 : 1;
+        const ax = Math.abs(x);
+        const t = 1.0 / (1.0 + 0.3275911 * ax);
+        const y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+        const pct = Math.max(0.5, Math.min(99.5, (1.0 - 0.5 * (1.0 + sign * y)) * 100.0));
+        return Math.round(pct * 10) / 10;
+      }
+
+      function trAdmZToRankLabel_(z) {
+        const p = trAdmZToTopPct_(z);
+        if (p === null) return "-";
+        if (p <= 48) return "상위 " + (p < 10 ? p.toFixed(1) : Math.round(p)) + "%";
+        if (p <= 52) return "평균(50%)";
+        return "하위 " + Math.max(1, Math.round(100 - p)) + "%";
+      }
+
       function setTeacherAdmTone_(tone) {
         teacherAdmTone_ = (tone === "consult") ? "consult" : "direct";
         try { localStorage.setItem("CMS_ADM_TONE_V1", teacherAdmTone_); } catch (_) {}
@@ -4533,13 +4560,14 @@
       function trAdmBuildRankTipHtml_(s) {
         const bd = s.scoreBreakdown || {};
         const steps = (s.stepSeries || []).map(function(st) {
-          return '<div class="tr-ht-row"><span class="tr-ht-k">' + escAdmHtml_(st.label) + ' (' + st.count + '회)</span><span class="tr-ht-v">' + (st.avgZ >= 0 ? "+" : "") + st.avgZ.toFixed(2) + 'σ</span></div>';
+          return '<div class="tr-ht-row"><span class="tr-ht-k">' + escAdmHtml_(st.label) + ' (' + st.count + '회)</span><span class="tr-ht-v">' + escAdmHtml_(trAdmZToRankLabel_(st.avgZ)) + ' (' + (st.avgZ >= 0 ? "+" : "") + st.avgZ.toFixed(2) + 'σ)</span></div>';
         }).join("");
         const fTxt = bd.examWeightPct != null
           ? ('시험등화 ' + bd.examWeightPct + '% + 반보정(' + escAdmHtml_(bd.banTier) + ') ' + bd.banWeightPct + '%' + (bd.depthBonus ? (' + 심화 +' + bd.depthBonus) : '')) : '등화 성적 누적 중';
         return '<div class="tr-ht-head"><span>수학 등화 성적 근거</span><span class="tr-ht-sub">총 ' + (s.examCount || 0) + '회 응시</span></div>' +
-          '<div class="tr-ht-row"><span class="tr-ht-k">통합 석차</span><span class="tr-ht-v"><strong>' + (s.rank ? ('#' + s.rank + ' / ' + s.totalScored + '명 (상위 ' + s.topPct + '%)') : '미응시') + '</strong></span></div>' +
-          (s.stdZ != null ? ('<div class="tr-ht-row"><span class="tr-ht-k">코호트 표준화</span><span class="tr-ht-v">' + (s.stdZ >= 0 ? "+" : "") + s.stdZ.toFixed(2) + 'σ</span></div>') : '') +
+          '<div class="tr-ht-row"><span class="tr-ht-k">평촌 통합 석차</span><span class="tr-ht-v"><strong>' + (s.rank ? ('#' + s.rank + ' / ' + s.totalScored + '명 (상위 ' + s.topPct + '%)') : '미응시') + '</strong></span></div>' +
+          (s.natEstTopPct != null ? ('<div class="tr-ht-row"><span class="tr-ht-k">전국 CMS(958명) 추정</span><span class="tr-ht-v"><strong style="color:var(--tr-adm-accent);">상위 ' + s.natEstTopPct + '%</strong> (10개 센터 환산)</span></div>') : '') +
+          (s.stdZ != null ? ('<div class="tr-ht-row"><span class="tr-ht-k">표준점수 (평균 0 기준)</span><span class="tr-ht-v">' + (s.stdZ >= 0 ? "+" : "") + s.stdZ.toFixed(2) + 'σ</span></div>') : '') +
           (s.hwPct != null ? ('<div class="tr-ht-row"><span class="tr-ht-k">과제·오답 성실도</span><span class="tr-ht-v">' + s.hwPct + '%</span></div>') : '') +
           steps + '<div class="tr-ht-foot">' + fTxt + '</div>';
       }
@@ -4547,11 +4575,11 @@
       function trAdmBuildProbTipHtml_(s) {
         const cal = (s.xai && s.xai.calibrated) || {};
         const emp = s.empStats;
-        return '<div class="tr-ht-head"><span>보정 합격 확률 근거</span><span class="tr-ht-sub">ROC-AUC 0.815</span></div>' +
+        return '<div class="tr-ht-head"><span>보정 합격 확률 근거</span><span class="tr-ht-sub">판별력 81.5점/100점</span></div>' +
           '<div class="tr-ht-row"><span class="tr-ht-k">영재+과고 합산</span><span class="tr-ht-v"><strong>' + (cal.anyPassProb != null ? (cal.anyPassProb + '%') : '-') + '</strong> (신뢰구간 ' + (cal.ciLow != null ? (cal.ciLow + '~' + cal.ciHigh + '%') : '-') + ')</span></div>' +
           '<div class="tr-ht-row"><span class="tr-ht-k">영재학교 단독</span><span class="tr-ht-v">' + (cal.giftedProb != null ? (cal.giftedProb + '%') : '-') + ' · 확신도 ' + escAdmHtml_(cal.confidence || '-') + '</span></div>' +
           (emp ? ('<div class="tr-ht-row"><span class="tr-ht-k">유사 선배 ' + emp.k + '명</span><span class="tr-ht-v">영재 ' + emp.giftedCnt + '명(' + emp.giftedPct + '%) · 과고 ' + emp.scihighCnt + '명(' + emp.scihighPct + '%)</span></div>') : '') +
-          '<div class="tr-ht-foot">26·27 실증 191명 로지스틱 보정 · 수과학 B/C 0/91명 규칙 반영</div>';
+          '<div class="tr-ht-foot">26·27 실증 191명 보정(ROC-AUC 0.815) · 수과학 B/C 합격 0/91명 규칙 반영</div>';
       }
 
       function trAdmBuildShapTipHtml_(s, idx) {
@@ -4579,10 +4607,11 @@
         const msBC = (n.msB || 0) + (n.msC || 0);
         return '<div class="tr-ht-head"><span>' + escAdmHtml_(sch.name || sch.shortName) + ' 적합도 근거</span><span class="tr-ht-sub">' + escAdmHtml_(sch.status) + ' · ' + sch.probPct + '%</span></div>' +
           (prof ? (
-            '<div class="tr-ht-row"><span class="tr-ht-k">역대 합격 중앙값</span><span class="tr-ht-v">' + (prof.medZ != null ? ((prof.medZ >= 0 ? "+" : "") + prof.medZ.toFixed(2) + 'σ') : '-') + '</span></div>' +
-            '<div class="tr-ht-row"><span class="tr-ht-k">소신 / 적정 / 안정</span><span class="tr-ht-v">' + (prof.reach >= 0 ? "+" : "") + prof.reach.toFixed(2) + ' / ' + (prof.fit >= 0 ? "+" : "") + prof.fit.toFixed(2) + ' / ' + (prof.safe >= 0 ? "+" : "") + prof.safe.toFixed(2) + '</span></div>'
+            '<div class="tr-ht-row"><span class="tr-ht-k">역대 합격생 중앙(평촌)</span><span class="tr-ht-v"><strong>' + (prof.medZ != null ? trAdmZToRankLabel_(prof.medZ) : '-') + '</strong></span></div>' +
+            (prof.natMedPct != null ? ('<div class="tr-ht-row"><span class="tr-ht-k">27기 전국종모(958명) 중앙</span><span class="tr-ht-v"><strong style="color:var(--tr-adm-accent);">전국 상위 ' + prof.natMedPct + '%</strong>' + (prof.natAvgSciZ != null ? (' · 과학 ' + (prof.natAvgSciZ >= 0 ? "+" : "") + prof.natAvgSciZ.toFixed(1) + 'σ') : '') + '</span></div>') : '') +
+            '<div class="tr-ht-row"><span class="tr-ht-k">소신 / 적정 / 안정선</span><span class="tr-ht-v">' + trAdmZToRankLabel_(prof.reach) + ' / ' + trAdmZToRankLabel_(prof.fit) + ' / ' + trAdmZToRankLabel_(prof.safe) + '</span></div>'
           ) : '') +
-          '<div class="tr-ht-row"><span class="tr-ht-k">현재 학생 위치</span><span class="tr-ht-v"><strong>' + (s.stdZ != null ? ((s.stdZ >= 0 ? "+" : "") + s.stdZ.toFixed(2) + 'σ') : '미응시') + '</strong></span></div>' +
+          '<div class="tr-ht-row"><span class="tr-ht-k">현재 학생 위치</span><span class="tr-ht-v"><strong>' + (s.topPct != null ? ('평촌 상위 ' + s.topPct + '%' + (s.natEstTopPct != null ? (' (전국 ~' + s.natEstTopPct + '%)') : '')) : '미응시') + '</strong></span></div>' +
           '<div class="tr-ht-foot">' + (msBC >= 1 ? '<span class="tr-ht-warn">수과학 B/C ' + msBC + '개 감지 ➔ 결격 페널티 적용</span>' : ('내신 상태: ' + escAdmHtml_(n.summaryText || '미입력') + (sch.note ? (' · ' + escAdmHtml_(sch.note)) : ''))) + '</div>';
       }
 
@@ -4684,13 +4713,14 @@
           .getStudentAdmissionPrediction(cleanErp, Boolean(forceRefresh));
       }
 
-      /* ── CSS 변수 기반 모노톤 SVG 차트 (라이트/다크 전환 즉시 0ms 동기화) ── */
+      /* ── 사용자 친화 한글 축 + 0ms 마우스 호버 설명 SVG 차트 (라이트/다크 0ms 동기화) ── */
       function buildTrAdmHistSvg_(histBins, stdZ, stuName) {
         if (!Array.isArray(histBins) || !histBins.length) return '<div style="font-size:11px; color:var(--tr-adm-ink3);">분포 데이터 없음</div>';
-        const W = 380, H = 144, padL = 16, padR = 12, padT = 22, padB = 24;
+        const W = 380, H = 148, padL = 16, padR = 12, padT = 22, padB = 26;
         const plotW = W - padL - padR, plotH = H - padT - padB;
         const maxTot = Math.max(8, Math.max.apply(null, histBins.map(function(b) { return b.total || 0; })));
         const barW = plotW / histBins.length;
+        const xLabelMap = { 0: "하위권", 2: "하위 15%", 5: "평균(50%)", 8: "상위 12%", 10: "최상위" };
         let svg = '<svg class="tr-adm-svg" viewBox="0 0 ' + W + ' ' + H + '">';
         svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="var(--tr-adm-bdr-strong)" stroke-width="1"/>';
         histBins.forEach(function(b, i) {
@@ -4708,34 +4738,59 @@
             curY -= h;
             svg += '<rect x="' + x.toFixed(1) + '" y="' + curY.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1.5, h).toFixed(1) + '" rx="2" fill="' + sg.c + '" opacity="' + sg.op + '"/>';
           });
-          if (i % 2 === 0 || i === histBins.length - 1) {
-            svg += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle" font-size="9" fill="var(--tr-adm-ink3)">' + (b.mid >= 0 ? "+" : "") + b.mid.toFixed(1) + '</text>';
+          if (xLabelMap[i]) {
+            svg += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="8.5" font-weight="' + (i === 5 ? "700" : "500") + '" fill="var(--tr-adm-ink3)">' + xLabelMap[i] + '</text>';
           }
+          const tot = b.total || 0, g = b.gifted || 0, sc = b.scihigh || 0, r2 = b.r2 || 0, fl = b.fail || 0;
+          const passPct = tot ? Math.round(((g + sc) / tot) * 100) : 0;
+          const gPct = tot ? Math.round((g / tot) * 100) : 0;
+          const scPct = tot ? Math.round((sc / tot) * 100) : 0;
+          const rngTxt = trAdmZToRankLabel_(b.hi) + " ~ " + trAdmZToRankLabel_(b.lo);
+          const guideNote = passPct >= 75
+            ? "10명 중 " + Math.round(passPct / 10) + "명 이상 합격한 최상위 핵심 구간입니다."
+            : (passPct >= 45 ? "영재·과고 합격자가 많이 배출되는 유력 구간입니다." : (passPct >= 20 ? "과학고 중심 합격 및 영재 도전 구간입니다." : "대부분 미합격한 하위권 구간입니다."));
+          const tKey = "trbin_" + i;
+          teacherAdmTipMap_.set(tKey,
+            '<div class="tr-ht-head"><span>선배 성적 구간 상세</span><span class="tr-ht-sub">총 ' + tot + '명</span></div>' +
+            '<div class="tr-ht-row"><span class="tr-ht-k">성적 수준</span><span class="tr-ht-v"><strong>' + escAdmHtml_(rngTxt) + '</strong></span></div>' +
+            '<div class="tr-ht-row"><span class="tr-ht-k">영재학교 최종합격</span><span class="tr-ht-v"><strong style="color:var(--tr-adm-em);">' + g + '명 (' + gPct + '%)</strong></span></div>' +
+            '<div class="tr-ht-row"><span class="tr-ht-k">과학고 최종합격</span><span class="tr-ht-v"><strong style="color:var(--tr-adm-accent);">' + sc + '명 (' + scPct + '%)</strong></span></div>' +
+            '<div class="tr-ht-row"><span class="tr-ht-k">미합격 · 2차합</span><span class="tr-ht-v">' + fl + '명 · ' + r2 + '명</span></div>' +
+            '<div class="tr-ht-foot">전체 합격률 <strong>' + passPct + '%</strong> — ' + escAdmHtml_(guideNote) + '</div>'
+          );
+          svg += '<rect class="tr-adm-svg-hit" x="' + (padL + i * barW).toFixed(1) + '" y="' + padT + '" width="' + barW.toFixed(1) + '" height="' + plotH + '" rx="3" data-tr-tip="' + escAdmHtml_(tKey) + '"/>';
         });
         if (stdZ !== null && stdZ !== undefined) {
           const px = padL + ((Math.max(-2.2, Math.min(2.2, Number(stdZ))) + 2.2) / 4.4) * plotW;
-          const anchor = px > W - 110 ? "end" : (px < 90 ? "start" : "middle");
+          const anchor = px > W - 115 ? "end" : (px < 95 ? "start" : "middle");
           const tx = anchor === "end" ? Math.min(W - 4, px + 4) : (anchor === "start" ? Math.max(4, px - 4) : px);
-          svg += '<line x1="' + px.toFixed(1) + '" y1="' + (padT - 4) + '" x2="' + px.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="var(--tr-adm-ink1)" stroke-width="2" stroke-dasharray="3 2"/>';
-          svg += '<circle cx="' + px.toFixed(1) + '" cy="' + (padT - 4) + '" r="3.2" fill="var(--tr-adm-ink1)"/>';
-          svg += '<text x="' + tx.toFixed(1) + '" y="' + (padT - 9) + '" text-anchor="' + anchor + '" font-size="9.5" font-weight="800" fill="var(--tr-adm-ink1)">' + escAdmHtml_(stuName || "현재 위치") + ' (' + (stdZ >= 0 ? "+" : "") + Number(stdZ).toFixed(2) + ')</text>';
+          svg += '<line x1="' + px.toFixed(1) + '" y1="' + (padT - 4) + '" x2="' + px.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="var(--tr-adm-ink1)" stroke-width="2" stroke-dasharray="3 2" pointer-events="none"/>';
+          svg += '<circle cx="' + px.toFixed(1) + '" cy="' + (padT - 4) + '" r="3.2" fill="var(--tr-adm-ink1)" pointer-events="none"/>';
+          svg += '<text x="' + tx.toFixed(1) + '" y="' + (padT - 9) + '" text-anchor="' + anchor + '" font-size="9.5" font-weight="800" fill="var(--tr-adm-ink1)" pointer-events="none">' + escAdmHtml_(stuName || "현재 위치") + ' (' + escAdmHtml_(trAdmZToRankLabel_(stdZ)) + ')</text>';
         }
         svg += '</svg>';
-        svg += '<div style="display:flex; gap:12px; flex-wrap:wrap; font-size:10px; color:var(--tr-adm-ink3); margin-top:4px;">' +
-          '<span><i class="tr-adm-dot d-gifted"></i> 영재합격</span><span><i class="tr-adm-dot d-scihigh"></i> 과고합격</span><span><i class="tr-adm-dot d-none"></i> 미합격·2차</span></div>';
+        svg += '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:10px; color:var(--tr-adm-ink3); margin-top:4px;">' +
+          '<span style="display:inline-flex; gap:10px; flex-wrap:wrap;"><span><i class="tr-adm-dot d-gifted"></i> 영재합격</span><span><i class="tr-adm-dot d-scihigh"></i> 과고합격</span><span><i class="tr-adm-dot d-none"></i> 미합격·2차</span></span>' +
+          '<span>막대 호버 ➔ 상세 인원</span></div>';
         return svg;
       }
 
       function buildTrAdmCutlineSvg_(profiles, stdZ, naesin) {
         if (!Array.isArray(profiles) || !profiles.length) return "";
-        const W = 380, rowH = 16.5, padL = 56, padR = 14, padT = 18, padB = 20;
+        const W = 380, rowH = 16.5, padL = 56, padR = 14, padT = 18, padB = 22;
         const H = padT + profiles.length * rowH + padB, plotW = W - padL - padR;
         const toX = function(z) { return padL + ((Math.max(-1.6, Math.min(2.2, Number(z))) + 1.6) / 3.8) * plotW; };
+        const tickLabels = [
+          { z: -1.0, lbl: "하위 16%" },
+          { z: 0.0,  lbl: "평균(50%)" },
+          { z: 1.0,  lbl: "상위 16%" },
+          { z: 2.0,  lbl: "최상위 2%" }
+        ];
         let svg = '<svg class="tr-adm-svg" viewBox="0 0 ' + W + ' ' + H + '">';
-        [-1.0, 0.0, 1.0, 2.0].forEach(function(tk) {
-          const tx = toX(tk);
-          svg += '<line x1="' + tx.toFixed(1) + '" y1="' + padT + '" x2="' + tx.toFixed(1) + '" y2="' + (H - padB) + '" stroke="var(--tr-adm-bdr)" stroke-width="1"/>';
-          svg += '<text x="' + tx.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="8.5" fill="var(--tr-adm-ink3)">' + (tk >= 0 ? "+" : "") + tk.toFixed(0) + '</text>';
+        tickLabels.forEach(function(tk) {
+          const tx = toX(tk.z);
+          svg += '<line x1="' + tx.toFixed(1) + '" y1="' + padT + '" x2="' + tx.toFixed(1) + '" y2="' + (H - padB) + '" stroke="' + (tk.z === 0 ? "var(--tr-adm-bdr-strong)" : "var(--tr-adm-bdr)") + '" stroke-dasharray="' + (tk.z === 0 ? "3 2" : "") + '" stroke-width="1"/>';
+          svg += '<text x="' + tx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="8.2" font-weight="' + (tk.z === 0 ? "700" : "500") + '" fill="var(--tr-adm-ink3)">' + tk.lbl + '</text>';
         });
         profiles.forEach(function(p, idx) {
           const y = padT + idx * rowH + rowH / 2;
@@ -4748,16 +4803,29 @@
             const mx = toX(p.medZ);
             svg += '<circle cx="' + mx.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.8" fill="var(--tr-adm-bg)" stroke="var(--tr-adm-ink1)" stroke-width="1.5"/>';
           }
+          const tKey = "trcl_" + p.id;
+          const cmpTxt = (stdZ != null)
+            ? (stdZ >= p.safe ? "안정 합격권 진입" : (stdZ >= p.fit ? "적정 합격 가능권" : (stdZ >= p.reach ? "소신 상향 도전권" : "합격선 미달 (성적 상승 필요)")))
+            : "오른쪽 진한 막대일수록 안정권입니다.";
+          teacherAdmTipMap_.set(tKey,
+            '<div class="tr-ht-head"><span>' + escAdmHtml_(p.name || p.shortName) + ' 역대 합격 기준</span><span class="tr-ht-sub">평촌 실증 ' + (p.winN || 0) + '명</span></div>' +
+            '<div class="tr-ht-row"><span class="tr-ht-k">합격자 딱 중간(○)</span><span class="tr-ht-v"><strong>' + (p.medZ != null ? trAdmZToRankLabel_(p.medZ) : '-') + '</strong></span></div>' +
+            (p.natMedPct != null ? ('<div class="tr-ht-row"><span class="tr-ht-k">27기 전국종모(958명) 중앙</span><span class="tr-ht-v"><strong style="color:var(--tr-adm-accent);">전국 상위 ' + p.natMedPct + '%</strong>' + (p.natAvgSciZ != null ? (' · 과학 ' + (p.natAvgSciZ >= 0 ? "+" : "") + p.natAvgSciZ.toFixed(1) + 'σ') : '') + '</span></div>') : '') +
+            '<div class="tr-ht-row"><span class="tr-ht-k">소신 / 적정 / 안정</span><span class="tr-ht-v">' + trAdmZToRankLabel_(p.reach) + ' / ' + trAdmZToRankLabel_(p.fit) + ' / ' + trAdmZToRankLabel_(p.safe) + '</span></div>' +
+            (stdZ != null ? ('<div class="tr-ht-row"><span class="tr-ht-k">현재 학생 진단</span><span class="tr-ht-v"><strong>' + escAdmHtml_(cmpTxt) + '</strong></span></div>') : '') +
+            '<div class="tr-ht-foot">' + (stdZ != null ? ('현재 학생 ' + trAdmZToRankLabel_(stdZ) + ' 기준 비교') : escAdmHtml_(cmpTxt)) + '</div>'
+          );
+          svg += '<rect class="tr-adm-svg-hit" x="2" y="' + (padT + idx * rowH).toFixed(1) + '" width="' + (W - 4) + '" height="' + rowH.toFixed(1) + '" rx="4" data-tr-tip="' + escAdmHtml_(tKey) + '"/>';
         });
         if (stdZ !== null && stdZ !== undefined) {
           const px = toX(stdZ);
-          svg += '<line x1="' + px.toFixed(1) + '" y1="' + (padT - 4) + '" x2="' + px.toFixed(1) + '" y2="' + (H - padB + 2) + '" stroke="var(--tr-adm-dot-gifted)" stroke-width="2"/>';
-          svg += '<text x="' + Math.min(W - 8, Math.max(padL + 10, px)).toFixed(1) + '" y="11" text-anchor="middle" font-size="9" font-weight="800" fill="var(--tr-adm-ink1)">현재 위치</text>';
+          svg += '<line x1="' + px.toFixed(1) + '" y1="' + (padT - 4) + '" x2="' + px.toFixed(1) + '" y2="' + (H - padB + 2) + '" stroke="var(--tr-adm-dot-gifted)" stroke-width="2" pointer-events="none"/>';
+          svg += '<text x="' + Math.min(W - 14, Math.max(padL + 16, px)).toFixed(1) + '" y="11" text-anchor="middle" font-size="9" font-weight="800" fill="var(--tr-adm-ink1)" pointer-events="none">현재 위치</text>';
         }
         svg += '</svg>';
         const msBC = (naesin && ((naesin.msB || 0) + (naesin.msC || 0))) || 0;
-        svg += '<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:10px; color:var(--tr-adm-ink3); margin-top:3px;"><span>연회색=소신 · 중간=적정 · 진함=안정 · ○=역대 중앙값</span>' +
-          (msBC >= 1 ? '<span style="color:var(--tr-adm-neg); font-weight:700;">수과학 B/C 결격 적용</span>' : '') + '</div>';
+        svg += '<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:10px; color:var(--tr-adm-ink3); margin-top:3px;"><span>연회색=소신 · 중간=적정 · 진함=안정 · ○=합격자 중간</span>' +
+          (msBC >= 1 ? '<span style="color:var(--tr-adm-neg); font-weight:700;">수과학 B/C 결격 적용</span>' : '<span>학교 호버 ➔ 평촌·전국 컷</span>') + '</div>';
         return svg;
       }
 
@@ -4766,14 +4834,15 @@
         const extras = (stepSeries || []).filter(function(p) { return p.key.indexOf("STEP") === -1; });
         let html = "";
         if (core.length >= 1) {
-          const W = 360, H = 122, padL = 30, padR = 20, padT = 18, padB = 22;
+          const W = 360, H = 126, padL = 42, padR = 20, padT = 18, padB = 22;
           const plotW = W - padL - padR, plotH = H - padT - padB;
           const toY = function(z) { return padT + ((2.0 - Math.max(-2.0, Math.min(2.0, Number(z)))) / 4.0) * plotH; };
+          const yTicks = [{ z: 1.5, lbl: "상위 7%" }, { z: 0, lbl: "평균" }, { z: -1.5, lbl: "하위 7%" }];
           let svg = '<svg class="tr-adm-svg" viewBox="0 0 ' + W + ' ' + H + '">';
-          [-1.5, 0, 1.5].forEach(function(tk) {
-            const ty = toY(tk);
-            svg += '<line x1="' + padL + '" y1="' + ty.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + ty.toFixed(1) + '" stroke="' + (tk === 0 ? "var(--tr-adm-ink3)" : "var(--tr-adm-bdr)") + '" stroke-dasharray="' + (tk === 0 ? "3 2" : "") + '"/>';
-            svg += '<text x="' + (padL - 5) + '" y="' + (ty + 3).toFixed(1) + '" text-anchor="end" font-size="8.5" fill="var(--tr-adm-ink3)">' + (tk > 0 ? "+" : "") + tk.toFixed(1) + '</text>';
+          yTicks.forEach(function(tk) {
+            const ty = toY(tk.z);
+            svg += '<line x1="' + padL + '" y1="' + ty.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + ty.toFixed(1) + '" stroke="' + (tk.z === 0 ? "var(--tr-adm-ink3)" : "var(--tr-adm-bdr)") + '" stroke-dasharray="' + (tk.z === 0 ? "3 2" : "") + '"/>';
+            svg += '<text x="' + (padL - 5) + '" y="' + (ty + 3).toFixed(1) + '" text-anchor="end" font-size="8.2" font-weight="' + (tk.z === 0 ? "700" : "500") + '" fill="var(--tr-adm-ink3)">' + tk.lbl + '</text>';
           });
           const pts = core.map(function(p, i) {
             return { x: core.length === 1 ? (padL + plotW / 2) : (padL + (i / (core.length - 1)) * plotW), y: toY(p.avgZ), p: p };
@@ -4781,9 +4850,19 @@
           if (pts.length >= 2) {
             svg += '<polyline points="' + pts.map(function(pt) { return pt.x.toFixed(1) + "," + pt.y.toFixed(1); }).join(" ") + '" fill="none" stroke="var(--tr-adm-ink1)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
           }
-          pts.forEach(function(pt) {
+          pts.forEach(function(pt, i) {
+            const z = Number(pt.p.avgZ || 0);
+            const rkLbl = trAdmZToRankLabel_(z);
+            const tKey = "trstp_" + i;
+            const diag = z >= 1.0 ? "최상위 영재권 성취도입니다." : (z >= 0.3 ? "영재 합격권의 안정적인 상위 성취도입니다." : (z >= -0.3 ? "학원 평균 수준으로 과고 합격·영재 도전권입니다." : "기초 개념 및 유형 보완이 필요한 구간입니다."));
+            teacherAdmTipMap_.set(tKey,
+              '<div class="tr-ht-head"><span>' + escAdmHtml_(pt.p.label) + ' 성취도 상세</span><span class="tr-ht-sub">' + pt.p.count + '회 응시</span></div>' +
+              '<div class="tr-ht-row"><span class="tr-ht-k">학원 내 위치</span><span class="tr-ht-v"><strong>' + escAdmHtml_(rkLbl) + '</strong> (' + (z >= 0 ? "+" : "") + z.toFixed(2) + 'σ)</span></div>' +
+              '<div class="tr-ht-foot">' + escAdmHtml_(diag) + '</div>'
+            );
             svg += '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="4" fill="var(--tr-adm-ink1)" stroke="var(--tr-adm-bg)" stroke-width="1.8"/>';
-            svg += '<text x="' + pt.x.toFixed(1) + '" y="' + (pt.y - 8).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--tr-adm-ink1)">' + (pt.p.avgZ >= 0 ? "+" : "") + pt.p.avgZ.toFixed(2) + '</text>';
+            svg += '<circle class="tr-adm-svg-hit" cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="14" data-tr-tip="' + escAdmHtml_(tKey) + '"/>';
+            svg += '<text x="' + pt.x.toFixed(1) + '" y="' + (pt.y - 8).toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="800" fill="var(--tr-adm-ink1)" pointer-events="none">' + escAdmHtml_(rkLbl) + '</text>';
             svg += '<text x="' + pt.x.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="9" font-weight="600" fill="var(--tr-adm-ink3)">' + escAdmHtml_(pt.p.label) + '(' + pt.p.count + ')</text>';
           });
           svg += '</svg>';
@@ -4793,7 +4872,7 @@
         }
         if (extras.length) {
           html += '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:5px;">' + extras.map(function(ex) {
-            return '<span class="tr-adm-sem-pill">' + escAdmHtml_(ex.label) + ' ' + (ex.avgZ >= 0 ? "+" : "") + ex.avgZ.toFixed(2) + ' (' + ex.count + '회)</span>';
+            return '<span class="tr-adm-sem-pill">' + escAdmHtml_(ex.label) + ' ' + escAdmHtml_(trAdmZToRankLabel_(ex.avgZ)) + ' (' + ex.count + '회)</span>';
           }).join("") + '</div>';
         }
         return html;
@@ -4801,20 +4880,30 @@
 
       function buildTrAdmDomainSvg_(domainProfile) {
         if (!Array.isArray(domainProfile) || !domainProfile.length) return '<div style="font-size:11.5px; color:var(--tr-adm-ink3); padding:10px 0;">영역별 응시 데이터 없음</div>';
-        const W = 360, rowH = 22, padL = 54, padR = 54, padT = 6, padB = 8;
+        const W = 360, rowH = 22, padL = 54, padR = 72, padT = 6, padB = 8;
         const H = padT + domainProfile.length * rowH + padB, plotW = W - padL - padR, midX = padL + plotW / 2;
         let svg = '<svg class="tr-adm-svg" viewBox="0 0 ' + W + ' ' + H + '">';
         svg += '<line x1="' + midX.toFixed(1) + '" y1="' + padT + '" x2="' + midX.toFixed(1) + '" y2="' + (H - padB) + '" stroke="var(--tr-adm-bdr-strong)" stroke-dasharray="3 2"/>';
         domainProfile.forEach(function(d, i) {
           const y = padT + i * rowH + rowH / 2;
-          const clamped = Math.max(-2.0, Math.min(2.0, Number(d.avgZ || 0)));
+          const z = Number(d.avgZ || 0);
+          const clamped = Math.max(-2.0, Math.min(2.0, z));
           const barLen = (Math.abs(clamped) / 2.0) * (plotW / 2);
           const x = clamped >= 0 ? midX : (midX - barLen);
           const clr = clamped >= 0 ? "var(--tr-adm-bar-pos)" : "var(--tr-adm-bar-neg)";
+          const rkLbl = trAdmZToRankLabel_(z);
+          const tKey = "trdm_" + i;
+          const diag = z >= 0.6 ? "강점 영역입니다 — 현재 경쟁력을 실전 문항으로 유지하세요." : (z >= 0 ? "학원 평균 이상으로 안정적인 영역입니다." : (z >= -0.5 ? "평균 소폭 하회 — 취약 단원 오답 정리로 빠르게 반등 가능합니다." : "핵심 보완 영역 — 집중 클리닉 시 합격 확률 상승 폭이 가장 큽니다."));
+          teacherAdmTipMap_.set(tKey,
+            '<div class="tr-ht-head"><span>' + escAdmHtml_(d.label) + ' 영역 진단</span><span class="tr-ht-sub">' + d.count + '회 응시</span></div>' +
+            '<div class="tr-ht-row"><span class="tr-ht-k">학원 내 수준</span><span class="tr-ht-v"><strong>' + escAdmHtml_(rkLbl) + '</strong> (' + (z >= 0 ? "+" : "") + z.toFixed(2) + 'σ)</span></div>' +
+            '<div class="tr-ht-foot">' + escAdmHtml_(diag) + '</div>'
+          );
           svg += '<text x="' + (padL - 5) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="700" fill="var(--tr-adm-ink2)">' + escAdmHtml_(d.label) + '</text>';
           svg += '<rect x="' + padL + '" y="' + (y - 4).toFixed(1) + '" width="' + plotW + '" height="8" rx="4" fill="var(--tr-adm-bdr)"/>';
           svg += '<rect x="' + x.toFixed(1) + '" y="' + (y - 4).toFixed(1) + '" width="' + Math.max(3, barLen).toFixed(1) + '" height="8" rx="4" fill="' + clr + '"/>';
-          svg += '<text x="' + (W - padR + 5) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="start" font-size="9.5" font-weight="700" fill="var(--tr-adm-ink1)">' + (d.avgZ >= 0 ? "+" : "") + Number(d.avgZ).toFixed(2) + ' <tspan fill="var(--tr-adm-ink3)" font-weight="500">(' + d.count + ')</tspan></text>';
+          svg += '<text x="' + (W - padR + 5) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="start" font-size="9" font-weight="700" fill="var(--tr-adm-ink1)">' + escAdmHtml_(rkLbl) + ' <tspan fill="var(--tr-adm-ink3)" font-weight="500">(' + d.count + ')</tspan></text>';
+          svg += '<rect class="tr-adm-svg-hit" x="2" y="' + (padT + i * rowH).toFixed(1) + '" width="' + (W - 4) + '" height="' + rowH + '" rx="4" data-tr-tip="' + escAdmHtml_(tKey) + '"/>';
         });
         svg += '</svg>';
         return svg;
@@ -4822,9 +4911,21 @@
 
       function buildTrAdmBandRatesHtml_(bands, myTopPct) {
         if (!Array.isArray(bands) || !bands.length) return "";
-        return bands.map(function(b) {
+        return bands.map(function(b, bi) {
           const isMe = myTopPct != null && myTopPct > b.loPct && myTopPct <= b.hiPct;
-          return '<div class="tr-adm-band-row' + (isMe ? " is-me" : "") + '">' +
+          const tKey = "trbd_" + bi;
+          const passTen = Math.round((b.anyPassPct || 0) / 10);
+          const natLo = Math.max(1, Math.round(b.loPct + 0.5));
+          const natHi = Math.min(99, Math.round(Math.min(100, b.hiPct) + 0.5));
+          teacherAdmTipMap_.set(tKey,
+            '<div class="tr-ht-head"><span>역대 [' + escAdmHtml_(b.label) + '] 실증 합격률</span><span class="tr-ht-sub">선배 ' + b.n + '명</span></div>' +
+            '<div class="tr-ht-row"><span class="tr-ht-k">영재학교 최종합격</span><span class="tr-ht-v"><strong style="color:var(--tr-adm-em);">' + b.giftedCnt + '명 (' + b.giftedPct + '%)</strong></span></div>' +
+            '<div class="tr-ht-row"><span class="tr-ht-k">과학고 최종합격</span><span class="tr-ht-v"><strong style="color:var(--tr-adm-accent);">' + b.scihighCnt + '명 (' + b.scihighPct + '%)</strong></span></div>' +
+            '<div class="tr-ht-row"><span class="tr-ht-k">미합격 · 2차합</span><span class="tr-ht-v">' + b.failCnt + '명 · ' + b.r2Cnt + '명</span></div>' +
+            '<div class="tr-ht-row"><span class="tr-ht-k">전국 958명 환산</span><span class="tr-ht-v">전국 상위 ~' + (b.loPct === 0 ? ('1~' + natHi) : (b.hiPct > 100 ? '75~100' : (natLo + '~' + natHi))) + '%</span></div>' +
+            '<div class="tr-ht-foot">이 구간 선배 <strong>10명 중 약 ' + passTen + '명</strong>이 영재·과고에 최종 합격했습니다.</div>'
+          );
+          return '<div class="tr-adm-band-row' + (isMe ? " is-me" : "") + '" data-tr-tip="' + escAdmHtml_(tKey) + '">' +
             '<span style="font-weight:700; color:var(--tr-adm-ink2);">' + escAdmHtml_(b.label) + '</span>' +
             '<div class="tr-adm-band-bar">' +
               '<div style="width:' + b.giftedPct + '%; background:var(--tr-adm-dot-gifted); opacity:0.82;"></div>' +
@@ -4850,7 +4951,7 @@
           '<div class="tr-adm-head">' +
             '<div class="tr-adm-head-left">' +
               '<span class="tr-adm-title">영재·과학고 진학 적합도</span>' +
-              '<span class="tr-adm-lock-pill">' + (isDirect ? "교사 전용 · ROC-AUC 0.82" : "학부모 상담용") + '</span>' +
+              '<span class="tr-adm-lock-pill">' + (isDirect ? "교사 전용 · 판별력 81.5점" : "학부모 상담용") + '</span>' +
               '<span class="tr-adm-meta">' + escAdmHtml_(metaTxt) + (res.generatedAt ? (' · ' + escAdmHtml_(res.generatedAt)) : '') + '</span>' +
             '</div>' +
             '<div class="tr-adm-head-right annot-no-print">' +
@@ -4934,17 +5035,17 @@
           '</div>';
         }).join("");
 
-        // Tier 3: 점진적 공개 심층 근거 (기본 접힘 -> 클릭 시 3탭 표시)
+        // Tier 3: 점진적 공개 심층 근거 (한글 축 + 모든 그래프 0ms 호버 설명 + 전국 10개 센터 검증)
         let detailHtml = "";
         if (teacherAdmDetailOpen_) {
           let tabBody = "";
           if (teacherAdmDetailTab_ === "dist") {
             tabBody =
               '<div class="tr-adm-charts-grid">' +
-                '<div class="tr-adm-chart-card"><div class="tr-adm-chart-title"><span>역대 26·27 선배 분포 & 현재 위치</span><span class="tr-adm-chart-sub">성적 산출 191명</span></div>' + buildTrAdmHistSvg_(hb.histBins, s.stdZ, s.name) + '</div>' +
-                '<div class="tr-adm-chart-card"><div class="tr-adm-chart-title"><span>11개 학교 역대 합격선 vs 현재 위치</span><span class="tr-adm-chart-sub">○ 실제 합격 중앙값</span></div>' + buildTrAdmCutlineSvg_(hb.schoolZProfiles, s.stdZ, n) + '</div>' +
+                '<div class="tr-adm-chart-card"><div class="tr-adm-chart-title"><span>역대 26·27 선배 분포 & 현재 위치</span><span class="tr-adm-chart-sub">성적 산출 191명</span></div><div class="tr-adm-chart-guide">오른쪽일수록 상위권입니다. <strong>막대에 마우스를 올리면</strong> 상세 합격 인원이 뜹니다.</div>' + buildTrAdmHistSvg_(hb.histBins, s.stdZ, s.name) + '</div>' +
+                '<div class="tr-adm-chart-card"><div class="tr-adm-chart-title"><span>11개 학교 역대 합격선 vs 현재 위치</span><span class="tr-adm-chart-sub">○ 합격자 중간</span></div><div class="tr-adm-chart-guide">초록 세로선이 학생 위치, <strong>흰 점(○)</strong>이 합격자 중간입니다. <strong>학교 줄에 마우스를 올려 보세요.</strong></div>' + buildTrAdmCutlineSvg_(hb.schoolZProfiles, s.stdZ, n) + '</div>' +
               '</div>' +
-              '<div class="tr-adm-chart-card"><div class="tr-adm-chart-title"><span>석차 구간별 실제 합격률</span><span class="tr-adm-chart-sub">현재 구간 강조 · 영재+과고 합산</span></div>' + buildTrAdmBandRatesHtml_(hb.bandPassRates, s.topPct) + '</div>';
+              '<div class="tr-adm-chart-card"><div class="tr-adm-chart-title"><span>석차 구간별 실제 합격률</span><span class="tr-adm-chart-sub">현재 구간 강조 · 영재+과고 합산</span></div><div class="tr-adm-chart-guide">내 구간에서 과거 선배 10명 중 몇 명이 붙었는지 보여줍니다. <strong>각 줄에 마우스를 올려 보세요.</strong></div>' + buildTrAdmBandRatesHtml_(hb.bandPassRates, s.topPct) + '</div>';
           } else if (teacherAdmDetailTab_ === "trend") {
             const evRows = (s.reasons || []).map(function(rs) {
               return '<div class="tr-adm-ev-item"><span class="tr-adm-ev-key">' + escAdmHtml_(rs.tag) + '</span><span>' + escAdmHtml_(isDirect ? rs.direct : rs.consult) + '</span></div>';
@@ -4956,8 +5057,8 @@
               : '';
             tabBody =
               '<div class="tr-adm-charts-grid">' +
-                '<div class="tr-adm-chart-card"><div class="tr-adm-chart-title"><span>STEP별 성적 추이</span><span class="tr-adm-chart-sub">학원 평균 0.0 기준</span></div>' + buildTrAdmStepSvg_(s.stepSeries) + '</div>' +
-                '<div class="tr-adm-chart-card"><div class="tr-adm-chart-title"><span>5대 영역 강·약점 프로필</span><span class="tr-adm-chart-sub">대수·기하·조합·공심·창의</span></div>' + buildTrAdmDomainSvg_(s.domainProfile) + '</div>' +
+                '<div class="tr-adm-chart-card"><div class="tr-adm-chart-title"><span>STEP별 성적 추이</span><span class="tr-adm-chart-sub">점선 = 학원 평균(50%)</span></div><div class="tr-adm-chart-guide">위로 갈수록 상위권입니다. <strong>각 점에 마우스를 올리면</strong> 진단이 뜹니다.</div>' + buildTrAdmStepSvg_(s.stepSeries) + '</div>' +
+                '<div class="tr-adm-chart-card"><div class="tr-adm-chart-title"><span>5대 영역 강·약점 프로필</span><span class="tr-adm-chart-sub">대수·기하·조합·공심·창의</span></div><div class="tr-adm-chart-guide">점선 기준 <strong>오른쪽은 강점, 왼쪽은 보완 영역</strong>입니다. 막대에 마우스를 올려 보세요.</div>' + buildTrAdmDomainSvg_(s.domainProfile) + '</div>' +
               '</div>' +
               '<div class="tr-adm-chart-card"><div class="tr-adm-chart-title"><span>세부 정량 판정 근거</span><span class="tr-adm-chart-sub">5대 지표 요약</span></div>' + evRows + fLine + '</div>';
           } else {
@@ -4974,13 +5075,15 @@
             const seniorsHtml = (s.similarSeniors || []).map(function(sn) {
               const outTxt = sn.winSchool ? (sn.winSchool + " 최종합격") : (sn.outcomeCat + (sn.appliedGifted ? (" (" + sn.appliedGifted + ")") : ""));
               const snNaesin = (sn.msB || 0) + (sn.msC || 0) > 0 ? ("수과 B/C " + ((sn.msB || 0) + (sn.msC || 0)) + "개") : (sn.msAvg != null ? ("수과 " + sn.msAvg) : "올A권");
+              const natBit = sn.natPct != null ? (' · 전국 상위 ' + sn.natPct + '%' + (sn.natSciZ != null ? ('(과학 ' + (sn.natSciZ >= 0 ? "+" : "") + sn.natSciZ.toFixed(1) + 'σ)') : '')) : '';
               return '<div class="tr-adm-senior">' +
                 '<div class="tr-adm-senior-head"><span>' + sn.year + ' ' + escAdmHtml_(sn.name) + ' (' + escAdmHtml_(sn.school) + ')</span><span class="tr-adm-num" style="color:var(--tr-adm-ink3);">유사 ' + sn.similarityPct + '%</span></div>' +
                 '<div class="tr-adm-senior-out">' + escAdmHtml_(outTxt) + '</div>' +
-                '<div class="tr-adm-num" style="color:var(--tr-adm-ink3); font-size:10.5px;">상위 ' + (sn.topPct != null ? sn.topPct + '%' : '-') + ' · ' + escAdmHtml_(snNaesin) + '</div>' +
+                '<div class="tr-adm-num" style="color:var(--tr-adm-ink3); font-size:10.5px;">평촌 상위 ' + (sn.topPct != null ? sn.topPct + '%' : '-') + natBit + ' · ' + escAdmHtml_(snNaesin) + '</div>' +
               '</div>';
             }).join("");
             const refs = (xai.methodology && xai.methodology.refs) || [];
+            const ncT = hb.nationalCalibration || {};
             tabBody =
               '<div class="tr-adm-chart-card"><div class="tr-adm-chart-title"><span>실시간 학교 내신 상세</span><span class="tr-adm-chart-sub">' + escAdmHtml_(n.summaryText || "미입력") + '</span></div>' +
                 (semRows ? ('<div class="tr-adm-sem-row">' + semRows + '</div>') : '<div style="font-size:11.5px; color:var(--tr-adm-ink3);">입력된 학기 내신 기록이 없습니다.</div>') +
@@ -4988,7 +5091,7 @@
               '<div class="tr-adm-chart-card"><div class="tr-adm-chart-title"><span>가장 유사한 역대 CMS 선배 TOP 3</span><span class="tr-adm-chart-sub">' + (emp ? ('근접 ' + emp.k + '명 중 ' + emp.anyPassPct + '% 합격') : '') + '</span></div>' +
                 '<div class="tr-adm-seniors">' + (seniorsHtml || '<div style="font-size:11.5px; color:var(--tr-adm-ink3);">비교 가능한 선배 기록이 없습니다.</div>') + '</div>' +
               '</div>' +
-              (refs.length ? ('<div class="tr-adm-chart-card"><div class="tr-adm-chart-title"><span>분석 모델 학술 근거</span><span class="tr-adm-chart-sub">ROC-AUC 0.815 · Brier 0.160</span></div><div style="font-size:11px; color:var(--tr-adm-ink2); line-height:1.58;">' + refs.map(function(r) { return '· ' + escAdmHtml_(r); }).join('<br>') + '</div></div>') : '');
+              '<div class="tr-adm-chart-card"><div class="tr-adm-chart-title"><span>전국 10개 센터 검증 & 연구 근거</span><span class="tr-adm-chart-sub">판별력 81.5점/100점</span></div><div style="font-size:11px; color:var(--tr-adm-ink2); line-height:1.58;">· ' + escAdmHtml_(ncT.summary || "27기 CMS 전국 10개 센터(최대 958명) 실증 검증 완료") + (refs.length ? ('<br>' + refs.map(function(r) { return '· ' + escAdmHtml_(r); }).join('<br>')) : '') + '</div></div>';
           }
 
           detailHtml =
@@ -5019,7 +5122,7 @@
               '</div>' +
               '<div class="tr-adm-v-desc">' + escAdmHtml_(isDirect ? (xai.gistDirect || v.directSummary) : (xai.gistConsult || v.consultSummary)) + '</div>' +
               '<div class="tr-adm-stat-strip">' +
-                '<div class="tr-adm-stat-cell"><div class="tr-adm-stat-lbl">등화 통합석차</div><div class="tr-adm-stat-val tr-adm-num"><span class="tr-adm-tip-target" data-tr-tip="rk">' + (s.rank ? ('#' + s.rank + '/' + s.totalScored + ' · 상위 ' + s.topPct + '%') : '미응시') + '</span></div></div>' +
+                '<div class="tr-adm-stat-cell"><div class="tr-adm-stat-lbl">등화 통합석차 (전국 추정)</div><div class="tr-adm-stat-val tr-adm-num"><span class="tr-adm-tip-target" data-tr-tip="rk">' + (s.rank ? ('#' + s.rank + '/' + s.totalScored + ' · 상위 ' + s.topPct + '%' + (s.natEstTopPct != null ? (' (전국 ~' + s.natEstTopPct + '%)') : '')) : '미응시') + '</span></div></div>' +
                 '<div class="tr-adm-stat-cell"><div class="tr-adm-stat-lbl">정규반 · 심화</div><div class="tr-adm-stat-val">' + escAdmHtml_(s.regBan || s.regTier) + (s.badges && s.badges.length ? (' · ' + escAdmHtml_(s.badges.join('·'))) : '') + '</div></div>' +
                 '<div class="tr-adm-stat-cell"><div class="tr-adm-stat-lbl">실시간 학교 내신</div><div class="tr-adm-stat-val' + naesinStatCls + '"><span class="tr-adm-tip-target" data-tr-tip="na">' + escAdmHtml_(naesinShort) + '</span></div></div>' +
                 '<div class="tr-adm-stat-cell"><div class="tr-adm-stat-lbl">' + (isDirect ? '핵심 추천 진학군' : '권장 지원 전략') + '</div><div class="tr-adm-stat-val">' + escAdmHtml_(v.primaryTarget || '-') + '</div></div>' +
