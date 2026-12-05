@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261205101045" data-ext-app="science"></script>
+  <script src="../cms-ext-shim.js?v=20261205114717" data-ext-app="science"></script>
   <title>CMS 과학 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -6630,9 +6630,29 @@
         const errEl = document.getElementById("loginErr");
         errEl.style.display = "none";
         if (!pw) { errEl.textContent = "선생님 비밀번호를 입력해주세요."; errEl.style.display = "block"; return; }
-        teacherPwSession = pw;
-        teacherNameSession = name;
-        verifyAndOpenStudio_(false);
+        showHud("선생님 인증 및 보안 세션을 발급하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success || !res.sessionToken) {
+              hideHud(false);
+              errEl.textContent = (res && res.msg) || "비밀번호가 일치하지 않습니다.";
+              errEl.style.display = "block";
+              return;
+            }
+            teacherPwSession = res.sessionToken;
+            teacherNameSession = name;
+            saveTeacherAuth_(res.sessionToken, name);
+            const tPwEl = document.getElementById("tPw");
+            if (tPwEl) tPwEl.value = "";
+            if (res.config) applyBrand_(res.config);
+            verifyAndOpenStudio_(false);
+          })
+          .withFailureHandler(function(e) {
+            hideHud(false);
+            errEl.textContent = "서버 통신 오류: " + (e && e.message ? e.message : String(e));
+            errEl.style.display = "block";
+          })
+          .verifyScienceTeacherLogin(name, pw, "테스트 문제은행");
       }
 
       function clearMountedBuiltinBankSeeds_() {
@@ -6667,6 +6687,13 @@
           .withSuccessHandler(async function(bres) {
             if (!bres || !bres.success || !bres.packs) {
               hideHud(false);
+              if (bres && bres.authError) {
+                doTeacherLogout();
+                const errEl = document.getElementById("loginErr");
+                if (errEl) { errEl.textContent = bres.msg || "세션이 만료되었습니다. 다시 로그인해 주세요."; errEl.style.display = "block"; }
+                if (typeof onReady === "function") onReady(false);
+                return;
+              }
               alert((bres && bres.msg) || "내장 문제은행을 불러오지 못했습니다.");
               if (typeof onReady === "function") onReady(false);
               return;
@@ -6745,8 +6772,9 @@
             if (res.relayConfig && typeof tbiSetRelayConfig_ === "function") {
               tbiSetRelayConfig_(res.relayConfig);
             }
-            ensureBuiltinBanksLoaded_(function() {
-              hideHud(true);
+            ensureBuiltinBanksLoaded_(function(ok) {
+              hideHud(!!ok);
+              if (!ok) return;
               if (typeof tbEnsureInit_ === "function") tbEnsureInit_();
               if (typeof tbApplyCustomBankItems_ === "function") {
                 tbApplyCustomBankItems_(res.items || [], "");
@@ -6781,7 +6809,7 @@
             if (typeof tbShowToast_ === "function") tbShowToast_("문제은행을 최신 상태로 동기화했습니다. (등록 교재 " + (res.count || 0) + "문항)");
           })
           .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
-          .getScienceCustomBank(teacherPwSession);
+          .getScienceCustomBank(teacherPwSession, true);
       }
 
       function syncLibBridgePill_() {
