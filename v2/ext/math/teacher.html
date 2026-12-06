@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261206044204" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261206064315" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -2672,7 +2672,9 @@
         const areaD = lineD + " L " + xOf(100).toFixed(1) + " " + baseY + " L " + xOf(0).toFixed(1) + " " + baseY + " Z";
         const c1 = (n.gradeCuts && n.gradeCuts[0]) ? n.gradeCuts[0] : 80;
         const c2 = (n.gradeCuts && n.gradeCuts[1]) ? n.gradeCuts[1] : 68;
-        const xMu = xOf(mu), xCms = xOf(cmsAvg), xMe = xOf(myScore), yMe = baseY - pdf(myScore) * (baseY - topY);
+        const plotMe = (n.scaledFromMax && n.effectiveScore != null) ? Number(n.effectiveScore) : Number(myScore);
+        const plotCms = (n.scaledFromMax && Number(n.scaledFromMax) > 0) ? Math.min(100, (Number(cmsAvg) / Number(n.scaledFromMax)) * 100) : Number(cmsAvg);
+        const xMu = xOf(mu), xCms = xOf(plotCms), xMe = xOf(plotMe), yMe = baseY - pdf(plotMe) * (baseY - topY);
         return '<svg viewBox="0 0 270 138" style="width:100%;height:auto;display:block;">' +
           '<rect x="' + xOf(c1).toFixed(1) + '" y="' + topY + '" width="' + Math.max(1, xOf(100) - xOf(c1)).toFixed(1) + '" height="' + (baseY - topY) + '" fill="rgba(2,132,199,0.14)"/>' +
           '<rect x="' + xOf(c2).toFixed(1) + '" y="' + topY + '" width="' + Math.max(1, xOf(c1) - xOf(c2)).toFixed(1) + '" height="' + (baseY - topY) + '" fill="rgba(16,185,129,0.10)"/>' +
@@ -2685,7 +2687,7 @@
           '<circle cx="' + xMe.toFixed(1) + '" cy="' + yMe.toFixed(1) + '" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1.5"/>' +
           '<text x="' + Math.min(W - 34, Math.max(30, xMe)).toFixed(1) + '" y="11" text-anchor="middle" font-size="9.5" font-weight="900" fill="#2563eb">나 ' + myScore + '점(' + n.grade + '등급)</text>' +
           '<text x="' + xMu.toFixed(1) + '" y="' + (baseY + 12) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b">전국 ' + mu + '</text>' +
-          '<text x="' + Math.min(W - 22, Math.max(22, xCms)).toFixed(1) + '" y="' + (baseY + 23) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#059669">M반 ' + cmsAvg + '</text>' +
+          '<text x="' + Math.min(W - 22, Math.max(22, xCms)).toFixed(1) + '" y="' + (baseY + 23) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#059669">CMS ' + cmsAvg + '</text>' +
           '<text x="' + xOf(c1).toFixed(1) + '" y="' + (topY + 10) + '" text-anchor="start" font-size="8.5" font-weight="800" fill="#0284c7"> 1컷 ' + c1 + '</text>' +
         '</svg>';
       }
@@ -2966,7 +2968,7 @@
               applyMmk(res);
             })
             .withFailureHandler(function() {})
-            .getStudentMMockReportData(erpId, (stuMeta && stuMeta.name) || "");
+            .getStudentMMockReportData(erpId, (stuMeta && stuMeta.name) || "", true);
         }
       }
 
