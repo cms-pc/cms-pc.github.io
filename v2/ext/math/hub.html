@@ -4,8 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261206090153" data-ext-app="math"></script>
-  <title>CMS평촌 - 학부모·학생 포털</title>
+  <script src="../cms-ext-shim.js?v=20261206111915" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -69,6 +68,9 @@
     <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
     <noscript></noscript>
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" media="print" onload="this.media='all'" />
+    <noscript></noscript>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <style>
       :root {
         --bg-page: #f4f5f7;
@@ -1292,8 +1294,88 @@
       .no-rpt-unit-track { width: 100%; height: 4px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
       .no-rpt-unit-fill { height: 100%; border-radius: 999px; }
 
+      /* ★ 내신 V2 프리미엄 진단 모듈 & 보너스 20제 워크북 스타일 */
+      .no-rpt-metrics-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .no-rpt-spec-list { display: flex; flex-direction: column; gap: 9px; margin-top: 6px; }
+      .no-rpt-spec-row { display: grid; grid-template-columns: 92px 1fr 94px; align-items: center; gap: 9px; font-size: 11.5px; }
+      .no-rpt-spec-lbl { font-weight: 800; color: #111827; line-height: 1.25; }
+      .no-rpt-spec-sub { display: block; font-size: 9.5px; font-weight: 600; color: #9ca3af; }
+      .no-rpt-spec-bar { position: relative; height: 12px; background: #f1f5f9; border-radius: 999px; border: 1px solid #e2e8f0; }
+      .no-rpt-spec-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+      .no-rpt-spec-pin { position: absolute; top: -3px; width: 2.5px; height: 16px; background: #0f172a; border-radius: 2px; transform: translateX(-50%); }
+      .no-rpt-spec-val { text-align: right; font-weight: 800; color: #111827; white-space: nowrap; }
+      .no-rpt-diag-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+      .no-rpt-diag-card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 11px 12px; background: #ffffff; }
+      .no-rpt-diag-card.ok { border-left: 3px solid #059669; background: #f0fdf4; }
+      .no-rpt-diag-card.warn { border-left: 3px solid #dc2626; background: #fef2f2; }
+      .no-rpt-diag-ttl { font-size: 11.5px; font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+      .no-rpt-diag-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+      .no-rpt-diag-chip { font-size: 10.5px; font-weight: 700; padding: 2.5px 7px; border-radius: 6px; background: #ffffff; border: 1px solid rgba(15,23,42,0.1); color: #1f2937; }
+      .no-bn-banner {
+        margin-top: 14px; border-radius: 12px; padding: 14px 16px;
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        color: #ffffff; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      }
+      .no-bn-banner-left { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; }
+      .no-bn-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: #93c5fd; text-transform: uppercase; }
+      .no-bn-title { font-size: 15px; font-weight: 900; letter-spacing: -0.02em; }
+      .no-bn-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+      .no-bn-chip { font-size: 11px; font-weight: 700; padding: 2.5px 8px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); color: #f8fafc; }
+      .no-bn-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .no-bn-btn {
+        border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.12); color: #ffffff;
+        font-family: inherit; font-size: 12px; font-weight: 800; padding: 8px 13px; border-radius: 9px;
+        cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+      }
+      .no-bn-btn:hover { background: rgba(255,255,255,0.22); }
+      .no-bn-btn.primary { background: #ffffff; color: #0f172a; border-color: #ffffff; }
+      .no-bn-btn.primary:hover { background: #eff6ff; color: #1d4ed8; }
+      .no-bn-stage {
+        background: #ffffff; border: 1px solid #eaecf0; border-radius: 14px;
+        padding: 18px 20px; box-shadow: 0 2px 10px rgba(15,23,42,0.04);
+      }
+      .no-bn-toolbar {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1.5px solid #111827;
+      }
+      .no-bn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .no-bn-card {
+        border: 1px solid #e2e8f0; border-radius: 11px; padding: 13px 15px; background: #ffffff;
+        display: flex; flex-direction: column; gap: 8px; break-inside: avoid;
+      }
+      .no-bn-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+      .no-bn-num {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-width: 26px; height: 24px; padding: 0 7px; border-radius: 7px;
+        background: #0f172a; color: #ffffff; font-size: 12px; font-weight: 900;
+      }
+      .no-bn-meta { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 10.5px; font-weight: 700; }
+      .no-bn-tag { padding: 2px 7px; border-radius: 5px; background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+      .no-bn-tag.diff-상, .no-bn-tag.diff-킬러 { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+      .no-bn-tag.diff-중 { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+      .no-bn-tag.diff-하 { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+      .no-bn-stem { font-size: 13px; line-height: 1.65; color: #0f172a; word-break: keep-all; }
+      .no-bn-svg-wrap {
+        margin: 4px auto; padding: 8px; background: #ffffff; border: 1px solid #f1f5f9;
+        border-radius: 8px; display: flex; align-items: center; justify-content: center; width: 100%;
+      }
+      .no-bn-svg-wrap svg { max-width: 250px; max-height: 195px; width: auto; height: auto; display: block; }
+      .no-bn-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px; font-size: 12.5px; color: #1f2937; margin-top: 2px; }
+      .no-bn-choice { display: flex; align-items: baseline; gap: 5px; line-height: 1.45; }
+      .no-bn-sol-box {
+        margin-top: 6px; padding: 10px 12px; border-radius: 8px;
+        background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid #2563eb;
+        font-size: 12px; line-height: 1.65; color: #334155;
+      }
+      .no-bn-ans-table { width: 100%; border-collapse: collapse; font-size: 11.5px; text-align: center; margin-bottom: 14px; }
+      .no-bn-ans-table th, .no-bn-ans-table td { border: 1px solid #cbd5e1; padding: 5px 4px; }
+      .no-bn-ans-table th { background: #f1f5f9; color: #334155; font-weight: 800; }
+
       @media screen and (max-width: 820px) {
         .no-rpt-body { grid-template-columns: 1fr; }
+        .no-rpt-metrics-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .no-rpt-diag-grid { grid-template-columns: 1fr; }
+        .no-bn-grid { grid-template-columns: 1fr; }
       }
       @media screen and (max-width: 600px) {
         .no-rpt-hero-box { flex-direction: column; padding: 12px 14px; }
@@ -1828,10 +1910,10 @@
         html, #hubCenterStage { zoom: 1 !important; }
         body { background: #fff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .report-container { box-shadow: none; border: none; padding: 10px; max-width: 100%; }
-        #teacherPreviewBar, #tpRestorePill, .tp-picker-card, .hub-sub-nav, .hub-home-container, .filter-box, .pagination-container, .mobile-subject-tabs, .mobile-type-tabs, .mobile-radar-tabs, .csb-jump-btn, .no-ans-banner, .no-ans-row-btn, .no-ans-round-grid, .no-ans-chip-group, .no-ans-sec-lbl, .no-ans-tb-actions, .no-ans-part-tabs, .no-ans-hint, .no-ans-more-btn, #naesinSolModal, .hub-ts-btn, .hub-ts-toast, .hub-pinch-pill { display: none !important; }
+        #teacherPreviewBar, #tpRestorePill, .tp-picker-card, .hub-sub-nav, .hub-home-container, .filter-box, .pagination-container, .mobile-subject-tabs, .mobile-type-tabs, .mobile-radar-tabs, .csb-jump-btn, .no-ans-banner, .no-bn-banner, .no-ans-row-btn, .no-ans-round-grid, .no-ans-chip-group, .no-ans-sec-lbl, .no-ans-tb-actions, .no-ans-part-tabs, .no-ans-hint, .no-ans-more-btn, #naesinSolModal, .hub-ts-btn, .hub-ts-toast, .hub-pinch-pill { display: none !important; }
         .hub-center-stage { padding: 0 !important; display: block !important; }
         .type-panel, .radar-box { display: block !important; }
-        .overall-signal-banner, .chonggwal-summary-banner, .learning-signal-card, .no-rpt-hero-box, .no-rpt-signal, .no-rpt-block, .no-rpt-radar-card, .no-ans-sol-card, .mmk-head, .mmk-nat-card, .mmk-kpi-grid { break-inside: avoid; page-break-inside: avoid; }
+        .overall-signal-banner, .chonggwal-summary-banner, .learning-signal-card, .no-rpt-hero-box, .no-rpt-signal, .no-rpt-block, .no-rpt-radar-card, .no-rpt-diag-card, .no-rpt-kpi-card, .no-rpt-chart-box, .no-ans-sol-card, .mmk-head, .mmk-nat-card, .mmk-kpi-grid { break-inside: avoid; page-break-inside: avoid; }
         .no-rpt-body { grid-template-columns: minmax(0, 1.58fr) minmax(240px, 1fr) !important; gap: 14px !important; }
         .mmk-nat-grid, .mmk-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
         .mmk-items-2col { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
@@ -2139,7 +2221,8 @@
           <select id="selNaesinExam" class="styled-select" onchange="onNaesinExamChange()"><option value="">중간 · 기말 선택</option></select>
           <div id="naesinSubModeSeg" class="no-ans-seg" style="display:none;">
             <button type="button" id="btnNaesinModeReport" class="no-ans-seg-btn active" onclick="setNaesinSubMode('report')">📊 성적 리포트</button>
-            <button type="button" id="btnNaesinModeAnswer" class="no-ans-seg-btn" onclick="setNaesinSubMode('answer')">📖 내신 답지 · 해설 <span id="naesinAnsOpenBadge" class="no-ans-seg-badge" style="display:none;"></span></button>
+            <button type="button" id="btnNaesinModeBonus" class="no-ans-seg-btn" onclick="setNaesinSubMode('bonus')">🎯 보너스 20제 <span class="no-ans-seg-badge">맞춤</span></button>
+            <button type="button" id="btnNaesinModeAnswer" class="no-ans-seg-btn" style="display:none;" onclick="setNaesinSubMode('answer')">📖 내신 답지 · 해설 <span id="naesinAnsOpenBadge" class="no-ans-seg-badge" style="display:none;"></span></button>
           </div>
           <div class="report-util-actions">
             <button type="button" class="btn-util" onclick="backToHubHome()">← 홈</button>
@@ -2147,6 +2230,7 @@
           </div>
         </div>
         <div id="naesinReportHost"></div>
+        <div id="naesinBonusHost" style="display: none;"></div>
         <div id="naesinAnswerHost" style="display: none;"></div>
       </div>
 
@@ -2198,7 +2282,9 @@
       let studentMMockData = null;
       let hubMMockInitialized = false;
       let currentNaesinSeason_ = null;
-      let naesinSubMode_ = "report"; // "report" | "answer"
+      let naesinSubMode_ = "report"; // "report" | "bonus" | "answer"
+      let naesinBonusCache_ = {};
+      let naesinBonusUi_ = { loading: false, showSolutions: false, printWithSolutions: true, errorMsg: "" };
       let naesinAnsSheetCache_ = {};
       let naesinSolImgCache_ = {};
       let naesinProbImgCache_ = {};
@@ -3171,18 +3257,28 @@
         return Boolean(st && st.bookKey === "M1" && st.answerAccess && Array.isArray(st.answerAccess.rounds));
       }
 
+      function isNaesinBonusEnabled_(st) {
+        return Boolean(st && st.totalSolved > 0);
+      }
+
       function syncNaesinSubModeUi_(st) {
         const seg = document.getElementById("naesinSubModeSeg");
         const repHost = document.getElementById("naesinReportHost");
+        const bonHost = document.getElementById("naesinBonusHost");
         const ansHost = document.getElementById("naesinAnswerHost");
         const btnRep = document.getElementById("btnNaesinModeReport");
+        const btnBon = document.getElementById("btnNaesinModeBonus");
         const btnAns = document.getElementById("btnNaesinModeAnswer");
         const badge = document.getElementById("naesinAnsOpenBadge");
-        const enabled = isM1AnswerEnabled_(st);
-        if (seg) seg.style.display = enabled ? "inline-flex" : "none";
-        if (!enabled) naesinSubMode_ = "report";
+        const ansEnabled = isM1AnswerEnabled_(st);
+        const bonEnabled = isNaesinBonusEnabled_(st);
+        if (seg) seg.style.display = (bonEnabled || ansEnabled) ? "inline-flex" : "none";
+        if (btnBon) btnBon.style.display = bonEnabled ? "inline-flex" : "none";
+        if (btnAns) btnAns.style.display = ansEnabled ? "inline-flex" : "none";
+        if (naesinSubMode_ === "answer" && !ansEnabled) naesinSubMode_ = "report";
+        if (naesinSubMode_ === "bonus" && !bonEnabled) naesinSubMode_ = "report";
         if (badge) {
-          const cnt = (enabled && st.answerAccess) ? Number(st.answerAccess.unlockedRoundCount || 0) : 0;
+          const cnt = (ansEnabled && st.answerAccess) ? Number(st.answerAccess.unlockedRoundCount || 0) : 0;
           if (cnt > 0) {
             badge.textContent = cnt + "개 공개";
             badge.style.display = "inline-block";
@@ -3190,9 +3286,11 @@
             badge.style.display = "none";
           }
         }
-        if (btnRep) btnRep.classList.toggle("active", naesinSubMode_ !== "answer");
+        if (btnRep) btnRep.classList.toggle("active", naesinSubMode_ === "report");
+        if (btnBon) btnBon.classList.toggle("active", naesinSubMode_ === "bonus");
         if (btnAns) btnAns.classList.toggle("active", naesinSubMode_ === "answer");
-        if (repHost) repHost.style.display = (naesinSubMode_ === "answer") ? "none" : "block";
+        if (repHost) repHost.style.display = (naesinSubMode_ === "report") ? "block" : "none";
+        if (bonHost) bonHost.style.display = (naesinSubMode_ === "bonus") ? "block" : "none";
         if (ansHost) ansHost.style.display = (naesinSubMode_ === "answer") ? "block" : "none";
       }
 
@@ -3221,6 +3319,8 @@
         syncNaesinSubModeUi_(st);
         if (naesinSubMode_ === "answer" && isM1AnswerEnabled_(st)) {
           renderNaesinAnswerStage_(st);
+        } else if (naesinSubMode_ === "bonus" && isNaesinBonusEnabled_(st)) {
+          loadAndRenderParentNaesinBonus_(st, false);
         }
       }
 
@@ -3240,7 +3340,8 @@
         const st = currentNaesinSeason_;
         if (!st) return;
         if (mode === "answer" && !isM1AnswerEnabled_(st)) return;
-        naesinSubMode_ = (mode === "answer") ? "answer" : "report";
+        if (mode === "bonus" && !isNaesinBonusEnabled_(st)) return;
+        naesinSubMode_ = (mode === "answer" || mode === "bonus") ? mode : "report";
         syncNaesinSubModeUi_(st);
         if (naesinSubMode_ === "answer") {
           const targetRid = optRoundId || naesinAnsUi_.roundId || pickDefaultM1AnswerRoundId_(st);
@@ -3249,11 +3350,13 @@
           } else {
             renderNaesinAnswerStage_(st);
           }
-          try {
-            const topEl = document.getElementById("naesinDashboard");
-            if (topEl) topEl.scrollIntoView({ behavior: "smooth", block: "start" });
-          } catch (_) {}
+        } else if (naesinSubMode_ === "bonus") {
+          loadAndRenderParentNaesinBonus_(st, false);
         }
+        try {
+          const topEl = document.getElementById("naesinDashboard");
+          if (topEl) topEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (_) {}
       }
 
       function openNaesinSecAnswer_(secKey) {
@@ -3301,48 +3404,266 @@
 
       function buildParentNaesinAutoComment_(st) {
         if (!st || !st.totalSolved) return "아직 채점된 내신교재 기록이 없습니다.";
-        const weak = (st.unitsArr || []).filter(function(u) { return u.wrong > 0; }).slice(0, 2).map(function(u) { return u.unit + "(" + u.acc + "%)"; });
-        const strong = (st.unitsArr || []).slice().reverse().filter(function(u) { return u.acc >= 85; }).slice(0, 2).map(function(u) { return u.unit; });
+        const coh = st.cohort || {};
+        const fc = st.examForecast || null;
         const examWord = (st.examType && st.examType.indexOf("중간") !== -1) ? "중간고사" : "기말고사";
-        let m = (st.stu ? st.stu.name : "") + " 학생은 현재 CMS 내신교재 총 " + st.totalSolved + "문항을 풀이하여 맞은 개수 " + st.totalCorrect + "개, 틀린 개수 " + st.totalWrong + "개(종합 정답률 " + st.overallAcc + "%)를 기록 중입니다.";
-        if (strong.length) m += " 특히 [" + strong.join(", ") + "] 단원에서 우수한 완성도를 보이고 있습니다.";
-        if (weak.length) m += " 반면 [" + weak.join(", ") + "] 단원의 오답 집중 재풀이를 통해 실수를 줄이면 " + examWord + " 고득점이 기대됩니다.";
-        return m;
+        const weak = (st.unitsArr || []).filter(function(u) { return u.wrong > 0; }).slice(0, 2);
+        const strong = (st.unitsArr || []).slice().reverse().filter(function(u) { return u.acc >= 88; }).slice(0, 2);
+        const parts = [];
+
+        let p1 = (st.stu ? st.stu.name : "") + " 학생은 CMS 내신교재 총 " + st.totalSolved + "문항을 풀이하여 종합 정답률 " + st.overallAcc + "%";
+        if (coh.avgAcc != null && coh.totalStudents >= 3) {
+          p1 += "(CMS 전체 평균 " + coh.avgAcc + "% 대비 " + (coh.diffVsAvg >= 0 ? "+" : "") + coh.diffVsAvg + "%p" + (coh.topPct != null && coh.topPct <= 50 ? (", 상위 " + coh.topPct + "%") : "") + ")";
+        }
+        p1 += "를 기록하고 있습니다.";
+        parts.push(p1);
+
+        if (strong.length || (st.killerConquered && st.killerConquered.length)) {
+          let p2 = "";
+          if (strong.length) p2 += "[" + strong.map(function(u) { return u.unit + " " + u.acc + "%"; }).join(", ") + "] 단원에서 높은 완성도를 보이며";
+          if (st.killerConquered && st.killerConquered.length) {
+            p2 += (p2 ? ", " : "") + "학원 정답률 55% 이하 고난도 " + st.killerConquered.length + "문항을 정확히 해결했습니다.";
+          } else if (p2) {
+            p2 += " 안정적인 득점 기반을 다졌습니다.";
+          }
+          if (p2) parts.push(p2);
+        }
+
+        if (weak.length || (st.carelessWrong && st.carelessWrong.length)) {
+          let p3 = "";
+          if (weak.length) {
+            p3 += "최우선 보완 단원은 [" + weak.map(function(u) { return u.unit + "(" + u.acc + "%, 오답 " + u.wrong + ")"; }).join(" · ") + "]이며";
+          }
+          if (st.carelessWrong && st.carelessWrong.length) {
+            p3 += (p3 ? ", " : "") + "학원 다수 정답 문항(" + st.carelessWrong.length + "문항)의 실수를 바로잡으면 " + examWord + " 예상 점수(현재 " + (fc ? (fc.bandLow + "~" + fc.bandHigh + "점") : (st.overallAcc + "점")) + ")에서 즉시 +" + (fc ? fc.potentialGain : 4) + "점 상승 여력이 있습니다.";
+          } else if (p3) {
+            p3 += ", 오답 집중 점검으로 " + examWord + " 고득점이 기대됩니다.";
+          }
+          if (p3) parts.push(p3);
+        }
+
+        if (st.bonusPlan && st.bonusPlan.summaryStr) {
+          parts.push("하단의 맞춤형 [보너스 약점대비 20제(" + st.bonusPlan.summaryStr + ")]로 취약 유형을 최종 마무리하세요.");
+        }
+        return parts.join(" ");
       }
 
+      // ★ 정밀 SVG #1: 이중 레이더 차트 (내 성취도 vs CMS 평균 · 0% 라벨 잘림 방지)
       function buildParentNaesinRadarSvg_(unitsArr) {
         const list = (unitsArr || []).slice(0, 8);
         const n = list.length;
         if (n < 3) return "";
-        const cx = 135, cy = 108, R = 68;
+        const W = 384, H = 282, cx = 192, cy = 140, R = 76;
         const pt = function(idx, ratio) {
           const ang = -Math.PI / 2 + (idx * 2 * Math.PI) / n;
-          return { x: cx + Math.cos(ang) * R * ratio, y: cy + Math.sin(ang) * R * ratio };
+          return { x: cx + Math.cos(ang) * R * ratio, y: cy + Math.sin(ang) * R * ratio, ang: ang };
         };
-        let svg = '<svg viewBox="0 0 270 218" style="width:100%; max-width:270px; height:auto; display:block; margin:0 auto 8px;">';
+        let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" style="width:100%; max-width:384px; height:auto; display:block; margin:0 auto 4px;">';
+        // 동심 5단계 눈금 (20~100%)
         [0.2, 0.4, 0.6, 0.8, 1.0].forEach(function(lv) {
           const pts = [];
           for (let i = 0; i < n; i++) { const p = pt(i, lv); pts.push(p.x.toFixed(1) + "," + p.y.toFixed(1)); }
-          svg += '<polygon points="' + pts.join(" ") + '" fill="none" stroke="' + (lv === 1 ? '#d0d5dd' : '#eaecf0') + '" stroke-width="1"/>';
+          svg += '<polygon points="' + pts.join(" ") + '" fill="' + (lv === 1 ? 'rgba(248,250,252,0.55)' : 'none') + '" stroke="' + (lv === 1 ? '#cbd5e1' : '#e2e8f0') + '" stroke-width="' + (lv === 1 ? '1.3' : '0.9') + '"/>';
+          if (lv >= 0.4) {
+            svg += '<text x="' + (cx + 3) + '" y="' + (cy - R * lv + 9).toFixed(1) + '" font-size="8" font-weight="700" fill="#94a3b8">' + Math.round(lv * 100) + '</text>';
+          }
         });
         for (let i = 0; i < n; i++) {
           const p = pt(i, 1);
-          svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p.x.toFixed(1) + '" y2="' + p.y.toFixed(1) + '" stroke="#eaecf0" stroke-width="1"/>';
+          svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p.x.toFixed(1) + '" y2="' + p.y.toFixed(1) + '" stroke="#e2e8f0" stroke-width="0.9"/>';
         }
+        // CMS 평균 다각형 (점선)
+        const hasCoh = list.some(function(u) { return u.cohortAcc != null; });
+        if (hasCoh) {
+          const cohPts = list.map(function(u, i) {
+            const val = u.cohortAcc != null ? u.cohortAcc : 0;
+            const p = pt(i, Math.max(0.06, Math.min(1, val / 100)));
+            return p.x.toFixed(1) + "," + p.y.toFixed(1);
+          });
+          svg += '<polygon points="' + cohPts.join(" ") + '" fill="rgba(148,163,184,0.16)" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3.5 2.5"/>';
+        }
+        // 내 성취도 다각형 (실선)
         const dataPts = list.map(function(u, i) {
-          const p = pt(i, Math.max(0.08, Math.min(1, (u.acc || 0) / 100)));
+          const p = pt(i, Math.max(0.06, Math.min(1, (u.acc || 0) / 100)));
           return p.x.toFixed(1) + "," + p.y.toFixed(1);
         });
-        svg += '<polygon points="' + dataPts.join(" ") + '" fill="rgba(37, 99, 235, 0.14)" stroke="#2563eb" stroke-width="2"/>';
+        svg += '<polygon points="' + dataPts.join(" ") + '" fill="rgba(37,99,235,0.20)" stroke="#2563eb" stroke-width="2.1"/>';
         list.forEach(function(u, i) {
-          const dp = pt(i, Math.max(0.08, Math.min(1, (u.acc || 0) / 100)));
-          svg += '<circle cx="' + dp.x.toFixed(1) + '" cy="' + dp.y.toFixed(1) + '" r="3.2" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>';
-          const lp = pt(i, 1.24);
-          const anchor = lp.x < cx - 10 ? "end" : (lp.x > cx + 10 ? "start" : "middle");
+          const dp = pt(i, Math.max(0.06, Math.min(1, (u.acc || 0) / 100)));
+          svg += '<circle cx="' + dp.x.toFixed(1) + '" cy="' + dp.y.toFixed(1) + '" r="3.6" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>';
+          const lp = pt(i, 1.22);
+          const cosA = Math.cos(lp.ang), sinA = Math.sin(lp.ang);
+          const anchor = cosA < -0.22 ? "end" : (cosA > 0.22 ? "start" : "middle");
+          const lx = Math.max(12, Math.min(W - 12, lp.x));
+          const ly = Math.max(16, Math.min(H - 22, lp.y + (sinA > 0.55 ? 6 : (sinA < -0.55 ? -9 : 0))));
           const shortName = u.unit.length > 8 ? (u.unit.slice(0, 7) + "…") : u.unit;
-          svg += '<text x="' + lp.x.toFixed(1) + '" y="' + (lp.y + 3).toFixed(1) + '" text-anchor="' + anchor + '" font-size="9.5" font-weight="700" fill="#374151">' + escNaesin_(shortName) + '</text>';
+          const accCol = u.acc >= 85 ? "#1d4ed8" : (u.acc >= 70 ? "#374151" : "#dc2626");
+          svg += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor + '" font-size="9.5" font-weight="800" fill="#1e293b">' + escNaesin_(shortName) + '</text>';
+          svg += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 11.5).toFixed(1) + '" text-anchor="' + anchor + '" font-size="9" font-weight="800" fill="' + accCol + '">' + u.acc + '%' + (u.diffPct != null ? (' (' + (u.diffPct >= 0 ? '+' : '') + u.diffPct + ')') : '') + '</text>';
         });
         svg += '</svg>';
+        svg += '<div style="display:flex; justify-content:center; gap:14px; font-size:10.5px; font-weight:700; color:#64748b; margin-bottom:10px;">' +
+          '<span><i style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#2563eb; vertical-align:middle; margin-right:4px;"></i>내 성취도</span>' +
+          (hasCoh ? '<span><i style="display:inline-block; width:12px; height:0; border-top:2px dashed #64748b; vertical-align:middle; margin-right:4px;"></i>CMS 평균</span>' : '') +
+        '</div>';
+        return svg;
+      }
+
+      // ★ 정밀 SVG #2: CMS 내신 성취도 분포(실제 히스토그램 + 밀도곡선) & 내 위치 핀
+      function buildParentNaesinDistSvg_(myAcc, cohort) {
+        if (!cohort || !cohort.totalStudents || cohort.avgAcc == null) return "";
+        const mu = Number(cohort.avgAcc);
+        const sd = Math.max(4, Number(cohort.stdDev) || 10);
+        const bins = Array.isArray(cohort.scoreBins) ? cohort.scoreBins : [];
+        const minScore = Math.max(0, Math.min(50, Math.floor((Math.min(myAcc, mu - 2.2 * sd)) / 10) * 10));
+        const W = 320, H = 158, padL = 18, padR = 18, topY = 26, baseY = 114;
+        const plotW = W - padL - padR, plotH = baseY - topY;
+        const span = Math.max(20, 100 - minScore);
+        const xOf = function(v) { return padL + (Math.max(minScore, Math.min(100, v)) - minScore) / span * plotW; };
+        const pdf = function(v) { const z = (v - mu) / sd; return Math.exp(-0.5 * z * z); };
+
+        let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" style="width:100%; max-width:330px; height:auto; display:block; margin:0 auto;">';
+        // 상위권(90%↑ A+ 안정권) 음영
+        const x90 = xOf(90);
+        svg += '<rect x="' + x90.toFixed(1) + '" y="' + topY + '" width="' + Math.max(1, xOf(100) - x90).toFixed(1) + '" height="' + plotH + '" fill="rgba(37,99,235,0.08)"/>';
+        svg += '<text x="' + ((x90 + xOf(100)) / 2).toFixed(1) + '" y="' + (topY + 11) + '" text-anchor="middle" font-size="8" font-weight="800" fill="#2563eb" paint-order="stroke" stroke="#ffffff" stroke-width="2.5">A+ 90↑</text>';
+
+        // 실제 코호트 구간별 히스토그램 막대
+        let maxBin = 1;
+        for (let b = 0; b < bins.length; b++) {
+          if (b * 10 + 10 > minScore && bins[b] > maxBin) maxBin = bins[b];
+        }
+        for (let b = 0; b < bins.length; b++) {
+          const b0 = b * 10, b1 = (b + 1) * 10;
+          if (b1 <= minScore || !bins[b]) continue;
+          const bx0 = xOf(Math.max(minScore, b0)) + 1.5;
+          const bx1 = xOf(Math.min(100, b1)) - 1.5;
+          const bw = Math.max(2, bx1 - bx0);
+          const bh = (bins[b] / maxBin) * (plotH * 0.78);
+          const isMineBin = myAcc >= b0 && (myAcc < b1 || (b === 9 && myAcc >= 90));
+          svg += '<rect x="' + bx0.toFixed(1) + '" y="' + (baseY - bh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2.5" fill="' + (isMineBin ? 'rgba(37,99,235,0.28)' : 'rgba(148,163,184,0.25)') + '"/>';
+        }
+
+        // 부드러운 밀도 참조 곡선
+        const cPts = [];
+        const step = span / 40;
+        for (let s = minScore; s <= 100.01; s += step) {
+          cPts.push([xOf(s), baseY - pdf(s) * (plotH * 0.84)]);
+        }
+        const lineD = "M " + cPts.map(function(p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" L ");
+        svg += '<path d="' + lineD + '" fill="none" stroke="#64748b" stroke-width="1.5"/>';
+
+        // X축 눈금선
+        svg += '<line x1="' + padL + '" y1="' + baseY + '" x2="' + (W - padR) + '" y2="' + baseY + '" stroke="#cbd5e1" stroke-width="1.1"/>';
+        for (let tk = minScore; tk <= 100; tk += (span <= 50 ? 10 : 20)) {
+          const tx = xOf(tk);
+          svg += '<line x1="' + tx.toFixed(1) + '" y1="' + baseY + '" x2="' + tx.toFixed(1) + '" y2="' + (baseY + 3.5) + '" stroke="#94a3b8" stroke-width="1"/>';
+          svg += '<text x="' + tx.toFixed(1) + '" y="' + (baseY + 13) + '" text-anchor="middle" font-size="8.5" font-weight="700" fill="#94a3b8">' + tk + '%</text>';
+        }
+
+        // CMS 평균선
+        const xMu = xOf(mu);
+        svg += '<line x1="' + xMu.toFixed(1) + '" y1="' + (topY + 4) + '" x2="' + xMu.toFixed(1) + '" y2="' + baseY + '" stroke="#64748b" stroke-dasharray="3 2.5" stroke-width="1.3"/>';
+        const muLblX = Math.max(64, Math.min(W - 64, xMu));
+        svg += '<text x="' + muLblX.toFixed(1) + '" y="' + (baseY + 26) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#475569">CMS 평균 ' + mu + '% (' + cohort.totalStudents + '명)</text>';
+
+        // 내 위치 핀 (좌우 잘림 방지 클램핑)
+        const xMe = xOf(myAcc);
+        const yMe = baseY - pdf(myAcc) * (plotH * 0.84);
+        svg += '<line x1="' + xMe.toFixed(1) + '" y1="18" x2="' + xMe.toFixed(1) + '" y2="' + baseY + '" stroke="#2563eb" stroke-width="2.2"/>';
+        svg += '<circle cx="' + xMe.toFixed(1) + '" cy="' + yMe.toFixed(1) + '" r="4.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.6"/>';
+        const meBadgeTxt = "나 " + myAcc + "%" +
+          (cohort.topPct != null && cohort.topPct <= 50
+            ? (" · 상위 " + cohort.topPct + "%")
+            : (cohort.diffVsAvg != null ? (" (" + (cohort.diffVsAvg >= 0 ? "+" : "") + cohort.diffVsAvg + "%p)") : ""));
+        const meLblX = Math.max(66, Math.min(W - 66, xMe));
+        svg += '<rect x="' + (meLblX - 60).toFixed(1) + '" y="2" width="120" height="16" rx="8" fill="#1d4ed8"/>';
+        svg += '<text x="' + meLblX.toFixed(1) + '" y="13" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">' + meBadgeTxt + '</text>';
+        svg += '</svg>';
+        return svg;
+      }
+
+      // ★ 정밀 차트 #3: 5대 유형 · 난이도 스펙트럼 비교 막대
+      function buildParentNaesinSpectrumHtml_(typeSpectrum) {
+        const list = Array.isArray(typeSpectrum) ? typeSpectrum : [];
+        if (!list.length) return "";
+        let h = '<div class="no-rpt-sub-title"><span class="no-rpt-sub-dot"></span>5대 유형 · 난이도 스펙트럼 비교 <span style="font-size:10.5px; font-weight:600; color:#9ca3af; margin-left:auto;">파란 막대 = 내 정답률 · 검정 핀 = CMS 평균</span></div>';
+        h += '<div class="no-rpt-chart-box"><div class="no-rpt-spec-list">';
+        list.forEach(function(t) {
+          const fillCol = t.myAcc >= 88 ? "#2563eb" : (t.myAcc >= 75 ? "#0ea5e9" : (t.myAcc >= 65 ? "#f59e0b" : "#dc2626"));
+          const diffTxt = t.diffPct != null
+            ? (' <span style="font-size:10px; font-weight:800; color:' + (t.diffPct >= 0 ? '#059669' : '#dc2626') + ';">' + (t.diffPct >= 0 ? '+' : '') + t.diffPct + '</span>')
+            : '';
+          h += '<div class="no-rpt-spec-row">' +
+            '<div class="no-rpt-spec-lbl">' + escNaesin_(t.label) + '<span class="no-rpt-spec-sub">' + t.correct + '/' + t.solved + '문항</span></div>' +
+            '<div class="no-rpt-spec-bar">' +
+              '<div class="no-rpt-spec-fill" style="width:' + Math.min(100, Math.max(2, t.myAcc)) + '%; background:' + fillCol + ';"></div>' +
+              (t.cohortAcc != null ? ('<div class="no-rpt-spec-pin" style="left:' + Math.min(100, Math.max(0, t.cohortAcc)) + '%;" title="CMS 평균 ' + t.cohortAcc + '%"></div>') : '') +
+            '</div>' +
+            '<div class="no-rpt-spec-val">' + t.myAcc + '%' + diffTxt + '</div>' +
+          '</div>';
+        });
+        h += '</div></div>';
+        return h;
+      }
+
+      // ★ 정밀 SVG #4: 2STEP 실전 모의고사 회차별 추이 (나 vs CMS 평균 이중 꺾은선)
+      function buildParentNaesinMockTrendSvg_(mockTrend) {
+        const list = Array.isArray(mockTrend) ? mockTrend : [];
+        if (!list.length) {
+          return '<div style="padding:18px 8px; text-align:center; font-size:11.5px; color:#9ca3af;">아직 채점된 2STEP 실전 모의고사 회차가 없습니다.</div>';
+        }
+        const cw = 480, ch = 158, padL = 38, padR = 28, padT = 22, padB = 30;
+        const plotW = cw - padL - padR, plotH = ch - padT - padB;
+        let minVal = 100;
+        list.forEach(function(m) {
+          if (m.acc < minVal) minVal = m.acc;
+          if (m.cohortAcc != null && m.cohortAcc < minVal) minVal = m.cohortAcc;
+        });
+        const yMin = Math.max(0, Math.min(60, Math.floor((minVal - 12) / 10) * 10));
+        const ySpan = Math.max(20, 100 - yMin);
+        const yOf = function(v) { return padT + plotH * (1 - (Math.max(yMin, Math.min(100, v)) - yMin) / ySpan); };
+        const pts = list.map(function(m, i) {
+          const x = list.length === 1 ? (padL + plotW / 2) : (padL + (i / (list.length - 1)) * plotW);
+          return { x: x, y: yOf(m.acc), cy: m.cohortAcc != null ? yOf(m.cohortAcc) : null, m: m };
+        });
+
+        let svg = '<svg viewBox="0 0 ' + cw + ' ' + ch + '" preserveAspectRatio="xMidYMid meet" style="width:100%; height:auto; display:block;">';
+        const ticks = [yMin, Math.round(yMin + ySpan * 0.33), Math.round(yMin + ySpan * 0.67), 100];
+        ticks.forEach(function(v) {
+          const gy = yOf(v);
+          svg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (cw - padR) + '" y2="' + gy.toFixed(1) + '" stroke="#e5e7eb" stroke-dasharray="3 3"/>';
+          svg += '<text x="' + (padL - 6) + '" y="' + (gy + 3).toFixed(1) + '" text-anchor="end" font-size="9" font-weight="700" fill="#9ca3af">' + v + '%</text>';
+        });
+
+        const hasCoh = pts.some(function(p) { return p.cy != null; });
+        if (hasCoh && pts.length > 1) {
+          const cohLine = pts.filter(function(p) { return p.cy != null; }).map(function(p) { return p.x.toFixed(1) + ',' + p.cy.toFixed(1); }).join(" ");
+          svg += '<polyline fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3" points="' + cohLine + '"/>';
+        }
+        if (pts.length > 1) {
+          const areaPts = pts.map(function(p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(" ") +
+            " " + pts[pts.length - 1].x.toFixed(1) + "," + (padT + plotH) +
+            " " + pts[0].x.toFixed(1) + "," + (padT + plotH);
+          svg += '<polygon points="' + areaPts + '" fill="rgba(37,99,235,0.09)"/>';
+          svg += '<polyline fill="none" stroke="#2563eb" stroke-width="2.3" points="' + pts.map(function(p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(" ") + '"/>';
+        }
+        pts.forEach(function(p) {
+          if (p.cy != null) {
+            svg += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.cy.toFixed(1) + '" r="3" fill="#94a3b8" stroke="#ffffff" stroke-width="1.2"/>';
+          }
+          svg += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4.2" fill="#2563eb" stroke="#ffffff" stroke-width="1.6"/>';
+          const lblY = Math.max(12, p.y - 8);
+          svg += '<text x="' + p.x.toFixed(1) + '" y="' + lblY.toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e3a8a" paint-order="stroke" stroke="#ffffff" stroke-width="3">' + p.m.acc + '%</text>';
+          svg += '<text x="' + p.x.toFixed(1) + '" y="' + (ch - 12) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">' + escNaesin_(p.m.lbl) + '</text>';
+        });
+        svg += '</svg>';
+        if (hasCoh) {
+          svg += '<div style="display:flex; justify-content:flex-end; gap:12px; font-size:10px; font-weight:700; color:#64748b; margin-top:2px;">' +
+            '<span><i style="display:inline-block; width:11px; height:2px; background:#2563eb; vertical-align:middle; margin-right:4px;"></i>내 성적</span>' +
+            '<span><i style="display:inline-block; width:11px; height:0; border-top:2px dashed #94a3b8; vertical-align:middle; margin-right:4px;"></i>CMS 평균</span>' +
+          '</div>';
+        }
         return svg;
       }
 
@@ -3355,7 +3676,7 @@
                 '<div class="no-rpt-eyebrow">CMS PYEONGCHON · MIDDLE SCHOOL NAESIN REPORT</div>' +
                 '<div class="no-rpt-title-row">' +
                   '<div class="no-rpt-title-left">' +
-                    '<h2 class="no-rpt-title">내신교재 성취도 리포트</h2>' +
+                    '<h2 class="no-rpt-title">내신교재 성취도 심층 리포트</h2>' +
                     '<span class="no-rpt-subchip">' + escNaesin_((st && st.seasonName) || "내신대비") + '</span>' +
                   '</div>' +
                   '<span class="no-rpt-date">확인일 ' + todayStr + '</span>' +
@@ -3372,13 +3693,16 @@
                 '</div>' +
               '</div>' +
               '<div style="padding:26px 20px; text-align:center; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px; color:#475569; font-size:13.5px; font-weight:600; line-height:1.7;">' +
-                '내신대비 OMR 채점 결과가 등록되면 맞은 개수 · 틀린 개수 · 단원별 성취도 레이더 차트가 실시간으로 표시됩니다.<br>' +
+                '내신대비 OMR 채점 결과가 등록되면 CMS 코호트 비교 · 이중 레이더 차트 · 5대 유형 분석 · 맞춤형 보너스 20제가 실시간으로 생성됩니다.<br>' +
                 '<span style="font-size:12px; color:#64748b; font-weight:500;">수업 출결 및 영상·교안 링크는 상단 [주간출석부 · 영상]에서 바로 확인하실 수 있습니다.</span>' +
               '</div>' +
               buildParentNaesinAnswerBannerHtml_(st) +
             '</div>' +
           '</div>';
         }
+        const coh = st.cohort || {};
+        const fc = st.examForecast || null;
+        const rt = st.retestStats || null;
         const comment = buildParentNaesinAutoComment_(st);
         const tier = st.overallAcc >= 92
           ? { lbl: "최우수 (A+)", badge: "최우수 성취", cls: "", bCls: "" }
@@ -3391,10 +3715,10 @@
         let h = '<div class="no-report-sheet">';
         h += '<div class="no-rpt-head">';
         h += '<div class="no-rpt-title-area">' +
-          '<div class="no-rpt-eyebrow">CMS PYEONGCHON · MIDDLE SCHOOL NAESIN REPORT</div>' +
+          '<div class="no-rpt-eyebrow">CMS PYEONGCHON · PREMIUM NAESIN DIAGNOSTIC REPORT</div>' +
           '<div class="no-rpt-title-row">' +
             '<div class="no-rpt-title-left">' +
-              '<h2 class="no-rpt-title">내신교재 성취도 리포트</h2>' +
+              '<h2 class="no-rpt-title">내신교재 성취도 심층 리포트</h2>' +
               '<span class="no-rpt-subchip">' + escNaesin_(st.seasonName) + '</span>' +
             '</div>' +
             '<span class="no-rpt-date">발급일 ' + todayStr + '</span>' +
@@ -3406,17 +3730,17 @@
             '<div class="no-rpt-info-lbl">학생명</div>' +
             '<div class="no-rpt-info-val">' + escNaesin_(st.stu.name) + '</div>' +
             '<div class="no-rpt-info-lbl">소속 · 반</div>' +
-            '<div class="no-rpt-info-val sub">' + escNaesin_(st.stu.school) + ' · ' + escNaesin_(st.stu.naesinBan) + '</div>' +
+            '<div class="no-rpt-info-val sub">' + escNaesin_(st.stu.school) + ' · ' + escNaesin_(st.stu.naesinBan) + (coh.totalStudents ? (' <span style="color:#6b7280; font-weight:600;">(CMS ' + coh.totalStudents + '명 기준' + (coh.topPct != null && coh.topPct <= 50 ? (' · 상위 ' + coh.topPct + '%') : '') + ')</span>') : '') + '</div>' +
             '<div class="no-rpt-info-lbl">풀이 현황</div>' +
             '<div class="no-rpt-info-val sub">총 ' + st.totalSolved + '문항 <span style="color:#6b7280; font-weight:600;">(맞음 ' + st.totalCorrect + ' · 틀림 ' + st.totalWrong + ')</span></div>' +
-            '<div class="no-rpt-info-lbl">교재 진도</div>' +
-            '<div class="no-rpt-info-val muted">' + st.secRows.length + '개 파트 응시 · 전체 진도 ' + st.progressPct + '%</div>' +
+            '<div class="no-rpt-info-lbl">예상 성취</div>' +
+            '<div class="no-rpt-info-val muted">' + (fc ? ('기말 예상 ' + fc.bandLow + '~' + fc.bandHigh + '점 · ' + fc.gradeLabel) : (st.secRows.length + '개 파트 응시')) + ' · 교재 진도 ' + st.progressPct + '%</div>' +
           '</div>' +
           '<div class="no-rpt-score-box">' +
             '<div class="no-rpt-sb-top">OVERALL ACCURACY</div>' +
             '<div class="no-rpt-sb-val">' + st.overallAcc + '%</div>' +
             '<div class="no-rpt-sb-foot">' +
-              '<span class="no-rpt-sb-flbl">성취등급</span>' +
+              '<span class="no-rpt-sb-flbl">' + (coh.diffVsAvg != null ? ('평균 ' + (coh.diffVsAvg >= 0 ? '+' : '') + coh.diffVsAvg + '%p') : '성취등급') + '</span>' +
               '<span class="no-rpt-sb-fval">' + tier.lbl + '</span>' +
             '</div>' +
           '</div>' +
@@ -3424,135 +3748,549 @@
 
         h += '<div class="no-rpt-signal ' + tier.cls + '">' +
           '<div class="no-rpt-sig-top">' +
-            '<span class="no-rpt-sig-badge ' + tier.bCls + '"><span class="no-rpt-sig-dot"></span>' + tier.badge + '</span>' +
+            '<span class="no-rpt-sig-badge ' + tier.bCls + '"><span class="no-rpt-sig-dot"></span>' + tier.badge + (coh.topPct != null && coh.topPct <= 50 ? (' · 상위 ' + coh.topPct + '%') : (coh.diffVsAvg != null ? (' · CMS 평균 ' + (coh.diffVsAvg >= 0 ? '+' : '') + coh.diffVsAvg + '%p') : '')) + '</span>' +
             '<div class="no-rpt-step-chips">' +
               '<span class="no-rpt-step-chip">1STEP <strong>' + (st.s1Acc != null ? st.s1Acc + '%' : '-') + '</strong></span>' +
-              '<span class="no-rpt-step-chip">2STEP 모의고사 <strong>' + (st.s2MockAcc != null ? st.s2MockAcc + '%' : '-') + '</strong></span>' +
+              '<span class="no-rpt-step-chip">2STEP 모의 <strong>' + (st.s2MockAcc != null ? st.s2MockAcc + '%' : '-') + '</strong></span>' +
               '<span class="no-rpt-step-chip">2STEP 심화 <strong>' + (st.s2AdvAcc != null ? st.s2AdvAcc + '%' : '-') + '</strong></span>' +
+              (coh.avgAcc != null ? ('<span class="no-rpt-step-chip">CMS 평균 <strong>' + coh.avgAcc + '%</strong></span>') : '') +
             '</div>' +
           '</div>' +
           '<div class="no-rpt-sig-desc">' + escNaesin_(comment) + '</div>' +
         '</div>';
+
+        // ★ 맞춤형 보너스 약점대비 20제 처방 배너 (1-클릭 열람 · 성적표+20제 일괄 인쇄)
+        if (st.bonusPlan) {
+          const bp = st.bonusPlan;
+          h += '<div class="no-bn-banner">' +
+            '<div class="no-bn-banner-left">' +
+              '<div class="no-bn-eyebrow">PERSONALIZED BONUS WORKBOOK · 20 QUESTIONS</div>' +
+              '<div class="no-bn-title">🎯 ' + escNaesin_(bp.modeLabel) + '</div>' +
+              '<div class="no-bn-chips">' +
+                (bp.allocations || []).map(function(al) {
+                  return '<span class="no-bn-chip">' + escNaesin_(al.unit) + ' ' + al.count + '제</span>';
+                }).join("") +
+              '</div>' +
+            '</div>' +
+            '<div class="no-bn-actions">' +
+              '<button type="button" class="no-bn-btn primary" onclick="setNaesinSubMode(\'bonus\')">📝 보너스 20제 보기</button>' +
+              '<button type="button" class="no-bn-btn" onclick="openParentNaesinBonusPrint_(true)">🖨️ 성적표+20제 일괄인쇄</button>' +
+            '</div>' +
+          '</div>';
+        }
         h += buildParentNaesinAnswerBannerHtml_(st);
         h += '</div>';
 
         h += '<div class="no-rpt-body">';
         h += '<div class="no-rpt-block">';
-        h += '<div class="no-rpt-sec-title">' +
-          '<span class="no-rpt-sec-main">교재 파트별 채점 상세 내역</span>' +
-          '<span class="no-rpt-sec-cap">총 ' + st.secRows.length + '개 파트</span>' +
-        '</div>';
-
-        h += '<div class="no-rpt-table-wrap"><table class="no-rpt-table"><thead><tr>' +
-          '<th style="text-align:left; padding-left:10px;">교재 파트</th>' +
-          '<th style="width:86px;">풀이 범위</th>' +
-          '<th style="width:46px;">맞음</th>' +
-          '<th style="width:46px;">틀림</th>' +
-          '<th style="width:62px;">정답률</th>' +
-          '<th style="text-align:left; padding-left:9px;">오답 문항</th>' +
-        '</tr></thead><tbody>';
-        if (!st.secRows.length) {
-          h += '<tr><td colspan="6" style="padding:20px; color:#9ca3af;">채점된 내역이 없습니다.</td></tr>';
-        } else {
-          const unlockedSecMap = (isM1AnswerEnabled_(st) && st.answerAccess.unlockedSecMap) ? st.answerAccess.unlockedSecMap : null;
-          st.secRows.forEach(function(r) {
-            const wNos = Array.isArray(r.wrongNos) ? r.wrongNos : [];
-            const ansBtnHtml = (unlockedSecMap && unlockedSecMap[r.secKey])
-              ? '<button type="button" class="no-ans-row-btn" onclick="openNaesinSecAnswer_(\'' + escNaesin_(r.secKey) + '\')">답지</button>'
-              : '';
-            h += '<tr>' +
-              '<td style="text-align:left; padding-left:10px; font-weight:700; color:#111827;">' + escNaesin_(r.title) + ansBtnHtml + '</td>' +
-              '<td style="color:#6b7280; font-size:11px;">' + escNaesin_(r.rangeStr) + '</td>' +
-              '<td style="font-weight:800; color:#111827;">' + r.correctCount + '</td>' +
-              '<td style="font-weight:800; color:' + (r.wrongCount > 0 ? '#dc2626' : '#9ca3af') + ';">' + r.wrongCount + '</td>' +
-              '<td><span class="no-rpt-pct-pill' + (r.accuracyPct < 75 ? ' low' : '') + '">' + r.accuracyPct + '%</span></td>' +
-              '<td style="text-align:left; padding-left:9px; font-size:11px; color:#6b7280;">' +
-                (wNos.length ? wNos.map(function(n) { return n + "번"; }).join(", ") : '<span style="color:#2563eb; font-weight:700;">만점</span>') +
-              '</td>' +
-            '</tr>';
-          });
-        }
-        h += '</tbody></table></div>';
-
+        // 4-Column 핵심 KPI 스트립
         const wrongRate = st.totalSolved > 0 ? Math.round((st.totalWrong / st.totalSolved) * 1000) / 10 : 0;
-        h += '<div class="no-rpt-metrics">' +
+        h += '<div class="no-rpt-metrics no-rpt-metrics-4" style="margin-top:0; margin-bottom:14px;">' +
           '<div class="no-rpt-metric-cell">' +
-            '<div class="no-rpt-m-lbl">정답 문항 / 총 풀이</div>' +
-            '<div class="no-rpt-m-val">' + st.totalCorrect + ' / ' + st.totalSolved + '문항</div>' +
-            '<div class="no-rpt-m-sub">정답률 ' + st.overallAcc + '%</div>' +
+            '<div class="no-rpt-m-lbl">종합 정답률 · CMS 비교</div>' +
+            '<div class="no-rpt-m-val">' + st.overallAcc + '%</div>' +
+            '<div class="no-rpt-m-sub">' + (coh.avgAcc != null ? ('CMS 평균 ' + coh.avgAcc + '% (' + (coh.diffVsAvg >= 0 ? '+' : '') + coh.diffVsAvg + '%p)') : (st.totalCorrect + '/' + st.totalSolved + '문항')) + '</div>' +
             '<div class="no-rpt-m-track"><div class="no-rpt-m-fill" style="width:' + Math.min(100, st.overallAcc) + '%;"></div></div>' +
           '</div>' +
           '<div class="no-rpt-metric-cell">' +
-            '<div class="no-rpt-m-lbl">오답 집중 관리</div>' +
-            '<div class="no-rpt-m-val" style="color:' + (st.totalWrong > 0 ? '#dc2626' : '#111827') + ';">' + st.totalWrong + '문항</div>' +
-            '<div class="no-rpt-m-sub">오답률 ' + wrongRate + '% · 오답노트 대상</div>' +
-            '<div class="no-rpt-m-track"><div class="no-rpt-m-fill" style="width:' + Math.min(100, wrongRate) + '%; background:#dc2626;"></div></div>' +
+            '<div class="no-rpt-m-lbl">기말 실전 예상 점수</div>' +
+            '<div class="no-rpt-m-val" style="color:#1d4ed8;">' + (fc ? (fc.bandLow + '~' + fc.bandHigh + '점') : '-') + '</div>' +
+            '<div class="no-rpt-m-sub">' + (fc ? escNaesin_(fc.gradeLabel) : '채점 누적 중') + '</div>' +
+            '<div class="no-rpt-m-track"><div class="no-rpt-m-fill" style="width:' + (fc ? Math.min(100, fc.expectedScore) : 0) + '%; background:#1d4ed8;"></div></div>' +
+          '</div>' +
+          '<div class="no-rpt-metric-cell">' +
+            '<div class="no-rpt-m-lbl">오답 관리 · 재풀이 극복</div>' +
+            '<div class="no-rpt-m-val" style="color:' + (st.totalWrong > 0 ? '#dc2626' : '#059669') + ';">' + (rt ? (rt.recoveryPct + '% 극복') : (st.totalWrong + '문항')) + '</div>' +
+            '<div class="no-rpt-m-sub">' + (rt ? ('재채점 ' + rt.totalSolved + '/' + rt.totalAssigned + ' 해결') : ('오답률 ' + wrongRate + '%')) + '</div>' +
+            '<div class="no-rpt-m-track"><div class="no-rpt-m-fill" style="width:' + (rt ? Math.min(100, rt.recoveryPct) : Math.min(100, wrongRate)) + '%; background:' + (rt ? '#059669' : '#dc2626') + ';"></div></div>' +
           '</div>' +
           '<div class="no-rpt-metric-cell">' +
             '<div class="no-rpt-m-lbl">교재 누적 진도</div>' +
             '<div class="no-rpt-m-val">' + st.progressPct + '%</div>' +
-            '<div class="no-rpt-m-sub">' + st.secRows.length + '개 파트 완료</div>' +
+            '<div class="no-rpt-m-sub">' + st.secRows.length + '개 파트 · ' + st.totalSolved + '문항</div>' +
             '<div class="no-rpt-m-track"><div class="no-rpt-m-fill" style="width:' + Math.min(100, st.progressPct) + '%; background:#374151;"></div></div>' +
           '</div>' +
         '</div>';
 
-        h += '<div class="no-rpt-sub-title"><span class="no-rpt-sub-dot"></span>2STEP 실전 모의고사 회차별 정답률 추이</div>';
-        h += '<div class="no-rpt-chart-box">';
-        if (!st.mockTrend || !st.mockTrend.length) {
-          h += '<div style="padding:18px 8px; text-align:center; font-size:11.5px; color:#9ca3af;">아직 채점된 2STEP 실전 모의고사 회차가 없습니다.</div>';
-        } else {
-          const cw = 460, ch = 122, padL = 34, padR = 20, padT = 18, padB = 22;
-          const plotW = cw - padL - padR, plotH = ch - padT - padB;
-          const pts = st.mockTrend.map(function(m, i) {
-            const x = st.mockTrend.length === 1 ? (padL + plotW / 2) : (padL + (i / (st.mockTrend.length - 1)) * plotW);
-            const y = padT + plotH * (1 - Math.min(100, Math.max(0, m.acc)) / 100);
-            return { x: x, y: y, m: m };
-          });
-          let svg = '<svg viewBox="0 0 ' + cw + ' ' + ch + '" style="width:100%; height:auto; display:block;">';
-          [0, 50, 80, 100].forEach(function(v) {
-            const gy = padT + plotH * (1 - v / 100);
-            svg += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (cw - padR) + '" y2="' + gy + '" stroke="#e5e7eb" stroke-dasharray="3 3"/>';
-            svg += '<text x="' + (padL - 6) + '" y="' + (gy + 3) + '" text-anchor="end" font-size="9" fill="#9ca3af">' + v + '%</text>';
-          });
-          if (pts.length > 1) {
-            const areaPts = pts.map(function(p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(" ") +
-              " " + pts[pts.length - 1].x.toFixed(1) + "," + (padT + plotH) +
-              " " + pts[0].x.toFixed(1) + "," + (padT + plotH);
-            svg += '<polygon points="' + areaPts + '" fill="rgba(37, 99, 235, 0.08)"/>';
-            svg += '<polyline fill="none" stroke="#2563eb" stroke-width="2.2" points="' + pts.map(function(p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(" ") + '"/>';
-          }
-          pts.forEach(function(p) {
-            svg += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3.8" fill="#2563eb" stroke="#fff" stroke-width="1.5"/>';
-            svg += '<text x="' + p.x.toFixed(1) + '" y="' + (p.y - 7).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#111827">' + p.m.acc + '%</text>';
-            svg += '<text x="' + p.x.toFixed(1) + '" y="' + (ch - 5) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6b7280">' + escNaesin_(p.m.lbl) + '</text>';
-          });
-          svg += '</svg>';
-          h += svg;
-        }
-        h += '</div>';
+        // 5대 유형 · 난이도 스펙트럼 차트
+        h += buildParentNaesinSpectrumHtml_(st.typeSpectrum);
+
+        // 🔥 킬러 정복 vs ⚠️ 아까운 실수 진단 카드
+        const killers = Array.isArray(st.killerConquered) ? st.killerConquered : [];
+        const careless = Array.isArray(st.carelessWrong) ? st.carelessWrong : [];
+        h += '<div class="no-rpt-diag-grid">' +
+          '<div class="no-rpt-diag-card ok">' +
+            '<div class="no-rpt-diag-ttl" style="color:#047857;"><span>🔥 고난도 · 킬러 정복</span><span>' + killers.length + '문항</span></div>' +
+            (killers.length
+              ? ('<div class="no-rpt-diag-chips">' + killers.map(function(k) {
+                  return '<span class="no-rpt-diag-chip"><strong>' + escNaesin_(k.secTitle) + ' ' + k.qNo + '번</strong> · ' + escNaesin_(k.unit) + ' <span style="color:#059669;">(학원 ' + k.cohortAcc + '%)</span></span>';
+                }).join("") + '</div>')
+              : '<div style="font-size:11px; color:#6b7280;">고난도 문항(학원 정답률 55%↓) 채점 데이터가 누적되면 표시됩니다.</div>') +
+          '</div>' +
+          '<div class="no-rpt-diag-card warn">' +
+            '<div class="no-rpt-diag-ttl" style="color:#b91c1c;"><span>⚠️ 아까운 실수 (즉시 상승 여력)</span><span>' + careless.length + '문항' + (fc && fc.potentialGain > 0 ? (' · +' + fc.potentialGain + '점') : '') + '</span></div>' +
+            (careless.length
+              ? ('<div class="no-rpt-diag-chips">' + careless.map(function(c) {
+                  return '<span class="no-rpt-diag-chip"><strong>' + escNaesin_(c.secTitle) + ' ' + c.qNo + '번</strong> · ' + escNaesin_(c.unit) + ' <span style="color:#dc2626;">(학원 ' + c.cohortAcc + '%)</span></span>';
+                }).join("") + '</div>')
+              : '<div style="font-size:11px; color:#059669; font-weight:700;">학원 다수 정답 문항(80%↑)에서의 실수가 0건입니다!</div>') +
+          '</div>' +
+        '</div>';
+
+        // 2STEP 실전 모의고사 회차별 이중 추이 SVG
+        h += '<div class="no-rpt-sub-title"><span class="no-rpt-sub-dot"></span>2STEP 실전 모의고사 회차별 정답률 추이 (내 성적 vs CMS 평균)</div>';
+        h += '<div class="no-rpt-chart-box">' + buildParentNaesinMockTrendSvg_(st.mockTrend) + '</div>';
+
+        // 교재 파트별 채점 상세 표 (CMS 평균 열 추가!)
+        h += '<div class="no-rpt-sec-title" style="margin-top:15px;">' +
+          '<span class="no-rpt-sec-main">교재 파트별 채점 상세 내역</span>' +
+          '<span class="no-rpt-sec-cap">총 ' + st.secRows.length + '개 파트</span>' +
+        '</div>';
+        h += '<div class="no-rpt-table-wrap"><table class="no-rpt-table"><thead><tr>' +
+          '<th style="text-align:left; padding-left:10px;">교재 파트</th>' +
+          '<th style="width:76px;">풀이</th>' +
+          '<th style="width:42px;">맞음</th>' +
+          '<th style="width:42px;">틀림</th>' +
+          '<th style="width:58px;">내 정답률</th>' +
+          '<th style="width:54px;">CMS평균</th>' +
+          '<th style="text-align:left; padding-left:9px;">오답 문항</th>' +
+        '</tr></thead><tbody>';
+        const unlockedSecMap = (isM1AnswerEnabled_(st) && st.answerAccess.unlockedSecMap) ? st.answerAccess.unlockedSecMap : null;
+        st.secRows.forEach(function(r) {
+          const wNos = Array.isArray(r.wrongNos) ? r.wrongNos : [];
+          const ansBtnHtml = (unlockedSecMap && unlockedSecMap[r.secKey])
+            ? '<button type="button" class="no-ans-row-btn" onclick="openNaesinSecAnswer_(\'' + escNaesin_(r.secKey) + '\')">답지</button>'
+            : '';
+          h += '<tr>' +
+            '<td style="text-align:left; padding-left:10px; font-weight:700; color:#111827;">' + escNaesin_(r.title) + ansBtnHtml + '</td>' +
+            '<td style="color:#6b7280; font-size:11px;">' + r.solvedCount + '문항</td>' +
+            '<td style="font-weight:800; color:#111827;">' + r.correctCount + '</td>' +
+            '<td style="font-weight:800; color:' + (r.wrongCount > 0 ? '#dc2626' : '#9ca3af') + ';">' + r.wrongCount + '</td>' +
+            '<td><span class="no-rpt-pct-pill' + (r.accuracyPct < 75 ? ' low' : '') + '">' + r.accuracyPct + '%</span></td>' +
+            '<td style="font-size:11px; font-weight:700; color:#64748b;">' + (r.cohortAcc != null ? (r.cohortAcc + '%') : '-') + '</td>' +
+            '<td style="text-align:left; padding-left:9px; font-size:11px; color:#6b7280;">' +
+              (wNos.length ? wNos.map(function(n) { return n + "번"; }).join(", ") : '<span style="color:#2563eb; font-weight:700;">만점</span>') +
+            '</td>' +
+          '</tr>';
+        });
+        h += '</tbody></table></div>';
         h += '</div>';
 
+        // 우측 사이드 카드: 이중 레이더 차트 + 단원별 격차 바 + CMS 분포 & 내 위치 곡선
+        h += '<div style="display:flex; flex-direction:column; gap:14px;">';
         h += '<div class="no-rpt-radar-card">';
-        h += '<div class="no-rpt-radar-title">단원별 성취도 분포 · 취약 단원</div>';
+        h += '<div class="no-rpt-radar-title">단원별 성취도 이중 레이더 · 취약 진단</div>';
         if (!st.unitsArr || !st.unitsArr.length) {
           h += '<div style="padding:20px 8px; text-align:center; font-size:11.5px; color:#9ca3af;">단원별 채점 데이터가 없습니다.</div>';
         } else {
           h += buildParentNaesinRadarSvg_(st.unitsArr);
           st.unitsArr.forEach(function(u) {
             const barCol = u.acc >= 85 ? "#2563eb" : (u.acc >= 70 ? "#374151" : "#dc2626");
+            const diffHtml = u.diffPct != null
+              ? (' <span style="font-weight:800; color:' + (u.diffPct >= 0 ? '#059669' : '#dc2626') + ';">(' + (u.diffPct >= 0 ? '+' : '') + u.diffPct + '%p)</span>')
+              : '';
             h += '<div class="no-rpt-unit-row">' +
               '<div class="no-rpt-unit-top">' +
                 '<span class="no-rpt-unit-nm">' + escNaesin_(u.unit) + '</span>' +
-                '<span class="no-rpt-unit-stat">' + u.correct + '/' + u.solved + (u.wrong ? (' · 오답 ' + u.wrong) : '') + ' · <strong style="color:' + barCol + ';">' + u.acc + '%</strong></span>' +
+                '<span class="no-rpt-unit-stat">' + u.correct + '/' + u.solved + ' · <strong style="color:' + barCol + ';">' + u.acc + '%</strong>' + diffHtml + '</span>' +
               '</div>' +
-              '<div class="no-rpt-unit-track"><div class="no-rpt-unit-fill" style="width:' + u.acc + '%; background:' + barCol + ';"></div></div>' +
+              '<div class="no-rpt-unit-track" style="position:relative;">' +
+                '<div class="no-rpt-unit-fill" style="width:' + u.acc + '%; background:' + barCol + ';"></div>' +
+                (u.cohortAcc != null ? ('<div style="position:absolute; top:-2px; left:' + Math.min(100, u.cohortAcc) + '%; width:2px; height:8px; background:#0f172a; border-radius:1px;" title="CMS 평균 ' + u.cohortAcc + '%"></div>') : '') +
+              '</div>' +
             '</div>';
           });
         }
         h += '</div>';
+
+        const distSvg = buildParentNaesinDistSvg_(st.overallAcc, coh);
+        if (distSvg) {
+          h += '<div class="no-rpt-radar-card">' +
+            '<div class="no-rpt-radar-title">CMS 내신 성취도 분포 & 내 위치</div>' +
+            distSvg +
+          '</div>';
+        }
+        h += '</div>';
+
         h += '</div>';
         h += '</div>';
         return h;
+      }
+
+      // =========================================================================
+      // ★ 개인 맞춤형 「보너스 · 약점대비유형 20제」 뷰어 & A4 2단 시험지 인쇄 엔진
+      // =========================================================================
+      function sanitizeNaesinBonusSvgClient_(rawSvg) {
+        const s = String(rawSvg || "").trim();
+        if (!s || !/^<svg[\s>]/i.test(s) || !/<\/svg>\s*$/i.test(s)) return "";
+        if (/<script|on[a-z]+\s*=|javascript:|NaN|undefined|Infinity/i.test(s)) return "";
+        const vbM = s.match(/viewBox\s*=\s*['"]\s*([-\d.]+)[,\s]+([-\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)\s*['"]/i);
+        const vbW = vbM ? Math.round(Number(vbM[3])) : 0;
+        const vbH = vbM ? Math.round(Number(vbM[4])) : 0;
+        return s.replace(/<svg\b([^>]*)>/i, function(_m, attrs) {
+          const cleanA = String(attrs || "")
+            .replace(/\s+width\s*=\s*['"][^'"]*['"]/gi, "")
+            .replace(/\s+height\s*=\s*['"][^'"]*['"]/gi, "")
+            .replace(/\s+preserveAspectRatio\s*=\s*['"][^'"]*['"]/gi, "");
+          const wh = (vbW > 0 && vbH > 0) ? (' width="' + vbW + '" height="' + vbH + '"') : '';
+          return '<svg' + cleanA + wh + ' preserveAspectRatio="xMidYMid meet">';
+        });
+      }
+
+      function renderNaesinBonusMathHtml_(rawText) {
+        const txt = String(rawText || "");
+        if (!txt) return "";
+        const hasK = (typeof window.katex !== "undefined" && typeof window.katex.renderToString === "function");
+        const tokens = [];
+        let rest = txt.replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, function(_m, dExpr, iExpr) {
+          const isDisp = dExpr !== undefined;
+          const expr = String(isDisp ? dExpr : iExpr).trim();
+          let rendered = "";
+          if (hasK) {
+            try {
+              rendered = window.katex.renderToString(expr, { displayMode: isDisp, throwOnError: false, strict: false });
+            } catch (_) {
+              rendered = '<code>' + escNaesin_(expr) + '</code>';
+            }
+          } else {
+            rendered = '<span class="no-bn-math-fb" style="font-family:serif; font-style:italic;">' + escNaesin_(expr) + '</span>';
+          }
+          const idx = tokens.length;
+          tokens.push(rendered);
+          return "@@MATHTOK_" + idx + "@@";
+        });
+        let html = escNaesin_(rest).replace(/\n/g, "<br>");
+        html = html.replace(/@@MATHTOK_(\d+)@@/g, function(_m, i) { return tokens[Number(i)] || ""; });
+        return html;
+      }
+
+      function loadAndRenderParentNaesinBonus_(st, optPrintAfter, optIncludeReport) {
+        if (!st) return;
+        const key = (st.stu ? st.stu.erpId : "") + "|" + st.seasonCode;
+        const cached = naesinBonusCache_[key];
+        if (cached && cached.success) {
+          renderParentNaesinBonusStage_(st, cached);
+          if (optPrintAfter) openParentNaesinBonusPrintDoc_(st, cached, Boolean(optIncludeReport));
+          return;
+        }
+        naesinBonusUi_.loading = true;
+        naesinBonusUi_.errorMsg = "";
+        renderParentNaesinBonusStage_(st, null);
+
+        const erpId = (st.stu && st.stu.erpId) || (currentStudentInfo && currentStudentInfo.erpId) || "";
+        const stuName = (st.stu && st.stu.name) || (currentStudentInfo && currentStudentInfo.name) || "";
+        if (typeof google !== "undefined" && google.script && google.script.run) {
+          google.script.run
+            .withSuccessHandler(function(res) {
+              naesinBonusUi_.loading = false;
+              if (res && res.success) {
+                naesinBonusCache_[key] = res;
+                renderParentNaesinBonusStage_(st, res);
+                if (optPrintAfter) openParentNaesinBonusPrintDoc_(st, res, Boolean(optIncludeReport));
+              } else {
+                naesinBonusUi_.errorMsg = (res && res.msg) || "보너스 20제를 불러오지 못했습니다.";
+                renderParentNaesinBonusStage_(st, null);
+              }
+            })
+            .withFailureHandler(function(err) {
+              naesinBonusUi_.loading = false;
+              naesinBonusUi_.errorMsg = "통신 오류: " + ((err && err.message) || String(err || ""));
+              renderParentNaesinBonusStage_(st, null);
+            })
+            .getStudentNaesinBonus20(erpId, st.seasonCode, stuName, false);
+        }
+      }
+
+      function toggleParentNaesinBonusSol_() {
+        naesinBonusUi_.showSolutions = !naesinBonusUi_.showSolutions;
+        const st = currentNaesinSeason_;
+        if (!st) return;
+        const key = (st.stu ? st.stu.erpId : "") + "|" + st.seasonCode;
+        renderParentNaesinBonusStage_(st, naesinBonusCache_[key] || null);
+      }
+
+      function toggleParentNaesinBonusPrintSol_(checked) {
+        naesinBonusUi_.printWithSolutions = Boolean(checked);
+      }
+
+      function openParentNaesinBonusPrint_(includeReport) {
+        const st = currentNaesinSeason_;
+        if (!st) return;
+        loadAndRenderParentNaesinBonus_(st, true, Boolean(includeReport));
+      }
+
+      function renderParentNaesinBonusStage_(st, bonusData) {
+        const host = document.getElementById("naesinBonusHost");
+        if (!host) return;
+        if (naesinBonusUi_.loading) {
+          host.innerHTML = '<div class="no-bn-stage" style="text-align:center; padding:42px 20px;">' +
+            '<div style="font-size:15px; font-weight:800; color:#1e3a8a; margin-bottom:6px;">🎯 맞춤형 약점대비유형 20제를 조합하는 중입니다...</div>' +
+            '<div style="font-size:12.5px; color:#64748b;">취약 단원 오답 패턴과 검증된 기출문항은행(도형 · 수식 · 해설 완비)을 매칭하고 있습니다.</div>' +
+          '</div>';
+          return;
+        }
+        if (naesinBonusUi_.errorMsg) {
+          host.innerHTML = '<div class="no-bn-stage" style="text-align:center; padding:32px 20px;">' +
+            '<div style="font-size:14px; font-weight:800; color:#dc2626; margin-bottom:8px;">' + escNaesin_(naesinBonusUi_.errorMsg) + '</div>' +
+            '<button type="button" class="no-ans-qbtn primary" onclick="loadAndRenderParentNaesinBonus_(currentNaesinSeason_, false)">다시 불러오기</button>' +
+          '</div>';
+          return;
+        }
+        if (!bonusData || !Array.isArray(bonusData.items) || !bonusData.items.length) return;
+
+        const items = bonusData.items;
+        const showSol = Boolean(naesinBonusUi_.showSolutions);
+        const circ = ["①", "②", "③", "④", "⑤"];
+
+        let h = '<div class="no-bn-stage">';
+        h += '<div class="no-bn-toolbar">' +
+          '<div>' +
+            '<div style="font-size:10.5px; font-weight:800; color:#2563eb; letter-spacing:0.06em;">CMS PYEONGCHON · BONUS WORKBOOK (' + escNaesin_(bonusData.setId || "") + ')</div>' +
+            '<div style="font-size:18px; font-weight:900; color:#0f172a; margin-top:2px;">🎯 ' + escNaesin_((st.stu && st.stu.name) || "") + ' 맞춤 ' + escNaesin_(bonusData.modeLabel || "약점대비 20제") + '</div>' +
+            '<div style="font-size:12px; font-weight:600; color:#475569; margin-top:3px;">처방 구성: <strong>' + escNaesin_(bonusData.summaryStr || "") + '</strong> · 발급 ' + escNaesin_(bonusData.createdAt || "") + '</div>' +
+          '</div>' +
+          '<div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">' +
+            '<button type="button" class="no-ans-qbtn" onclick="setNaesinSubMode(\'report\')">← 성적 리포트</button>' +
+            '<button type="button" class="no-ans-qbtn" onclick="toggleParentNaesinBonusSol_()">' + (showSol ? '🙈 정답 · 해설 숨기기' : '📖 정답 · 단계별 해설 보기') + '</button>' +
+            '<label style="display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:700; color:#334155; cursor:pointer;">' +
+              '<input type="checkbox" ' + (naesinBonusUi_.printWithSolutions ? 'checked ' : '') + 'onchange="toggleParentNaesinBonusPrintSol_(this.checked)"> 해설지 별지 인쇄' +
+            '</label>' +
+            '<button type="button" class="no-ans-qbtn primary" onclick="openParentNaesinBonusPrint_(false)">🖨️ 20제 시험지 인쇄</button>' +
+            '<button type="button" class="no-ans-qbtn" style="background:#0f172a; color:#fff; border-color:#0f172a;" onclick="openParentNaesinBonusPrint_(true)">🖨️ 성적표+20제 일괄인쇄</button>' +
+          '</div>' +
+        '</div>';
+
+        // 정답 빠른 채점표 (해설 ON 시 상단 노출)
+        if (showSol) {
+          h += '<div style="margin-bottom:14px;">' +
+            '<div style="font-size:12.5px; font-weight:800; color:#1e3a8a; margin-bottom:6px;">✅ 1~20번 빠른 정답표</div>' +
+            '<table class="no-bn-ans-table"><thead><tr>' +
+              items.slice(0, 10).map(function(it) { return '<th>' + it.no + '</th>'; }).join("") +
+            '</tr></thead><tbody><tr>' +
+              items.slice(0, 10).map(function(it) { return '<td style="font-weight:800; color:#1d4ed8;">' + renderNaesinBonusMathHtml_(it.answer) + '</td>'; }).join("") +
+            '</tr></tbody><thead><tr>' +
+              items.slice(10, 20).map(function(it) { return '<th>' + it.no + '</th>'; }).join("") +
+            '</tr></thead><tbody><tr>' +
+              items.slice(10, 20).map(function(it) { return '<td style="font-weight:800; color:#1d4ed8;">' + renderNaesinBonusMathHtml_(it.answer) + '</td>'; }).join("") +
+            '</tr></tbody></table>' +
+          '</div>';
+        }
+
+        h += '<div class="no-bn-grid">';
+        items.forEach(function(it) {
+          const cleanSvg = sanitizeNaesinBonusSvgClient_(it.svg);
+          const srcTxt = [it.year, it.school].filter(Boolean).join(" ");
+          h += '<div class="no-bn-card">' +
+            '<div class="no-bn-card-head">' +
+              '<span class="no-bn-num">' + it.no + '번</span>' +
+              '<div class="no-bn-meta">' +
+                '<span class="no-bn-tag">' + escNaesin_(it.reasonTag || it.unit) + '</span>' +
+                '<span class="no-bn-tag diff-' + escNaesin_(it.diff) + '">난이도 ' + escNaesin_(it.diff) + '</span>' +
+                (srcTxt ? '<span class="no-bn-tag">' + escNaesin_(srcTxt) + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="no-bn-stem">' + renderNaesinBonusMathHtml_(it.stem) + '</div>' +
+            (cleanSvg ? ('<div class="no-bn-svg-wrap">' + cleanSvg + '</div>') : '') +
+            ((it.choices && it.choices.length)
+              ? ('<div class="no-bn-choices">' + it.choices.map(function(c, ci) {
+                  return '<div class="no-bn-choice"><span style="font-weight:800; color:#334155;">' + (circ[ci] || ((ci + 1) + ')')) + '</span><span>' + renderNaesinBonusMathHtml_(c) + '</span></div>';
+                }).join("") + '</div>')
+              : '') +
+            (showSol
+              ? ('<div class="no-bn-sol-box"><div style="font-weight:900; color:#1d4ed8; margin-bottom:4px;">정답: ' + renderNaesinBonusMathHtml_(it.answer) + '</div><div>' + renderNaesinBonusMathHtml_(it.solution) + '</div></div>')
+              : '') +
+          '</div>';
+        });
+        h += '</div>';
+        h += '</div>';
+        host.innerHTML = h;
+
+        // 지연 로드된 KaTeX가 뒤늦게 준비되면 1회 자동 수식 재렌더
+        if (typeof window.katex === "undefined") {
+          setTimeout(function() {
+            if (typeof window.katex !== "undefined" && naesinSubMode_ === "bonus") {
+              renderParentNaesinBonusStage_(st, bonusData);
+            }
+          }, 500);
+        }
+      }
+
+      // ★ A4 출판급 2단 시험지(+선택적 성적표 & 별지 해설지) 일괄 인쇄 팝업
+      function openParentNaesinBonusPrintDoc_(st, bonusData, includeReport) {
+        const items = (bonusData && Array.isArray(bonusData.items)) ? bonusData.items : [];
+        if (!items.length) return;
+        const withSol = Boolean(naesinBonusUi_.printWithSolutions);
+        const circ = ["①", "②", "③", "④", "⑤"];
+        const w = window.open("", "_blank", "width=980,height=1120");
+        if (!w) { alert("팝업이 차단되었습니다. 브라우저 팝업 허용 후 다시 시도해 주세요."); return; }
+
+        const reportSectionHtml = includeReport
+          ? ('<div class="pr-report-wrap">' + buildParentNaesinReportHtml_(st) + '</div><div class="pr-page-break"></div>')
+          : '';
+
+        const buildItemCard = function(it) {
+          const cleanSvg = sanitizeNaesinBonusSvgClient_(it.svg);
+          const srcTxt = [it.year, it.school].filter(Boolean).join(" ");
+          return '<div class="pr-q-item">' +
+            '<div class="pr-q-head">' +
+              '<span class="pr-q-no">' + it.no + '.</span>' +
+              '<span class="pr-q-meta">' + escNaesin_(it.unit) + ' · ' + escNaesin_(it.diff) + (srcTxt ? (' · ' + escNaesin_(srcTxt)) : '') + '</span>' +
+            '</div>' +
+            '<div class="pr-q-stem">' + renderNaesinBonusMathHtml_(it.stem) + '</div>' +
+            (cleanSvg ? ('<div class="pr-q-svg">' + cleanSvg + '</div>') : '') +
+            ((it.choices && it.choices.length)
+              ? ('<div class="pr-q-choices">' + it.choices.map(function(c, ci) {
+                  return '<div class="pr-q-ch"><span class="pr-q-cn">' + (circ[ci] || ((ci + 1) + ')')) + '</span><span>' + renderNaesinBonusMathHtml_(c) + '</span></div>';
+                }).join("") + '</div>')
+              : '<div class="pr-q-subj-box">풀이 및 정답</div>') +
+            '<div class="pr-q-space"></div>' +
+          '</div>';
+        };
+
+        const solSectionHtml = withSol ? (
+          '<div class="pr-page-break"></div>' +
+          '<div class="pr-exam-head">' +
+            '<div><div class="pr-eyebrow">CMS PYEONGCHON · BONUS ANSWER & SOLUTION</div><div class="pr-title">' + escNaesin_((st.stu && st.stu.name) || "") + ' · 약점대비 20제 정답 및 단계별 해설</div></div>' +
+            '<div class="pr-head-info">' + escNaesin_(bonusData.setId || "") + ' · ' + escNaesin_(st.seasonName || "") + '</div>' +
+          '</div>' +
+          '<table class="pr-ans-tbl"><thead><tr>' +
+            items.slice(0, 10).map(function(it) { return '<th>' + it.no + '</th>'; }).join("") +
+          '</tr></thead><tbody><tr>' +
+            items.slice(0, 10).map(function(it) { return '<td>' + renderNaesinBonusMathHtml_(it.answer) + '</td>'; }).join("") +
+          '</tr></tbody><thead><tr>' +
+            items.slice(10, 20).map(function(it) { return '<th>' + it.no + '</th>'; }).join("") +
+          '</tr></thead><tbody><tr>' +
+            items.slice(10, 20).map(function(it) { return '<td>' + renderNaesinBonusMathHtml_(it.answer) + '</td>'; }).join("") +
+          '</tr></tbody></table>' +
+          '<div class="pr-sol-2col">' +
+            items.map(function(it) {
+              return '<div class="pr-sol-item">' +
+                '<div class="pr-sol-head"><strong>' + it.no + '번</strong> · 정답 <span style="color:#1d4ed8;">' + renderNaesinBonusMathHtml_(it.answer) + '</span> <span style="color:#64748b; font-weight:600;">(' + escNaesin_(it.unit) + ')</span></div>' +
+                '<div class="pr-sol-body">' + renderNaesinBonusMathHtml_(it.solution) + '</div>' +
+              '</div>';
+            }).join("") +
+          '</div>'
+        ) : '';
+
+        const docHtml = '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">' +
+          '<title>' + escNaesin_((st.stu && st.stu.name) || "학생") + ' · CMS 내신 약점대비 20제</title>' +
+          '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />' +
+          '<style>' +
+            '@page { size: A4 portrait; margin: 12mm 11mm; }' +
+            '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
+            'body { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: #0f172a; margin: 0; padding: 14px; background: #fff; font-size: 11px; }' +
+            '.pr-bar { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:#0f172a; color:#fff; border-radius:10px; margin-bottom:14px; }' +
+            '.pr-bar button { border:none; background:#2563eb; color:#fff; font-weight:800; padding:7px 14px; border-radius:7px; cursor:pointer; font-size:12px; }' +
+            '.pr-page-break { page-break-before: always; break-before: page; }' +
+            '.pr-exam-head { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #0f172a; padding-bottom:8px; margin-bottom:12px; gap:10px; }' +
+            '.pr-eyebrow { font-size:9px; font-weight:800; color:#2563eb; letter-spacing:0.08em; }' +
+            '.pr-title { font-size:17px; font-weight:900; letter-spacing:-0.02em; margin-top:2px; }' +
+            '.pr-head-info { font-size:10.5px; font-weight:700; color:#475569; text-align:right; }' +
+            '.pr-presc { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:7px 10px; margin-bottom:12px; font-size:10.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; }' +
+            '.pr-2col { column-count: 2; column-gap: 18px; column-rule: 1px solid #cbd5e1; }' +
+            '.pr-q-item { break-inside: avoid; page-break-inside: avoid; margin-bottom: 14px; padding-bottom: 6px; }' +
+            '.pr-q-head { display:flex; align-items:baseline; justify-content:space-between; gap:6px; margin-bottom:4px; }' +
+            '.pr-q-no { font-size:13px; font-weight:900; color:#0f172a; }' +
+            '.pr-q-meta { font-size:9px; font-weight:700; color:#64748b; }' +
+            '.pr-q-stem { font-size:11px; line-height:1.58; color:#111827; word-break:keep-all; }' +
+            '.pr-q-svg { margin:6px auto; text-align:center; }' +
+            '.pr-q-svg svg { max-width:205px; max-height:155px; width:auto; height:auto; display:inline-block; }' +
+            '.pr-q-choices { display:grid; grid-template-columns:1fr 1fr; gap:3px 8px; margin-top:5px; font-size:10.5px; }' +
+            '.pr-q-ch { display:flex; gap:4px; align-items:baseline; }' +
+            '.pr-q-cn { font-weight:800; color:#334155; }' +
+            '.pr-q-subj-box { margin-top:6px; border:1px dashed #cbd5e1; border-radius:5px; padding:4px 7px; font-size:9.5px; color:#94a3b8; }' +
+            '.pr-q-space { height: 54px; }' +
+            '.pr-ans-tbl { width:100%; border-collapse:collapse; font-size:10.5px; text-align:center; margin-bottom:12px; }' +
+            '.pr-ans-tbl th, .pr-ans-tbl td { border:1px solid #94a3b8; padding:4px 3px; }' +
+            '.pr-ans-tbl th { background:#f1f5f9; font-weight:800; }' +
+            '.pr-ans-tbl td { font-weight:800; color:#1d4ed8; }' +
+            '.pr-sol-2col { column-count:2; column-gap:16px; column-rule:1px dashed #cbd5e1; }' +
+            '.pr-sol-item { break-inside:avoid; page-break-inside:avoid; margin-bottom:9px; padding-bottom:6px; border-bottom:1px solid #e2e8f0; }' +
+            '.pr-sol-head { font-size:10.5px; font-weight:800; margin-bottom:3px; }' +
+            '.pr-sol-body { font-size:10px; line-height:1.55; color:#334155; }' +
+            '.no-bn-banner, .no-ans-banner, .no-ans-row-btn { display:none !important; }' +
+            '.no-report-sheet { background:#fff; }' +
+            '.no-rpt-title-area { border-bottom:1.5px solid #111827; padding-bottom:8px; margin-bottom:10px; }' +
+            '.no-rpt-eyebrow { font-size:9px; font-weight:800; color:#6b7280; letter-spacing:0.06em; }' +
+            '.no-rpt-title-row { display:flex; justify-content:space-between; align-items:baseline; }' +
+            '.no-rpt-title-left { display:flex; align-items:baseline; gap:8px; }' +
+            '.no-rpt-title { font-size:18px; font-weight:900; margin:0; }' +
+            '.no-rpt-subchip { font-size:10px; font-weight:700; color:#1d4ed8; background:#eff6ff; border:1px solid #dbeafe; padding:2px 7px; border-radius:5px; }' +
+            '.no-rpt-hero-box { display:flex; justify-content:space-between; gap:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 14px; }' +
+            '.no-rpt-info-grid { display:grid; grid-template-columns:64px 1fr; gap:4px 10px; flex:1; align-items:center; }' +
+            '.no-rpt-info-lbl { font-size:10px; font-weight:700; color:#64748b; }' +
+            '.no-rpt-info-val { font-size:12.5px; font-weight:800; }' +
+            '.no-rpt-info-val.sub { font-size:11px; }' +
+            '.no-rpt-info-val.muted { font-size:10px; color:#64748b; }' +
+            '.no-rpt-score-box { width:146px; background:#111827; color:#fff; border-radius:9px; text-align:center; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; }' +
+            '.no-rpt-sb-top { font-size:8.5px; color:#9ca3af; padding:6px 6px 0; font-weight:700; }' +
+            '.no-rpt-sb-val { font-size:26px; font-weight:900; padding:2px 0 4px; }' +
+            '.no-rpt-sb-foot { display:flex; justify-content:space-between; background:rgba(255,255,255,0.08); padding:4px 8px; font-size:9.5px; }' +
+            '.no-rpt-sb-fval { color:#93c5fd; font-weight:800; }' +
+            '.no-rpt-signal { margin-top:8px; border:1px solid #e2e8f0; border-left:3px solid #2563eb; border-radius:8px; padding:8px 10px; }' +
+            '.no-rpt-sig-top { display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:4px; }' +
+            '.no-rpt-sig-badge { font-size:10px; font-weight:800; color:#1d4ed8; background:#eff6ff; padding:2px 7px; border-radius:99px; }' +
+            '.no-rpt-step-chips { display:flex; gap:4px; flex-wrap:wrap; }' +
+            '.no-rpt-step-chip { font-size:9.5px; font-weight:700; background:#f8fafc; border:1px solid #e2e8f0; padding:1.5px 6px; border-radius:5px; }' +
+            '.no-rpt-sig-desc { font-size:10.5px; line-height:1.5; color:#334155; }' +
+            '.no-rpt-body { display:grid; grid-template-columns:1.52fr 1fr; gap:12px; margin-top:10px; align-items:start; }' +
+            '.no-rpt-block, .no-rpt-radar-card { border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; background:#fff; }' +
+            '.no-rpt-metrics { display:grid; grid-template-columns:repeat(4,1fr); border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; margin-bottom:10px; }' +
+            '.no-rpt-metric-cell { padding:6px 8px; border-right:1px solid #f1f5f9; }' +
+            '.no-rpt-metric-cell:last-child { border-right:none; }' +
+            '.no-rpt-m-lbl { font-size:9px; color:#94a3b8; font-weight:700; }' +
+            '.no-rpt-m-val { font-size:12px; font-weight:900; }' +
+            '.no-rpt-m-sub { font-size:9px; color:#64748b; }' +
+            '.no-rpt-m-track { margin-top:3px; height:3px; background:#e5e7eb; border-radius:99px; overflow:hidden; }' +
+            '.no-rpt-m-fill { height:100%; background:#2563eb; }' +
+            '.no-rpt-sub-title { font-size:11px; font-weight:800; margin:10px 0 5px; display:flex; align-items:center; gap:5px; }' +
+            '.no-rpt-sub-dot { width:3px; height:10px; background:#2563eb; border-radius:2px; display:inline-block; }' +
+            '.no-rpt-chart-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:7px; padding:7px 9px; }' +
+            '.no-rpt-spec-list { display:flex; flex-direction:column; gap:6px; }' +
+            '.no-rpt-spec-row { display:grid; grid-template-columns:80px 1fr 76px; align-items:center; gap:6px; font-size:10px; }' +
+            '.no-rpt-spec-lbl { font-weight:800; } .no-rpt-spec-sub { display:block; font-size:8.5px; color:#94a3b8; }' +
+            '.no-rpt-spec-bar { position:relative; height:9px; background:#e2e8f0; border-radius:99px; }' +
+            '.no-rpt-spec-fill { height:100%; border-radius:99px; }' +
+            '.no-rpt-spec-pin { position:absolute; top:-2px; width:2px; height:13px; background:#0f172a; }' +
+            '.no-rpt-spec-val { text-align:right; font-weight:800; }' +
+            '.no-rpt-diag-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }' +
+            '.no-rpt-diag-card { border:1px solid #e2e8f0; border-radius:8px; padding:7px 9px; font-size:9.5px; }' +
+            '.no-rpt-diag-card.ok { border-left:3px solid #059669; background:#f0fdf4; }' +
+            '.no-rpt-diag-card.warn { border-left:3px solid #dc2626; background:#fef2f2; }' +
+            '.no-rpt-diag-ttl { font-weight:800; display:flex; justify-content:space-between; margin-bottom:4px; }' +
+            '.no-rpt-diag-chips { display:flex; flex-wrap:wrap; gap:3px; }' +
+            '.no-rpt-diag-chip { background:#fff; border:1px solid #e2e8f0; padding:1.5px 5px; border-radius:4px; font-size:9px; }' +
+            '.no-rpt-sec-title { display:flex; justify-content:space-between; border-bottom:1.5px solid #111827; padding-bottom:5px; margin-bottom:7px; font-size:11.5px; font-weight:800; }' +
+            '.no-rpt-table { width:100%; border-collapse:collapse; font-size:9.5px; text-align:center; }' +
+            '.no-rpt-table th, .no-rpt-table td { border-bottom:1px solid #f1f5f9; padding:4px 4px; }' +
+            '.no-rpt-table th { background:#f8fafc; color:#64748b; }' +
+            '.no-rpt-pct-pill { background:#eff6ff; color:#1d4ed8; font-weight:800; padding:1px 5px; border-radius:4px; }' +
+            '.no-rpt-pct-pill.low { background:#fef2f2; color:#dc2626; }' +
+            '.no-rpt-radar-title { background:#f8fafc; border:1px solid #e2e8f0; border-radius:5px; padding:4px 7px; font-size:10.5px; font-weight:800; text-align:center; margin-bottom:6px; }' +
+            '.no-rpt-unit-row { margin-bottom:5px; }' +
+            '.no-rpt-unit-top { display:flex; justify-content:space-between; font-size:9.5px; margin-bottom:2px; }' +
+            '.no-rpt-unit-track { height:4px; background:#e5e7eb; border-radius:99px; }' +
+            '.no-rpt-unit-fill { height:100%; border-radius:99px; }' +
+            '@media print { body { padding:0; } .pr-bar { display:none !important; } }' +
+          '</style></head><body>' +
+          '<div class="pr-bar">' +
+            '<span><strong>' + escNaesin_((st.stu && st.stu.name) || "") + '</strong> · ' + (includeReport ? '내신 심층 성적표 + 보너스 약점대비 20제' : '보너스 약점대비 20제 시험지') + (withSol ? ' (해설지 포함)' : ' (문제지만)') + '</span>' +
+            '<button type="button" onclick="window.print()">🖨️ A4 인쇄 / PDF 저장</button>' +
+          '</div>' +
+          reportSectionHtml +
+          '<div class="pr-exam-head">' +
+            '<div><div class="pr-eyebrow">CMS PYEONGCHON · PERSONALIZED BONUS WORKBOOK</div><div class="pr-title">[BONUS] ' + escNaesin_(bonusData.modeLabel || "맞춤형 약점대비 20제") + '</div></div>' +
+            '<div class="pr-head-info">학생: <strong>' + escNaesin_((st.stu && st.stu.name) || "") + '</strong> (' + escNaesin_((st.stu && st.stu.school) || "") + ' · ' + escNaesin_((st.stu && st.stu.naesinBan) || "") + ')<br>세트 ' + escNaesin_(bonusData.setId || "") + ' · ' + escNaesin_(bonusData.createdAt || "") + '</div>' +
+          '</div>' +
+          '<div class="pr-presc"><span><strong>처방 단원 구성:</strong> ' + escNaesin_(bonusData.summaryStr || "") + '</span><span>총 20문항 · 검수 기출 엄선</span></div>' +
+          '<div class="pr-2col">' + items.map(buildItemCard).join("") + '</div>' +
+          solSectionHtml +
+          '<scr' + 'ipt>window.addEventListener("load", function(){ setTimeout(function(){ window.print(); }, 450); });</scr' + 'ipt>' +
+          '</body></html>';
+
+        w.document.open();
+        w.document.write(docHtml);
+        w.document.close();
       }
 
       // =========================================================================
@@ -3561,6 +4299,8 @@
       function resetNaesinAnswerState_() {
         currentNaesinSeason_ = null;
         naesinSubMode_ = "report";
+        naesinBonusCache_ = {};
+        naesinBonusUi_ = { loading: false, showSolutions: false, printWithSolutions: true, errorMsg: "" };
         naesinAnsSheetCache_ = {};
         naesinSolImgCache_ = {};
         naesinProbImgCache_ = {};
@@ -3582,6 +4322,11 @@
         if (ansHost) {
           ansHost.innerHTML = "";
           ansHost.style.display = "none";
+        }
+        const bonHost = document.getElementById("naesinBonusHost");
+        if (bonHost) {
+          bonHost.innerHTML = "";
+          bonHost.style.display = "none";
         }
         const seg = document.getElementById("naesinSubModeSeg");
         if (seg) seg.style.display = "none";
