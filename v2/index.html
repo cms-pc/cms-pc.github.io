@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261205133805"></script>
+  <script src="./cms-gas-shim.js?v=20261206044204"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -6777,7 +6777,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261204_V31","NaesinOmrView":"NO_20261204_V64","NaesinView":"NS_20261204_V11","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261205_V1","MAttendanceView":"MA_20261205_V1","StudentTimetableView":"ST_20261205_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261205_V1","AbsenceBoardView":"AB_20261205_V7","AdmissionBoardView":"ADM_20261205_V8","MMockView":"MM_20261205_V3"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261204_V31","NaesinOmrView":"NO_20261204_V64","NaesinView":"NS_20261204_V11","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261205_V1","MAttendanceView":"MA_20261205_V1","StudentTimetableView":"ST_20261205_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261205_V1","AbsenceBoardView":"AB_20261205_V7","AdmissionBoardView":"ADM_20261205_V8","MMockView":"MM_20261206_V1"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -6844,7 +6844,7 @@
         hostId: "lazyHost_MMockView",
         wrapId: "mmockWorkspaceWrap",
         wsKeys: ["mmock"],
-        label: "M반 모의고사 OMR 스튜디오 불러오는 중...",
+        label: "수능·모의·학평 OMR 스튜디오 불러오는 중...",
         isReady: function() { return typeof ensureMMockLoaded === "function"; },
         deps: []
       },
@@ -9653,8 +9653,8 @@
       // 그룹 4: 정규 성적 · 출제
       html += '<div class="cms-sb-group">' +
         '<div class="cms-sb-sec-label">성적 · 출제</div>' +
-        '<button type="button" id="qlBtn_mmock" class="cms-sb-item" data-ql-item="mmock" title="M반 모의고사 OMR 인쇄 · 자동채점 · 문항별 오답률 · 성적분석" onmouseenter="cmsWarmWorkspace_(\'mmock\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'mmock\');">' +
-          '<span class="cms-sb-item-main">' + icScan + '<span class="cms-sb-label">M반 모의고사</span></span>' +
+        '<button type="button" id="qlBtn_mmock" class="cms-sb-item" data-ql-item="mmock" title="수능·모의·학평 수학 전범위 OMR 인쇄 · 자동채점 · 성적분석 (M·G반 전원)" onmouseenter="cmsWarmWorkspace_(\'mmock\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'mmock\');">' +
+          '<span class="cms-sb-item-main">' + icScan + '<span class="cms-sb-label">수능·모의·학평</span></span>' +
         '</button>' +
         '<button type="button" id="qlBtn_weeklytest" class="cms-sb-item" data-ql-item="wt_exam" title="주간테스트 출제 · 인쇄 · 채점" onmouseenter="cmsWarmWorkspace_(\'weeklytest\')" onclick="openWeeklyTestEntry(\'exam\')">' +
           '<span class="cms-sb-item-main">' + icPen + '<span class="cms-sb-label">주간테스트</span></span>' +
@@ -9843,7 +9843,7 @@
       } else if (isMMock) {
         activeItemKey = "mmock";
         crumbCat = "성적 · 출제";
-        crumbCur = "M반 모의고사";
+        crumbCur = "수능·모의·학평";
       } else if (isExtGrade) {
         activeItemKey = STATE.workspace;
         const m = getExtLinkMeta_(STATE.workspace);
@@ -10257,7 +10257,7 @@
         });
       });
 
-      items.push({ cat: "성적 · 출제", title: "M반 모의고사 (OMR 인쇄 · 자동채점 · 오답률)", desc: "12.4 모의2 · 12.11 모의3 등 수능·학평 30문항 OMR 채점 및 성적분석", kw: "m반 모의고사 omr 채점 학평 수능 12.4 12.11 모의2 모의3", run: function() { closeAllQlDropdowns(); switchGlobalWorkspace("mmock"); } });
+      items.push({ cat: "성적 · 출제", title: "수능·모의·학평 (수학 전범위 OMR · 자동채점 · 성적분석)", desc: "M·G반 현 재원생 전원 · 2018~2028학년도 수능·모평·학평 전범위 OMR 인쇄·자동채점", kw: "수능 모의 학평 모의고사 omr 채점 m반 g반 미적분 확통 기하 고1 고2 고3 12.4 12.11", run: function() { closeAllQlDropdowns(); switchGlobalWorkspace("mmock"); } });
       items.push({ cat: "학부모 서비스", title: "학부모 · 학생 포털 미리보기", desc: "주간출석부·보강영상 + 성적표 통합 홈", kw: "학부모 학생 포털 허브", run: function() { jumpQlParentHub(); } });
       items.push({ cat: "학부모 서비스", title: "학부모 포털 접속 주소 복사", desc: "안내문자 첨부용 통합 링크 복사", kw: "학부모 링크 복사 주소", run: function() { copyStr(PARENT_HUB_BASE_URL, "학부모·학생 포털 접속 주소"); } });
 
@@ -16307,7 +16307,7 @@
         enqueueCreverseAttendanceSync: "CREVERSE 출석 동기화 요청 중...",
         importStudentContactsRows: "엑셀 연락처를 보안 시트에 일괄 저장하는 중...",
         saveSingleStudentContact: "연락처를 보안 시트에 저장하는 중...",
-        saveMMockResultBatch: "M반 모의고사 채점 결과 저장 중...",
+        saveMMockResultBatch: "수능·모의·학평 채점 결과 저장 중...",
         uploadNaesinPrepSourcePdf: "기출·예상 시험지 PDF 업로드 중...",
         generateNaesinPrepPaper: "맞춤 예상 시험지 생성 중...",
         runNaesinSubjAiBatch: "서술형 AI 일괄 채점 처리 중..."

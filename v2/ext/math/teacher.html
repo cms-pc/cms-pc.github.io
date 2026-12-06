@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261205133805" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261206044204" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1604,7 +1604,7 @@
             <button type="button" class="btn-stu-step" id="btnNextStu" onclick="stepStudent(1)" disabled title="다음 학생 (Alt+▶)">다음 학생 ▶</button>
           </div>
           <button type="button" class="btn-stu-step" id="btnToggleNaesinReport" style="display:none; border-color:#818cf8; color:#4338ca; background:#eef2ff; font-weight:800;" onclick="toggleTeacherNaesinMode_()" title="정규 성적표와 내신대비 성적표를 전환합니다">📘 내신성적표 보기</button>
-          <button type="button" class="btn-stu-step" id="btnToggleMMockReport" style="display:none; border-color:#38bdf8; color:#0369a1; background:#f0f9ff; font-weight:800;" onclick="toggleTeacherMMockMode_()" title="M반 모의고사 및 전국 학력평가 환산 성적표를 확인합니다">📝 모의고사 성적표</button>
+          <button type="button" class="btn-stu-step" id="btnToggleMMockReport" style="display:none; border-color:#38bdf8; color:#0369a1; background:#f0f9ff; font-weight:800;" onclick="toggleTeacherMMockMode_()" title="수능·모의·학평 및 전국 기준 환산 성적표를 확인합니다">📝 수능·모의·학평</button>
           <button type="button" class="btn-stu-step" id="btnOpenParentHubPreview" style="display:none; border-color:#a5b4fc; color:#312e81; background:#f5f3ff; font-weight:800;" onclick="openParentHubPreviewFromTeacher_()" title="선택한 학생의 학부모·학생 포털 화면을 선생님 권한으로 그대로 확인합니다">👁️ 학부모 포털 보기</button>
           <button type="button" class="btn-print-class-annot" id="btnOpenClassAnnotPrint" onclick="openClassAnnotPrintFromReport_()" title="선택한 반 학생들의 채점·첨삭 시험지를 한 번에 인쇄하거나 PDF로 저장합니다">🖨 반별 시험지 출력</button>
           <button type="button" class="btn-print-top" onclick="window.print()">인쇄</button>
@@ -2539,9 +2539,9 @@
         if (mmkBtn) {
           mmkBtn.style.display = hasMmk ? "inline-flex" : "none";
           if (trMMockMode_) {
-            mmkBtn.textContent = trHasRegularRound_ ? "📊 정규 성적표 보기" : ("📝 모의고사 성적표 (" + mmkCnt + "회)");
+            mmkBtn.textContent = trHasRegularRound_ ? "📊 정규 성적표 보기" : ("📝 수능·모의·학평 (" + mmkCnt + "회)");
           } else {
-            mmkBtn.textContent = "📝 모의고사 성적표 (" + mmkCnt + "회)";
+            mmkBtn.textContent = "📝 수능·모의·학평 (" + mmkCnt + "회)";
           }
         }
       }
@@ -2656,7 +2656,7 @@
         '</svg>' +
         '<div style="display:flex;justify-content:center;gap:12px;font-size:10.5px;font-weight:700;color:var(--slate-500,#64748b);margin-top:2px;">' +
           '<span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#2563eb;vertical-align:middle;margin-right:4px;"></i>내 성취도</span>' +
-          '<span><i style="display:inline-block;width:11px;height:2px;background:#94a3b8;vertical-align:middle;margin-right:4px;"></i>CMS M반 평균</span>' +
+          '<span><i style="display:inline-block;width:11px;height:2px;background:#94a3b8;vertical-align:middle;margin-right:4px;"></i>CMS 평균</span>' +
         '</div>';
       }
 
@@ -2720,9 +2720,9 @@
         const compBars = [
           { lbl: "내 원점수", val: ex.totalScore, col: "#2563eb" },
           { lbl: (ex.ban || "소속반") + " 평균", val: ex.classAvg, col: "#475569" },
-          { lbl: "CMS M반 평균", val: ex.avgScore, col: "#059669" }
+          { lbl: "CMS 평균", val: ex.avgScore, col: "#059669" }
         ];
-        if (n && n.nationalMean) compBars.push({ lbl: "전국 고1 평균", val: n.nationalMean, col: "#94a3b8" });
+        if (n && n.nationalMean) compBars.push({ lbl: "전국 평균", val: n.nationalMean, col: "#94a3b8" });
         const compBarsHtml = compBars.map(function(b) {
           const w = Math.max(3, Math.min(100, Number(b.val) || 0));
           return '<div style="display:grid;grid-template-columns:88px 1fr 44px;align-items:center;gap:8px;margin-bottom:6px;font-size:11.5px;">' +
@@ -2733,11 +2733,11 @@
         }).join("");
 
         const byPtsHtml = byPts.map(function(b) {
-          return '<div style="display:grid;grid-template-columns:98px 1fr 82px;align-items:center;gap:8px;margin-bottom:7px;font-size:11.5px;">' +
+          return '<div style="display:grid;grid-template-columns:108px 1fr 82px;align-items:center;gap:8px;margin-bottom:7px;font-size:11.5px;">' +
             '<span style="font-weight:700;color:var(--navy-950,#0f172a);">' + trEscNaesin_(b.label) + '</span>' +
             '<div style="position:relative;height:11px;background:var(--bg-subtle,#f1f5f9);border-radius:999px;">' +
               '<div style="width:' + b.myAccPct + '%;height:100%;background:' + (b.myAccPct >= b.cohortAccPct ? '#2563eb' : '#d97706') + ';border-radius:999px;"></div>' +
-              '<div title="CMS M반 평균 ' + b.cohortAccPct + '%" style="position:absolute;left:' + b.cohortAccPct + '%;top:-2px;width:2.5px;height:15px;background:var(--navy-950,#0f172a);border-radius:2px;"></div>' +
+              '<div title="CMS 평균 ' + b.cohortAccPct + '%" style="position:absolute;left:' + b.cohortAccPct + '%;top:-2px;width:2.5px;height:15px;background:var(--navy-950,#0f172a);border-radius:2px;"></div>' +
             '</div>' +
             '<span style="text-align:right;font-weight:800;color:var(--navy-950,#0f172a);font-variant-numeric:tabular-nums;">' + b.myPts + '/' + b.maxPts + ' <span style="color:var(--slate-500,#64748b);font-weight:600;">(' + b.myAccPct + '%)</span></span>' +
           '</div>';
@@ -2753,7 +2753,7 @@
           : '';
 
         const buildTbl = function(slice) {
-          return '<table class="tr-mmk-tbl"><thead><tr><th>번호</th><th>배점</th><th>학생답</th><th>정답</th><th>O/X</th><th>M반오답</th><th>전국오답</th><th style="text-align:left;">출제 단원</th></tr></thead><tbody>' +
+          return '<table class="tr-mmk-tbl"><thead><tr><th>번호</th><th>배점</th><th>학생답</th><th>정답</th><th>O/X</th><th>학원오답</th><th>전국오답</th><th style="text-align:left;">출제 단원</th></tr></thead><tbody>' +
             slice.map(function(it) {
               const cw = it.cohortWrongPct != null ? it.cohortWrongPct : Math.max(0, 100 - (it.cohortAccPct || 0));
               const nwHtml = it.natWrongPct != null
@@ -2776,24 +2776,24 @@
           '<div class="tr-mmk-card">' +
             '<div class="tr-mmk-no-print" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border-subtle,#e2e8f0);">' +
               '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                '<span style="font-size:12px;font-weight:800;color:var(--slate-600,#475569);">모의고사 회차</span>' +
+                '<span style="font-size:12px;font-weight:800;color:var(--slate-600,#475569);">수능·모의·학평 회차</span>' +
                 '<select class="styled-select" style="min-width:250px;" onchange="trOnMMockExamSelect_(this.value)">' + examOpts + '</select>' +
               '</div>' +
-              '<span style="font-size:11.5px;font-weight:700;color:' + (ex.parentHidden ? '#64748b' : '#059669') + ';background:' + (ex.parentHidden ? '#f1f5f9' : '#ecfdf5') + ';border:1px solid ' + (ex.parentHidden ? '#cbd5e1' : '#a7f3d0') + ';padding:4px 10px;border-radius:999px;">' + (ex.parentHidden ? '🔒 학부모 포털 비공개 (교사 전용 열람)' : '✅ 학부모 포털 · M반 모의고사 실시간 연동 중') + '</span>' +
+              '<span style="font-size:11.5px;font-weight:700;color:' + (ex.parentHidden ? '#64748b' : '#059669') + ';background:' + (ex.parentHidden ? '#f1f5f9' : '#ecfdf5') + ';border:1px solid ' + (ex.parentHidden ? '#cbd5e1' : '#a7f3d0') + ';padding:4px 10px;border-radius:999px;">' + (ex.parentHidden ? '🔒 학부모 포털 비공개 (교사 전용 열람)' : '✅ 학부모 포털 · 수능·모의·학평 실시간 연동 중') + '</span>' +
             '</div>' +
             '<div class="report-header-wrapper" style="margin-bottom:18px;">' +
               '<div class="title-area">' +
                 '<div class="report-eyebrow">Academic Mock Exam Performance Report</div>' +
                 '<div class="title-row">' +
                   '<div class="header-title">CMS평촌(입시관)</div>' +
-                  '<div class="header-subtitle">M반 모의고사 성적표</div>' +
+                  '<div class="header-subtitle">수능·모의·학평 성적표</div>' +
                   '<span style="font-size:13.5px;font-weight:800;color:var(--slate-600,#475569);">' + trEscNaesin_(ex.title) + '</span>' +
                 '</div>' +
               '</div>' +
               '<div class="info-and-score-area">' +
                 '<div class="info-grid">' +
                   '<div class="info-label">School</div><div class="info-value school-val">' + trEscNaesin_(ex.school || stu.school || "-") + '</div>' +
-                  '<div class="info-label">Class</div><div class="info-value">' + trEscNaesin_(ex.ban || stu.ban || "M반") + ' <span style="font-size:12px;font-weight:600;color:var(--slate-500,#64748b);">(반 ' + ex.classRank + '/' + ex.classExaminees + '등 · 전체 ' + ex.rank + '/' + ex.totalExaminees + '등)</span></div>' +
+                  '<div class="info-label">Class</div><div class="info-value">' + trEscNaesin_(ex.ban || stu.ban || "-") + ' <span style="font-size:12px;font-weight:600;color:var(--slate-500,#64748b);">(반 ' + ex.classRank + '/' + ex.classExaminees + '등 · 전체 ' + ex.rank + '/' + ex.totalExaminees + '등)</span></div>' +
                   '<div class="info-label">Name</div><div class="info-value name">' + trEscNaesin_(stu.name || erpId) + '</div>' +
                   '<div class="info-label small">Date</div><div class="info-value small">' + trEscNaesin_(ex.examDate || "-") + ' · 정답 ' + ex.correctCount + '/' + ex.totalQ + '문항 (객 ' + ex.mcScore + ' + 단 ' + ex.shortScore + ')</div>' +
                 '</div>' +
@@ -2801,7 +2801,7 @@
                   '<div class="ms-title">Total Score</div>' +
                   '<div class="ms-score">' + ex.totalScore + '<span style="font-size:16px;opacity:0.55;font-weight:700;">/' + ex.maxScore + '</span></div>' +
                   '<div class="ms-percent">' +
-                    '<span class="ms-percent-label">' + (n ? '전국 환산' : 'M반 석차') + '</span>' +
+                    '<span class="ms-percent-label">' + (n ? '전국 환산' : 'CMS 석차') + '</span>' +
                     '<span class="ms-percent-val">' + (n ? (n.grade + '등급 · ' + n.percentile + '%') : ('상위 ' + ex.topPct + '%')) + '</span>' +
                   '</div>' +
                 '</div>' +
@@ -2824,12 +2824,12 @@
             '<div class="content-wrapper" style="margin-bottom:18px;">' +
               '<div class="subject-section">' +
                 '<div class="subject-block">' +
-                  '<div class="subject-title"><span class="subj-title-main">핵심 성적 및 전국 학력평가 환산 비교</span>' +
+                  '<div class="subject-title"><span class="subj-title-main">핵심 성적 및 전국 기준 환산 비교</span>' +
                     (n ? ('<span class="subj-round-caption">' + trEscNaesin_(n.label + " · " + n.host) + (n.examinees ? (" (" + n.examinees.toLocaleString() + "명)") : "") + '</span>') : '') +
                   '</div>' +
                   '<div class="table-card" style="margin-bottom:12px;"><table><thead><tr>' +
-                    '<th>내 원점수</th><th>' + trEscNaesin_(ex.ban || "소속반") + ' 평균</th><th>M반 평균</th>' +
-                    (n ? '<th>전국 평균</th><th>전국 등급</th><th>표준점수</th><th>전국 백분위</th>' : '<th>M반 최고</th><th>M반 석차</th>') +
+                    '<th>내 원점수</th><th>' + trEscNaesin_(ex.ban || "소속반") + ' 평균</th><th>CMS 평균</th>' +
+                    (n ? '<th>전국 평균</th><th>전국 등급</th><th>표준점수</th><th>전국 백분위</th>' : '<th>CMS 최고</th><th>CMS 석차</th>') +
                   '</tr></thead><tbody><tr>' +
                     '<td class="score-blue">' + ex.totalScore + '</td>' +
                     '<td class="score-red">' + ex.classAvg + '</td>' +
@@ -2841,12 +2841,12 @@
                   cutsBar +
                 '</div>' +
                 '<div class="subject-block">' +
-                  '<div class="subject-title"><span class="subj-title-main">배점 · 문항유형별 세분화 득점률</span><span class="subj-round-caption">파란 막대=내 득점률 · 검정 선=M반 평균</span></div>' +
+                  '<div class="subject-title"><span class="subj-title-main">배점 · 문항유형별 세분화 득점률</span><span class="subj-round-caption">파란 막대=내 득점률 · 검정 선=CMS 평균</span></div>' +
                   byPtsHtml +
                 '</div>' +
                 '<div class="subject-block" style="margin-bottom:0;">' +
-                  '<div class="subject-title"><span class="subj-title-main">5대 영역(단원군)별 세분화 성취도</span></div>' +
-                  '<div class="table-card"><table><thead><tr><th style="width:24%;text-align:left;padding-left:10px;">영역</th><th style="width:14%;">득점/배점</th><th style="width:13%;">내 성취도</th><th style="width:13%;">M반 평균</th><th style="width:12%;">격차</th><th style="text-align:left;padding-left:8px;">오답 문항</th></tr></thead><tbody>' +
+                  '<div class="subject-title"><span class="subj-title-main">영역(단원군)별 세분화 성취도</span></div>' +
+                  '<div class="table-card"><table><thead><tr><th style="width:24%;text-align:left;padding-left:10px;">영역</th><th style="width:14%;">득점/배점</th><th style="width:13%;">내 성취도</th><th style="width:13%;">CMS 평균</th><th style="width:12%;">격차</th><th style="text-align:left;padding-left:8px;">오답 문항</th></tr></thead><tbody>' +
                     domains.map(function(d) {
                       return '<tr>' +
                         '<td style="text-align:left;padding-left:10px;font-weight:800;">' + trEscNaesin_(d.name) + ' <span style="font-size:10.5px;color:#94a3b8;">(' + d.count + ')</span></td>' +
@@ -2861,18 +2861,18 @@
                 '</div>' +
               '</div>' +
               '<div class="radar-section">' +
-                '<div class="radar-box"><div class="radar-title">5대 영역 성취도 레이더</div>' + trMmkBuildRadarSvg_(domains) + '</div>' +
-                (n ? ('<div class="radar-box"><div class="radar-title">전국 고1 분포 & 내 위치</div>' + trMmkBuildBellSvg_(ex.totalScore, ex.avgScore, n) + '</div>') : '') +
+                '<div class="radar-box"><div class="radar-title">영역별 성취도 레이더</div>' + trMmkBuildRadarSvg_(domains) + '</div>' +
+                (n ? ('<div class="radar-box"><div class="radar-title">전국 분포 & 내 위치</div>' + trMmkBuildBellSvg_(ex.totalScore, ex.avgScore, n) + '</div>') : '') +
                 '<div class="radar-box" style="text-align:left;">' +
                   '<div class="radar-title" style="text-align:center;">난이도 · 실수 진단</div>' +
                   '<div style="font-size:11.5px;font-weight:800;color:#059669;margin-bottom:4px;">🔥 고난도·킬러 정복 (' + (diag.killerConquered || []).length + '문항)</div>' +
-                  '<div style="font-size:11.5px;color:var(--slate-600,#475569);margin-bottom:9px;line-height:1.45;">' + ((diag.killerConquered && diag.killerConquered.length) ? diag.killerConquered.map(function(k) { return '<b>' + k.q + '번</b>' + (k.natWrongPct != null ? ('(전국오답 ' + k.natWrongPct + '%)') : ('(M반 ' + k.cohortAccPct + '%)')); }).join(" · ") : '<span style="color:#94a3b8;">해당 문항 없음</span>') + '</div>' +
+                  '<div style="font-size:11.5px;color:var(--slate-600,#475569);margin-bottom:9px;line-height:1.45;">' + ((diag.killerConquered && diag.killerConquered.length) ? diag.killerConquered.map(function(k) { return '<b>' + k.q + '번</b>' + (k.natWrongPct != null ? ('(전국오답 ' + k.natWrongPct + '%)') : ('(학원 ' + k.cohortAccPct + '%)')); }).join(" · ") : '<span style="color:#94a3b8;">해당 문항 없음</span>') + '</div>' +
                   '<div style="font-size:11.5px;font-weight:800;color:#dc2626;margin-bottom:4px;">⚠️ 보완 시 즉시 상승 (' + (diag.carelessWrong || []).length + '문항 · +' + (diag.potentialGainPts || 0) + '점)</div>' +
-                  '<div style="font-size:11.5px;color:var(--slate-600,#475569);line-height:1.45;">' + ((diag.carelessWrong && diag.carelessWrong.length) ? diag.carelessWrong.map(function(c) { return '<b>' + c.q + '번</b>(' + c.pts + '점 · M반정답 ' + c.cohortAccPct + '%)'; }).join(" · ") : '<span style="color:#059669;font-weight:700;">기본·중핵 실수 없음!</span>') + '</div>' +
+                  '<div style="font-size:11.5px;color:var(--slate-600,#475569);line-height:1.45;">' + ((diag.carelessWrong && diag.carelessWrong.length) ? diag.carelessWrong.map(function(c) { return '<b>' + c.q + '번</b>(' + c.pts + '점 · 학원정답 ' + c.cohortAccPct + '%)'; }).join(" · ") : '<span style="color:#059669;font-weight:700;">기본·중핵 실수 없음!</span>') + '</div>' +
                 '</div>' +
               '</div>' +
             '</div>' +
-            '<div style="font-size:13px;font-weight:800;color:var(--navy-950,#0f172a);margin:12px 0 8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;"><span>문항별 정오표 및 M반·전국 오답률 비교 (1~' + items.length + '번)</span><span style="font-size:11px;color:var(--slate-500,#64748b);font-weight:600;">전국오답 = EBSi 기준</span></div>' +
+            '<div style="font-size:13px;font-weight:800;color:var(--navy-950,#0f172a);margin:12px 0 8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;"><span>문항별 정오표 및 학원·전국 오답률 비교 (1~' + items.length + '번)</span><span style="font-size:11px;color:var(--slate-500,#64748b);font-weight:600;">전국오답 = EBSi 기준</span></div>' +
             '<div class="tr-mmk-items-2col"><div>' + buildTbl(items.slice(0, mid)) + '</div><div>' + buildTbl(items.slice(mid)) + '</div></div>' +
           '</div>';
         stage.style.display = "block";
