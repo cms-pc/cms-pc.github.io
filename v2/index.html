@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261208140010"></script>
+  <script src="./cms-gas-shim.js?v=20261208141335"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -6777,7 +6777,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261204_V31","NaesinOmrView":"NO_20261208_V2","NaesinView":"NS_20261204_V11","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261208_V1","MAttendanceView":"MA_20261205_V1","StudentTimetableView":"ST_20261208_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261205_V1","AbsenceBoardView":"AB_20261205_V7","AdmissionBoardView":"ADM_20261205_V8","MMockView":"MM_20261206_V2"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261202_222","NaesinPrepView":"NP_20261204_V31","NaesinOmrView":"NO_20261208_V3","NaesinView":"NS_20261204_V11","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261208_V1","MAttendanceView":"MA_20261205_V1","StudentTimetableView":"ST_20261208_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261205_V1","AbsenceBoardView":"AB_20261205_V7","AdmissionBoardView":"ADM_20261205_V8","MMockView":"MM_20261206_V2"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -12634,16 +12634,20 @@
           '<div class="brief-naesin-items">' +
             '<span class="brief-ns-tag" style="background:#dc2626; color:#fff;">🔥 직전보강 선정</span>' +
             (bstAlert.windowLabel ? ('<span class="brief-ns-chip"><span class="brief-ns-lbl ex">임박 시험</span><strong>' + esc(bstAlert.windowLabel) + '</strong></span>') : '') +
-            (gB && (gB.mustCount > 0 || gB.recCount > 0)
+            (gB && (gB.confirmedCount > 0 || gB.mustCount > 0 || gB.recCount > 0)
               ? ('<span class="brief-ns-chip" style="cursor:pointer;" onclick="openNaesinBoosterFromBrief_(\'G\')" title="클릭하여 G반(중2) 직전보강 대상자·근거 보드 열기">' +
-                  '<span class="brief-ns-lbl cls">G반(중2)</span><strong>필수 ' + gB.mustCount + '명</strong>' +
-                  (gB.unconfirmedMust > 0 ? (' <span style="color:#dc2626; font-weight:800;">(미확정 ' + gB.unconfirmedMust + ')</span>') : ' <span style="color:#059669; font-weight:800;">(전원확정)</span>') +
+                  '<span class="brief-ns-lbl cls">G반(중2)</span>' +
+                  (gB.confirmedCount > 0
+                    ? ('<strong style="color:#047857;">확정 ' + gB.confirmedCount + '명</strong>' + (gB.sessionSummary ? (' <span style="color:var(--text-2); font-size:11px;">(' + esc(gB.sessionSummary) + ')</span>') : '') + (gB.unconfirmedMust > 0 ? (' · <span style="color:#dc2626; font-weight:800;">추가검토 ' + gB.unconfirmedMust + '</span>') : ''))
+                    : ('<strong>필수 ' + gB.mustCount + '명</strong>' + (gB.unconfirmedMust > 0 ? (' <span style="color:#dc2626; font-weight:800;">(미확정 ' + gB.unconfirmedMust + ')</span>') : ' <span style="color:#059669; font-weight:800;">(전원확정)</span>'))) +
                 '</span>')
               : '') +
-            (mB && (mB.mustCount > 0 || mB.recCount > 0)
+            (mB && (mB.confirmedCount > 0 || mB.mustCount > 0 || mB.recCount > 0)
               ? ('<span class="brief-ns-chip" style="cursor:pointer;" onclick="openNaesinBoosterFromBrief_(\'M\')" title="클릭하여 M반(중1) 직전보강 대상자·근거 보드 열기">' +
-                  '<span class="brief-ns-lbl ma">M반(중1)</span><strong>필수 ' + mB.mustCount + '명</strong>' +
-                  (mB.unconfirmedMust > 0 ? (' <span style="color:#dc2626; font-weight:800;">(미확정 ' + mB.unconfirmedMust + ')</span>') : ' <span style="color:#059669; font-weight:800;">(전원확정)</span>') +
+                  '<span class="brief-ns-lbl ma">M반(중1)</span>' +
+                  (mB.confirmedCount > 0
+                    ? ('<strong style="color:#047857;">확정 ' + mB.confirmedCount + '명</strong>' + (mB.sessionSummary ? (' <span style="color:var(--text-2); font-size:11px;">(' + esc(mB.sessionSummary) + ')</span>') : '') + (mB.unconfirmedMust > 0 ? (' · <span style="color:#dc2626; font-weight:800;">추가검토 ' + mB.unconfirmedMust + '</span>') : ''))
+                    : ('<strong>필수 ' + mB.mustCount + '명</strong>' + (mB.unconfirmedMust > 0 ? (' <span style="color:#dc2626; font-weight:800;">(미확정 ' + mB.unconfirmedMust + ')</span>') : ' <span style="color:#059669; font-weight:800;">(전원확정)</span>'))) +
                 '</span>')
               : '') +
           '</div>' +
