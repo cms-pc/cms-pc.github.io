@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261209072559" data-ext-app="science"></script>
+  <script src="../cms-ext-shim.js?v=20261209073941" data-ext-app="science"></script>
   <title>CMS 과학 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -2925,8 +2925,8 @@
     });
     const sheetKickerSuffix = isPureDrillSheet ? "개념 확인 · 기초 연습" : "영재학교 2단계 탐구형";
     const sheetNoticeHtml = isPureDrillSheet
-      ? '<div class="tb-notice"><strong>[응시 안내]</strong> 개념 설명 없이 핵심 개념을 빠르게 확인하는 연습 문제입니다. 각 소문항의 정답(단위 포함)과 간단한 풀이 과정을 적어 보시오.</div>'
-      : '<div class="tb-notice"><strong>[응시 안내]</strong> 주어진 글과 그림을 차근차근 읽고, 답을 구한 이유·방향·단위를 알기 쉽게 적어 보시오. 따로 말이 없으면 공기의 방해나 바깥으로 새어 나가는 손실은 생각하지 않습니다.</div>';
+      ? '<div class="tb-notice"><strong>[응시 안내]</strong> 개념 설명 없이 핵심 개념을 빠르게 확인하는 연습 문제입니다. <strong>모든 서술·단답형 문항은 물리량에 알맞은 단위를 반드시 표기하시오. (단위 누락·오표기 시 문항당 -1점 감점)</strong></div>'
+      : '<div class="tb-notice"><strong>[응시 안내]</strong> 주어진 글과 그림을 차근차근 읽고, 답을 구한 이유·방향·단위를 알기 쉽게 적어 보시오. <strong>모든 서술·단답형 문항은 단위 누락·오표기 시 문항당 -1점 감점</strong>되며, 따로 말이 없으면 공기의 방해나 바깥으로 새어 나가는 손실은 생각하지 않습니다.</div>';
 
     const qrExam = optQrExamName || title;
     const qrPayload = tbBuildQrPayload_(qrExam, stuObj);
