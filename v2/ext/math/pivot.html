@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261209123654" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261209131048" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6443,7 +6443,7 @@
   }
   .cap-layout-cards {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
   @media (max-width: 760px) {
@@ -6738,9 +6738,10 @@
       selSubject: "__ALL__",
       sortMode: "subject_name", // "subject_name" | "name_subject"
       paperOrientation: "auto", // "auto" (시험지 비율 자동 감지) | "landscape" | "portrait"
-      layoutMode: "sheet_and_wrong_note", // "sheet_and_wrong_note" (기본 · 양면 오답쓰기) | "sheet_only" | "sheet_and_sol"
+      layoutMode: "sheet_and_wrong_note", // "sheet_and_wrong_note" (기본 · 양면 오답쓰기) | "wrong_note_only" (별도 오답노트만) | "sheet_only" | "sheet_and_sol"
       showTopHeader: true,
       wrongOnly: true,
+      skipPerfectOnWrongNoteOnly: true,
       showFeedbackOnWrongNote: true,
       showStemOnWrongNote: true,
       showAnswerHintOnWrongNote: false,
@@ -7105,34 +7106,46 @@
 
       // 2) 출력 양식 선택
       html += '<div class="cap-layout-panel">' +
-        '<div style="font-size:12px; font-weight:800; color:#1e3a8a;">📄 학생 배부용 출력 양식 <span style="font-weight:600; color:#475569; font-size:11px; margin-left:4px;">(양면 인쇄 시 앞면 시험지 · 뒷면 오답쓰기 딱 1장 구성)</span></div>' +
+        '<div style="font-size:12px; font-weight:800; color:#1e3a8a;">📄 학생 배부용 출력 양식 <span style="font-weight:600; color:#475569; font-size:11px; margin-left:4px;">(시험지 채점본과 별도 맞춤 오답노트를 선택 인쇄)</span></div>' +
         '<div class="cap-layout-cards">' +
           '<label class="cap-layout-card' + (CAP_STATE.layoutMode === "sheet_and_wrong_note" ? ' active' : '') + '" onclick="capSetLayoutMode_(\'sheet_and_wrong_note\')">' +
             '<input type="radio" name="capLayoutMode" value="sheet_and_wrong_note"' + (CAP_STATE.layoutMode === "sheet_and_wrong_note" ? ' checked' : '') + '>' +
             '<div>' +
-              '<div class="cap-layout-title">✍️ 시험지 + 뒷면 오답 쓰기 (기본 · 양면 1장)</div>' +
-              '<div class="cap-layout-desc">앞면 첨삭 시험지 + 뒷면 틀린 문항 다시풀기 노트(풀이 칸 자동 분할 · 학생당 정확히 2쪽).</div>' +
+              '<div class="cap-layout-title">✍️ 채점본 + 별도 오답노트 (기본 · 양면 1장)</div>' +
+              '<div class="cap-layout-desc">앞면 첨삭 시험지(양면 합본 포함) + 뒷면 틀린 문항 다시풀기 노트 (학생당 정확히 2쪽).</div>' +
+            '</div>' +
+          '</label>' +
+          '<label class="cap-layout-card' + (CAP_STATE.layoutMode === "wrong_note_only" ? ' active' : '') + '" onclick="capSetLayoutMode_(\'wrong_note_only\')">' +
+            '<input type="radio" name="capLayoutMode" value="wrong_note_only"' + (CAP_STATE.layoutMode === "wrong_note_only" ? ' checked' : '') + '>' +
+            '<div>' +
+              '<div class="cap-layout-title">📝 별도 오답노트만 일괄 출력</div>' +
+              '<div class="cap-layout-desc">틀린·감점 문항만 추린 개인별 오답 다시풀기 노트만 깔끔하게 출력합니다.</div>' +
             '</div>' +
           '</label>' +
           '<label class="cap-layout-card' + (CAP_STATE.layoutMode === "sheet_only" ? ' active' : '') + '" onclick="capSetLayoutMode_(\'sheet_only\')">' +
             '<input type="radio" name="capLayoutMode" value="sheet_only"' + (CAP_STATE.layoutMode === "sheet_only" ? ' checked' : '') + '>' +
             '<div>' +
-              '<div class="cap-layout-title">📄 첨삭 시험지만 1쪽씩 (단면용)</div>' +
+              '<div class="cap-layout-title">📄 채점·첨삭 시험지만 1쪽씩 (단면용)</div>' +
               '<div class="cap-layout-desc">빨간펜 첨삭 시험지만 A4 1페이지씩 출력합니다.</div>' +
             '</div>' +
           '</label>' +
           '<label class="cap-layout-card' + (CAP_STATE.layoutMode === "sheet_and_sol" ? ' active' : '') + '" onclick="capSetLayoutMode_(\'sheet_and_sol\')">' +
             '<input type="radio" name="capLayoutMode" value="sheet_and_sol"' + (CAP_STATE.layoutMode === "sheet_and_sol" ? ' checked' : '') + '>' +
             '<div>' +
-              '<div class="cap-layout-title">📖 시험지 + 모범 정답·풀이 (해설지 포함)</div>' +
+              '<div class="cap-layout-title">📖 채점본 + 모범 정답·풀이 (해설지 포함)</div>' +
               '<div class="cap-layout-desc">앞면 첨삭 시험지 + 뒷면 감점 근거·첨삭·모범정답·모범풀이를 인쇄합니다.</div>' +
             '</div>' +
           '</label>' +
         '</div>' +
         '<div class="cap-sub-opts">' +
-          '<label><input type="checkbox"' + (CAP_STATE.showTopHeader ? ' checked' : '') + ' onchange="capToggleOpt_(\'showTopHeader\', this.checked)"> 상단 학생명·반·과목·총점 바 표시</label>' +
-          (CAP_STATE.layoutMode === "sheet_and_wrong_note"
+          (CAP_STATE.layoutMode !== "wrong_note_only"
+            ? '<label><input type="checkbox"' + (CAP_STATE.showTopHeader ? ' checked' : '') + ' onchange="capToggleOpt_(\'showTopHeader\', this.checked)"> 상단 학생명·반·과목·총점 바 표시</label>'
+            : '') +
+          ((CAP_STATE.layoutMode === "sheet_and_wrong_note" || CAP_STATE.layoutMode === "wrong_note_only")
             ? '<label><input type="checkbox"' + (CAP_STATE.wrongOnly ? ' checked' : '') + ' onchange="capToggleOpt_(\'wrongOnly\', this.checked)"> 틀린/감점 문항만 오답 칸 생성</label>' +
+              (CAP_STATE.layoutMode === "wrong_note_only"
+                ? '<label><input type="checkbox"' + (CAP_STATE.skipPerfectOnWrongNoteOnly ? ' checked' : '') + ' onchange="capToggleOpt_(\'skipPerfectOnWrongNoteOnly\', this.checked)"> 전 문항 만점 학생 오답지 생략</label>'
+                : '') +
               '<label><input type="checkbox"' + (CAP_STATE.showStemOnWrongNote ? ' checked' : '') + ' onchange="capToggleOpt_(\'showStemOnWrongNote\', this.checked)"> 문제 원문 표시</label>' +
               '<label><input type="checkbox"' + (CAP_STATE.showFeedbackOnWrongNote ? ' checked' : '') + ' onchange="capToggleOpt_(\'showFeedbackOnWrongNote\', this.checked)"> 선생님 첨삭·감점 근거 표시</label>' +
               '<label><input type="checkbox"' + (CAP_STATE.useDotGrid ? ' checked' : '') + ' onchange="capToggleOpt_(\'useDotGrid\', this.checked)"> 연한 모눈(점선) 풀이칸</label>' +
@@ -7214,8 +7227,10 @@
 
       if (footSum) {
         const modeTxt = CAP_STATE.layoutMode === "sheet_and_wrong_note"
-          ? "앞면 시험지 + 뒷면 오답 쓰기 (양면 " + checkedEntries.length + "장 · 총 " + (checkedEntries.length * 2) + "쪽)"
-          : (CAP_STATE.layoutMode === "sheet_only" ? "첨삭 시험지만 1쪽씩 (단면 " + checkedEntries.length + "장)" : "첨삭 시험지 + 모범 정답·풀이");
+          ? "앞면 채점본 + 뒷면 별도 오답노트 (양면 " + checkedEntries.length + "장 · 총 " + (checkedEntries.length * 2) + "쪽)"
+          : (CAP_STATE.layoutMode === "wrong_note_only"
+              ? ("별도 오답노트만 출력 (" + checkedEntries.length + "건 기준" + (CAP_STATE.skipPerfectOnWrongNoteOnly ? " · 만점자 자동 생략" : "") + ")")
+              : (CAP_STATE.layoutMode === "sheet_only" ? "첨삭 시험지만 1쪽씩 (단면 " + checkedEntries.length + "장)" : "첨삭 시험지 + 모범 정답·풀이"));
         footSum.textContent = "선택됨: " + checkedEntries.length + "건 · " + modeTxt;
       }
       if (execBtn) {
@@ -7329,7 +7344,7 @@
       renderClassAnnotPrintModal_();
     };
     window.capSetLayoutMode_ = function(val) {
-      CAP_STATE.layoutMode = (val === "sheet_only" || val === "sheet_and_sol") ? val : "sheet_and_wrong_note";
+      CAP_STATE.layoutMode = (val === "sheet_only" || val === "sheet_and_sol" || val === "wrong_note_only") ? val : "sheet_and_wrong_note";
       CAP_STATE.pendingReadyItems = null;
       renderClassAnnotPrintModal_();
     };
@@ -7434,6 +7449,7 @@
     function detectBundleOrientation_(bundleItems, cb) {
       if (CAP_STATE.paperOrientation === "landscape") { cb(true); return; }
       if (CAP_STATE.paperOrientation === "portrait") { cb(false); return; }
+      if (CAP_STATE.layoutMode === "wrong_note_only") { cb(false); return; }
       const firstWithImg = (bundleItems || []).find(function(it) {
         return it && it.detail && it.detail.annotatedImgDataUrl;
       });
@@ -7565,12 +7581,13 @@
           '</div>';
         }
 
-        // ★ (1) | (2) | (3) [| (4)] 나란히 세로 단 배치! (가로 A4는 최대 4단 나란히, 5+문항은 3단×2행 / 세로 A4는 2~3단 나란히, 4문항은 2×2)
+        // ★ 가로 A4는 최대 4단 나란히 / 세로 A4는 1~3문항 세로 전폭 적층(양면 시험지처럼 넓은 풀이칸!) · 4문항은 2×2
         let colGridCls = "cols-" + Math.min(4, targetQs.length);
         if (isLandscape) {
           if (targetQs.length >= 5) colGridCls = "cols-3 multi-row";
         } else {
-          if (targetQs.length >= 4) colGridCls = "cols-2 multi-row";
+          if (targetQs.length <= 3) colGridCls = "cols-1 multi-row";
+          else colGridCls = "cols-2 multi-row";
         }
 
         return '<div class="wn-columns ' + colGridCls + '">' +
@@ -7629,7 +7646,23 @@
         '</div>';
       };
 
-      const pagesHtml = bundleItems.map(function(item, idx) {
+      const effectiveBundle = (layoutMode === "wrong_note_only" && CAP_STATE.skipPerfectOnWrongNoteOnly)
+        ? bundleItems.filter(function(item) {
+            const qs0 = Array.isArray(item && item.detail && item.detail.meta && item.detail.meta.questions)
+              ? item.detail.meta.questions
+              : [];
+            if (!qs0.length) return true;
+            return qs0.some(function(q) {
+              const sc = q.score;
+              const mx = Number(q.maxPts || 15);
+              return sc === null || sc === undefined || Number(sc) < mx;
+            });
+          })
+        : bundleItems;
+      const skippedPerfectCnt = Math.max(0, bundleItems.length - effectiveBundle.length);
+      const printList = effectiveBundle.length ? effectiveBundle : bundleItems;
+
+      const pagesHtml = printList.map(function(item, idx) {
         const entry = item.entry || {};
         const det = item.detail || {};
         const meta = det.meta || {};
@@ -7681,7 +7714,7 @@
               '<div class="sheet-hdr-right">' +
                 (scoreSummary ? '<span class="sheet-score">' + capEsc_(scoreSummary) + '</span>' : '') +
                 (examDt ? '<span class="sheet-dt">' + capEsc_(examDt) + '</span>' : '') +
-                '<span class="sheet-idx">' + (idx + 1) + '/' + bundleItems.length + '</span>' +
+                '<span class="sheet-idx">' + (idx + 1) + '/' + printList.length + '</span>' +
               '</div>' +
             '</div>'
           : '';
@@ -7698,13 +7731,16 @@
               renderQuestionsHtml(meta) +
             '</div>';
 
-        const isLast = (idx === bundleItems.length - 1);
-        let studentHtml = '<section class="cap-sheet-page cap-sheet-front' + orientCls + (duplexEven && idx > 0 ? ' duplex-start' : '') + (isLast && layoutMode === "sheet_only" ? ' is-last' : '') + '">' +
-          headerBar +
-          frontImgBlock +
-        '</section>';
+        const isLast = (idx === printList.length - 1);
+        let studentHtml = "";
+        if (layoutMode !== "wrong_note_only") {
+          studentHtml += '<section class="cap-sheet-page cap-sheet-front' + orientCls + (duplexEven && idx > 0 ? ' duplex-start' : '') + (isLast && layoutMode === "sheet_only" ? ' is-last' : '') + '">' +
+            headerBar +
+            frontImgBlock +
+          '</section>';
+        }
 
-        if (layoutMode === "sheet_and_wrong_note") {
+        if (layoutMode === "sheet_and_wrong_note" || layoutMode === "wrong_note_only") {
           studentHtml += '<section class="cap-sheet-page cap-sheet-wrong-note' + orientCls + (isLast ? ' is-last' : '') + '">' +
             '<div class="sheet-hdr back-hdr">' +
               '<div class="sheet-hdr-left">' +
@@ -7744,10 +7780,12 @@
 
       const orientKor = isLandscape ? "가로 A4" : "세로 A4";
       const topModeLabel = layoutMode === "sheet_and_wrong_note"
-        ? (orientKor + " · 양면 " + bundleItems.length + "장 (총 " + (bundleItems.length * 2) + "쪽) — " + (isLandscape ? "양면 인쇄 시 [짧은 쪽으로 넘기기] 선택" : "양면 인쇄 시 [긴 쪽으로 넘기기] 선택"))
-        : (layoutMode === "sheet_only"
-            ? (orientKor + " · 단면 " + bundleItems.length + "장 — 시험지만 1쪽씩")
-            : (orientKor + " · 총 " + bundleItems.length + "건 — 시험지 + 모범 정답·풀이"));
+        ? (orientKor + " · 양면 " + printList.length + "장 (총 " + (printList.length * 2) + "쪽) — " + (isLandscape ? "양면 인쇄 시 [짧은 쪽으로 넘기기] 선택" : "양면 인쇄 시 [긴 쪽으로 넘기기] 선택"))
+        : (layoutMode === "wrong_note_only"
+            ? (orientKor + " · 별도 오답노트 " + printList.length + "장" + (skippedPerfectCnt > 0 ? (" (전 문항 만점 " + skippedPerfectCnt + "명 생략)") : ""))
+            : (layoutMode === "sheet_only"
+                ? (orientKor + " · 단면 " + printList.length + "장 — 시험지만 1쪽씩")
+                : (orientKor + " · 총 " + printList.length + "건 — 시험지 + 모범 정답·풀이")));
 
       return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>' + capEsc_(docTitle) + '</title>' +
         '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />' +
