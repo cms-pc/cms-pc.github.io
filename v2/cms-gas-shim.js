@@ -12,9 +12,9 @@
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   var AUTH_KEY = "CMS_PORTAL_AUTH_V1";
-  var PARTIAL_VERS = {"WeeklyTestView":"20261209_225","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V6","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261209_V7","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261209_V3","MAttendanceView":"MA_20261209_V3","StudentTimetableView":"ST_20261208_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261209_V3","AbsenceBoardView":"AB_20261209_V9","AdmissionBoardView":"ADM_20261209_V21","AdmissionDocsView":"ADMD_20261209_V4","MMockView":"MM_20261209_V4"};
-  var BUILD_TAG = "20261209080837";
-  var INDEX_HASH = "18ec1b33eef0";
+  var PARTIAL_VERS = {"WeeklyTestView":"20261209_225","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V6","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261209_V7","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261209_V3","MAttendanceView":"MA_20261209_V3","StudentTimetableView":"ST_20261208_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261209_V3","AbsenceBoardView":"AB_20261209_V9","AdmissionBoardView":"ADM_20261209_V22","AdmissionDocsView":"ADMD_20261209_V4","MMockView":"MM_20261209_V4"};
+  var BUILD_TAG = "20261209081622";
+  var INDEX_HASH = "15080538c50a";
 
   window.__CMS_STANDALONE_V2__ = true;
   window.__CMS_V2_BUILD__ = BUILD_TAG;
@@ -120,7 +120,10 @@
 
   function handleAuthExpired() {
     setToken("");
+    clearPortalRpcMem();
     try { localStorage.removeItem(AUTH_KEY); } catch (_) {}
+    try { sessionStorage.removeItem("CMS_CTC_MAP_SS_V1"); } catch (_) {}
+    try { if (typeof window.__CMS_CLEAR_CONTACTS_CACHE__ === "function") window.__CMS_CLEAR_CONTACTS_CACHE__(); } catch (_) {}
     try {
       if (typeof window.applyPortalAuthToUI_ === "function") {
         window.applyPortalAuthToUI_();
@@ -139,7 +142,7 @@
     getPortalData: 0, getNaesinOmrBootData: 0, getNaesinData: 1, getNaesinGradeBootstrap: 1,
     getSchoolVacationData: 0, getGAttendanceBootData: 0, getGAttendanceData: 1,
     getGAttendanceExtraData: 0, getMAttendanceData: 0, getMMockBootstrap: 0, getWeeklyTestBootstrap: 0, getNaesinPrepBootData: 0,
-    getStudentTimetableMeta: 0, getBridgeRelayStatus: 0,
+    getStudentTimetableMeta: 0, getStudentContactsBundle: 0, getBridgeRelayStatus: 0,
     getNaesinPrepStudentsLite: 0, getNaesinPrepBoosterStudents: -1, getNaesinClinicBankLight: 0,
     getWeeklyTestDomainBank: 1, getNaesinOmrSubjQueue: 1, webAdminBootstrap: 1,
     checkGAttendanceRev: -1, checkMAttendanceRev: -1, getTeamGithubCollaborators: -1,
