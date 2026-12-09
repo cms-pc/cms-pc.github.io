@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261209042139" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261209044555" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1365,6 +1365,8 @@
       }
       .tr-adm-sch-chip.sc-4 { border-color: var(--tr-adm-ink1); }
       .tr-adm-sch-chip.sc-0 { opacity: 0.48; }
+      .tr-adm-sch-chip.is-top-pick { border: 1.5px solid var(--tr-adm-accent); background: var(--tr-adm-accent-soft); }
+      .tr-adm-sch-chip.is-strat-pick { border: 1.5px dashed var(--tr-adm-em); }
       .tr-adm-sch-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
       .tr-adm-sch-nm { font-size: 11.5px; font-weight: 800; color: var(--tr-adm-ink1); }
       .tr-adm-sch-st {
@@ -1373,8 +1375,18 @@
       }
       .tr-adm-sch-st.st-4 { background: var(--tr-adm-pill-bg); color: var(--tr-adm-pill-fg); }
       .tr-adm-sch-st.st-3 { background: transparent; border: 1px solid var(--tr-adm-bdr-strong); color: var(--tr-adm-ink1); }
-      .tr-adm-sch-sub { font-size: 10px; color: var(--tr-adm-ink3); font-variant-numeric: tabular-nums; }
+      .tr-adm-sch-sub { font-size: 10px; color: var(--tr-adm-ink3); font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: space-between; gap: 3px; }
+      .tr-adm-sch-badge { font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 5px; background: var(--tr-adm-accent); color: #fff; white-space: nowrap; }
+      .tr-adm-sch-badge.is-strat { background: var(--tr-adm-em); }
+      .tr-adm-sch-rec { font-size: 9.5px; color: var(--tr-adm-ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .tr-adm-sch-note { font-size: 9.5px; font-weight: 700; color: var(--tr-adm-neg); }
+      .tr-adm-pinpoint-bar {
+        padding: 10px 13px; border-radius: 12px; margin-bottom: 8px;
+        background: linear-gradient(155deg, var(--tr-adm-accent-soft) 0%, var(--tr-adm-soft) 95%);
+        border: 1px solid var(--tr-adm-accent-soft); font-size: 11.5px; line-height: 1.52; color: var(--tr-adm-ink2);
+      }
+      .tr-adm-pinpoint-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
+      .tr-adm-pinpoint-pill { padding: 2px 8px; border-radius: 999px; background: var(--tr-adm-bg); border: 1px solid var(--tr-adm-bdr-strong); font-size: 11px; font-weight: 800; color: var(--tr-adm-ink1); }
 
       /* Tier 3: 점진적 공개 세부 분석 토글 & 3탭 */
       .tr-adm-detail-toggle {
@@ -5441,14 +5453,21 @@
         const prof = (profiles || []).find(function(p) { return p.id === sch.id; });
         const n = s.naesin || {};
         const msBC = (n.msB || 0) + (n.msC || 0);
-        return '<div class="tr-ht-head"><span>' + escAdmHtml_(sch.name || sch.shortName) + ' 적합도 근거</span><span class="tr-ht-sub">' + escAdmHtml_(sch.status) + ' · ' + sch.probPct + '%</span></div>' +
+        const baseP = sch.baseProbPct != null ? sch.baseProbPct : sch.probPct;
+        const dlt = sch.docAdjPct || 0;
+        const examW = sch.examWeight != null ? Math.round(sch.examWeight * 100) : 70;
+        const docW = sch.docWeight != null ? Math.round(sch.docWeight * 100) : 30;
+        return '<div class="tr-ht-head"><span>' + escAdmHtml_(sch.name || sch.shortName) + ' 적합도 · 서류 근거</span><span class="tr-ht-sub">' + escAdmHtml_(sch.status) + ' · ' + sch.probPct + '%</span></div>' +
+          (sch.recLabel ? ('<div class="tr-ht-row"><span class="tr-ht-k">공식 추천서/서류</span><span class="tr-ht-v"><strong>' + escAdmHtml_(sch.recLabel) + '</strong> (서류 ' + docW + '% · 지필 ' + examW + '%)</span></div>') : '') +
+          (dlt !== 0 ? ('<div class="tr-ht-row"><span class="tr-ht-k">학력 기본 ➔ 서류 보정</span><span class="tr-ht-v">' + baseP + '% ➔ <strong>' + sch.probPct + '% (' + (dlt > 0 ? '+' : '') + dlt + '%p)</strong></span></div>') : '') +
+          (sch.docFlags && sch.docFlags.length ? ('<div class="tr-ht-row"><span class="tr-ht-k">서류 가감 요인</span><span class="tr-ht-v">' + escAdmHtml_(sch.docFlags.join(' · ')) + '</span></div>') : '') +
           (prof ? (
             '<div class="tr-ht-row"><span class="tr-ht-k">역대 합격생 중앙(평촌)</span><span class="tr-ht-v"><strong>' + (prof.medZ != null ? trAdmZToRankLabel_(prof.medZ) : '-') + '</strong></span></div>' +
             (prof.natMedPct != null ? ('<div class="tr-ht-row"><span class="tr-ht-k">27기 전국종모(958명) 중앙</span><span class="tr-ht-v"><strong style="color:var(--tr-adm-accent);">전국 상위 ' + prof.natMedPct + '%</strong>' + (prof.natAvgSciZ != null ? (' · 과학 ' + (prof.natAvgSciZ >= 0 ? "+" : "") + prof.natAvgSciZ.toFixed(1) + 'σ') : '') + '</span></div>') : '') +
             '<div class="tr-ht-row"><span class="tr-ht-k">소신 / 적정 / 안정선</span><span class="tr-ht-v">' + trAdmZToRankLabel_(prof.reach) + ' / ' + trAdmZToRankLabel_(prof.fit) + ' / ' + trAdmZToRankLabel_(prof.safe) + '</span></div>'
           ) : '') +
           '<div class="tr-ht-row"><span class="tr-ht-k">현재 학생 위치</span><span class="tr-ht-v"><strong>' + (s.topPct != null ? ('평촌 상위 ' + s.topPct + '%' + (s.natEstTopPct != null ? (' (전국 ~' + s.natEstTopPct + '%)') : '')) : '미응시') + '</strong></span></div>' +
-          '<div class="tr-ht-foot">' + (msBC >= 1 ? '<span class="tr-ht-warn">수과학 B/C ' + msBC + '개 감지 ➔ 결격 페널티 적용</span>' : ('내신 상태: ' + escAdmHtml_(n.summaryText || '미입력') + (sch.note ? (' · ' + escAdmHtml_(sch.note)) : ''))) + '</div>';
+          '<div class="tr-ht-foot">' + (msBC >= 1 ? '<span class="tr-ht-warn">수과학 B/C ' + msBC + '개 감지 ➔ 결격 페널티 적용</span>' : (escAdmHtml_(sch.docNote || n.summaryText || '미입력') + (sch.note ? (' · ' + escAdmHtml_(sch.note)) : ''))) + '</div>';
       }
 
       function trAdmStopProg_() {
@@ -5860,13 +5879,37 @@
           ? ('<div class="tr-adm-emp-mini"><strong style="color:var(--tr-adm-ink1);">역대 유사 선배 실증 (근접 ' + emp.k + '명)</strong><br>영재 ' + emp.giftedCnt + '명(' + emp.giftedPct + '%) · 과고 ' + emp.scihighCnt + '명(' + emp.scihighPct + '%) · 총 합격률 <strong style="color:var(--tr-adm-ink1);">' + emp.anyPassPct + '%</strong></div>')
           : '';
 
-        // Tier 2B: 11개 학교 적합도 (모노톤 + 호버 시 역대 합격선 근거)
+        // Tier 2B: 최다확률 1순위 핀포인트 + 11개 학교 적합도 (모노톤 + 호버 시 역대 합격선·서류 근거)
+        const pp = s.pinpoint || null;
+        const dp = s.docProfile || {};
+        const pinpointBarHtml = (pp && pp.primaryProbPct != null) ? (
+          '<div class="tr-adm-pinpoint-bar">' +
+            '<div class="tr-adm-pinpoint-top">' +
+              '<span style="font-weight:800; color:var(--tr-adm-ink1);">🏆 최다 확률 핀포인트</span>' +
+              '<span class="tr-adm-pinpoint-pill" style="border-color:var(--tr-adm-accent); color:var(--tr-adm-accent);">1순위 ' + escAdmHtml_(pp.primarySchoolName) + ' ' + pp.primaryProbPct + '%</span>' +
+              (pp.strategicSchoolId && pp.strategicSchoolId !== pp.primarySchoolId ? ('<span class="tr-adm-pinpoint-pill">목표 대안 ' + escAdmHtml_(pp.strategicSchoolShort) + ' ' + pp.strategicProbPct + '%</span>') : '') +
+              (pp.sciSchoolId && pp.sciSchoolId !== pp.primarySchoolId ? ('<span class="tr-adm-pinpoint-pill">2차 과고 ' + escAdmHtml_(pp.sciSchoolShort) + ' ' + pp.sciProbPct + '%</span>') : '') +
+              (dp.hasInput ? '<span style="font-size:10px; font-weight:800; color:var(--tr-adm-em);">✓ 서류·추천서 반영됨</span>' : '') +
+            '</div>' +
+            '<div>· ' + escAdmHtml_(pp.primaryPickReason || '') + '</div>' +
+            (pp.docCompareReason ? ('<div style="color:var(--tr-adm-ink1); font-weight:600; margin-top:2px;">· ' + escAdmHtml_(pp.docCompareReason) + '</div>') : '') +
+            (dp.aiSummary ? ('<div style="margin-top:4px; padding-top:4px; border-top:1px solid var(--tr-adm-bdr); color:var(--tr-adm-ink1);"><strong>🌟 네온·엑스트라하이 진단:</strong> ' + escAdmHtml_(dp.aiSummary) + '</div>') : '') +
+          '</div>'
+        ) : '';
+
         const schGridHtml = (s.schools || []).map(function(x) {
           const skey = "sc_" + x.id;
+          const isTopPick = pp && pp.primarySchoolId === x.id;
+          const isStratPick = pp && pp.strategicSchoolId === x.id && x.id !== pp.primarySchoolId;
+          const pickCls = isTopPick ? " is-top-pick" : (isStratPick ? " is-strat-pick" : "");
+          const dlt = x.docAdjPct || 0;
+          const dltHtml = dlt !== 0 ? (' (' + (dlt > 0 ? '+' : '') + dlt + '%p)') : '';
+          const tagHtml = isTopPick ? '<span class="tr-adm-sch-badge">★ 최고확률</span>' : (isStratPick ? '<span class="tr-adm-sch-badge is-strat">목표</span>' : '');
           teacherAdmTipMap_.set(skey, trAdmBuildSchoolTipHtml_(s, x, hb.schoolZProfiles));
-          return '<div class="tr-adm-sch-chip sc-' + x.statusCode + '" data-tr-tip="' + escAdmHtml_(skey) + '" style="cursor:help;">' +
+          return '<div class="tr-adm-sch-chip sc-' + x.statusCode + pickCls + '" data-tr-tip="' + escAdmHtml_(skey) + '" style="cursor:help;">' +
             '<div class="tr-adm-sch-top"><span class="tr-adm-sch-nm">' + escAdmHtml_(x.shortName) + '</span><span class="tr-adm-sch-st st-' + x.statusCode + '">' + escAdmHtml_(x.status) + '</span></div>' +
-            '<div class="tr-adm-sch-sub">추정 ' + x.probPct + '%</div>' +
+            '<div class="tr-adm-sch-sub"><span>추정 ' + x.probPct + '%' + escAdmHtml_(dltHtml) + '</span>' + tagHtml + '</div>' +
+            (x.recLabel ? ('<div class="tr-adm-sch-rec">' + escAdmHtml_(x.recLabel) + '</div>') : '') +
             (x.note ? ('<div class="tr-adm-sch-note">' + escAdmHtml_(x.note) + '</div>') : '') +
           '</div>';
         }).join("");
@@ -5983,9 +6026,10 @@
               '</div>' +
             '</div>' +
 
-            /* TIER 2B: 학교별 지원 적합도 (영재 8교 + 경기권 과고 3교) */
+            /* TIER 2B: 최다확률 1순위 핀포인트 · 학교별 지원 적합도 (영재 8교 + 경기권 과고 3교) */
             '<div>' +
-              '<div class="tr-adm-sec-title"><span>학교별 지원 적합도 (영재 8교 · 경기권 과고 3교)</span><span style="font-weight:600; color:var(--tr-adm-ink3);">역대 합격생 수과학 B/C = 0/91명 규칙 적용</span></div>' +
+              '<div class="tr-adm-sec-title"><span>학교별 지원 적합도 (영재 8교 · 경기권 과고 3교)</span><span style="font-weight:600; color:var(--tr-adm-ink3);">' + escAdmHtml_((pp && pp.primaryProbPct != null) ? pp.headline : '역대 합격생 수과학 B/C = 0/91명 규칙 적용') + '</span></div>' +
+              pinpointBarHtml +
               '<div class="tr-adm-schools-grid">' + schGridHtml + '</div>' +
             '</div>' +
 
