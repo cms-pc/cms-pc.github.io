@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261209092754"></script>
+  <script src="./cms-gas-shim.js?v=20261209120920"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -2137,22 +2137,196 @@
       flex-shrink: 0;
     }
 
-    /* 사이드바 본문 스크롤 리스트 */
+    /* 사이드바 본문 스크롤 리스트 — 5대 도메인 카드(게슈탈트 공통 영역 법칙 + 전주의적 컬러 앵커) */
     .cms-sb-scroll {
       flex: 1;
       overflow-y: auto;
       overflow-x: hidden;
-      padding: 2px 9px 6px;
+      padding: 4px 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
     .cms-sb-scroll::-webkit-scrollbar { width: 4px; }
     .cms-sb-group {
+      --sec-accent: #4f46e5;
+      --sec-soft: rgba(79, 70, 229, 0.085);
+      --sec-bd: rgba(79, 70, 229, 0.28);
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      background: var(--surface);
+      border: 1px solid rgba(15, 23, 42, 0.085);
+      border-radius: 11px;
+      padding: 4px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
+    .cms-sb-group[data-sec="briefing"] {
+      --sec-accent: #4f46e5;
+      --sec-soft: rgba(79, 70, 229, 0.085);
+      --sec-bd: rgba(79, 70, 229, 0.28);
+    }
+    .cms-sb-group[data-sec="admission"] {
+      --sec-accent: #7c3aed;
+      --sec-soft: rgba(124, 58, 237, 0.085);
+      --sec-bd: rgba(124, 58, 237, 0.28);
+    }
+    .cms-sb-group[data-sec="attendance"] {
+      --sec-accent: #059669;
+      --sec-soft: rgba(5, 150, 105, 0.085);
+      --sec-bd: rgba(5, 150, 105, 0.28);
+    }
+    .cms-sb-group[data-sec="naesin"] {
+      --sec-accent: #2563eb;
+      --sec-soft: rgba(37, 99, 235, 0.085);
+      --sec-bd: rgba(37, 99, 235, 0.28);
+    }
+    .cms-sb-group[data-sec="naesin"][data-ns-trk="M"] {
+      --sec-accent: #059669;
+      --sec-soft: rgba(5, 150, 105, 0.09);
+      --sec-bd: rgba(5, 150, 105, 0.30);
+    }
+    .cms-sb-group[data-sec="grade"] {
+      --sec-accent: #d97706;
+      --sec-soft: rgba(217, 119, 6, 0.095);
+      --sec-bd: rgba(217, 119, 6, 0.30);
+    }
+    .cms-sb-group.has-active {
+      border-color: var(--sec-bd);
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.07), 0 0 0 1px var(--sec-soft);
+    }
+    [data-theme="dark"] .cms-sb-group {
+      background: rgba(255, 255, 255, 0.032);
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow: none;
+    }
+    [data-theme="dark"] .cms-sb-group[data-sec="briefing"] { --sec-accent: #818cf8; --sec-soft: rgba(129, 140, 248, 0.14); --sec-bd: rgba(129, 140, 248, 0.34); }
+    [data-theme="dark"] .cms-sb-group[data-sec="admission"] { --sec-accent: #a78bfa; --sec-soft: rgba(167, 139, 250, 0.14); --sec-bd: rgba(167, 139, 250, 0.34); }
+    [data-theme="dark"] .cms-sb-group[data-sec="attendance"] { --sec-accent: #34d399; --sec-soft: rgba(52, 211, 153, 0.14); --sec-bd: rgba(52, 211, 153, 0.34); }
+    [data-theme="dark"] .cms-sb-group[data-sec="naesin"] { --sec-accent: #60a5fa; --sec-soft: rgba(96, 165, 250, 0.14); --sec-bd: rgba(96, 165, 250, 0.34); }
+    [data-theme="dark"] .cms-sb-group[data-sec="naesin"][data-ns-trk="M"] { --sec-accent: #34d399; --sec-soft: rgba(52, 211, 153, 0.14); --sec-bd: rgba(52, 211, 153, 0.34); }
+    [data-theme="dark"] .cms-sb-group[data-sec="grade"] { --sec-accent: #fbbf24; --sec-soft: rgba(251, 191, 36, 0.14); --sec-bd: rgba(251, 191, 36, 0.34); }
+
+    .cms-sb-sec-hdr {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 7px 5px;
+      margin-bottom: 3px;
+      border: none;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+      border-radius: 7px 7px 0 0;
+      background: transparent;
+      color: var(--text-2);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.13s ease, color 0.13s ease;
+    }
+    .cms-sb-sec-hdr:hover {
+      background: rgba(15, 23, 42, 0.032);
+      color: var(--text-1);
+    }
+    [data-theme="dark"] .cms-sb-sec-hdr {
+      border-bottom-color: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+    }
+    [data-theme="dark"] .cms-sb-sec-hdr:hover {
+      background: rgba(255, 255, 255, 0.045);
+      color: #f8fafc;
+    }
+    .cms-sb-group.has-active .cms-sb-sec-hdr {
+      color: var(--sec-accent);
+    }
+    .cms-sb-group.is-folded .cms-sb-sec-hdr {
+      margin-bottom: 0;
+      border-bottom-color: transparent;
+      border-radius: 7px;
+      padding-bottom: 4px;
+    }
+    .cms-sb-sec-hdr-l {
+      display: inline-flex;
+      align-items: center;
+      gap: 6.5px;
+      min-width: 0;
+    }
+    .cms-sb-sec-bar {
+      width: 3.5px;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--sec-accent);
+      flex-shrink: 0;
+      opacity: 0.88;
+    }
+    .cms-sb-group.has-active .cms-sb-sec-bar { opacity: 1; }
+    .cms-sb-sec-hdr-r {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .cms-sb-sec-cnt {
+      display: none;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0 5px;
+      height: 15px;
+      line-height: 15px;
+      border-radius: 999px;
+      background: var(--sec-soft);
+      color: var(--sec-accent);
+    }
+    .cms-sb-group.is-folded .cms-sb-sec-cnt { display: inline-block; }
+    .cms-sb-sec-chev {
+      width: 12px;
+      height: 12px;
+      color: var(--text-4);
+      transition: transform 0.16s ease, color 0.14s ease;
+    }
+    .cms-sb-sec-hdr:hover .cms-sb-sec-chev { color: var(--text-2); }
+    .cms-sb-group.is-folded .cms-sb-sec-chev { transform: rotate(-90deg); }
+    .cms-sb-group-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5px;
+    }
+    .cms-sb-group.is-folded .cms-sb-group-body { display: none; }
+
+    /* G반/M반 출석부 전용 모노그램 아이콘 (1초 오클릭 방지) */
+    .cms-sb-mono {
+      width: 16px;
+      height: 16px;
+      border-radius: 4.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .cms-sb-mono.is-g {
+      background: rgba(37, 99, 235, 0.13);
+      color: #1d4ed8;
+    }
+    .cms-sb-mono.is-m {
+      background: rgba(5, 150, 105, 0.14);
+      color: #047857;
+    }
+    .cms-sb-item.active .cms-sb-mono.is-g { background: #2563eb; color: #ffffff; }
+    .cms-sb-item.active .cms-sb-mono.is-m { background: #059669; color: #ffffff; }
+    [data-theme="dark"] .cms-sb-mono.is-g { background: rgba(96, 165, 250, 0.18); color: #93c5fd; }
+    [data-theme="dark"] .cms-sb-mono.is-m { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+    [data-theme="dark"] .cms-sb-item.active .cms-sb-mono.is-g { background: #3b82f6; color: #ffffff; }
+    [data-theme="dark"] .cms-sb-item.active .cms-sb-mono.is-m { background: #10b981; color: #ffffff; }
+
     .cms-sb-sec-label {
       padding: 3px 9px 1px;
       font-size: 10.5px;
@@ -2399,6 +2573,7 @@
     @media (min-width: 1024px) {
       body.cms-sb-collapsed .cms-sb-brand-txt,
       body.cms-sb-collapsed .cms-sb-sec-label,
+      body.cms-sb-collapsed .cms-sb-sec-hdr,
       body.cms-sb-collapsed .cms-sb-label,
       body.cms-sb-collapsed .cms-sb-badge,
       body.cms-sb-collapsed .cms-sb-kbd,
@@ -2406,6 +2581,16 @@
       body.cms-sb-collapsed .cms-sb-cmd-text,
       body.cms-sb-collapsed .cms-sb-v2-micro {
         display: none !important;
+      }
+      body.cms-sb-collapsed .cms-sb-group {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+      }
+      body.cms-sb-collapsed .cms-sb-group.is-folded .cms-sb-group-body {
+        display: flex !important;
       }
       body.cms-sb-collapsed .cms-sb-head {
         padding: 0 8px;
@@ -2419,8 +2604,8 @@
       body.cms-sb-collapsed .cms-sb-item-main { justify-content: center; }
       body.cms-sb-collapsed .cms-sb-foot { padding: 8px; }
       body.cms-sb-collapsed .cms-sb-group + .cms-sb-group {
-        padding-top: 7px;
-        border-top: 1px solid var(--line);
+        padding-top: 7px !important;
+        border-top: 1px solid var(--line) !important;
       }
     }
 
@@ -5122,7 +5307,20 @@
       height: 27.5px;
       border-radius: 7px;
       font-size: 12.5px;
-      padding: 0 8.5px;
+      padding: 0 8px;
+    }
+    .cms-sb-group .cms-sb-item.active {
+      background: var(--sec-soft);
+      color: var(--text-1);
+      font-weight: 700;
+      box-shadow: none;
+    }
+    .cms-sb-group .cms-sb-item.active .cms-sb-ico {
+      color: var(--sec-accent);
+    }
+    .cms-sb-group .cms-sb-item.active .cms-sb-badge {
+      background: var(--sec-accent);
+      color: #ffffff;
     }
     .cms-sb-item.active::before {
       content: "";
@@ -5130,71 +5328,20 @@
       left: 0;
       top: 5px;
       bottom: 5px;
-      width: 2.5px;
+      width: 3px;
       border-radius: 0 3px 3px 0;
-      background: var(--blue);
+      background: var(--sec-accent, var(--blue));
     }
-    /* 영재·과고 입시실적: 전주의적 피로도 제거 (비활성: 절제된 코발트 틴트 / 활성: 선명한 코발트) */
-    .cms-sb-item[data-ql-item="portal_admission"] {
-      height: 28px;
-      margin-top: 1px;
-      margin-bottom: 1px;
-      padding: 0 8.5px;
-      color: var(--blue);
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      background: var(--blue-soft);
-      border: 1px solid var(--blue-border);
-      box-shadow: none;
-      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
-    }
-    .cms-sb-item[data-ql-item="portal_admission"] .cms-sb-ico {
-      color: var(--blue);
-    }
+    /* 영재·과고 입시실적: 이중 선택 착시 제거 — 다른 메뉴와 동일 톤 + 깔끔한 트로피/실적 배지만 은은하게 강조 */
     .cms-sb-item[data-ql-item="portal_admission"] .cms-sb-badge {
-      background: rgba(37, 99, 235, 0.12);
-      color: var(--blue);
+      background: var(--sec-soft, rgba(124, 58, 237, 0.10));
+      color: var(--sec-accent, #7c3aed);
       font-weight: 800;
       padding: 0 5.5px;
     }
-    .cms-sb-item[data-ql-item="portal_admission"]:hover {
-      background: rgba(37, 99, 235, 0.12);
-      border-color: rgba(37, 99, 235, 0.36);
-      color: var(--blue);
-    }
-    .cms-sb-item[data-ql-item="portal_admission"].active {
-      background: var(--blue);
-      color: #ffffff;
-      border-color: var(--blue);
-      box-shadow: 0 3px 10px -2px rgba(37, 99, 235, 0.42);
-    }
-    .cms-sb-item[data-ql-item="portal_admission"].active::before {
-      background: #ffffff;
-      width: 2.5px;
-    }
-    .cms-sb-item[data-ql-item="portal_admission"].active .cms-sb-ico {
-      color: #ffffff;
-    }
     .cms-sb-item[data-ql-item="portal_admission"].active .cms-sb-badge {
-      background: rgba(255, 255, 255, 0.24);
+      background: var(--sec-accent, #7c3aed);
       color: #ffffff;
-    }
-    [data-theme="dark"] .cms-sb-item[data-ql-item="portal_admission"] {
-      background: rgba(59, 130, 246, 0.14);
-      color: #93c5fd;
-      border-color: rgba(96, 165, 250, 0.28);
-    }
-    [data-theme="dark"] .cms-sb-item[data-ql-item="portal_admission"] .cms-sb-ico {
-      color: #93c5fd;
-    }
-    [data-theme="dark"] .cms-sb-item[data-ql-item="portal_admission"] .cms-sb-badge {
-      background: rgba(96, 165, 250, 0.22);
-      color: #bfdbfe;
-    }
-    [data-theme="dark"] .cms-sb-item[data-ql-item="portal_admission"].active {
-      background: #2563eb;
-      color: #ffffff;
-      border-color: #3b82f6;
     }
     .cms-sb-item[data-ql-item="absence_board"] .cms-sb-badge[data-alert="1"] {
       background: #e11d48;
@@ -5506,6 +5653,10 @@
     html[data-text-scale-up="1"] .cms-sb-sec-label {
       font-size: 11px;
     }
+    html[data-text-scale-up="1"] .cms-sb-sec-hdr {
+      font-size: 11.8px;
+      padding: 5px 8px 6px;
+    }
 
     /* 확대 시 불필요한 외곽 여백을 회수해 실제 텍스트 가독 공간 극대화 */
     html[data-text-scale-up="1"] .page-wrap {
@@ -5731,14 +5882,16 @@
       .cms-sb-toggle-btn { width: 36px; height: 36px; border-radius: 10px; }
       .cms-sb-cmd-btn { height: 40px; font-size: 13.5px; border-radius: 10px; }
       .cms-sb-item {
-        height: 42px;
-        padding: 0 12px;
-        border-radius: 10px;
+        height: 40px;
+        padding: 0 11px;
+        border-radius: 9px;
         font-size: 14px;
       }
-      .cms-sb-item[data-ql-item="portal_admission"] { height: 42px; font-size: 14px; }
       .cms-sb-ico { width: 17px; height: 17px; }
+      .cms-sb-mono { width: 18px; height: 18px; font-size: 11px; }
+      .cms-sb-sec-hdr { font-size: 12px; padding: 7px 10px 7px; }
       .cms-sb-sec-label { font-size: 11.5px; padding: 6px 10px 4px; }
+      .cms-sb-group { border-radius: 13px; padding: 5px; }
       .cms-ns-track-btn { padding: 8px 6px; font-size: 12.5px; }
 
       /* iOS Safari 입력 포커스 시 자동 강제확대 방지 (font-size >= 16px) */
@@ -9766,6 +9919,8 @@
       document.querySelectorAll(".cms-ns-track-btn[data-track]").forEach(function(b) {
         b.classList.toggle("active", b.getAttribute("data-track") === trk);
       });
+      const nsGrp = document.querySelector('#quickLaunchBar .cms-sb-group[data-sec="naesin"]');
+      if (nsGrp) nsGrp.setAttribute("data-ns-trk", trk);
       if (typeof syncQuickLaunchActiveUI === "function") syncQuickLaunchActiveUI();
     };
     window.cmsSetNaesinTrack_ = function(nextTrack, silent) {
@@ -9933,6 +10088,30 @@
       const icTrophy = cmsSbSvg_('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>');
       const icBoard = cmsSbSvg_('<rect x="2.5" y="4" width="19" height="13.5" rx="2.5"/><path d="M8.5 20.5h7M12 17.5v3"/><path d="M6 11h2.4l1.5-3 2.2 5.6 1.6-2.6H18"/>');
       const icVideo = cmsSbSvg_('<rect x="2.5" y="5.5" width="13.5" height="13" rx="2.2"/><polygon points="8 9.8 12.2 12 8 14.2 8 9.8" fill="currentColor" stroke="none"/><path d="M16 10.2l5.5-3.2v10L16 13.8"/>');
+      const icTarget = cmsSbSvg_('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>');
+      const icGradCap = cmsSbSvg_('<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.5v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-5"/>');
+      const icGridEdit = cmsSbSvg_('<rect x="3" y="4" width="14" height="16" rx="2"/><path d="M3 9h14M8 9v11"/><path d="M15.5 14.5l4.2-4.2 1.8 1.8-4.2 4.2-2.2.4.4-2.2z"/>');
+      const icUserReport = cmsSbSvg_('<circle cx="9" cy="7.5" r="3.2"/><path d="M3 20v-1.4a4.5 4.5 0 0 1 9 0V20"/><path d="M15 9h6M15 13h6M15 17h4"/>');
+      const icPivot = cmsSbSvg_('<rect x="3" y="3.5" width="18" height="17" rx="2"/><path d="M3 9h18M9.5 9v11.5M15.5 9v11.5M9.5 14.5h11.5"/>');
+      const icChev = '<svg class="cms-sb-sec-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+      const icMonoG = '<span class="cms-sb-mono is-g" aria-hidden="true">G</span>';
+      const icMonoM = '<span class="cms-sb-mono is-m" aria-hidden="true">M</span>';
+
+      // 사용자 접힘 상태 복원 (기본값: 5대 구역 모두 펼침)
+      let foldedMap = {};
+      try {
+        const rawFold = localStorage.getItem("cms_sb_folded_secs_v1");
+        if (rawFold) foldedMap = JSON.parse(rawFold) || {};
+      } catch (_) {}
+      function sbGroupOpen_(secKey, label, count, extraAttr) {
+        const isF = Boolean(foldedMap[secKey]);
+        return '<div class="cms-sb-group' + (isF ? ' is-folded' : '') + '" data-sec="' + secKey + '"' + (extraAttr || '') + '>' +
+          '<button type="button" class="cms-sb-sec-hdr" onclick="toggleCmsSbSection_(\'' + secKey + '\')" aria-expanded="' + (!isF ? 'true' : 'false') + '" title="' + esc(label) + ' 구역 접기/펼치기">' +
+            '<span class="cms-sb-sec-hdr-l"><span class="cms-sb-sec-bar" aria-hidden="true"></span><span>' + esc(label) + '</span></span>' +
+            '<span class="cms-sb-sec-hdr-r"><span class="cms-sb-sec-cnt">' + count + '</span>' + icChev + '</span>' +
+          '</button>' +
+          '<div class="cms-sb-group-body">';
+      }
 
       let html = '';
 
@@ -9961,12 +10140,11 @@
         '</button>' +
       '</div>';
 
-      // 3. 4대 업무 도메인 (중복 제로 · 그룹당 2~5개 · 1클릭 즉시 이동)
+      // 3. 5대 업무 도메인 카드 (직관적 컬러 구분 · 클릭 접기/펼치기 · 고유 아이콘)
       html += '<nav class="cms-sb-scroll" aria-label="주요 워크스페이스">';
 
-      // 그룹 1: 브리핑 · 일정
-      html += '<div class="cms-sb-group">' +
-        '<div class="cms-sb-sec-label">브리핑 · 일정</div>' +
+      // 그룹 1: 브리핑 · 일정 (인디고)
+      html += sbGroupOpen_("briefing", "브리핑 · 일정", 4) +
         '<button type="button" id="qlBtn_portal" class="cms-sb-item" data-ql-item="portal_daily" title="오늘 브리핑" onclick="jumpQlPortalSub(\'daily\')">' +
           '<span class="cms-sb-item-main">' + icSun + '<span class="cms-sb-label">오늘 브리핑</span></span>' +
           '<span class="cms-sb-badge" id="vtBadgeDaily" style="display:none;"></span>' +
@@ -9982,13 +10160,12 @@
           '<span class="cms-sb-item-main">' + icBook + '<span class="cms-sb-label">회의 · 규정</span></span>' +
           '<span class="cms-sb-badge" id="vtBadgeMeeting" style="display:none;"></span>' +
         '</button>' +
-      '</div>';
+      '</div></div>';
 
-      // 그룹 2: 입시전략 (합격예측 · 학생별 생기부/자소서/요강 · 학교 시험 성적 · 역대 입시실적)
-      html += '<div class="cms-sb-group">' +
-        '<div class="cms-sb-sec-label">입시전략</div>' +
+      // 그룹 2: 입시전략 (바이올렛)
+      html += sbGroupOpen_("admission", "입시전략", 4) +
         '<button type="button" id="qlBtn_admission_board" class="cms-sb-item" data-ql-item="admission_board" title="영재학교·과학고 실시간 합격예측 전광판 (26·27 실증 239명 + 내신 B/C 연동 · 교사 전용)" onmouseenter="cmsWarmWorkspace_(\'admission_board\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'admission_board\');">' +
-          '<span class="cms-sb-item-main">' + icSpark + '<span class="cms-sb-label">합격예측 전광판</span></span>' +
+          '<span class="cms-sb-item-main">' + icTarget + '<span class="cms-sb-label">합격예측 전광판</span></span>' +
         '</button>' +
         '<button type="button" id="qlBtn_admission_docs" class="cms-sb-item" data-ql-item="admission_docs" title="학생별 생기부·추천서·11개교 공식 자소서 글자수 자동체크 · 네온 엑스트라 하이 AI 전략 저장" onmouseenter="cmsWarmWorkspace_(\'admission_docs\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'admission_docs\');">' +
           '<span class="cms-sb-item-main">' + icClipboard + '<span class="cms-sb-label">입시서류 · 자소서</span></span>' +
@@ -10000,11 +10177,10 @@
           '<span class="cms-sb-item-main">' + icTrophy + '<span class="cms-sb-label">영재·과고 입시실적</span></span>' +
           '<span class="cms-sb-badge" id="vtBadgeAdmission" style="display:none;"></span>' +
         '</button>' +
-      '</div>';
+      '</div></div>';
 
-      // 그룹 3: 출석 · 학생
-      html += '<div class="cms-sb-group">' +
-        '<div class="cms-sb-sec-label">출석 · 학생</div>' +
+      // 그룹 3: 출석 · 학생 (에메랄드)
+      html += sbGroupOpen_("attendance", "출석 · 학생", 6) +
         '<button type="button" id="qlBtn_absence_board" class="cms-sb-item" data-ql-item="absence_board" title="실시간 총 결석 현황 전광판 (G반·M반·내신 통합 · 전광판 풀스크린)" onmouseenter="cmsWarmWorkspace_(\'absence_board\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'absence_board\'); if(typeof window.abResetToTodayAndRefresh_===\'function\') window.abResetToTodayAndRefresh_();">' +
           '<span class="cms-sb-item-main">' + icBoard + '<span class="cms-sb-label">총 결석 전광판</span></span>' +
           '<span class="cms-sb-badge" id="vtBadgeAbsenceBoard" style="display:none;"></span>' +
@@ -10013,10 +10189,10 @@
           '<span class="cms-sb-item-main">' + icVideo + '<span class="cms-sb-label">영상링크 · 교안</span></span>' +
         '</button>' +
         '<button type="button" id="qlBtn_gatt" class="cms-sb-item" data-ql-item="gatt_main" title="G반 통합 출석부 (수업·영상·독서실·연명부)" onmouseenter="if(typeof prefetchGAttendanceSilently===\'function\') prefetchGAttendanceSilently()" onclick="jumpQlGattSub(\'class\')">' +
-          '<span class="cms-sb-item-main">' + icCheck + '<span class="cms-sb-label">G반 통합 출석부</span></span>' +
+          '<span class="cms-sb-item-main">' + icMonoG + '<span class="cms-sb-label">G반 통합 출석부</span></span>' +
         '</button>' +
         '<button type="button" id="qlBtn_matt" class="cms-sb-item" data-ql-item="matt_main" title="M반 통합 출석부 (출결·과제 A~M·오답 2~0·M내신 연동)" onmouseenter="cmsWarmWorkspace_(\'matt\')" onclick="jumpQlMattSub(\'class\')">' +
-          '<span class="cms-sb-item-main">' + icCheck + '<span class="cms-sb-label">M반 통합 출석부</span></span>' +
+          '<span class="cms-sb-item-main">' + icMonoM + '<span class="cms-sb-label">M반 통합 출석부</span></span>' +
         '</button>' +
         '<button type="button" id="qlBtn_stutt" class="cms-sb-item" data-ql-item="stutt" title="학생별 시간표 · 보강영상 (G반·M반)" onmouseenter="if(typeof prefetchStudentTimetableSilently===\'function\') prefetchStudentTimetableSilently()" onclick="jumpQlPortalSub(\'stutt\')">' +
           '<span class="cms-sb-item-main">' + icUserClock + '<span class="cms-sb-label">학생별 시간표</span></span>' +
@@ -10024,12 +10200,11 @@
         '<button type="button" class="cms-sb-item" data-ql-item="gatt_promote" title="반배정 · 다음 STEP 승급 관리" onclick="jumpQlGattSub(\'promote\')">' +
           '<span class="cms-sb-item-main">' + icSwap + '<span class="cms-sb-label">반배정 · 승급</span></span>' +
         '</button>' +
-      '</div>';
+      '</div></div>';
 
-      // 그룹 3: 중등 내신 (G반 중2 | M반 중1 1클릭 전환 + 실제 수업 업무 흐름순 5대 메뉴)
+      // 그룹 4: 중등 내신 (블루[G반] ↔ 에메랄드[M반] 동적 액센트 + G/M 1클릭 전환)
       const curNsTrk = typeof window.cmsGetNaesinTrack_ === "function" ? window.cmsGetNaesinTrack_() : "G";
-      html += '<div class="cms-sb-group">' +
-        '<div class="cms-sb-sec-label">중등 내신</div>' +
+      html += sbGroupOpen_("naesin", "중등 내신", 4, ' data-ns-trk="' + curNsTrk + '"') +
         '<div class="cms-ns-track-seg" role="group" aria-label="중등 내신 계열 전환">' +
           '<button type="button" class="cms-ns-track-btn is-g' + (curNsTrk === "G" ? ' active' : '') + '" data-track="G" onclick="cmsSetNaesinTrack_(\'G\')" title="영재입시 G반 · 중2 내신대비 (2026_2_FINAL)">G반<span class="trk-sub"> (중2)</span></button>' +
           '<button type="button" class="cms-ns-track-btn is-m' + (curNsTrk === "M" ? ' active' : '') + '" data-track="M" onclick="cmsSetNaesinTrack_(\'M\')" title="경시반 2026년 M반 · 중1 내신대비 (2026_2_FINAL_M)">M반<span class="trk-sub"> (중1)</span></button>' +
@@ -10046,13 +10221,12 @@
         '<button type="button" id="qlBtn_naesin" class="cms-sb-item" data-ql-item="naesin" title="마등첫등 · 시험일정 · 등원분반표 · 교재배부 · 학교 학사·방학" onmouseenter="cmsWarmWorkspace_(\'naesin\')" onclick="jumpQlNaesinSub(\'timeline\')">' +
           '<span class="cms-sb-item-main">' + icSchool + '<span class="cms-sb-label">일정 · 분반 · 배부</span></span>' +
         '</button>' +
-      '</div>';
+      '</div></div>';
 
-      // 그룹 4: 정규 성적 · 출제
-      html += '<div class="cms-sb-group">' +
-        '<div class="cms-sb-sec-label">성적 · 출제</div>' +
+      // 그룹 5: 성적 · 출제 (앰버)
+      html += sbGroupOpen_("grade", "성적 · 출제", 3 + validLinks.length) +
         '<button type="button" id="qlBtn_mmock" class="cms-sb-item" data-ql-item="mmock" title="수능·모의·학평 수학 전범위 OMR 인쇄 · 자동채점 · 성적분석 (M·G반 전원)" onmouseenter="cmsWarmWorkspace_(\'mmock\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'mmock\');">' +
-          '<span class="cms-sb-item-main">' + icScan + '<span class="cms-sb-label">수능·모의·학평</span></span>' +
+          '<span class="cms-sb-item-main">' + icGradCap + '<span class="cms-sb-label">수능·모의·학평</span></span>' +
         '</button>' +
         '<button type="button" id="qlBtn_weeklytest" class="cms-sb-item" data-ql-item="wt_exam" title="주간테스트 출제 · 인쇄 · 채점" onmouseenter="cmsWarmWorkspace_(\'weeklytest\')" onclick="openWeeklyTestEntry(\'exam\')">' +
           '<span class="cms-sb-item-main">' + icPen + '<span class="cms-sb-label">주간테스트</span></span>' +
@@ -10063,11 +10237,12 @@
       validLinks.forEach(function(lk, idx) {
         const key = "ext_" + idx;
         const shortName = String(lk.name || "").replace(/\s*시스템$/, "");
+        const extIco = /입력/.test(shortName) ? icGridEdit : (/피벗/.test(shortName) ? icPivot : (/학생/.test(shortName) ? icUserReport : icExt));
         html += '<button type="button" id="qlBtn_' + key + '" class="cms-sb-item" data-ql-item="' + key + '" title="' + esc(lk.name) + '" onmouseenter="warmExtFrame(' + idx + ')" onmouseleave="cancelWarmExtFrame()" onclick="jumpQlExtLink(\'' + key + '\')">' +
-          '<span class="cms-sb-item-main">' + icExt + '<span class="cms-sb-label">' + esc(shortName) + '</span></span>' +
+          '<span class="cms-sb-item-main">' + extIco + '<span class="cms-sb-label">' + esc(shortName) + '</span></span>' +
         '</button>';
       });
-      html += '</div>';
+      html += '</div></div>';
       html += '</nav>';
 
       // 4. 사이드바 푸터 (초고속 직결 마이크로 상태 · 학부모 포털 · 관리자 스튜디오 · 모바일 촬영채점)
@@ -10120,6 +10295,22 @@
       syncQuickLaunchActiveUI();
       syncExtWorkspaceBounds();
     }
+
+    window.toggleCmsSbSection_ = function(secKey) {
+      if (!secKey) return;
+      const grp = document.querySelector('#quickLaunchBar .cms-sb-group[data-sec="' + secKey + '"]');
+      if (!grp) return;
+      const nextFolded = !grp.classList.contains("is-folded");
+      grp.classList.toggle("is-folded", nextFolded);
+      const hdr = grp.querySelector(".cms-sb-sec-hdr");
+      if (hdr) hdr.setAttribute("aria-expanded", nextFolded ? "false" : "true");
+      try {
+        const map = JSON.parse(localStorage.getItem("cms_sb_folded_secs_v1") || "{}") || {};
+        if (nextFolded) map[secKey] = 1;
+        else delete map[secKey];
+        localStorage.setItem("cms_sb_folded_secs_v1", JSON.stringify(map));
+      } catch (_) {}
+    };
 
     function getExtLinkMeta_(wsOrIdx) {
       const s = String(wsOrIdx === undefined || wsOrIdx === null ? "" : wsOrIdx);
@@ -10283,9 +10474,20 @@
         b.classList.toggle("active", b.getAttribute("data-mtab") === mobileTabTarget);
       });
 
+      let activeGrpEl = null;
       document.querySelectorAll("#quickLaunchBar .cms-sb-item[data-ql-item]").forEach(function(itemEl) {
         const isOn = itemEl.getAttribute("data-ql-item") === activeItemKey;
         itemEl.classList.toggle("active", isOn);
+        if (isOn) activeGrpEl = itemEl.closest(".cms-sb-group");
+      });
+      document.querySelectorAll("#quickLaunchBar .cms-sb-group").forEach(function(grpEl) {
+        const hasAct = Boolean(activeGrpEl && grpEl === activeGrpEl);
+        grpEl.classList.toggle("has-active", hasAct);
+        if (hasAct && grpEl.classList.contains("is-folded")) {
+          grpEl.classList.remove("is-folded");
+          const hdr = grpEl.querySelector(".cms-sb-sec-hdr");
+          if (hdr) hdr.setAttribute("aria-expanded", "true");
+        }
       });
       const phRow = document.querySelector('#quickLaunchBar .cms-sb-item-row[data-ql-row="parenthub"]');
       if (phRow) phRow.classList.toggle("active", activeItemKey === "parenthub");
