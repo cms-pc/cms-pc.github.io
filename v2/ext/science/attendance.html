@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261209064656" data-ext-app="science"></script>
+  <script src="../cms-ext-shim.js?v=20261209065917" data-ext-app="science"></script>
   <title>CMS 과학 출석부</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -4608,11 +4608,15 @@
         }
 
         fromSel.innerHTML = list.map(function(it) {
-          const dowLabel = koFormatDateNatural_(it.date);
+          const dtObj = (function(s) {
+            const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+          })(it.date);
+          const dow = (dtObj && !isNaN(dtObj.getTime())) ? ["일","월","화","수","목","금","토"][dtObj.getDay()] : "";
           const extra = dateMoveState_.scope === "all_classes"
-            ? (it.classList.length + "개 반 · " + it.attCnt + "명")
-            : ("출결 " + it.attCnt + "명" + (it.vidCnt > 0 ? " · 영상" : ""));
-          return "<option value=\"" + escHtml_(it.date) + "\">" + escHtml_(it.date + " · " + dowLabel + " (" + extra + ")") + "</option>";
+            ? (it.classList.length + "반·" + it.attCnt + "명")
+            : (it.attCnt + "명" + (it.vidCnt > 0 ? "·영상" : ""));
+          return "<option value=\"" + escHtml_(it.date) + "\">" + escHtml_(it.date + (dow ? ("(" + dow + ")") : "") + " · " + extra) + "</option>";
         }).join("");
 
         const hasPrev = prevVal && list.some(function(it) { return it.date === prevVal; });
