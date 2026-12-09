@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261209083940" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261209085054" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -2622,10 +2622,14 @@
           const isMTrackSel = classifyTrackClient_(g) === "M";
           const sortedBooks = Object.keys(booksObj).sort(function(a, b) {
             if (isMTrackSel) {
-              // M반: 경시 메인 교재 우선 + 최신 월(예: 26.11 > 26.10) 우선
-              const aHs = a.indexOf("고등") === 0 ? 1 : 0;
-              const bHs = b.indexOf("고등") === 0 ? 1 : 0;
-              if (aHs !== bHs) return aHs - bHs;
+              // M반: 정규 경시(0) ➔ M 테마(1) ➔ 고등(2) 순 + 같은 그룹 내 최신 월(예: 26.11 > 26.10) 우선
+              const rankM = function(nm) {
+                if (nm.indexOf("고등") === 0) return 2;
+                if (nm.indexOf("테마") !== -1) return 1;
+                return 0;
+              };
+              const ra = rankM(a), rb = rankM(b);
+              if (ra !== rb) return ra - rb;
               const aYm = (a.match(/\((\d{2}\.\d{2})\)/) || ["", ""])[1];
               const bYm = (b.match(/\((\d{2}\.\d{2})\)/) || ["", ""])[1];
               if (aYm !== bYm) return bYm.localeCompare(aYm);
