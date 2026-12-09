@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261209044835" data-ext-app="science"></script>
+  <script src="../cms-ext-shim.js?v=20261209050655" data-ext-app="science"></script>
   <title>CMS 과학 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -997,8 +997,8 @@
           <div class="tb-field">
             <label for="tbLayoutModeSel">학생용 풀이칸 여백</label>
             <select id="tbLayoutModeSel" class="tb-select" onchange="tbRenderPreview()">
-              <option value="spacious">자동 맞춤 · 넉넉히 (문항 길이 연동)</option>
-              <option value="extra">서술 공간 아주 넉넉히 (+35%)</option>
+              <option value="spacious">자동 맞춤 · 난이도별 넉넉히 (권장)</option>
+              <option value="extra">서술 공간 아주 넉넉히 (+35% · 고난도 대폭 확장)</option>
               <option value="compact">컴팩트 (풀이칸 숨김 · 용지 절약)</option>
             </select>
           </div>
@@ -2667,20 +2667,23 @@
     const ctx = String((item && item.context) || "").trim();
     const subCnt = (item && Array.isArray(item.subQuestions) && item.subQuestions.length) ? item.subQuestions.length : 1;
 
-    // 개념연습(DRILL) 초간단 개념확인 문항은 깔끔한 슬림 풀이칸(60~90px) 제공
+    // 개념연습(DRILL) 초간단 개념확인 문항도 넉넉한 필기 공간(90~150px) 제공
     if (item && tbGetSourceGroup_(item) === "DRILL") {
-      const baseDrill = 58 + Math.min(26, Math.round(prompt.length / 18)) + Math.min(18, Math.round(sol.length / 30));
+      const diffD = Number(item.difficulty || 1);
+      const baseDrill = 86 + Math.min(34, Math.round(prompt.length / 16)) + Math.min(26, Math.round(sol.length / 26)) + (diffD >= 3 ? 28 : (diffD === 2 ? 14 : 0));
       const scaledDrill = layoutMode === "extra" ? Math.round(baseDrill * 1.35) : baseDrill;
-      const minD = layoutMode === "extra" ? 80 : 60;
-      const maxD = layoutMode === "extra" ? 140 : 100;
+      const minD = layoutMode === "extra" ? 110 : 90;
+      const maxD = layoutMode === "extra" ? 210 : 160;
       return Math.round(Math.max(minD, Math.min(maxD, scaledDrill)) / 10) * 10;
     }
 
-    // 원본 PDF 크롭 이미지 단문항(isImageCard)
+    // 원본 PDF 크롭 이미지 단문항(isImageCard) — 난이도 Lv.1/2/3별 확실한 풀이 여백 차등
     if (item && item.isImageCard && !prompt) {
-      const baseImg = 180 + Math.min(70, Math.round(sol.length / 24)) + ((item.difficulty || 2) >= 3 ? 30 : 0);
+      const diffImg = Number(item.difficulty || 2);
+      const diffBonusImg = diffImg >= 3 ? 110 : (diffImg === 2 ? 55 : 0);
+      const baseImg = 200 + Math.min(85, Math.round(sol.length / 22)) + diffBonusImg;
       const scaled = layoutMode === "extra" ? Math.round(baseImg * 1.32) : baseImg;
-      return Math.round(Math.max(150, Math.min(layoutMode === "extra" ? 380 : 280, scaled)) / 10) * 10;
+      return Math.round(Math.max(190, Math.min(layoutMode === "extra" ? 500 : 410, scaled)) / 10) * 10;
     }
 
     const pPlain = prompt.replace(/\$[^$]*\$/g, "XXXX");
@@ -2692,25 +2695,27 @@
     const solSteps = (sol.match(/(?:^|\n)\s*(?:[-•*]|\d+\.)\s/g) || []).length;
 
     let kwBonus = 0;
-    if (/(증명|논증|유도|설계|서술|설명하시오|비교하여|세 구간|단계별|모두 구하시오|까닭을)/.test(prompt)) kwBonus += 14;
-    if (/(그래프|작도|그리시오|개형|그림으로)/.test(prompt)) kwBonus += 20;
+    if (/(증명|논증|유도|설계|서술|설명하시오|비교하여|세 구간|단계별|모두 구하시오|까닭을|돌림힘|토크|연립|구간|최대|최소)/.test(prompt)) kwBonus += 24;
+    if (/(그래프|작도|그리시오|개형|그림으로)/.test(prompt)) kwBonus += 32;
 
-    let px = 86;
-    px += Math.min(95, Math.round(pLen / 8.5));
-    px += Math.min(44, subPartHits * 11);
-    px += Math.min(90, Math.round(sLen / 22));
-    px += Math.min(34, Math.round(dispEq * 8 + inEq * 0.9 + solSteps * 2.5));
+    const diffLv = Number((item && item.difficulty) || 2);
+    let px = 112;
+    px += Math.min(105, Math.round(pLen / 8.0));
+    px += Math.min(52, subPartHits * 13);
+    px += Math.min(105, Math.round(sLen / 20));
+    px += Math.min(44, Math.round(dispEq * 10 + inEq * 1.1 + solSteps * 3.0));
     px += kwBonus;
     if (subCnt === 1) {
-      px += Math.min(36, Math.round(ctx.length / 22)) + 20;
+      px += Math.min(48, Math.round(ctx.length / 20)) + 34;
     }
-    if ((subPt || 0) >= 16) px += 16;
-    else if ((subPt || 0) >= 12) px += 8;
-    if ((item && item.difficulty) >= 3) px += 12;
+    if ((subPt || 0) >= 16) px += 24;
+    else if ((subPt || 0) >= 12) px += 12;
+    if (diffLv >= 3) px += 68;
+    else if (diffLv === 2) px += 28;
 
     if (layoutMode === "extra") px = Math.round(px * 1.32);
-    const minPx = layoutMode === "extra" ? 140 : 100;
-    const maxPx = layoutMode === "extra" ? 420 : 340;
+    const minPx = layoutMode === "extra" ? 180 : 130;
+    const maxPx = layoutMode === "extra" ? 540 : 440;
     return Math.round(Math.max(minPx, Math.min(maxPx, px)) / 10) * 10;
   }
 
@@ -2723,7 +2728,7 @@
       delete tbCustomAnsHeights_[key];
     } else {
       const cur = Number(tbCustomAnsHeights_[key] || autoPx);
-      tbCustomAnsHeights_[key] = Math.max(70, Math.min(480, Math.round((cur + deltaPx) / 10) * 10));
+      tbCustomAnsHeights_[key] = Math.max(70, Math.min(600, Math.round((cur + deltaPx) / 10) * 10));
     }
     tbRenderPreview();
   }
@@ -6391,11 +6396,15 @@
 
     const hardKw = /(돌림힘|토크|받침대|모서리|이동\s*구간|기울어지지|연립|마찰|경사면|빗면|탄성\s*충돌|운동량\s*보존|역학적\s*에너지|전자기\s*유도|키르히호프|렌즈|간섭|도플러|상대성|축전기|회로)/.test(joined);
     const midKw = /(수직항력|도르래|전자저울|저울|장력|자석|자기력|가속도|등가속|부력|압력|포물선|용수철|열기관|전기력|자기장)/.test(joined);
-    const multiStepAsk = /(구간|최대|최소|모두\s*구|비교|증명|서술|단계|비율|각각)/.test(ask);
+    const multiStepAsk = /(구간|최대|최소|모두\s*구|비교|증명|서술|단계|비율)/.test(ask);
 
     if (p.kind === "short_multi") {
       lvl = Math.max(lvl || 2, (ebs !== null && ebs < 65) || sol.length >= 180 ? 3 : 2);
       return Math.min(3, Math.max(2, lvl));
+    }
+
+    if (ebs !== null && ebs >= 85 && stem.length <= 108 && !hardKw && p.kind === "short") {
+      return 1;
     }
 
     if (lvl === 0) {
@@ -6414,21 +6423,23 @@
     const s = String(svgStr || "");
     if (!s || s.indexOf("<svg") < 0) return 0;
     const m = s.match(/viewBox=['"]\s*[\d.\-]+\s+[\d.\-]+\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s*['"]/i);
-    if (!m) return 152;
+    if (!m) return 145;
     const vw = Math.max(80, Number(m[1]) || 320);
     const vh = Math.max(50, Number(m[2]) || 150);
-    const rw = Math.min(324, vw);
-    return Math.min(210, Math.round(vh * (rw / vw))) + 10;
+    const mwM = s.match(/max-width\s*:\s*(\d+(?:\.\d+)?)px/i);
+    const maxW = mwM ? Math.min(324, Number(mwM[1]) || 324) : 324;
+    const rw = Math.min(maxW, vw);
+    return Math.min(200, Math.round(vh * (rw / vw))) + 8;
   }
 
   function wtEstimateProbLayout_(p, spaceMode) {
     const mode = spaceMode || wtState.spaceMode || "spacious_auto";
     const lvl = wtComputeProbDifficultyLevel_(p);
     const stem = String((p && p.stem) || "");
-    const stemLines = Math.max(1, Math.ceil(stem.length / 25));
-    const stemH = stemLines * 17.5 + 8;
+    const stemLines = Math.max(1, Math.ceil(stem.length / 33));
+    const stemH = stemLines * 17.2 + 6;
     const figH = wtEstimateSvgHeightPx_(p && p.svg);
-    const hdrH = 26;
+    const hdrH = 25;
 
     let bodyContentH = 0;
     let targetSolveH = 0;
@@ -6437,15 +6448,15 @@
     if (p && p.kind === "ox") {
       const items = Array.isArray(p.subItems) ? p.subItems : [];
       const rowsH = items.reduce(function(acc, s) {
-        const ln = Math.max(1, Math.ceil((String((s && s.text) || "").length + 4) / 21));
-        return acc + ln * 16.5 + 5;
+        const ln = Math.max(1, Math.ceil((String((s && s.text) || "").length + 4) / 28));
+        return acc + ln * 16.0 + 4.5;
       }, 0);
-      bodyContentH = 24 + rowsH;
+      bodyContentH = 22 + rowsH;
       if (mode === "compact_4per") {
         targetSolveH = 0;
       } else {
-        targetSolveH = 115; // 계산·그림용 풀이 여백 박스
-        if (items.length >= 4 || (hdrH + stemH + figH + bodyContentH) >= 390) {
+        targetSolveH = 110; // 계산·그림용 풀이 여백 박스
+        if (items.length >= 4 || (hdrH + stemH + figH + bodyContentH) >= 370) {
           forceSoloCol = true;
         }
       }
@@ -6453,8 +6464,8 @@
       const sqs = Array.isArray(p.subQuestions) ? p.subQuestions : [];
       const sqCnt = Math.max(2, sqs.length);
       const qTxtH = sqs.reduce(function(acc, s) {
-        const ln = Math.max(1, Math.ceil((String((s && s.text) || "").length + 4) / 24));
-        return acc + ln * 17 + 8;
+        const ln = Math.max(1, Math.ceil((String((s && s.text) || "").length + 4) / 31));
+        return acc + ln * 16.5 + 8;
       }, 0);
       bodyContentH = qTxtH + 10;
       if (mode === "compact_4per") {
@@ -6465,8 +6476,8 @@
       }
     } else {
       const ask = String((p && p.question) || "알맞은 값을 구하시오. (단위 포함)");
-      const askLines = Math.max(1, Math.ceil(ask.length / 24));
-      bodyContentH = askLines * 17.5 + 8;
+      const askLines = Math.max(1, Math.ceil(ask.length / 31));
+      bodyContentH = askLines * 17.2 + 6;
       if (mode === "compact_4per") {
         targetSolveH = lvl >= 3 ? 155 : (lvl === 2 ? 128 : 110);
       } else if (mode === "ultra_2per") {
@@ -6481,7 +6492,7 @@
           targetSolveH = 325;
           forceSoloCol = true;
         } else {
-          targetSolveH = 192;
+          targetSolveH = 182;
         }
       }
     }
@@ -6589,14 +6600,16 @@
       lastPg.catMode = "rightCol";
     } else if (lastPg.right.length === 1) {
       const rIt = lastPg.right[0];
-      // 단독 문항 아래에 채점표를 두어도 최소 260px(short) 또는 2×125px(short_multi) 풀이칸 확보 가능한지 검사
+      // 단독 문항 아래에 채점표를 두어도 충분한 풀이칸(short ≥230px, short_multi ≥2×125px) 확보 가능한지 검사
       const minNeeded = (rIt.p && rIt.p.kind === "short_multi")
-        ? (rIt.lay.contentPx + 265)
-        : (rIt.p && rIt.p.kind === "ox" ? (rIt.lay.contentPx + 75) : (rIt.lay.contentPx + 250));
+        ? (rIt.lay.contentPx + 245)
+        : (rIt.p && rIt.p.kind === "ox" ? (rIt.lay.contentPx + 75) : (rIt.lay.contentPx + 225));
       if ((minNeeded + CAT_BOX_H) <= lastBudget) {
         lastPg.catMode = "rightCol";
       } else {
-        pages.push({ left: [], right: [], catMode: "rightCol" });
+        // 빈 페이지를 만들지 않고 마지막 1문항을 다음 페이지 좌측(통풀이)으로 옮겨 우측에 채점표 안착!
+        const moved = lastPg.right.pop();
+        pages.push({ left: [moved], right: [], catMode: "rightCol" });
       }
     } else {
       // 우측 칼럼에 Lv.1 2문항이 들어있으면 마지막 문항 1개를 새 페이지 좌측으로 넘기고 우측에 채점표 안착 (빈 페이지 방지 + 넉넉한 풀이칸)

@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261209044835" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261209050655" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1071,17 +1071,32 @@
       }
       #annotLightboxModal.open { display: flex; }
       .annot-lb-card {
-        width: min(1160px, 100%); max-height: 94vh; background: #ffffff; border-radius: 14px;
+        width: min(1240px, 98vw); height: 92vh; background: #ffffff; border-radius: 14px;
         overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,0.45);
       }
       .annot-lb-head {
-        display: flex; align-items: center; justify-content: space-between; gap: 10px;
-        padding: 11px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        padding: 10px 14px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+      }
+      .annot-lb-tools {
+        display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
       }
       .annot-lb-body {
-        flex: 1; overflow: auto; background: #0f172a; padding: 14px; text-align: center;
+        flex: 1; min-height: 0; overflow: auto; background: #0f172a; padding: 14px; text-align: center; cursor: grab;
       }
-      .annot-lb-body img { max-width: 100%; height: auto; border-radius: 6px; }
+      .annot-lb-body.is-panning { cursor: grabbing; user-select: none; }
+      .annot-lb-stage {
+        margin: 0 auto; transition: width 0.12s ease; display: inline-block; max-width: none;
+      }
+      .annot-lb-body img { display: block; width: 100%; height: auto; border-radius: 6px; }
+      .wt-vec-sheet {
+        position: relative; display: inline-block; width: 100%; background: #ffffff; border-radius: 6px; overflow: hidden;
+      }
+      .wt-vec-sheet > img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+      .wt-vec-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 0.14s ease; }
+      .wt-vec-sheet.hide-overlay .wt-vec-svg { opacity: 0; }
+      .annot-btn.is-active { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+      .annot-btn.red-on { background: #fef2f2; border-color: #fca5a5; color: #dc2626; }
 
       /* =================================================================
          CMS Precision UI 5.0 — Apple + Linear 통합 디자인 & 실시간 다크모드
@@ -4932,27 +4947,401 @@
           .getStudentAnnotatedSheetKeys(cleanErp, cleanYr);
       }
 
+      let wtMathHwFontLoaded_ = false;
+      function wtEnsureMathHwFont_() {
+        if (wtMathHwFontLoaded_) return;
+        wtMathHwFontLoaded_ = true;
+        try {
+          if (document.head && !document.getElementById("wtMathHwFontLink")) {
+            const lnk = document.createElement("link");
+            lnk.id = "wtMathHwFontLink";
+            lnk.rel = "stylesheet";
+            lnk.href = "https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap";
+            document.head.appendChild(lnk);
+          }
+        } catch (_) {}
+      }
+
+      let wtSvgMeasureCtx_ = null;
+      function wtGetSvgMeasureCtx_(fontStr) {
+        if (!wtSvgMeasureCtx_ && typeof document !== "undefined") {
+          try {
+            const c = document.createElement("canvas");
+            wtSvgMeasureCtx_ = c.getContext("2d");
+          } catch (_) {}
+        }
+        if (wtSvgMeasureCtx_ && fontStr) wtSvgMeasureCtx_.font = fontStr;
+        return wtSvgMeasureCtx_;
+      }
+
+      function wtMeasureTextPx_(txt, fontPx, fontFamily) {
+        const s = String(txt || "");
+        const ctx = wtGetSvgMeasureCtx_("400 " + fontPx + "px " + fontFamily);
+        if (ctx) {
+          try { return ctx.measureText(s).width; } catch (_) {}
+        }
+        return s.length * fontPx * 0.62;
+      }
+
+      function wtCleanMathTextForSvg_(rawStr) {
+        let s = String(rawStr || "").replace(/\s+/g, " ").trim();
+        if (!s) return "";
+        s = s.replace(/\$\$/g, "").replace(/\$/g, "");
+        for (let it = 0; it < 4; it++) {
+          s = s.replace(/\\sqrt\s*\{\s*([^{}]+)\s*\}/g, function(_, v) {
+            return /^[0-9a-zA-Z]+$/.test(v) ? ("√" + v) : ("√(" + v + ")");
+          });
+          s = s.replace(/\\(?:d|t)?frac\s*\{\s*([^{}]+)\s*\}\s*\{\s*([^{}]+)\s*\}/g, function(_, a, b) {
+            const na = /^[0-9a-zA-Z√]+$/.test(a) ? a : ("(" + a + ")");
+            const nb = /^[0-9a-zA-Z√]+$/.test(b) ? b : ("(" + b + ")");
+            return na + "/" + nb;
+          });
+        }
+        return s
+          .replace(/\\text\s*\{\s*([^{}]*)\s*\}/g, "$1")
+          .replace(/\\mathrm\s*\{\s*([^{}]*)\s*\}/g, "$1")
+          .replace(/\\\\?(?:times)\b/g, "×")
+          .replace(/\\\\?(?:cdot)\b/g, "·")
+          .replace(/\\\\?(?:pm)\b/g, "±")
+          .replace(/\\\\?(?:le|leq)\b/g, "≤")
+          .replace(/\\\\?(?:ge|geq)\b/g, "≥")
+          .replace(/\\\\?(?:ne|neq)\b/g, "≠")
+          .replace(/\\\\?(?:pi)\b/g, "π")
+          .replace(/[{}]/g, "")
+          .trim();
+      }
+
+      function wtSvgHandOvalPath_(cx, cy, rx, ry, rotRad) {
+        const steps = 26;
+        const startA = -0.75;
+        const endA = Math.PI * 2 - 0.35;
+        const cosR = rotRad ? Math.cos(rotRad) : 1;
+        const sinR = rotRad ? Math.sin(rotRad) : 0;
+        let d = "";
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const a = startA + (endA - startA) * t;
+          const wob = 1 + 0.045 * Math.sin(a * 2.3 + 0.6) - 0.03 * t;
+          const lx = Math.cos(a) * rx * wob;
+          const ly = Math.sin(a) * ry * wob + (t > 0.88 ? (t - 0.88) * ry * 0.65 : 0);
+          const px = cx + lx * cosR - ly * sinR;
+          const py = cy + lx * sinR + ly * cosR;
+          d += (s === 0 ? "M " : " L ") + px.toFixed(1) + " " + py.toFixed(1);
+        }
+        return d;
+      }
+
+      function wtSvgWavyPath_(x1, x2, yBase, amp, segs) {
+        const n = Math.max(3, segs || 5);
+        const step = (x2 - x1) / n;
+        let d = "M " + x1.toFixed(1) + " " + yBase.toFixed(1);
+        for (let i = 0; i < n; i++) {
+          const sx = x1 + i * step;
+          const ex = sx + step;
+          const mx = (sx + ex) * 0.5;
+          const dir = (i % 2 === 0) ? -1 : 1;
+          d += " Q " + mx.toFixed(1) + " " + (yBase + dir * amp).toFixed(1) + " " + ex.toFixed(1) + " " + (yBase + (i === n - 1 ? -amp * 0.25 : 0)).toFixed(1);
+        }
+        return d;
+      }
+
+      window.wtBuildVectorSheetHtml_ = function(imgUrl, vectorOverlay, opts) {
+        const cleanUrl = String(imgUrl || "").trim();
+        if (!cleanUrl || cleanUrl.indexOf("data:image/") !== 0) return "";
+        const vo = (vectorOverlay && typeof vectorOverlay === "object" && vectorOverlay.layers) ? vectorOverlay : null;
+        if (!vo) {
+          return '<img src="' + cleanUrl + '" alt="첨삭 시험지">';
+        }
+        wtEnsureMathHwFont_();
+        const o = opts || {};
+        const W = Math.max(200, Number(vo.imgW) || 1200);
+        const H = Math.max(200, Number(vo.imgH) || 1600);
+        const hwFont = '"Nanum Pen Script", "Gaegu", "Pretendard Variable", "Malgun Gothic", cursive, sans-serif';
+        const svgParts = [];
+        const cropRects = vo.cropRects || {};
+
+        Object.keys(vo.layers).forEach(function(layerKey) {
+          const actions = Array.isArray(vo.layers[layerKey]) ? vo.layers[layerKey] : [];
+          if (!actions.length) return;
+          let yMapObj = null;
+          if (layerKey.indexOf("q_") === 0) {
+            const qIdx = layerKey.slice(2);
+            const cr = cropRects[qIdx] || cropRects[Number(qIdx)];
+            if (cr && typeof cr === "object") {
+              yMapObj = {
+                x0: typeof cr.x0Ratio === "number" ? cr.x0Ratio : 0,
+                x1: typeof cr.x1Ratio === "number" ? cr.x1Ratio : 1,
+                y0: Number(cr.y0Ratio || 0),
+                y1: Number(cr.y1Ratio || 1)
+              };
+            }
+          }
+          const x0R = yMapObj ? yMapObj.x0 : 0;
+          const x1R = yMapObj ? yMapObj.x1 : 1;
+          const y0R = yMapObj ? yMapObj.y0 : 0;
+          const y1R = yMapObj ? yMapObj.y1 : 1;
+          const regLeft = x0R * W;
+          const regRight = x1R * W;
+          const regTop = y0R * H;
+          const regBot = y1R * H;
+          const regW = Math.max(40, regRight - regLeft);
+          const regH = Math.max(40, regBot - regTop);
+          const mapX = function(nx) { return regLeft + nx * regW; };
+          const mapY = function(ny) { return yMapObj ? (regTop + ny * regH) : (ny * H); };
+          const scaleRef = yMapObj ? (regW * 0.95) : W;
+          const deductTotalCnt = actions.filter(function(a) { return a && a.kind === "deduct" && a.reason; }).length;
+          const placedDeductBoxes = [];
+
+          actions.forEach(function(act) {
+            if (!act) return;
+            if (act.kind === "stroke" && Array.isArray(act.pts) && act.pts.length > 0) {
+              const col = escHtml_(act.color || "#dc2626");
+              const op = (act.alpha !== undefined && isFinite(Number(act.alpha))) ? Number(act.alpha) : 1;
+              const lw = Math.max(2, (Number(act.widthRatio || 0.0036)) * scaleRef);
+              const pts = act.pts;
+              if (pts.length === 1) {
+                const px = mapX(pts[0].nx !== undefined ? pts[0].nx : pts[0].x);
+                const py = mapY(pts[0].ny !== undefined ? pts[0].ny : pts[0].y);
+                svgParts.push('<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + (lw * 0.55).toFixed(1) + '" fill="' + col + '" fill-opacity="' + op + '"/>');
+              } else {
+                const px0 = mapX(pts[0].nx !== undefined ? pts[0].nx : pts[0].x);
+                const py0 = mapY(pts[0].ny !== undefined ? pts[0].ny : pts[0].y);
+                let d = "M " + px0.toFixed(1) + " " + py0.toFixed(1);
+                for (let i = 1; i < pts.length - 1; i++) {
+                  const ax = pts[i].nx !== undefined ? pts[i].nx : pts[i].x;
+                  const ay = pts[i].ny !== undefined ? pts[i].ny : pts[i].y;
+                  const bx = pts[i + 1].nx !== undefined ? pts[i + 1].nx : pts[i + 1].x;
+                  const by = pts[i + 1].ny !== undefined ? pts[i + 1].ny : pts[i + 1].y;
+                  const xMid = mapX((ax + bx) * 0.5);
+                  const yMid = (mapY(ay) + mapY(by)) * 0.5;
+                  d += " Q " + mapX(ax).toFixed(1) + " " + mapY(ay).toFixed(1) + " " + xMid.toFixed(1) + " " + yMid.toFixed(1);
+                }
+                const last = pts[pts.length - 1];
+                d += " L " + mapX(last.nx !== undefined ? last.nx : last.x).toFixed(1) + " " + mapY(last.ny !== undefined ? last.ny : last.y).toFixed(1);
+                svgParts.push('<path d="' + d + '" fill="none" stroke="' + col + '" stroke-opacity="' + op + '" stroke-width="' + lw.toFixed(1) + '" stroke-linecap="round" stroke-linejoin="round"/>');
+              }
+            } else if (act.kind === "deduct" && act.reason) {
+              const cx = mapX(act.nx);
+              const cy = mapY(act.ny);
+              const dv = Number(act.delta || 0);
+              const mk = String(act.mark || (dv > 0 ? "good" : "circle")).toLowerCase();
+              const isTip = (mk === "tip" && dv === 0);
+              const isPos = !isTip && (dv > 0 || mk === "good" || mk === "plus" || mk === "praise" || mk === "star");
+              const penCol = isTip ? "#0f766e" : (isPos ? "#1d4ed8" : "#c81e1e");
+              const strokeRgba = isTip ? "rgba(15,118,110,0.88)" : (isPos ? "rgba(29,78,216,0.88)" : "rgba(200,30,30,0.90)");
+              const lineRgba = isTip ? "rgba(13,148,136,0.72)" : (isPos ? "rgba(37,99,235,0.72)" : "rgba(200,30,30,0.78)");
+              const washRgba = isTip ? "rgba(240,253,250,0.92)" : (isPos ? "rgba(239,246,255,0.91)" : "rgba(255,248,246,0.90)");
+              const underRgba = isTip ? "rgba(13,148,136,0.60)" : (isPos ? "rgba(37,99,235,0.62)" : "rgba(220,38,38,0.65)");
+              const lw = Math.max(2.1, scaleRef * 0.0048);
+              const rx = Math.max(14, scaleRef * 0.074);
+              const ry = Math.max(8, scaleRef * 0.036);
+
+              if (isTip) {
+                svgParts.push('<path d="' + wtSvgWavyPath_(cx - rx * 0.75, cx + rx * 0.75, cy + ry * 0.35, Math.max(1.8, ry * 0.20), 4) + '" fill="none" stroke="' + strokeRgba + '" stroke-width="' + lw.toFixed(1) + '" stroke-linecap="round"/>');
+              } else if (isPos && mk === "underline") {
+                svgParts.push('<path d="' + wtSvgWavyPath_(cx - rx * 0.9, cx + rx * 0.9, cy + ry * 0.42, Math.max(2.0, ry * 0.22), 5) + '" fill="none" stroke="' + strokeRgba + '" stroke-width="' + lw.toFixed(1) + '" stroke-linecap="round"/>');
+              } else if (isPos || mk === "check" || mk === "arrow") {
+                svgParts.push('<path d="M ' + (cx - rx * 0.42).toFixed(1) + ' ' + cy.toFixed(1) + ' Q ' + (cx - rx * 0.14).toFixed(1) + ' ' + (cy + ry * 0.56).toFixed(1) + ' ' + (cx - rx * 0.06).toFixed(1) + ' ' + (cy + ry * 0.60).toFixed(1) + ' Q ' + (cx + rx * 0.20).toFixed(1) + ' ' + (cy - ry * 0.15).toFixed(1) + ' ' + (cx + rx * 0.58).toFixed(1) + ' ' + (cy - ry * 0.72).toFixed(1) + '" fill="none" stroke="' + strokeRgba + '" stroke-width="' + lw.toFixed(1) + '" stroke-linecap="round" stroke-linejoin="round"/>');
+              } else if (mk === "underline") {
+                svgParts.push('<path d="' + wtSvgWavyPath_(cx - rx, cx + rx, cy + ry * 0.45, Math.max(2.5, ry * 0.28), 6) + '" fill="none" stroke="' + strokeRgba + '" stroke-width="' + lw.toFixed(1) + '" stroke-linecap="round"/>');
+              } else {
+                svgParts.push('<path d="' + wtSvgHandOvalPath_(cx, cy, rx, ry, -0.07) + '" fill="none" stroke="' + strokeRgba + '" stroke-width="' + lw.toFixed(1) + '" stroke-linecap="round"/>');
+              }
+
+              const ptsTxt = dv > 0 ? ("+" + dv + "점 ") : (dv < 0 ? (dv + "점 ") : (isTip ? "💡 " : (isPos ? "✓ " : "")));
+              const tagTxt = ptsTxt + wtCleanMathTextForSvg_(act.reason || "");
+              const densityScale = deductTotalCnt >= 5 ? 0.90 : (deductTotalCnt >= 4 ? 0.96 : 1.04);
+              const fontPx = Math.max(24, Math.round(scaleRef * 0.052 * densityScale));
+              const maxTagW = regW * 0.84;
+              const tagLines = [];
+              let curLn = "";
+              for (let ci = 0; ci < tagTxt.length; ci++) {
+                const test = curLn + tagTxt[ci];
+                if (wtMeasureTextPx_(test, fontPx, hwFont) > maxTagW && curLn.length > 0) {
+                  if (tagLines.length >= 1) {
+                    while (curLn.length > 4 && wtMeasureTextPx_(curLn + "…", fontPx, hwFont) > maxTagW) curLn = curLn.slice(0, -1);
+                    curLn += "…";
+                    break;
+                  }
+                  tagLines.push(curLn);
+                  curLn = tagTxt[ci];
+                } else {
+                  curLn = test;
+                }
+              }
+              if (curLn) tagLines.push(curLn);
+              if (!tagLines.length) tagLines.push(tagTxt);
+
+              let tw = 24;
+              tagLines.forEach(function(ln) { const w = wtMeasureTextPx_(ln, fontPx, hwFont); if (w > tw) tw = w; });
+              const padX = Math.round(fontPx * 0.34);
+              const padY = Math.round(fontPx * 0.16);
+              const lnH = Math.round(fontPx * 1.02);
+              const boxW = tw + padX * 2;
+              const boxH = tagLines.length * lnH + padY * 2;
+              const preferRight = (cx + rx + 10 + boxW <= regRight - 4) || (cx < (regLeft + regRight) * 0.5);
+              let bx = preferRight ? (cx + rx + 8) : (cx - rx - 8 - boxW);
+              bx = Math.max(regLeft + 4, Math.min(regRight - boxW - 4, bx));
+              const minBy = regTop + Math.max(6, regH * 0.18);
+              const maxBy = Math.max(minBy, regBot - boxH - Math.max(8, regH * 0.21));
+              let by = Math.max(minBy, Math.min(maxBy, cy - boxH * 0.5));
+              for (let stTry = 0; stTry < 6; stTry++) {
+                const collide = placedDeductBoxes.find(function(pb) {
+                  return !(bx + boxW + 2 < pb.x0 || bx - 2 > pb.x1 || by + boxH + 2 < pb.y0 || by - 2 > pb.y1);
+                });
+                if (!collide) break;
+                const downY = collide.y1 + 3;
+                const upY = collide.y0 - boxH - 3;
+                if (downY <= maxBy) by = downY;
+                else if (upY >= minBy) by = upY;
+                else break;
+              }
+              placedDeductBoxes.push({ x0: bx, y0: by, x1: bx + boxW, y1: by + boxH });
+
+              const lineFromX = preferRight ? Math.min(bx - 2, cx + rx * 0.85) : Math.max(bx + boxW + 2, cx - rx * 0.85);
+              const lineToX = preferRight ? (bx + 2) : (bx + boxW - 2);
+              if (Math.abs(lineToX - lineFromX) >= 4) {
+                const mx = (lineFromX + lineToX) * 0.5;
+                const my = (cy + by + boxH * 0.5) * 0.5 - 3;
+                svgParts.push('<path d="M ' + lineFromX.toFixed(1) + ' ' + cy.toFixed(1) + ' Q ' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + lineToX.toFixed(1) + ' ' + (by + boxH * 0.52).toFixed(1) + '" fill="none" stroke="' + lineRgba + '" stroke-width="' + Math.max(1.5, lw * 0.7).toFixed(1) + '" stroke-linecap="round"/>');
+              }
+
+              const midBx = bx + boxW * 0.5;
+              const midBy = by + boxH * 0.5;
+              const textsSvg = tagLines.map(function(ln, li) {
+                const tx = (-boxW * 0.5 + padX).toFixed(1);
+                const ty = (-boxH * 0.5 + padY + li * lnH + fontPx * 0.82).toFixed(1);
+                return '<text x="' + tx + '" y="' + ty + '" font-family=\'' + hwFont + '\' font-size="' + fontPx + '" fill="' + penCol + '" paint-order="stroke" stroke="rgba(255,253,248,0.95)" stroke-width="' + Math.max(2.6, fontPx * 0.13).toFixed(1) + '" stroke-linejoin="round">' + escHtml_(ln) + '</text>';
+              }).join("");
+              svgParts.push(
+                '<g transform="translate(' + midBx.toFixed(1) + ',' + midBy.toFixed(1) + ') rotate(-0.8)">' +
+                  '<rect x="' + (-boxW * 0.5).toFixed(1) + '" y="' + (-boxH * 0.5).toFixed(1) + '" width="' + boxW.toFixed(1) + '" height="' + boxH.toFixed(1) + '" rx="6" fill="' + washRgba + '"/>' +
+                  textsSvg +
+                  '<path d="M ' + (-tw * 0.48).toFixed(1) + ' ' + (boxH * 0.44).toFixed(1) + ' Q 0 ' + (boxH * 0.52).toFixed(1) + ' ' + (tw * 0.48).toFixed(1) + ' ' + (boxH * 0.40).toFixed(1) + '" fill="none" stroke="' + underRgba + '" stroke-width="' + Math.max(1.2, fontPx * 0.055).toFixed(1) + '"/>' +
+                '</g>'
+              );
+            } else if (act.kind === "text" && act.text) {
+              const cleanText = wtCleanMathTextForSvg_(act.text);
+              const txtLen = cleanText.length;
+              const lenScale = txtLen > 155 ? 0.84 : (txtLen > 115 ? 0.90 : (txtLen > 75 ? 0.96 : 1.04));
+              const fontPx = Math.max(22, Math.round((Number(act.fontRatio || 0.028)) * scaleRef * 1.92 * lenScale));
+              const maxLineW = regW * 0.95;
+              const lines = [];
+              cleanText.split(/\n/).forEach(function(rl) {
+                let cur = "";
+                for (let ci = 0; ci < rl.length; ci++) {
+                  const test = cur + rl[ci];
+                  if (wtMeasureTextPx_(test, fontPx, hwFont) > maxLineW && cur.length > 0) {
+                    lines.push(cur); cur = rl[ci];
+                  } else cur = test;
+                }
+                lines.push(cur || " ");
+              });
+              let maxW = 44;
+              lines.forEach(function(ln) { const w = wtMeasureTextPx_(ln, fontPx, hwFont); if (w > maxW) maxW = w; });
+              const padX = Math.round(fontPx * 0.42);
+              const padY = Math.round(fontPx * 0.22);
+              const lineH = Math.round(fontPx * 1.04);
+              const boxW = maxW + padX * 2;
+              const boxH = lines.length * lineH + padY * 2;
+              const cx = Math.max(regLeft + boxW * 0.5 + 4, Math.min(regRight - boxW * 0.5 - 4, mapX(act.nx)));
+              const cy = Math.max(regTop + boxH * 0.5 + 4, Math.min(regBot - boxH * 0.5 - 4, mapY(act.ny)));
+              const rawCol = act.color || "#c81e1e";
+              const col = escHtml_(rawCol === "#dc2626" ? "#c81e1e" : rawCol);
+              const textsSvg = lines.map(function(ln, lIdx) {
+                const tx = (-boxW * 0.5 + padX).toFixed(1);
+                const ty = (-boxH * 0.5 + padY + lIdx * lineH + fontPx * 0.82).toFixed(1);
+                return '<text x="' + tx + '" y="' + ty + '" font-family=\'' + hwFont + '\' font-size="' + fontPx + '" fill="' + col + '" paint-order="stroke" stroke="rgba(255,253,246,0.95)" stroke-width="' + Math.max(2.6, fontPx * 0.13).toFixed(1) + '" stroke-linejoin="round">' + escHtml_(ln) + '</text>';
+              }).join("");
+              svgParts.push(
+                '<g transform="translate(' + cx.toFixed(1) + ',' + cy.toFixed(1) + ') rotate(-0.8)">' +
+                  '<rect x="' + (-boxW * 0.5).toFixed(1) + '" y="' + (-boxH * 0.5).toFixed(1) + '" width="' + boxW.toFixed(1) + '" height="' + boxH.toFixed(1) + '" rx="8" fill="rgba(255,253,246,0.92)"/>' +
+                  textsSvg +
+                  '<path d="' + wtSvgWavyPath_(-boxW * 0.5 + padX * 0.7, boxW * 0.5 - padX * 0.7, boxH * 0.5 - 2, Math.max(1.1, fontPx * 0.048), 4) + '" fill="none" stroke="' + col + '" stroke-opacity="0.65" stroke-width="' + Math.max(1.5, fontPx * 0.062).toFixed(1) + '"/>' +
+                '</g>'
+              );
+            } else if (act.kind === "stamp") {
+              const cx = mapX(act.nx);
+              const cy = mapY(act.ny);
+              const r = Math.max(16, (Number(act.sizeRatio || 0.068)) * scaleRef);
+              if (act.sub === "score") {
+                const fontPx = Math.max(28, Math.round(r * 1.02));
+                const txt = String(act.label || "점수 확인");
+                const tw = wtMeasureTextPx_(txt, fontPx, hwFont);
+                const bw = tw + fontPx * 0.8;
+                const bh = fontPx * 1.25;
+                const bx = Math.max(regLeft + 4, Math.min(regRight - bw - 4, cx - bw * 0.5));
+                const by = Math.max(4, Math.min(H - bh - 4, cy - bh * 0.5));
+                svgParts.push(
+                  '<g transform="translate(' + (bx + bw * 0.5).toFixed(1) + ',' + (by + bh * 0.5).toFixed(1) + ') rotate(-1.8)">' +
+                    '<rect x="' + (-bw * 0.5).toFixed(1) + '" y="' + (-bh * 0.5).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="8" fill="rgba(255,253,246,0.84)"/>' +
+                    '<text x="0" y="-2" text-anchor="middle" dominant-baseline="central" font-family=\'' + hwFont + '\' font-size="' + fontPx + '" fill="#c81e1e" paint-order="stroke" stroke="rgba(255,253,246,0.96)" stroke-width="' + Math.max(3.5, fontPx * 0.16).toFixed(1) + '" stroke-linejoin="round">' + escHtml_(txt) + '</text>' +
+                    '<path d="M ' + (-tw * 0.52).toFixed(1) + ' ' + (bh * 0.34).toFixed(1) + ' Q 0 ' + (bh * 0.42).toFixed(1) + ' ' + (tw * 0.54).toFixed(1) + ' ' + (bh * 0.28).toFixed(1) + ' M ' + (-tw * 0.44).toFixed(1) + ' ' + (bh * 0.48).toFixed(1) + ' Q ' + (tw * 0.05).toFixed(1) + ' ' + (bh * 0.54).toFixed(1) + ' ' + (tw * 0.48).toFixed(1) + ' ' + (bh * 0.42).toFixed(1) + '" fill="none" stroke="rgba(200,30,30,0.88)" stroke-width="' + Math.max(2.0, fontPx * 0.075).toFixed(1) + '" stroke-linecap="round"/>' +
+                  '</g>'
+                );
+              } else if (act.sub === "o") {
+                svgParts.push('<path d="' + wtSvgHandOvalPath_(cx, cy, r * 1.04, r * 0.94, -0.14) + '" fill="none" stroke="rgba(210,26,56,0.88)" stroke-width="' + Math.max(3.4, r * 0.145).toFixed(1) + '" stroke-linecap="round" stroke-linejoin="round"/>');
+              } else if (act.sub === "tri") {
+                svgParts.push(
+                  '<path d="M ' + (cx - r * 0.04).toFixed(1) + ' ' + (cy - r * 0.96).toFixed(1) +
+                  ' Q ' + (cx + r * 0.52).toFixed(1) + ' ' + (cy - r * 0.04).toFixed(1) + ' ' + (cx + r * 0.96).toFixed(1) + ' ' + (cy + r * 0.80).toFixed(1) +
+                  ' Q ' + cx.toFixed(1) + ' ' + (cy + r * 0.88).toFixed(1) + ' ' + (cx - r * 0.96).toFixed(1) + ' ' + (cy + r * 0.78).toFixed(1) +
+                  ' Q ' + (cx - r * 0.48).toFixed(1) + ' ' + (cy - r * 0.08).toFixed(1) + ' ' + (cx + r * 0.06).toFixed(1) + ' ' + (cy - r * 0.90).toFixed(1) +
+                  '" fill="none" stroke="rgba(37,99,235,0.88)" stroke-width="' + Math.max(3.4, r * 0.145).toFixed(1) + '" stroke-linecap="round" stroke-linejoin="round"/>'
+                );
+              } else if (act.sub === "x") {
+                const d = r * 0.82;
+                svgParts.push(
+                  '<path d="M ' + (cx - d).toFixed(1) + ' ' + (cy - d * 0.92).toFixed(1) +
+                  ' Q ' + (cx - d * 0.05).toFixed(1) + ' ' + (cy + d * 0.08).toFixed(1) + ' ' + (cx + d * 0.96).toFixed(1) + ' ' + (cy + d).toFixed(1) +
+                  ' M ' + (cx + d * 0.94).toFixed(1) + ' ' + (cy - d).toFixed(1) +
+                  ' Q ' + (cx + d * 0.06).toFixed(1) + ' ' + (cy - d * 0.04).toFixed(1) + ' ' + (cx - d * 0.98).toFixed(1) + ' ' + (cy + d * 0.94).toFixed(1) +
+                  '" fill="none" stroke="rgba(210,26,56,0.90)" stroke-width="' + Math.max(3.6, r * 0.155).toFixed(1) + '" stroke-linecap="round"/>'
+                );
+              }
+            }
+          });
+        });
+
+        let wrapStyle = "";
+        let clsExtra = "";
+        if (o.fitBoxRatio) {
+          clsExtra = " is-fit";
+          const imgRatio = W / H;
+          const sizeRule = imgRatio >= Number(o.fitBoxRatio)
+            ? "width:100%;height:auto;"
+            : "height:100%;width:auto;";
+          wrapStyle = ' style="aspect-ratio:' + W + '/' + H + ';' + sizeRule + 'max-width:100%;max-height:100%;"';
+        }
+        return '<div class="wt-vec-sheet' + clsExtra + (o.hideOverlay ? " hide-overlay" : "") + '"' + wrapStyle + '>' +
+          '<img src="' + cleanUrl + '" alt="첨삭 시험지">' +
+          '<svg class="wt-vec-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + svgParts.join("") + '</svg>' +
+        '</div>';
+      };
+
       function renderAnnotatedDetailBodyHtml_(slotId, detail) {
         const meta = (detail && detail.meta) ? detail.meta : {};
         const qs = Array.isArray(meta.questions) ? meta.questions : [];
         const imgUrl = (detail && detail.annotatedImgDataUrl) ? detail.annotatedImgDataUrl : "";
+        const hasVec = Boolean(imgUrl && meta.vectorOverlay && meta.vectorOverlay.layers);
         const cacheKey = (detail.sheetName || "") + "|" + (detail.matchKey || "");
         const cacheKeyEsc = escHtml_(cacheKey);
         const wrongCnt = qs.filter(q => q && q.score !== null && q.score !== undefined && Number(q.score) < Number(q.maxPts || 15)).length;
 
         let imgSectionHtml = "";
         if (imgUrl) {
+          const sheetMarkup = window.wtBuildVectorSheetHtml_(imgUrl, meta.vectorOverlay);
           imgSectionHtml = `
             <div class="annot-img-stage">
               <div class="annot-img-toolbar annot-no-print">
-                <span style="font-size:12px; font-weight:800; color:#1e293b;">🖍 빨간펜 자동 첨삭 시험지 (클릭하면 크게 확대됩니다)</span>
+                <span style="font-size:12px; font-weight:800; color:#1e293b;">${hasVec ? '✨ 고선명 벡터 빨간펜 첨삭 시험지 (클릭하여 고배율 확대)' : '🖍 빨간펜 자동 첨삭 시험지 (클릭하면 크게 확대됩니다)'}</span>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button type="button" class="annot-btn" onclick="openAnnotLightbox_('${cacheKeyEsc}')">🔍 크게 확대</button>
+                  <button type="button" class="annot-btn" onclick="openAnnotLightbox_('${cacheKeyEsc}')">🔍 고배율 확대</button>
                   <button type="button" class="annot-btn subtle" onclick="printAnnotatedSheetByKey_('${cacheKeyEsc}')">🖨 첨삭지·오답풀이 인쇄</button>
                 </div>
               </div>
               <div class="annot-img-wrap" onclick="openAnnotLightbox_('${cacheKeyEsc}')">
-                <img src="${imgUrl}" alt="채점 첨삭 시험지">
+                ${sheetMarkup}
               </div>
             </div>
           `;
@@ -5100,22 +5489,97 @@
           .getAnnotatedSheetDetail(sheetName, matchKey);
       }
 
+      const annotLbState_ = { detail: null, zoom: 100, showOverlay: true };
+
+      function syncAnnotLbZoomUi_() {
+        const stage = document.getElementById("annotLightboxStage");
+        if (stage) stage.style.width = annotLbState_.zoom + "%";
+        const lbl = document.getElementById("annotLbZoomLbl");
+        if (lbl) lbl.textContent = annotLbState_.zoom + "%";
+        document.querySelectorAll("#annotLightboxModal .annot-lb-zbtn").forEach(function(b) {
+          const z = Number(b.getAttribute("data-zoom") || 0);
+          b.classList.toggle("is-active", z === annotLbState_.zoom);
+        });
+      }
+
+      function setAnnotLbZoom_(z) {
+        annotLbState_.zoom = Math.max(50, Math.min(350, Number(z) || 100));
+        syncAnnotLbZoomUi_();
+      }
+
+      function stepAnnotLbZoom_(delta) {
+        setAnnotLbZoom_(annotLbState_.zoom + Number(delta || 0));
+      }
+
+      function toggleAnnotLbOverlay_() {
+        annotLbState_.showOverlay = !annotLbState_.showOverlay;
+        const sh = document.querySelector("#annotLightboxStage .wt-vec-sheet");
+        if (sh) sh.classList.toggle("hide-overlay", !annotLbState_.showOverlay);
+        const btn = document.getElementById("annotLbOverlayBtn");
+        if (btn) {
+          btn.textContent = annotLbState_.showOverlay ? "🖍 빨간펜 ON" : "🖍 빨간펜 OFF";
+          btn.classList.toggle("red-on", annotLbState_.showOverlay);
+        }
+      }
+
+      function bindAnnotLbInteractions_() {
+        const body = document.getElementById("annotLightboxBody");
+        if (!body || body.__wtLbBound) return;
+        body.__wtLbBound = true;
+        let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
+        body.addEventListener("mousedown", function(ev) {
+          if (ev.button !== 0) return;
+          dragging = true; sx = ev.clientX; sy = ev.clientY; sl = body.scrollLeft; st = body.scrollTop;
+          body.classList.add("is-panning");
+        });
+        window.addEventListener("mousemove", function(ev) {
+          if (!dragging) return;
+          body.scrollLeft = sl - (ev.clientX - sx);
+          body.scrollTop = st - (ev.clientY - sy);
+        });
+        window.addEventListener("mouseup", function() {
+          if (!dragging) return;
+          dragging = false;
+          body.classList.remove("is-panning");
+        });
+        body.addEventListener("wheel", function(ev) {
+          if (ev.ctrlKey || ev.metaKey) {
+            ev.preventDefault();
+            stepAnnotLbZoom_(ev.deltaY < 0 ? 25 : -25);
+          }
+        }, { passive: false });
+      }
+
       function openAnnotLightbox_(cacheKey) {
         const detail = annotatedDetailCache.get(cacheKey);
         if (!detail || !detail.annotatedImgDataUrl) return;
         const modal = document.getElementById("annotLightboxModal");
-        const imgEl = document.getElementById("annotLightboxImg");
+        const stage = document.getElementById("annotLightboxStage");
         const titleEl = document.getElementById("annotLightboxTitle");
         const printBtn = document.getElementById("annotLightboxPrintBtn");
-        if (!modal || !imgEl) return;
-        imgEl.src = detail.annotatedImgDataUrl;
+        const ovBtn = document.getElementById("annotLbOverlayBtn");
+        if (!modal || !stage) return;
+
+        const hasVec = Boolean(detail.meta && detail.meta.vectorOverlay && detail.meta.vectorOverlay.layers);
+        annotLbState_.detail = detail;
+        annotLbState_.zoom = 100;
+        annotLbState_.showOverlay = true;
+        stage.innerHTML = window.wtBuildVectorSheetHtml_(detail.annotatedImgDataUrl, detail.meta && detail.meta.vectorOverlay);
+        syncAnnotLbZoomUi_();
+
+        if (ovBtn) {
+          ovBtn.style.display = hasVec ? "inline-flex" : "none";
+          ovBtn.textContent = "🖍 빨간펜 ON";
+          ovBtn.classList.add("red-on");
+        }
         if (titleEl) {
           const stuName = (document.getElementById("rName") && document.getElementById("rName").innerText) || "";
-          titleEl.innerText = (stuName ? (stuName + " · ") : "") + ((detail.meta && detail.meta.title) || "채점·첨삭 시험지");
+          titleEl.innerText = (stuName ? (stuName + " · ") : "") + ((detail.meta && detail.meta.title) || "채점·첨삭 시험지") + (hasVec ? " ✨ 벡터 고선명" : "");
         }
         if (printBtn) {
           printBtn.onclick = function() { printAnnotatedSheetByKey_(cacheKey); };
         }
+        bindAnnotLbInteractions_();
         modal.classList.add("open");
       }
 
@@ -5162,20 +5626,27 @@
         const w = window.open("", "_blank", "width=980,height=780");
         if (!w) { alert("팝업 차단을 해제해 주세요."); return; }
         w.document.open();
+        const imgMarkup = detail.annotatedImgDataUrl
+          ? ('<div class="img-box">' + window.wtBuildVectorSheetHtml_(detail.annotatedImgDataUrl, meta.vectorOverlay) + '</div>')
+          : "";
         w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escHtml_(title)}</title>
           <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+          <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap" />
           <style>
-            body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; color:#0f172a; margin:16px; line-height:1.55; }
+            body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; color:#0f172a; margin:16px; line-height:1.55; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .hdr { display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #1e3a8a; padding-bottom:8px; margin-bottom:12px; }
             .img-box { text-align:center; margin-bottom:14px; }
             .img-box img { max-width:100%; max-height:640px; border:1px solid #cbd5e1; border-radius:6px; }
+            .wt-vec-sheet { position:relative; display:inline-block; max-width:100%; background:#fff; border:1px solid #cbd5e1; border-radius:6px; overflow:hidden; }
+            .wt-vec-sheet > img { display:block; max-width:100%; max-height:640px; width:auto; height:auto; }
+            .wt-vec-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
             @media print { .no-print { display:none !important; } }
           </style></head><body>
           <div class="hdr">
             <strong style="font-size:16px;">${escHtml_(title)}</strong>
             <button class="no-print" onclick="window.print()" style="padding:6px 14px; border-radius:7px; border:none; background:#2563eb; color:#fff; font-weight:800; cursor:pointer;">🖨 인쇄 / PDF 저장</button>
           </div>
-          ${detail.annotatedImgDataUrl ? `<div class="img-box"><img src="${detail.annotatedImgDataUrl}" alt="첨삭 시험지"></div>` : ""}
+          ${imgMarkup}
           <div>${qsHtml}</div>
           </body></html>`);
         w.document.close();
@@ -6048,13 +6519,21 @@
       <div class="annot-lb-card" onclick="event.stopPropagation()">
         <div class="annot-lb-head">
           <strong id="annotLightboxTitle" style="font-size:14px; color:#0f172a;">채점·첨삭 시험지</strong>
-          <div style="display:flex; gap:6px;">
+          <div class="annot-lb-tools">
+            <button type="button" class="annot-btn subtle annot-lb-zbtn" data-zoom="100" onclick="setAnnotLbZoom_(100)">100%</button>
+            <button type="button" class="annot-btn subtle annot-lb-zbtn" data-zoom="150" onclick="setAnnotLbZoom_(150)">150%</button>
+            <button type="button" class="annot-btn subtle annot-lb-zbtn" data-zoom="200" onclick="setAnnotLbZoom_(200)">200%</button>
+            <button type="button" class="annot-btn subtle annot-lb-zbtn" data-zoom="300" onclick="setAnnotLbZoom_(300)">300%</button>
+            <button type="button" class="annot-btn subtle" onclick="stepAnnotLbZoom_(-25)">−</button>
+            <span id="annotLbZoomLbl" style="font-size:11.5px; font-weight:800; color:#334155; min-width:40px; text-align:center;">100%</span>
+            <button type="button" class="annot-btn subtle" onclick="stepAnnotLbZoom_(25)">＋</button>
+            <button type="button" class="annot-btn subtle red-on" id="annotLbOverlayBtn" onclick="toggleAnnotLbOverlay_()">🖍 빨간펜 ON</button>
             <button type="button" class="annot-btn" id="annotLightboxPrintBtn">🖨 인쇄 / PDF</button>
             <button type="button" class="annot-btn subtle" onclick="closeAnnotLightbox_()">닫기 ✕</button>
           </div>
         </div>
-        <div class="annot-lb-body">
-          <img id="annotLightboxImg" src="" alt="첨삭 시험지 확대">
+        <div class="annot-lb-body" id="annotLightboxBody">
+          <div class="annot-lb-stage" id="annotLightboxStage" style="width:100%;"></div>
         </div>
       </div>
     </div>
@@ -6404,8 +6883,8 @@
   .cap-btn-secondary:hover { background: #f1f5f9; }
 
   .cap-prev-modal {
-    width: min(820px, 96vw);
-    max-height: 90vh;
+    width: min(1060px, 96vw);
+    height: 90vh;
     background: #ffffff;
     border-radius: 14px;
     overflow: hidden;
@@ -6417,11 +6896,14 @@
     padding: 14px;
     overflow: auto;
     text-align: center;
-    background: #f1f5f9;
+    background: #0f172a;
     flex: 1;
   }
+  .cap-prev-stage { margin: 0 auto; transition: width 0.12s ease; display: inline-block; }
   .cap-prev-body img {
-    max-width: 100%;
+    display: block;
+    width: 100%;
+    height: auto;
     border-radius: 6px;
     border: 1px solid #cbd5e1;
     background: #ffffff;
@@ -6463,9 +6945,15 @@
 
 <div id="classAnnotPreviewBackdrop" class="cap-backdrop" style="z-index:9600;" onclick="if(event.target===this) closeCapSinglePreview_()">
   <div class="cap-prev-modal" onclick="event.stopPropagation()">
-    <div class="cap-head" style="padding:11px 16px;">
+    <div class="cap-head" style="padding:11px 16px; gap:8px; flex-wrap:wrap;">
       <strong id="capPrevTitle" style="font-size:13.5px; color:#0f172a;">첨삭 시험지 미리보기</strong>
-      <button type="button" class="cap-close-btn" onclick="closeCapSinglePreview_()">닫기 ✕</button>
+      <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+        <button type="button" class="cap-btn-secondary" style="height:28px;font-size:11.5px;" onclick="capSetPrevZoom_(100)">100%</button>
+        <button type="button" class="cap-btn-secondary" style="height:28px;font-size:11.5px;" onclick="capSetPrevZoom_(150)">150%</button>
+        <button type="button" class="cap-btn-secondary" style="height:28px;font-size:11.5px;" onclick="capSetPrevZoom_(250)">250%</button>
+        <button type="button" class="cap-btn-secondary" id="capPrevOverlayBtn" style="height:28px;font-size:11.5px;display:none;" onclick="capTogglePrevOverlay_()">🖍 빨간펜 ON</button>
+        <button type="button" class="cap-close-btn" onclick="closeCapSinglePreview_()">닫기 ✕</button>
+      </div>
     </div>
     <div id="capPrevBody" class="cap-prev-body"></div>
   </div>
@@ -7130,14 +7618,40 @@
       }
       bd.classList.add("open");
 
+      let capPrevOverlayOn_ = true;
+      window.capSetPrevZoom_ = function(z) {
+        const st = document.getElementById("capPrevStage");
+        if (st) st.style.width = Math.max(50, Math.min(350, Number(z) || 100)) + "%";
+      };
+      window.capTogglePrevOverlay_ = function() {
+        capPrevOverlayOn_ = !capPrevOverlayOn_;
+        const sh = document.querySelector("#capPrevStage .wt-vec-sheet");
+        if (sh) sh.classList.toggle("hide-overlay", !capPrevOverlayOn_);
+        const btn = document.getElementById("capPrevOverlayBtn");
+        if (btn) btn.textContent = capPrevOverlayOn_ ? "🖍 빨간펜 ON" : "🖍 빨간펜 OFF";
+      };
+
       const renderDet = function(det) {
+        const ovBtn = document.getElementById("capPrevOverlayBtn");
         if (!det || !det.success) {
+          if (ovBtn) ovBtn.style.display = "none";
           bodyEl.innerHTML = '<div style="padding:30px; color:#dc2626; font-weight:700;">시험지를 불러오지 못했습니다.</div>';
           return;
         }
         if (det.annotatedImgDataUrl) {
-          bodyEl.innerHTML = '<img src="' + det.annotatedImgDataUrl + '" alt="첨삭 시험지 미리보기">';
+          const vo = det.meta && det.meta.vectorOverlay;
+          const hasVec = Boolean(vo && vo.layers);
+          capPrevOverlayOn_ = true;
+          if (ovBtn) {
+            ovBtn.style.display = hasVec ? "inline-block" : "none";
+            ovBtn.textContent = "🖍 빨간펜 ON";
+          }
+          const inner = (typeof window.wtBuildVectorSheetHtml_ === "function")
+            ? window.wtBuildVectorSheetHtml_(det.annotatedImgDataUrl, vo)
+            : ('<img src="' + det.annotatedImgDataUrl + '" alt="첨삭 시험지 미리보기">');
+          bodyEl.innerHTML = '<div id="capPrevStage" class="cap-prev-stage" style="width:100%;">' + inner + '</div>';
         } else {
+          if (ovBtn) ovBtn.style.display = "none";
           bodyEl.innerHTML = '<div style="padding:28px; background:#fff; border-radius:10px; color:#475569; font-weight:700;">스캔 이미지가 없고 채점 메타·모범풀이만 저장된 시험지입니다.</div>';
         }
       };
@@ -7417,8 +7931,13 @@
             '</div>'
           : '';
 
-        const frontImgBlock = det.annotatedImgDataUrl
-          ? '<div class="sheet-img-wrap"><img src="' + det.annotatedImgDataUrl + '" alt="' + capEsc_(stuName) + ' 첨삭 시험지"></div>'
+        const frontImgMarkup = det.annotatedImgDataUrl
+          ? ((typeof window.wtBuildVectorSheetHtml_ === "function")
+              ? window.wtBuildVectorSheetHtml_(det.annotatedImgDataUrl, meta && meta.vectorOverlay, { fitBoxRatio: isLandscape ? (276 / 184) : (182 / 266) })
+              : ('<img src="' + det.annotatedImgDataUrl + '" alt="' + capEsc_(stuName) + ' 첨삭 시험지">'))
+          : "";
+        const frontImgBlock = frontImgMarkup
+          ? '<div class="sheet-img-wrap">' + frontImgMarkup + '</div>'
           : '<div class="sheet-no-img">' +
               '<div style="font-weight:800; color:#1e3a8a; margin-bottom:10px;">스캔 이미지 없이 채점·첨삭 기록만 저장된 시험지입니다.</div>' +
               renderQuestionsHtml(meta) +
@@ -7477,6 +7996,7 @@
 
       return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>' + capEsc_(docTitle) + '</title>' +
         '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />' +
+        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap" />' +
         '<style>' +
           (isLandscape
             ? '@page { size: A4 landscape; margin: 4.5mm 5.5mm; }'
@@ -7510,7 +8030,10 @@
           '.sheet-dt { font-size: 10.5px; color: #64748b; }' +
           '.sheet-idx { font-size: 10px; color: #94a3b8; font-weight: 700; }' +
           '.sheet-img-wrap { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }' +
-          '.sheet-img-wrap img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; display: block; }' +
+          '.sheet-img-wrap > img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; display: block; }' +
+          '.wt-vec-sheet.is-fit { position: relative; display: block; flex-shrink: 0; overflow: hidden; background: #ffffff; }' +
+          '.wt-vec-sheet.is-fit > img { width: 100%; height: 100%; object-fit: fill; display: block; }' +
+          '.wt-vec-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }' +
           '.sheet-no-img { padding: 10px; overflow: hidden; }' +
           '.wn-cnt-pill { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }' +
           '.wn-sign-box { font-size: 10px; font-weight: 700; color: #334155; border: 1px solid #94a3b8; border-radius: 4px; padding: 1.5px 7px; background: #f8fafc; }' +

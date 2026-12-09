@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261209044835" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261209050655" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6601,8 +6601,8 @@
   .cap-btn-secondary:hover { background: #f1f5f9; }
 
   .cap-prev-modal {
-    width: min(820px, 96vw);
-    max-height: 90vh;
+    width: min(1060px, 96vw);
+    height: 90vh;
     background: #ffffff;
     border-radius: 14px;
     overflow: hidden;
@@ -6614,11 +6614,14 @@
     padding: 14px;
     overflow: auto;
     text-align: center;
-    background: #f1f5f9;
+    background: #0f172a;
     flex: 1;
   }
+  .cap-prev-stage { margin: 0 auto; transition: width 0.12s ease; display: inline-block; }
   .cap-prev-body img {
-    max-width: 100%;
+    display: block;
+    width: 100%;
+    height: auto;
     border-radius: 6px;
     border: 1px solid #cbd5e1;
     background: #ffffff;
@@ -6660,9 +6663,15 @@
 
 <div id="classAnnotPreviewBackdrop" class="cap-backdrop" style="z-index:9600;" onclick="if(event.target===this) closeCapSinglePreview_()">
   <div class="cap-prev-modal" onclick="event.stopPropagation()">
-    <div class="cap-head" style="padding:11px 16px;">
+    <div class="cap-head" style="padding:11px 16px; gap:8px; flex-wrap:wrap;">
       <strong id="capPrevTitle" style="font-size:13.5px; color:#0f172a;">첨삭 시험지 미리보기</strong>
-      <button type="button" class="cap-close-btn" onclick="closeCapSinglePreview_()">닫기 ✕</button>
+      <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+        <button type="button" class="cap-btn-secondary" style="height:28px;font-size:11.5px;" onclick="capSetPrevZoom_(100)">100%</button>
+        <button type="button" class="cap-btn-secondary" style="height:28px;font-size:11.5px;" onclick="capSetPrevZoom_(150)">150%</button>
+        <button type="button" class="cap-btn-secondary" style="height:28px;font-size:11.5px;" onclick="capSetPrevZoom_(250)">250%</button>
+        <button type="button" class="cap-btn-secondary" id="capPrevOverlayBtn" style="height:28px;font-size:11.5px;display:none;" onclick="capTogglePrevOverlay_()">🖍 빨간펜 ON</button>
+        <button type="button" class="cap-close-btn" onclick="closeCapSinglePreview_()">닫기 ✕</button>
+      </div>
     </div>
     <div id="capPrevBody" class="cap-prev-body"></div>
   </div>
@@ -7327,14 +7336,40 @@
       }
       bd.classList.add("open");
 
+      let capPrevOverlayOn_ = true;
+      window.capSetPrevZoom_ = function(z) {
+        const st = document.getElementById("capPrevStage");
+        if (st) st.style.width = Math.max(50, Math.min(350, Number(z) || 100)) + "%";
+      };
+      window.capTogglePrevOverlay_ = function() {
+        capPrevOverlayOn_ = !capPrevOverlayOn_;
+        const sh = document.querySelector("#capPrevStage .wt-vec-sheet");
+        if (sh) sh.classList.toggle("hide-overlay", !capPrevOverlayOn_);
+        const btn = document.getElementById("capPrevOverlayBtn");
+        if (btn) btn.textContent = capPrevOverlayOn_ ? "🖍 빨간펜 ON" : "🖍 빨간펜 OFF";
+      };
+
       const renderDet = function(det) {
+        const ovBtn = document.getElementById("capPrevOverlayBtn");
         if (!det || !det.success) {
+          if (ovBtn) ovBtn.style.display = "none";
           bodyEl.innerHTML = '<div style="padding:30px; color:#dc2626; font-weight:700;">시험지를 불러오지 못했습니다.</div>';
           return;
         }
         if (det.annotatedImgDataUrl) {
-          bodyEl.innerHTML = '<img src="' + det.annotatedImgDataUrl + '" alt="첨삭 시험지 미리보기">';
+          const vo = det.meta && det.meta.vectorOverlay;
+          const hasVec = Boolean(vo && vo.layers);
+          capPrevOverlayOn_ = true;
+          if (ovBtn) {
+            ovBtn.style.display = hasVec ? "inline-block" : "none";
+            ovBtn.textContent = "🖍 빨간펜 ON";
+          }
+          const inner = (typeof window.wtBuildVectorSheetHtml_ === "function")
+            ? window.wtBuildVectorSheetHtml_(det.annotatedImgDataUrl, vo)
+            : ('<img src="' + det.annotatedImgDataUrl + '" alt="첨삭 시험지 미리보기">');
+          bodyEl.innerHTML = '<div id="capPrevStage" class="cap-prev-stage" style="width:100%;">' + inner + '</div>';
         } else {
+          if (ovBtn) ovBtn.style.display = "none";
           bodyEl.innerHTML = '<div style="padding:28px; background:#fff; border-radius:10px; color:#475569; font-weight:700;">스캔 이미지가 없고 채점 메타·모범풀이만 저장된 시험지입니다.</div>';
         }
       };
@@ -7614,8 +7649,13 @@
             '</div>'
           : '';
 
-        const frontImgBlock = det.annotatedImgDataUrl
-          ? '<div class="sheet-img-wrap"><img src="' + det.annotatedImgDataUrl + '" alt="' + capEsc_(stuName) + ' 첨삭 시험지"></div>'
+        const frontImgMarkup = det.annotatedImgDataUrl
+          ? ((typeof window.wtBuildVectorSheetHtml_ === "function")
+              ? window.wtBuildVectorSheetHtml_(det.annotatedImgDataUrl, meta && meta.vectorOverlay, { fitBoxRatio: isLandscape ? (276 / 184) : (182 / 266) })
+              : ('<img src="' + det.annotatedImgDataUrl + '" alt="' + capEsc_(stuName) + ' 첨삭 시험지">'))
+          : "";
+        const frontImgBlock = frontImgMarkup
+          ? '<div class="sheet-img-wrap">' + frontImgMarkup + '</div>'
           : '<div class="sheet-no-img">' +
               '<div style="font-weight:800; color:#1e3a8a; margin-bottom:10px;">스캔 이미지 없이 채점·첨삭 기록만 저장된 시험지입니다.</div>' +
               renderQuestionsHtml(meta) +
@@ -7674,6 +7714,7 @@
 
       return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>' + capEsc_(docTitle) + '</title>' +
         '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />' +
+        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap" />' +
         '<style>' +
           (isLandscape
             ? '@page { size: A4 landscape; margin: 4.5mm 5.5mm; }'
@@ -7707,7 +7748,10 @@
           '.sheet-dt { font-size: 10.5px; color: #64748b; }' +
           '.sheet-idx { font-size: 10px; color: #94a3b8; font-weight: 700; }' +
           '.sheet-img-wrap { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }' +
-          '.sheet-img-wrap img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; display: block; }' +
+          '.sheet-img-wrap > img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; display: block; }' +
+          '.wt-vec-sheet.is-fit { position: relative; display: block; flex-shrink: 0; overflow: hidden; background: #ffffff; }' +
+          '.wt-vec-sheet.is-fit > img { width: 100%; height: 100%; object-fit: fill; display: block; }' +
+          '.wt-vec-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }' +
           '.sheet-no-img { padding: 10px; overflow: hidden; }' +
           '.wn-cnt-pill { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }' +
           '.wn-sign-box { font-size: 10px; font-weight: 700; color: #334155; border: 1px solid #94a3b8; border-radius: 4px; padding: 1.5px 7px; background: #f8fafc; }' +
