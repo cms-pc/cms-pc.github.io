@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261209075822" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261209080821" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -2746,10 +2746,12 @@
       }
 
       function isRegularReportVisible_() {
-        const hasRecs = Array.isArray(studentGlobalRecords) && studentGlobalRecords.length > 0;
-        if (hasRecs) return true;
-        // M반 학부모는 정규 성적 데이터가 아직 없는 경우 출석부(+영상·교안)·내신·모의고사만 깔끔하게 노출
+        // ★ M반 성적표는 현재 개선 중으로 학부모 포털에 절대 연결·노출하지 않음 (출석부·내신만 노출)
         if (currentStudentInfo && currentStudentInfo.isMBan) return false;
+        const nonMRecs = (Array.isArray(studentGlobalRecords) ? studentGlobalRecords : []).filter(function(r) {
+          return !/^M(\d|$|\(|반)/i.test(String((r && r[5]) || "").trim());
+        });
+        if (nonMRecs.length > 0) return true;
         return true;
       }
 
@@ -5576,6 +5578,7 @@
       function classifyStudentRecordTrack_(row) {
         const g = String((row && row[5]) || "").replace(/\s+/g, "");
         const b = String((row && row[6]) || "").replace(/\s+/g, "");
+        if (/^M(\d|$|\(|반)/i.test(g)) return "";
         if (g.includes("창의") || g.includes("창수") || b.includes("창의") || b.includes("창수")) return "창의";
         if (g.includes("전략") || b.includes("전략")) return "전략";
         if (/^(예비)?S?G(\(|[0-9]|$)/i.test(g) || /STEP/i.test(g) || /KMO/i.test(g)) return "STEP";

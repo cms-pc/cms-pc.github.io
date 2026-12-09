@@ -11,7 +11,7 @@
   var RAM_TTL_MS = 25000;
   window.__CMS_STANDALONE_V2__ = true;
   window.__CMS_EXT_APP__ = APP_NAME;
-  window.__CMS_V2_BUILD__ = "20261209075822";
+  window.__CMS_V2_BUILD__ = "20261209080821";
 
   // 안전하게 IndexedDB SWR 캐시 가능한 읽기 전용 메서드 목록 (성적입력/출석부 시트 입력 직전 조회는 항상 최신 통신!)
   var SWR_METHODS = {
@@ -22,8 +22,8 @@
     },
     math: {
       getTeacherHierarchy: 1, getTeacherDashboardOptions: 1, getTeacherPivotData: 1,
-      getClassStudentsReportBatch: 1, getStudentReportData: 1, getStudentNaesinReportData: 1,
-      getStudentAnnotatedSheetKeys: 1, getAnnotatedSheetDetail: 1, getAnnotatedSheetDetailsBatch: 1,
+      getClassStudentsReportBatch: 1, getStudentReportData: 1, getStudentReportDataForTeacher: 1, getStudentNaesinReportData: 1,
+      getStudentAnnotatedSheetKeys: 1, getStudentAnnotatedSheetKeysForTeacher: 1, getAnnotatedSheetDetail: 1, getAnnotatedSheetDetailForTeacher: 1, getAnnotatedSheetDetailsBatch: 1,
       getClassAnnotatedSheetManifest: 1, getClassPlacementInitData: 1, getPlacementExtraSeriesData: 1
     },
     science: {

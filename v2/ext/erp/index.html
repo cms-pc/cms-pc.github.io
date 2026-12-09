@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261209075822" data-ext-app="erp"></script>
+  <script src="../cms-ext-shim.js?v=20261209080821" data-ext-app="erp"></script>
   <title>CMS평촌 - 성적 입력 시스템</title>
     <meta charset="UTF-8">
     <base target="_top">
@@ -1418,11 +1418,12 @@
         return m ? (parseInt(m[1], 10) || 0) : 0;
       }
 
-      const TRACK_ORDER_LIST_ = ["STEP", "창의", "전략"];
+      const TRACK_ORDER_LIST_ = ["STEP", "창의", "전략", "M"];
 
       function classifyTrackClient_(gyeyeol) {
         const s = String(gyeyeol || "").replace(/\s+/g, "");
         if (!s || s === "계열이동") return "";
+        if (/^M(\d|\(|반|$)/i.test(s)) return "M";
         if (s.includes("창의") || s.includes("창수")) return "창의";
         if (/^(예비)?S?G(\(|[0-9]|$)/i.test(s) || /STEP/i.test(s) || /KMO/i.test(s)) return "STEP";
         return "전략";
@@ -1432,6 +1433,7 @@
         if (track === "STEP") return "G";
         if (track === "창의") return "창의";
         if (track === "전략") return "전략";
+        if (track === "M") return "M반";
         return track || "";
       }
 
@@ -1439,6 +1441,7 @@
         if (track === "STEP") return "[G] 정규 · KMO 계열";
         if (track === "창의") return "[창의] 창의수학 계열";
         if (track === "전략") return "[전략] 전략수학 계열";
+        if (track === "M") return "[M반] 경시 · 고등 계열";
         return "기타 계열";
       }
 
@@ -1447,12 +1450,13 @@
         if (!g) return "";
         let label = g;
         if (g === "G") label = "G1";
+        else if (g === "M") label = "M반 (경시·고등)";
         else if (g === "G(2차)") label = "G(2차) · KMO";
         else if (/^전략\((.+)\)$/.test(g)) label = g.replace(/^전략\((.+)\)$/, "$1");
         else if (/^창의\((.+)\)$/.test(g)) label = g.replace(/^창의\((.+)\)$/, "$1");
         else if (g === "대수기본" || g === "대수심화" || g === "미적심화") label = `${g} (1과정)`;
 
-        if (optShowCode && label !== g && g !== "G(2차)") {
+        if (optShowCode && label !== g && g !== "G(2차)" && g !== "M") {
           return `${label} [${g}]`;
         }
         return label;
@@ -1467,6 +1471,7 @@
         if (g === "창의수학") return 40;
         if (/^전략\(/.test(g)) return 50;
         if (g === "대수기본" || g === "대수심화" || g === "미적심화") return 80;
+        if (classifyTrackClient_(g) === "M") return 90;
         return 60;
       }
 
@@ -1481,7 +1486,7 @@
 
       function buildGroupedGyeyeolOptionsHtml_(gyeyeolArr, selectedVal, defaultText) {
         let html = `<option value="">${defaultText || "선택"}</option>`;
-        const groups = { STEP: [], "창의": [], "전략": [] };
+        const groups = { STEP: [], "창의": [], "전략": [], M: [] };
         (gyeyeolArr || []).forEach(g => {
           const tr = classifyTrackClient_(g) || "전략";
           if (!groups[tr]) groups[tr] = [];
@@ -1554,8 +1559,24 @@
             out.push(slot);
           }
         });
-        out.sort((a, b) => extractSlotNumClient_(a) - extractSlotNumClient_(b));
+        out.sort((a, b) => {
+          const ca = getCourseEntryClient_(year, gyeyeol, a);
+          const cb = getCourseEntryClient_(year, gyeyeol, b);
+          const na = (ca && ca.slotNum) ? ca.slotNum : extractSlotNumClient_(a);
+          const nb = (cb && cb.slotNum) ? cb.slotNum : extractSlotNumClient_(b);
+          if (na !== nb) return na - nb;
+          return String(a).localeCompare(String(b), "ko");
+        });
         return out;
+      }
+
+      function findLatestYearWithTrackClient_(track) {
+        const years = Object.keys(globalCourseTree || {}).sort((a, b) => Number(b) - Number(a));
+        for (let i = 0; i < years.length; i++) {
+          const gs = getGyeyeolListForYear_(years[i]);
+          if (gs.some(g => classifyTrackClient_(g) === track)) return years[i];
+        }
+        return "";
       }
 
       function pickBestSlotForDate_(year, gyeyeol, refDateStr, candidateSlots) {
@@ -1833,7 +1854,9 @@
 
         const curY = ySel.value;
         const gyeyeols = getGyeyeolListForYear_(curY);
-        const availTracks = TRACK_ORDER_LIST_.filter(tr => gyeyeols.some(g => classifyTrackClient_(g) === tr));
+        const availTracks = TRACK_ORDER_LIST_.filter(tr =>
+          gyeyeols.some(g => classifyTrackClient_(g) === tr) || (tr === "M" && !!findLatestYearWithTrackClient_("M"))
+        );
         if (tSel) {
           tSel.innerHTML = "<option value=''>선택</option>";
           availTracks.forEach(tr => {
@@ -2417,7 +2440,7 @@
         if (y && tSel) {
           const gyeyeols = getGyeyeolListForYear_(y);
           TRACK_ORDER_LIST_.forEach(tr => {
-            if (gyeyeols.some(g => classifyTrackClient_(g) === tr)) {
+            if (gyeyeols.some(g => classifyTrackClient_(g) === tr) || (tr === "M" && !!findLatestYearWithTrackClient_("M"))) {
               tSel.innerHTML += `<option value="${tr}">${formatTrackLabel_(tr)}</option>`;
             }
           });
@@ -2425,7 +2448,8 @@
       }
 
       function onTrackChange() {
-        const y = document.getElementById("year").value;
+        const ySel = document.getElementById("year");
+        let y = ySel ? ySel.value : "";
         const tSel = document.getElementById("trackSel");
         const curT = tSel ? tSel.value : "";
         const gSel = document.getElementById("gyeyeol");
@@ -2439,9 +2463,19 @@
           return;
         }
 
-        const gyeyeols = sortSubGyeyeolList_(
+        let gyeyeols = sortSubGyeyeolList_(
           getGyeyeolListForYear_(y).filter(g => classifyTrackClient_(g) === curT)
         );
+        if (gyeyeols.length === 0 && curT === "M") {
+          const mYear = findLatestYearWithTrackClient_("M");
+          if (mYear && ySel) {
+            ySel.value = mYear;
+            y = mYear;
+            gyeyeols = sortSubGyeyeolList_(
+              getGyeyeolListForYear_(y).filter(g => classifyTrackClient_(g) === curT)
+            );
+          }
+        }
         gSel.innerHTML = "<option value=''>선택</option>";
         gyeyeols.forEach(g => {
           gSel.innerHTML += `<option value="${g}">${formatSubGyeyeolLabel_(g, false)}</option>`;
@@ -2514,6 +2548,20 @@
           });
         } else {
           bSel.innerHTML = "<option value=''>배정된 반 없음</option>";
+        }
+
+        const cfgEntry = getCourseEntryClient_(y, g, c);
+        const sSel = document.getElementById("subject");
+        if (sSel && cfgEntry && Array.isArray(cfgEntry.subjects) && cfgEntry.subjects.length > 0) {
+          const prevSub = sSel.value;
+          sSel.innerHTML = "<option value=''>선택</option>";
+          cfgEntry.subjects.forEach(sub => { sSel.innerHTML += `<option value="${sub}">${sub}</option>`; });
+          if (prevSub && cfgEntry.subjects.includes(prevSub)) sSel.value = prevSub;
+        } else if (sSel && classifyTrackClient_(g) === "M" && globalSubjectMap[g]) {
+          const prevSub = sSel.value;
+          sSel.innerHTML = "<option value=''>선택</option>";
+          globalSubjectMap[g].forEach(sub => { sSel.innerHTML += `<option value="${sub}">${sub}</option>`; });
+          if (prevSub && globalSubjectMap[g].includes(prevSub)) sSel.value = prevSub;
         }
       }
 

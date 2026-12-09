@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261209075822" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261209080821" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -2539,11 +2539,12 @@
         else document.addEventListener("DOMContentLoaded", run_, { once: true });
       })();
 
-      const TRACK_ORDER_LIST_ = ["STEP", "창의", "전략"];
+      const TRACK_ORDER_LIST_ = ["STEP", "창의", "전략", "M"];
 
       function classifyTrackClient_(gyeyeol) {
         const s = String(gyeyeol || "").replace(/\s+/g, "");
         if (!s || s === "계열이동") return "";
+        if (/^M(\d|$|\(|반)/i.test(s)) return "M";
         if (s.includes("창의") || s.includes("창수")) return "창의";
         if (/^(예비)?S?G(\(|[0-9]|$)/i.test(s) || /STEP/i.test(s) || /KMO/i.test(s)) return "STEP";
         return "전략";
@@ -2553,12 +2554,14 @@
         if (track === "STEP") return "G";
         if (track === "창의") return "창의";
         if (track === "전략") return "전략";
+        if (track === "M") return "M반";
         return track || "";
       }
 
       function formatSubGyeyeolLabel_(gyeyeol) {
         const g = String(gyeyeol || "").trim();
         if (!g) return "";
+        if (g === "M") return "M반 (경시·고등)";
         if (g === "G") return "G1";
         if (g === "G(2차)") return "G(2차) · KMO";
         if (/^전략\((.+)\)$/.test(g)) return g.replace(/^전략\((.+)\)$/, "$1");
@@ -2598,9 +2601,17 @@
 
         if (y && globalOptions[y]) {
           const allG = Object.keys(globalOptions[y]);
+          const allYearsG = [];
+          Object.keys(globalOptions || {}).forEach(yr => {
+            Object.keys(globalOptions[yr] || {}).forEach(g => {
+              if (allYearsG.indexOf(g) === -1) allYearsG.push(g);
+            });
+          });
           tSel.disabled = false;
           TRACK_ORDER_LIST_.forEach(tr => {
-            if (allG.some(g => classifyTrackClient_(g) === tr)) {
+            const inCur = allG.some(g => classifyTrackClient_(g) === tr);
+            const inAny = (tr === "M") && allYearsG.some(g => classifyTrackClient_(g) === tr);
+            if (inCur || inAny) {
               tSel.innerHTML += `<option value="${tr}">${formatTrackLabel_(tr)}</option>`;
             }
           });
@@ -2611,20 +2622,46 @@
       }
 
       function onTrackChange() {
-        const y = document.getElementById("selYear").value;
+        let y = document.getElementById("selYear").value;
         const curT = document.getElementById("selTrack").value;
         const gSel = document.getElementById("selGyeyeol");
         resetDropdowns();
 
-        if (!y || !curT || !globalOptions[y]) {
+        if (!curT || !globalOptions) {
           gSel.innerHTML = '<option value="">대분류를 먼저 선택하세요</option>';
           gSel.disabled = true;
           return;
         }
 
-        const subGyeyeols = sortSubGyeyeolList_(
-          Object.keys(globalOptions[y]).filter(g => classifyTrackClient_(g) === curT)
-        );
+        let subGyeyeols = (y && globalOptions[y])
+          ? sortSubGyeyeolList_(Object.keys(globalOptions[y]).filter(g => classifyTrackClient_(g) === curT))
+          : [];
+        if (!subGyeyeols.length) {
+          const yrKeys = Object.keys(globalOptions).sort((a, b) => Number(b) - Number(a));
+          for (let i = 0; i < yrKeys.length; i++) {
+            const cand = sortSubGyeyeolList_(Object.keys(globalOptions[yrKeys[i]] || {}).filter(g => classifyTrackClient_(g) === curT));
+            if (cand.length > 0) {
+              y = yrKeys[i];
+              document.getElementById("selYear").value = y;
+              const tSel = document.getElementById("selTrack");
+              tSel.innerHTML = '<option value="">대분류 선택</option>';
+              const allGY = Object.keys(globalOptions[y]);
+              TRACK_ORDER_LIST_.forEach(tr => {
+                if (allGY.some(g => classifyTrackClient_(g) === tr) || tr === "M") {
+                  tSel.innerHTML += `<option value="${tr}">${formatTrackLabel_(tr)}</option>`;
+                }
+              });
+              tSel.value = curT;
+              subGyeyeols = cand;
+              break;
+            }
+          }
+        }
+        if (!subGyeyeols.length) {
+          gSel.innerHTML = '<option value="">대분류를 먼저 선택하세요</option>';
+          gSel.disabled = true;
+          return;
+        }
         gSel.innerHTML = '<option value="">중분류 선택</option>';
         subGyeyeols.forEach(g => {
           gSel.innerHTML += `<option value="${g}">${formatSubGyeyeolLabel_(g)}</option>`;

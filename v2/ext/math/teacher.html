@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261209075822" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261209080821" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1587,6 +1587,96 @@
         .type-panel, .radar-box { display: block !important; }
         .overall-signal-banner, .chonggwal-summary-banner, .learning-signal-card, .annot-q-item { break-inside: avoid; page-break-inside: avoid; }
       }
+      /* ★ M반 교사 전용 격리 배너 + M반→G반 승급 누적 연동 브릿지 카드 */
+      .mg-bridge-banner {
+        margin-top: 10px;
+        border-radius: 12px;
+        padding: 12px 14px;
+        border: 1px solid #cbd5e1;
+        background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+        color: #1e293b;
+        font-size: 12.5px;
+      }
+      .mg-bridge-banner.is-m-only {
+        border-color: #c4b5fd;
+        background: linear-gradient(135deg, #faf5ff 0%, #eef2ff 100%);
+      }
+      .mg-bridge-banner.is-promoted {
+        border-color: #93c5fd;
+        background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+      }
+      .mg-bridge-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .mg-bridge-badges {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      .mg-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+      .mg-pill-lock { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+      .mg-pill-link { background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; }
+      .mg-pill-grad { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+      .mg-bridge-grid {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      .mg-dom-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 9px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.86);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #334155;
+      }
+      .mg-dom-chip strong { color: #0f172a; font-weight: 800; }
+      .mg-dom-chip .pct { color: #4f46e5; font-size: 11px; font-weight: 700; }
+      .mg-book-btn {
+        border: 1px solid #c7d2fe;
+        background: #ffffff;
+        color: #3730a3;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.14s ease;
+      }
+      .mg-book-btn:hover { background: #eef2ff; border-color: #818cf8; }
+      .mg-book-btn.is-active { background: #4f46e5; color: #ffffff; border-color: #4f46e5; }
+      .mg-spark-wrap {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px dashed rgba(148, 163, 184, 0.45);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      @media print {
+        .mg-bridge-banner { display: none !important; }
+      }
     </style>
     <style>@media print{html{zoom:1!important;}}</style>
     <script>(function(){function applySc(v){var s=parseFloat(v);if(!isFinite(s)||s<0.85||s>1.5)return;document.documentElement.style.zoom=(Math.round(s*100)===100)?"":String(s);}try{var t=localStorage.getItem("CMS_MIN_THEME");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);applySc(localStorage.getItem("CMS_TEXT_SCALE_V1"));}catch(_){}window.addEventListener("message",function(e){if(!e||!e.data)return;if(e.data.type==="CMS_THEME_SYNC"&&(e.data.theme==="dark"||e.data.theme==="light"))document.documentElement.setAttribute("data-theme",e.data.theme);if(e.data.type==="CMS_TEXT_SCALE_SYNC"&&e.data.scale!=null)applySc(e.data.scale);});})();</script>
@@ -1671,6 +1761,7 @@
               </div>
             </div>
           </div>
+          <div id="mgBridgeBanner" class="mg-bridge-banner annot-no-print" style="display: none;"></div>
           <div id="overallSignalBanner" class="overall-signal-banner" style="display: none;"></div>
           <div id="chonggwalSummaryBanner" class="chonggwal-summary-banner" style="display: none;"></div>
           <div id="annotPendingSlot" style="margin-top: 8px;"></div>
@@ -1994,10 +2085,11 @@
                   prefetchingErps.delete(nextErp);
                   if (res && res.success && Array.isArray(res.records)) {
                     studentRecordsCache.set(nextErp, res.records);
+                    if (res.mgBridge) trMgBridgeCacheByErp_.set(nextErp, res.mgBridge);
                   }
                 })
                 .withFailureHandler(function() { prefetchingErps.delete(nextErp); })
-                .getStudentReportData(nextErp);
+                .getStudentReportDataForTeacher(nextErp);
             }
           }
         });
@@ -2187,6 +2279,9 @@
         trMMockMode_ = false;
       }
 
+      const trMgBridgeCacheByErp_ = new Map();
+      let trReturnGContext_ = null;
+
       function onYearChange() {
         const y = document.getElementById("selYear").value;
         resetDropdowns(['selTrack', 'selGyeyeol', 'selBan', 'selStudent', 'selBook', 'selRound']);
@@ -2197,8 +2292,16 @@
         if (y && tHierarchy[y]) {
           const selT = document.getElementById("selTrack");
           const allG = Object.keys(tHierarchy[y]);
+          const allYearsG = [];
+          Object.keys(tHierarchy || {}).forEach(yr => {
+            Object.keys(tHierarchy[yr] || {}).forEach(g => {
+              if (allYearsG.indexOf(g) === -1) allYearsG.push(g);
+            });
+          });
           TRACK_ORDER_LIST_.forEach(tr => {
-            if (allG.some(g => classifyTrackClient_(g) === tr)) {
+            const inCur = allG.some(g => classifyTrackClient_(g) === tr);
+            const inAny = (tr === "M") && allYearsG.some(g => classifyTrackClient_(g) === tr);
+            if (inCur || inAny) {
               selT.innerHTML += `<option value="${tr}">${formatTrackLabel_(tr)}</option>`;
             }
           });
@@ -2206,17 +2309,38 @@
       }
 
       function onTrackChange() {
-        const y = document.getElementById("selYear").value;
+        let y = document.getElementById("selYear").value;
         const curT = document.getElementById("selTrack").value;
         resetDropdowns(['selGyeyeol', 'selBan', 'selStudent', 'selBook', 'selRound']);
         resetStudentCacheState();
         updateStudentNavUI();
         document.getElementById("reportContent").style.display = "none";
-        if (y && curT && tHierarchy[y]) {
+        if (curT && tHierarchy) {
+          let subGyeyeols = (y && tHierarchy[y])
+            ? sortSubGyeyeolList_(Object.keys(tHierarchy[y]).filter(g => classifyTrackClient_(g) === curT))
+            : [];
+          // 예: 2027학년도에서 대분류 [M반] 선택 시 2026학년도로 자동 전환
+          if (!subGyeyeols.length) {
+            const yrKeys = Object.keys(tHierarchy).sort((a, b) => Number(b) - Number(a));
+            for (let i = 0; i < yrKeys.length; i++) {
+              const cand = sortSubGyeyeolList_(Object.keys(tHierarchy[yrKeys[i]] || {}).filter(g => classifyTrackClient_(g) === curT));
+              if (cand.length > 0) {
+                y = yrKeys[i];
+                document.getElementById("selYear").value = y;
+                const selT = document.getElementById("selTrack");
+                const allGY = Object.keys(tHierarchy[y]);
+                selT.innerHTML = '<option value="">대분류</option>';
+                TRACK_ORDER_LIST_.forEach(tr => {
+                  const has = allGY.some(g => classifyTrackClient_(g) === tr) || (tr === "M");
+                  if (has) selT.innerHTML += `<option value="${tr}">${formatTrackLabel_(tr)}</option>`;
+                });
+                selT.value = curT;
+                subGyeyeols = cand;
+                break;
+              }
+            }
+          }
           const selG = document.getElementById("selGyeyeol");
-          const subGyeyeols = sortSubGyeyeolList_(
-            Object.keys(tHierarchy[y]).filter(g => classifyTrackClient_(g) === curT)
-          );
           subGyeyeols.forEach(g => {
             selG.innerHTML += `<option value="${g}">${formatSubGyeyeolLabel_(g)}</option>`;
           });
@@ -2329,6 +2453,11 @@
                   studentRecordsCache.set(id, res.byErp[id]);
                 }
               });
+              if (res.mgBridgeByErp) {
+                Object.keys(res.mgBridgeByErp).forEach(function(id) {
+                  if (res.mgBridgeByErp[id]) trMgBridgeCacheByErp_.set(id, res.mgBridgeByErp[id]);
+                });
+              }
             }
             if (batchSeq !== classBatchReqSeq_ && reqId !== studentFetchReqId) return;
             const curSelErp = document.getElementById("selStudent").value;
@@ -2396,6 +2525,7 @@
           .withSuccessHandler(function(response) {
             if (response && response.success && Array.isArray(response.records)) {
               studentRecordsCache.set(erpId, response.records);
+              if (response.mgBridge) trMgBridgeCacheByErp_.set(erpId, response.mgBridge);
             }
             if (reqId !== studentFetchReqId) return;
             loadingStudentErp = "";
@@ -2440,7 +2570,7 @@
               alert("데이터를 가져오지 못했습니다: " + err);
             }
           })
-          .getStudentReportData(erpId);
+          .getStudentReportDataForTeacher(erpId);
       }
 
       function renderSelectedRoundNow() {
@@ -2465,6 +2595,7 @@
       }
 
       function onStudentChange() {
+        trReturnGContext_ = null;
         const y = document.getElementById("selYear").value;
         const g = document.getElementById("selGyeyeol").value;
         const ban = document.getElementById("selBan").value;
@@ -2488,12 +2619,19 @@
         let targetBook = "";
         if (y && g && ban && tHierarchy[y][g][ban][erpId]) {
           const booksObj = tHierarchy[y][g][ban][erpId].books;
-          const sortedBooks = Object.keys(booksObj).sort();
+          const sortedBooks = Object.keys(booksObj).sort(function(a, b) {
+            // M반은 경시 메인 교재(M1~M4QR)를 고등 교재보다 먼저 정렬
+            const aHs = a.indexOf("고등") === 0 ? 1 : 0;
+            const bHs = b.indexOf("고등") === 0 ? 1 : 0;
+            if (aHs !== bHs) return aHs - bHs;
+            return a.localeCompare(b, "ko");
+          });
           sortedBooks.forEach(book => { 
             document.getElementById("selBook").innerHTML += `<option value="${book}">${book}</option>`; 
           });
           if (sortedBooks.length > 0) {
-            targetBook = (prevBook && booksObj[prevBook]) ? prevBook : sortedBooks[sortedBooks.length - 1];
+            const isMTrackSel = classifyTrackClient_(g) === "M";
+            targetBook = (prevBook && booksObj[prevBook]) ? prevBook : (isMTrackSel ? sortedBooks[0] : sortedBooks[sortedBooks.length - 1]);
             document.getElementById("selBook").value = targetBook;
             const roundsObj = booksObj[targetBook] || {};
             const rounds = [...new Set(Object.keys(roundsObj).map(r => normalizeRoundStr(r)).filter(Boolean))].sort(compareRoundsAsc);
@@ -3817,8 +3955,152 @@
         document.getElementById("rPeriod").innerText = firstRow[4]; 
         document.getElementById("rHeaderSub").innerText = `${book} · ${formatRoundLabel(pureRound)} 수학 성적표`; 
 
+        renderMgBridgeBanner_(firstRow[0], year, gyeyeol, book, pureRound);
         drawSubjectsAndCharts(matchingRows, baseRecords, year, pureRound);
         hydrateAnnotatedSheetSlotsForCurrentReport_(firstRow[0], year, gyeyeol, book, pureRound);
+      }
+
+      function trJumpToStudentBook_(targetYear, targetGyeyeol, targetBook, targetRound) {
+        const erpId = document.getElementById("selStudent").value;
+        if (!erpId || !Array.isArray(globalRecords)) return;
+        const curY = document.getElementById("selYear").value;
+        const curG = document.getElementById("selGyeyeol").value;
+        const curB = document.getElementById("selBook").value;
+        const curR = document.getElementById("selRound").value;
+        // G반 성적표에서 M반 과거 성적표로 임시 점프할 때 복귀 컨텍스트 보관
+        if (classifyTrackClient_(curG) !== "M" && classifyTrackClient_(targetGyeyeol) === "M") {
+          trReturnGContext_ = { year: curY, gyeyeol: curG, book: curB, round: curR };
+        }
+        // 같은 학년도·계열 내 교재 전환이면 드롭다운도 동기화
+        if (String(curY) === String(targetYear) && String(curG) === String(targetGyeyeol)) {
+          const bSel = document.getElementById("selBook");
+          if (bSel && Array.from(bSel.options).some(o => o.value === targetBook)) {
+            bSel.value = targetBook;
+            onBookChange();
+            return;
+          }
+        }
+        const mRows = globalRecords.filter(r => String(r[80]) === String(targetYear) && String(r[5]) === String(targetGyeyeol) && String(r[6]) === String(targetBook));
+        if (!mRows.length) return;
+        const rnds = [...new Set(mRows.map(r => normalizeRoundStr(r[7], r[8])).filter(Boolean))].sort(compareRoundsAsc);
+        const pickR = (targetRound && rnds.includes(targetRound)) ? targetRound : rnds[rnds.length - 1];
+        renderReport(targetYear, targetGyeyeol, targetBook, pickR);
+      }
+
+      function trReturnToGReportFromM_() {
+        if (!trReturnGContext_) return;
+        const ctx = trReturnGContext_;
+        trReturnGContext_ = null;
+        renderReport(ctx.year, ctx.gyeyeol, ctx.book, normalizeRoundStr(ctx.round));
+      }
+
+      function renderMgBridgeBanner_(erpId, activeYear, activeGyeyeol, activeBook, activeRound) {
+        const box = document.getElementById("mgBridgeBanner");
+        if (!box) return;
+        const eid = String(erpId || "").trim();
+        const isViewingM = classifyTrackClient_(activeGyeyeol) === "M";
+        const bridge = trMgBridgeCacheByErp_.get(eid) || null;
+        const mRecs = (Array.isArray(globalRecords) ? globalRecords : []).filter(r => classifyTrackClient_(r && r[5]) === "M");
+
+        if (!isViewingM && (!bridge || !bridge.hasMHistory) && mRecs.length === 0) {
+          box.style.display = "none";
+          box.innerHTML = "";
+          return;
+        }
+
+        const mBooks = [];
+        const mBookMeta = {};
+        mRecs.forEach(r => {
+          const bk = String(r[6] || "").trim();
+          const yr = String(r[80] || "2026");
+          const rnd = normalizeRoundStr(r[7], r[8]);
+          if (!bk) return;
+          if (!mBookMeta[bk]) {
+            mBookMeta[bk] = { year: yr, gyeyeol: String(r[5] || "M").trim(), book: bk, rounds: [] };
+            mBooks.push(bk);
+          }
+          if (rnd && mBookMeta[bk].rounds.indexOf(rnd) === -1) mBookMeta[bk].rounds.push(rnd);
+        });
+        mBooks.sort((a, b) => (a.indexOf("고등") === 0 ? 1 : 0) - (b.indexOf("고등") === 0 ? 1 : 0) || a.localeCompare(b, "ko"));
+
+        const domOrder = ["정수", "해석", "기하", "조합"];
+        let domChipsHtml = "";
+        if (bridge && bridge.mDomains) {
+          domOrder.forEach(dk => {
+            const d = bridge.mDomains[dk];
+            if (!d) return;
+            domChipsHtml += `<span class="mg-dom-chip">${dk} <strong>${d.avg.toFixed(1)}</strong><span class="pct">상위 ${d.pct.toFixed(1)}%</span></span>`;
+          });
+          if (bridge.mHs) {
+            domChipsHtml += `<span class="mg-dom-chip">고등 <strong>${bridge.mHs.avg.toFixed(1)}</strong><span class="pct">상위 ${bridge.mHs.pct.toFixed(1)}%</span></span>`;
+          }
+        }
+
+        let bookBtnsHtml = "";
+        if (mBooks.length > 0) {
+          bookBtnsHtml = mBooks.map(bk => {
+            const info = mBookMeta[bk];
+            const isAct = isViewingM && bk === activeBook;
+            const safeY = escHtml_(info.year);
+            const safeG = escHtml_(info.gyeyeol);
+            const safeB = escHtml_(bk);
+            return `<button type="button" class="mg-book-btn${isAct ? " is-active" : ""}" onclick="trJumpToStudentBook_('${safeY}','${safeG}','${safeB}','')">${safeB}</button>`;
+          }).join("");
+        }
+
+        if (isViewingM) {
+          const returnBtn = trReturnGContext_
+            ? `<button type="button" class="mg-book-btn is-active" onclick="trReturnToGReportFromM_()">← ${escHtml_(trReturnGContext_.book)} (G반 성적표 복귀)</button>`
+            : "";
+          box.className = "mg-bridge-banner is-m-only annot-no-print";
+          box.innerHTML =
+            `<div class="mg-bridge-top">` +
+              `<div class="mg-bridge-badges">` +
+                `<span class="mg-pill mg-pill-lock">🔒 M반 교사 전용 · 학부모 포털 비공개</span>` +
+                `<span class="mg-pill mg-pill-link">🚀 G반 승급 시 ERP_ID(${escHtml_(eid)}) 자동 누적 연동</span>` +
+                `<span style="font-size:11.5px; color:#475569; font-weight:600;">전체평균·백분위 = <b>${escHtml_(activeBook)}</b> 동일 시험지 집단 기준</span>` +
+              `</div>` +
+              `<div class="mg-bridge-badges">${returnBtn}${bookBtnsHtml}</div>` +
+            `</div>` +
+            (domChipsHtml ? `<div class="mg-bridge-grid"><span style="font-size:11.5px; font-weight:800; color:#5b21b6; margin-right:2px;">M반 누적 요약</span>${domChipsHtml}</div>` : "");
+          box.style.display = "block";
+          return;
+        }
+
+        // G반 성적표 열람 중 + 과거 M반 이력 보유 학생 (승급 연동 카드!)
+        let sparkSvg = "";
+        const tl = (bridge && Array.isArray(bridge.timeline)) ? bridge.timeline : [];
+        if (tl.length >= 2) {
+          const W = 280, H = 48, pad = 6;
+          const pts = tl.map((pt, idx) => {
+            const x = pad + (idx * (W - pad * 2)) / Math.max(1, tl.length - 1);
+            const pctClamped = Math.max(1, Math.min(99, Number(pt.pct) || 50));
+            const y = pad + ((pctClamped - 1) / 98) * (H - pad * 2);
+            return { x: x.toFixed(1), y: y.toFixed(1), track: pt.track, label: pt.label, pct: pctClamped };
+          });
+          const poly = pts.map(p => `${p.x},${p.y}`).join(" ");
+          const dots = pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3" fill="${p.track === 'M' ? '#7c3aed' : '#2563eb'}"><title>${escHtml_(p.label)} (상위 ${p.pct}%)</title></circle>`).join("");
+          sparkSvg =
+            `<div class="mg-spark-wrap">` +
+              `<span style="font-size:11.5px; font-weight:700; color:#334155;">📈 M반(보라) → G반(파랑) 상위% 연속 추이</span>` +
+              `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="background:#fff; border:1px solid #e2e8f0; border-radius:8px;">` +
+                `<polyline fill="none" stroke="#6366f1" stroke-width="1.8" points="${poly}" />${dots}` +
+              `</svg>` +
+            `</div>`;
+        }
+
+        box.className = "mg-bridge-banner is-promoted annot-no-print";
+        box.innerHTML =
+          `<div class="mg-bridge-top">` +
+            `<div class="mg-bridge-badges">` +
+              `<span class="mg-pill mg-pill-grad">🎓 M반 → G반 승급 누적 연동</span>` +
+              `<span class="mg-pill mg-pill-link">M반 이력: ${escHtml_(bridge ? (bridge.mYear + " " + bridge.mBan) : "2026 M반")} · ${bridge ? bridge.mCount : mRecs.length}건</span>` +
+            `</div>` +
+            `<div class="mg-bridge-badges"><span style="font-size:11.5px; color:#475569; font-weight:600;">과거 M반 성적표·첨삭지 바로 보기:</span>${bookBtnsHtml}</div>` +
+          `</div>` +
+          (domChipsHtml ? `<div class="mg-bridge-grid">${domChipsHtml}</div>` : "") +
+          sparkSvg;
+        box.style.display = "block";
       }
 
       function escHtml_(s) {
@@ -5099,7 +5381,7 @@
             applyAnnotatedEntriesToDom_(entries, year, book, pureRound);
           })
           .withFailureHandler(function() {})
-          .getStudentAnnotatedSheetKeys(cleanErp, cleanYr);
+          .getStudentAnnotatedSheetKeysForTeacher(cleanErp, cleanYr);
       }
 
       let wtMathHwFontLoaded_ = false;
@@ -5641,7 +5923,7 @@
           .withFailureHandler(function(err) {
             body.innerHTML = '<div style="padding:14px; text-align:center; font-size:12px; color:#dc2626;">통신 오류: ' + escHtml_(err && err.message ? err.message : String(err)) + '</div>';
           })
-          .getAnnotatedSheetDetail(sheetName, matchKey);
+          .getAnnotatedSheetDetailForTeacher(sheetName, matchKey);
       }
 
       const annotLbState_ = { detail: null, zoom: 100, showOverlay: true };
@@ -5796,7 +6078,97 @@
             .wt-vec-sheet > img { display:block; max-width:100%; max-height:640px; width:auto; height:auto; }
             .wt-vec-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
             @media print { .no-print { display:none !important; } }
-          </style></head><body>
+            /* ★ M반 교사 전용 격리 배너 + M반→G반 승급 누적 연동 브릿지 카드 */
+      .mg-bridge-banner {
+        margin-top: 10px;
+        border-radius: 12px;
+        padding: 12px 14px;
+        border: 1px solid #cbd5e1;
+        background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+        color: #1e293b;
+        font-size: 12.5px;
+      }
+      .mg-bridge-banner.is-m-only {
+        border-color: #c4b5fd;
+        background: linear-gradient(135deg, #faf5ff 0%, #eef2ff 100%);
+      }
+      .mg-bridge-banner.is-promoted {
+        border-color: #93c5fd;
+        background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+      }
+      .mg-bridge-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .mg-bridge-badges {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      .mg-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+      .mg-pill-lock { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+      .mg-pill-link { background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; }
+      .mg-pill-grad { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+      .mg-bridge-grid {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      .mg-dom-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 9px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.86);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #334155;
+      }
+      .mg-dom-chip strong { color: #0f172a; font-weight: 800; }
+      .mg-dom-chip .pct { color: #4f46e5; font-size: 11px; font-weight: 700; }
+      .mg-book-btn {
+        border: 1px solid #c7d2fe;
+        background: #ffffff;
+        color: #3730a3;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.14s ease;
+      }
+      .mg-book-btn:hover { background: #eef2ff; border-color: #818cf8; }
+      .mg-book-btn.is-active { background: #4f46e5; color: #ffffff; border-color: #4f46e5; }
+      .mg-spark-wrap {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px dashed rgba(148, 163, 184, 0.45);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      @media print {
+        .mg-bridge-banner { display: none !important; }
+      }
+    </style></head><body>
           <div class="hdr">
             <strong style="font-size:16px;">${escHtml_(title)}</strong>
             <button class="no-print" onclick="window.print()" style="padding:6px 14px; border-radius:7px; border:none; background:#2563eb; color:#fff; font-weight:800; cursor:pointer;">🖨 인쇄 / PDF 저장</button>
