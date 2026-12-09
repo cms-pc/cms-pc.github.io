@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261209081622"></script>
+  <script src="./cms-gas-shim.js?v=20261209082416"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -7123,7 +7123,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261209_225","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V6","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261209_V7","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261209_V3","MAttendanceView":"MA_20261209_V3","StudentTimetableView":"ST_20261208_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261209_V3","AbsenceBoardView":"AB_20261209_V9","AdmissionBoardView":"ADM_20261209_V22","AdmissionDocsView":"ADMD_20261209_V4","MMockView":"MM_20261209_V4"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261209_225","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V6","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261209_V7","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261209_V4","MAttendanceView":"MA_20261209_V4","StudentTimetableView":"ST_20261208_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261209_V3","AbsenceBoardView":"AB_20261209_V10","AdmissionBoardView":"ADM_20261209_V22","AdmissionDocsView":"ADMD_20261209_V4","MMockView":"MM_20261209_V4"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -9932,6 +9932,7 @@
       const icShield = cmsSbSvg_('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>');
       const icTrophy = cmsSbSvg_('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>');
       const icBoard = cmsSbSvg_('<rect x="2.5" y="4" width="19" height="13.5" rx="2.5"/><path d="M8.5 20.5h7M12 17.5v3"/><path d="M6 11h2.4l1.5-3 2.2 5.6 1.6-2.6H18"/>');
+      const icVideo = cmsSbSvg_('<rect x="2.5" y="5.5" width="13.5" height="13" rx="2.2"/><polygon points="8 9.8 12.2 12 8 14.2 8 9.8" fill="currentColor" stroke="none"/><path d="M16 10.2l5.5-3.2v10L16 13.8"/>');
 
       let html = '';
 
@@ -10007,6 +10008,9 @@
         '<button type="button" id="qlBtn_absence_board" class="cms-sb-item" data-ql-item="absence_board" title="실시간 총 결석 현황 전광판 (G반·M반·내신 통합 · 전광판 풀스크린)" onmouseenter="cmsWarmWorkspace_(\'absence_board\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'absence_board\'); if(typeof window.abResetToTodayAndRefresh_===\'function\') window.abResetToTodayAndRefresh_();">' +
           '<span class="cms-sb-item-main">' + icBoard + '<span class="cms-sb-label">총 결석 전광판</span></span>' +
           '<span class="cms-sb-badge" id="vtBadgeAbsenceBoard" style="display:none;"></span>' +
+        '</button>' +
+        '<button type="button" id="qlBtn_gatt_video" class="cms-sb-item" data-ql-item="gatt_video" title="결석 학생 보강 영상링크(YouTube) · 수업 교안(PDF) 등록 및 안내문자 관리 (G반 ↔ M반 전환 지원)" onmouseenter="if(typeof prefetchGAttendanceSilently===\'function\') prefetchGAttendanceSilently()" onclick="jumpQlGattSub(\'video\')">' +
+          '<span class="cms-sb-item-main">' + icVideo + '<span class="cms-sb-label">영상링크 · 교안</span></span>' +
         '</button>' +
         '<button type="button" id="qlBtn_gatt" class="cms-sb-item" data-ql-item="gatt_main" title="G반 통합 출석부 (수업·영상·독서실·연명부)" onmouseenter="if(typeof prefetchGAttendanceSilently===\'function\') prefetchGAttendanceSilently()" onclick="jumpQlGattSub(\'class\')">' +
           '<span class="cms-sb-item-main">' + icCheck + '<span class="cms-sb-label">G반 통합 출석부</span></span>' +
@@ -10188,14 +10192,14 @@
         crumbCur = vMap[STATE.view] || "오늘 브리핑";
       } else if (isGatt) {
         const gaTab = (typeof GA_STATE !== "undefined" && GA_STATE.mainTab) ? GA_STATE.mainTab : "class";
-        const gMap = { class: "수업 출석부", video: "영상링크 · 문자", study: "독서실 관리", roster: "통합 연명부", promote: "반배정 · 승급" };
-        activeItemKey = gaTab === "promote" ? "gatt_promote" : "gatt_main";
+        const gMap = { class: "수업 출석부", video: "영상링크 · 교안", study: "독서실 관리", roster: "통합 연명부", promote: "반배정 · 승급" };
+        activeItemKey = gaTab === "promote" ? "gatt_promote" : (gaTab === "video" ? "gatt_video" : "gatt_main");
         crumbCat = "출석 · 학생";
         crumbCur = gMap[gaTab] || "G반 통합 출석부";
       } else if (isMatt) {
         const maView = (typeof MA_STATE !== "undefined" && MA_STATE.view) ? MA_STATE.view : "class";
-        const mMap = { class: "M반 출석·과제·오답", naesin: "M내신 출결 연동", summary: "M반 주간 요약" };
-        activeItemKey = "matt_main";
+        const mMap = { class: "M반 출석·과제·오답", naesin: "M내신 출결 연동", media: "M반 영상 · 교안", summary: "M반 주간 요약" };
+        activeItemKey = maView === "media" ? "gatt_video" : "matt_main";
         crumbCat = "출석 · 학생";
         crumbCur = mMap[maView] || "M반 통합 출석부";
       } else if (isAbsenceBoard) {
@@ -10639,7 +10643,8 @@
         { cat: "출석 · 학생", title: "M반 통합 출석부", desc: "M반 출결 · 과제(A~M) · 오답(2~0) · M내신 연동", kw: "출석부 m반 과제 오답 출결 경시", run: function() { jumpQlMattSub("class"); } },
         { cat: "출석 · 학생", title: "학생별 시간표 조회", desc: "G반·M반 개인 주간시간표 · 출결 · 보강영상", kw: "학생 시간표 보강 영상 결석 m반 g반", run: function() { jumpQlPortalSub("stutt"); } },
         { cat: "출석 · 학생", title: "M내신 출결 연동", desc: "M반 내신 일별 분반 출결 ⇄ M반 출석부 실시간 동기화", kw: "m내신 m반 내신 출결 연동", run: function() { jumpQlMattSub("naesin"); } },
-        { cat: "출석 · 학생", title: "영상링크 · 안내문자", desc: "주차별 수업영상 및 결석 안내문자", kw: "영상 문자 링크 보강", run: function() { jumpQlGattSub("video"); } },
+        { cat: "출석 · 학생", title: "G반 영상링크 · 교안 · 결석문자", desc: "주차별 수업 영상 URL · 교안 PDF 첨부 · 결석 안내문자", kw: "영상 교안 pdf 문자 링크 보강 결석 유튜브 g반", run: function() { jumpQlGattSub("video"); } },
+        { cat: "출석 · 학생", title: "M반 영상링크 · 교안 등록", desc: "M반 수업 영상 링크 · 교안 PDF 첨부 · 학부모 주간출석부 연동", kw: "m반 영상 교안 pdf 링크 보강 결석", run: function() { jumpQlMattSub("media"); } },
         { cat: "출석 · 학생", title: "독서실 관리", desc: "자습 · 독서실 입퇴실 및 귀가확인", kw: "독서실 자습 입퇴실 귀가", run: function() { jumpQlGattSub("study"); } },
         { cat: "출석 · 학생", title: "통합 연명부", desc: "전 재원생 과정별 반 배정 명부", kw: "연명부 명단 학생명부", run: function() { jumpQlGattSub("roster"); } },
         { cat: "출석 · 학생", title: "반배정 · 승급 관리", desc: "반이동 · 다음 STEP 승급 · 출석부 자동정렬", kw: "반배정 승급 반이동 진급 step", run: function() { jumpQlGattSub("promote"); } },
@@ -12395,7 +12400,7 @@
         (homerooms.length ? homerooms.map(function(x) { return esc(x); }).join('<br>') : '<span style="color:var(--text-4); font-size:12px;">해당 없음</span>') +
         '</div></div>';
 
-      html += '<div class="sp-col-item"><div class="sp-col-label">영상촬영 · 교안 담당</div><div class="sp-inline-list">' +
+      html += '<div class="sp-col-item"><div class="sp-col-label" style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>영상촬영 · 교안 담당</span><button type="button" onclick="jumpQlGattSub(\'video\')" style="border:none;background:var(--blue-soft,#eff6ff);color:var(--blue,#2563eb);font-family:inherit;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;cursor:pointer;white-space:nowrap;" title="결석 학생 영상링크·교안 정리 화면으로 바로 이동">영상·교안 등록 →</button></div><div class="sp-inline-list">' +
         (vids.length ? esc(vids.map(function(v) { return v.group + " " + v.subject; }).join("  ·  ")) : '<span style="color:var(--text-4); font-size:12px;">해당 없음</span>') +
         '</div></div>';
 
