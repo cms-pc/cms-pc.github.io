@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261209074625"></script>
+  <script src="./cms-gas-shim.js?v=20261209075822"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -5473,7 +5473,7 @@
       cursor: pointer;
     }
 
-    /* 12대 내부 워크스페이스 본문 통합 스케일 (지연 로드 모듈도 마운트 즉시 자동 상속) */
+    /* 전 내부 워크스페이스 본문 통합 스케일 (지연 로드 모듈도 마운트 즉시 자동 상속) */
     html[data-cms-content-scaled="1"] #portalMainWrap,
     html[data-cms-content-scaled="1"] #naesinWorkspaceWrap,
     html[data-cms-content-scaled="1"] #naesinGradeWorkspaceWrap,
@@ -5486,6 +5486,8 @@
     html[data-cms-content-scaled="1"] #portalAdminWorkspaceWrap,
     html[data-cms-content-scaled="1"] #weeklyTestWorkspaceWrap,
     html[data-cms-content-scaled="1"] #absenceBoardWorkspaceWrap,
+    html[data-cms-content-scaled="1"] #admissionBoardWorkspaceWrap,
+    html[data-cms-content-scaled="1"] #admissionDocsWorkspaceWrap,
     html[data-cms-content-scaled="1"] #mmockWorkspaceWrap {
       zoom: var(--cms-content-zoom, 1);
     }
@@ -5563,8 +5565,15 @@
       grid-column: auto;
     }
     html[data-eff-band="narrow"] .adm-grid,
-    html[data-eff-band="compact"] .adm-grid {
+    html[data-eff-band="compact"] .adm-grid,
+    html[data-eff-band="narrow"] .admd-shell,
+    html[data-eff-band="compact"] .admd-shell {
       grid-template-columns: 1fr;
+    }
+    html[data-eff-band="narrow"] .admd-roster,
+    html[data-eff-band="compact"] .admd-roster {
+      position: static;
+      max-height: 420px;
     }
     html[data-eff-band="narrow"] .brief-upcoming-box,
     html[data-eff-band="compact"] .brief-upcoming-box {
@@ -6142,7 +6151,7 @@
       html, body, #portalMainWrap, #naesinWorkspaceWrap, #naesinGradeWorkspaceWrap,
       #schoolVacWorkspaceWrap, #naesinPrepWorkspaceWrap, #naesinOmrWorkspaceWrap,
       #gattWorkspaceWrap, #mattWorkspaceWrap, #stuttWorkspaceWrap,
-      #portalAdminWorkspaceWrap, #weeklyTestWorkspaceWrap, #absenceBoardWorkspaceWrap, #mmockWorkspaceWrap { zoom: 1 !important; }
+      #portalAdminWorkspaceWrap, #weeklyTestWorkspaceWrap, #absenceBoardWorkspaceWrap, #admissionBoardWorkspaceWrap, #admissionDocsWorkspaceWrap, #mmockWorkspaceWrap { zoom: 1 !important; }
       body { background: #fff !important; color: #000 !important; font-size: 11px; }
       .quick-launch-wrap, .nav-actions, .hero-controls, .cms-mobile-tabbar, .cms-pinch-pill, .cms-msheet, .cms-msheet-backdrop { display: none !important; }
       .top-nav { position: static; border-bottom: 1px solid #ccc; }
@@ -6151,7 +6160,7 @@
     }
   </style>
 </head>
-<body data-initial-mode="" data-initial-student="" data-initial-erp="" data-initial-name="" data-initial-wt-exam="" data-initial-wt-cls="" data-initial-wt-pchan="" data-wt-auto-watch="" data-wt-view-ver="20261209_224" class="cms-ws-portal">
+<body data-initial-mode="" data-initial-student="" data-initial-erp="" data-initial-name="" data-initial-wt-exam="" data-initial-wt-cls="" data-initial-wt-pchan="" data-wt-auto-watch="" data-wt-view-ver="20261209_225" class="cms-ws-portal">
 <script>(function(){try{var p=new URLSearchParams(location.search);var b=document.body;var m=p.get('mode')||'';if(m)b.setAttribute('data-initial-mode',m);if(p.get('student')==='1'){b.setAttribute('data-initial-student','1');b.className='st-student-readonly';}if(p.get('erp'))b.setAttribute('data-initial-erp',p.get('erp'));if(p.get('name'))b.setAttribute('data-initial-name',p.get('name'));if(p.get('wtExamId'))b.setAttribute('data-initial-wt-exam',p.get('wtExamId'));if(p.get('wtClassKey'))b.setAttribute('data-initial-wt-cls',p.get('wtClassKey'));if(p.get('wtAutoWatch'))b.setAttribute('data-wt-auto-watch',p.get('wtAutoWatch'));}catch(_){}})();</script>
 
   <!-- 초기 다크 네이비 진행률 HUD 로더 -->
@@ -7108,7 +7117,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261209_224","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V6","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261209_V7","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261209_V3","MAttendanceView":"MA_20261209_V3","StudentTimetableView":"ST_20261208_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261209_V3","AbsenceBoardView":"AB_20261209_V9","AdmissionBoardView":"ADM_20261209_V19","AdmissionDocsView":"ADMD_20261209_V3","MMockView":"MM_20261209_V4"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261209_225","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V6","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261209_V7","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261209_V3","MAttendanceView":"MA_20261209_V3","StudentTimetableView":"ST_20261208_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261209_V3","AbsenceBoardView":"AB_20261209_V9","AdmissionBoardView":"ADM_20261209_V20","AdmissionDocsView":"ADMD_20261209_V4","MMockView":"MM_20261209_V4"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
