@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261209070751" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261209072559" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -2824,14 +2824,9 @@
         if (st) trLoadNaesinBonus20_(erpId, st, false, true, Boolean(includeReport));
       }
 
-      function trOpenNaesinBonusPrint_(st, bonusData, includeReport) {
+      function trBuildNaesinBonusDocHtml_(st, bonusData, includeReport, withSol, forBatchBridge) {
         const items = (bonusData && Array.isArray(bonusData.items)) ? bonusData.items : [];
-        if (!items.length) return;
-        const withSol = Boolean(trNaesinUi_.printWithSolutions);
         const circ = ["①", "②", "③", "④", "⑤"];
-        const w = window.open("", "_blank", "width=980,height=1120");
-        if (!w) { alert("팝업이 차단되었습니다."); return; }
-
         const rptHtml = includeReport ? ('<div style="margin-bottom:10px;">' + trBuildNaesinReportBodyHtml_(st, true) + '</div><div class="pr-pb"></div>') : '';
         const qCard = function(it) {
           const cleanSvg = trNsnSanitizeSvg_(it.svg);
@@ -2855,19 +2850,170 @@
           }).join("") + '</div>'
         ) : '';
 
-        const html = '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>' + trEscNaesin_(st.stu.name) + ' · 약점대비 20제</title>' +
+        const stuNm = (st.stu && st.stu.name) || "학생";
+        const barHtml = forBatchBridge ? '' : (
+          '<div class="pr-bar" style="flex-wrap:wrap;gap:8px;">' +
+            '<span><strong>' + trEscNaesin_(stuNm) + '</strong> · ' + (includeReport ? '내신 심층 성적표 + 보너스 20제' : '보너스 약점대비 20제') + '</span>' +
+            '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+              '<span id="trStpWrap" style="display:none;align-items:center;gap:5px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);padding:3px 6px;border-radius:8px;">' +
+                '<select id="trStpPrn" style="height:28px;border-radius:5px;background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,0.25);font-size:11.5px;font-weight:700;padding:0 5px;"></select>' +
+                '<select id="trStpDup" style="height:28px;border-radius:5px;background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,0.25);font-size:11.5px;font-weight:700;padding:0 5px;"><option value="0" selected>단면 (기본)</option><option value="1">양면 (긴쪽)</option></select>' +
+                '<select id="trStpMode" style="height:28px;border-radius:5px;background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,0.25);font-size:11.5px;font-weight:700;padding:0 5px;"><option value="TopLeft" selected>📎 좌상단 스테이플</option><option value="Stapleless">🌿 무침</option><option value="Off">스테이플 끄기</option></select>' +
+                '<button type="button" id="trStpBtn" style="background:#059669;" onclick="window.trRunSingleStaple_()">📎 좌상단 스테이플 인쇄</button>' +
+              '</span>' +
+              '<button type="button" style="background:#334155;" onclick="window.print()">🖨️ 일반 인쇄 / PDF</button>' +
+            '</div>' +
+          '</div>'
+        );
+        const scriptHtml = forBatchBridge ? '' : (
+          '<scr' + 'ipt>' +
+            '(function(){' +
+              'var STU=' + JSON.stringify(stuNm) + ';var TTL=' + JSON.stringify(stuNm + (includeReport ? '_성적표_20제' : '_약점20제')) + ';' +
+              'fetch("http://127.0.0.1:43821/print/status").then(function(r){return r.ok?r.json():null;}).then(function(info){' +
+                'var w=document.getElementById("trStpWrap"),ps=document.getElementById("trStpPrn");' +
+                'if(info&&info.ok&&info.stapleBatchSupported&&Array.isArray(info.printers)&&info.printers.length&&w&&ps){' +
+                  'ps.innerHTML=info.printers.map(function(p){return "<option value=\\""+String(p.id).replace(/"/g,"")+"\\""+(p.isDefault?" selected":"")+">"+String(p.name||p.id).replace(/</g,"&lt;")+"</option>";}).join("");' +
+                  'w.style.display="inline-flex";' +
+                '}' +
+              '}).catch(function(){});' +
+              'window.trRunSingleStaple_=async function(){' +
+                'var b=document.getElementById("trStpBtn"),ps=document.getElementById("trStpPrn"),ds=document.getElementById("trStpDup"),ms=document.getElementById("trStpMode");' +
+                'if(b){b.disabled=true;b.textContent="⏳ 스테이플 전송 중...";}' +
+                'try{' +
+                  'var r=await fetch("http://127.0.0.1:43821/print/student-job",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({html:"<!DOCTYPE html>"+document.documentElement.outerHTML,title:TTL,studentName:STU,printer:ps?ps.value:"",duplex:ds?ds.value==="1":false,landscape:false,staple:ms?ms.value:"TopLeft",copies:1})});' +
+                  'var j=await r.json();' +
+                  'if(j&&j.ok){if(b){b.disabled=false;b.textContent="✅ 인쇄 완료 ("+j.pageCount+"쪽 · "+(j.stapleApplied||"OK")+")";b.style.background="#0284c7";}}' +
+                  'else{if(b){b.disabled=false;b.textContent="📎 좌상단 스테이플 인쇄";}alert("스테이플 인쇄 오류: "+((j&&j.error)||"오류"));}' +
+                '}catch(e){if(b){b.disabled=false;b.textContent="📎 좌상단 스테이플 인쇄";}alert("프린트 브릿지 연결 오류: "+(e&&e.message?e.message:e));}' +
+              '};' +
+            '})();' +
+          '</scr' + 'ipt>'
+        );
+
+        return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>' + trEscNaesin_(stuNm) + ' · 약점대비 20제</title>' +
           '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />' +
           '<style>@page{size:A4 portrait;margin:12mm 11mm;}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}body{font-family:"Pretendard","Malgun Gothic",sans-serif;color:#0f172a;margin:0;padding:12px;font-size:11px;}.pr-bar{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;background:#0f172a;color:#fff;border-radius:9px;margin-bottom:12px;}.pr-bar button{border:none;background:#2563eb;color:#fff;font-weight:800;padding:6px 13px;border-radius:7px;cursor:pointer;}.pr-pb{page-break-before:always;break-before:page;}.pr-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0f172a;padding-bottom:7px;margin-bottom:10px;}.pr-2col{column-count:2;column-gap:18px;column-rule:1px solid #cbd5e1;}.pr-q{break-inside:avoid;margin-bottom:13px;}.pr-qh{display:flex;justify-content:space-between;margin-bottom:4px;}.pr-qn{font-size:13px;font-weight:900;}.pr-qm{font-size:9px;color:#64748b;font-weight:700;}.pr-qs{font-size:11px;line-height:1.58;}.pr-svg{margin:6px auto;text-align:center;}.pr-svg svg{max-width:205px;max-height:155px;width:auto;height:auto;display:inline-block;}.pr-ch{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;margin-top:5px;font-size:10.5px;}.pr-tbl{width:100%;border-collapse:collapse;font-size:10.5px;text-align:center;margin-bottom:10px;}.pr-tbl th,.pr-tbl td{border:1px solid #94a3b8;padding:4px 3px;}.pr-tbl th{background:#f1f5f9;}.pr-tbl td{font-weight:800;color:#1d4ed8;}.pr-sol{column-count:2;column-gap:16px;column-rule:1px dashed #cbd5e1;}@media print{body{padding:0;}.pr-bar{display:none!important;}}</style></head><body>' +
-          '<div class="pr-bar"><span><strong>' + trEscNaesin_(st.stu.name) + '</strong> · ' + (includeReport ? '내신 심층 성적표 + 보너스 20제' : '보너스 약점대비 20제') + '</span><button type="button" onclick="window.print()">🖨️ A4 인쇄 / PDF</button></div>' +
+          barHtml +
           rptHtml +
-          '<div class="pr-head"><div><div style="font-size:9px;font-weight:800;color:#2563eb;">CMS PYEONGCHON · PERSONALIZED BONUS WORKBOOK</div><div style="font-size:16px;font-weight:900;">[BONUS] ' + trEscNaesin_(bonusData.modeLabel || "약점대비 20제") + '</div></div><div style="font-size:10px;color:#475569;font-weight:700;text-align:right;">' + trEscNaesin_(st.stu.name + " (" + st.stu.school + " · " + st.stu.naesinBan + ")") + '<br>' + trEscNaesin_(bonusData.setId || "") + ' · ' + trEscNaesin_(bonusData.createdAt || "") + '</div></div>' +
+          '<div class="pr-head"><div><div style="font-size:9px;font-weight:800;color:#2563eb;">CMS PYEONGCHON · PERSONALIZED BONUS WORKBOOK</div><div style="font-size:16px;font-weight:900;">[BONUS] ' + trEscNaesin_(bonusData.modeLabel || "약점대비 20제") + '</div></div><div style="font-size:10px;color:#475569;font-weight:700;text-align:right;">' + trEscNaesin_(stuNm + " (" + st.stu.school + " · " + st.stu.naesinBan + ")") + '<br>' + trEscNaesin_(bonusData.setId || "") + ' · ' + trEscNaesin_(bonusData.createdAt || "") + '</div></div>' +
           '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:7px;padding:6px 10px;margin-bottom:10px;font-size:10.5px;display:flex;justify-content:space-between;"><span><strong>처방 단원:</strong> ' + trEscNaesin_(bonusData.summaryStr || "") + '</span><span>총 20문항 · 검수 기출 엄선</span></div>' +
           '<div class="pr-2col">' + items.map(qCard).join("") + '</div>' +
           solHtml +
-          '<scr' + 'ipt>window.addEventListener("load",function(){setTimeout(function(){window.print();},450);});</scr' + 'ipt></body></html>';
+          scriptHtml + '</body></html>';
+      }
+
+      function trOpenNaesinBonusPrint_(st, bonusData, includeReport) {
+        const items = (bonusData && Array.isArray(bonusData.items)) ? bonusData.items : [];
+        if (!items.length) return;
+        const withSol = Boolean(trNaesinUi_.printWithSolutions);
+        const w = window.open("", "_blank", "width=1020,height=1120");
+        if (!w) { alert("팝업이 차단되었습니다."); return; }
+        const html = trBuildNaesinBonusDocHtml_(st, bonusData, includeReport, withSol, false);
         w.document.open();
         w.document.write(html);
         w.document.close();
+      }
+
+      async function trRunClassNaesinBonusStapleBatch_(includeReport) {
+        const stuSel = document.getElementById("selStudent");
+        const banSel = document.getElementById("selBan");
+        const banName = (banSel && banSel.value) ? banSel.value : "선택 반";
+        const stuList = stuSel
+          ? Array.prototype.slice.call(stuSel.options || []).filter(function(o) { return o.value && !o.disabled; }).map(function(o) {
+              return { erpId: o.value, name: String(o.textContent || "").split("(")[0].trim() };
+            })
+          : [];
+        if (!stuList.length) { alert("출력할 반 학생 명단이 없습니다."); return; }
+
+        let bridge = null;
+        try {
+          const r = await fetch("http://127.0.0.1:43821/print/status");
+          if (r.ok) bridge = await r.json();
+        } catch (_) {}
+        if (!bridge || !bridge.ok || !bridge.stapleBatchSupported || !bridge.printers || !bridge.printers.length) {
+          alert("학생별 자동 스테이플 일괄 출력은 3관 맥 프린트 브릿지(127.0.0.1:43821)가 켜진 PC에서 지원됩니다.");
+          return;
+        }
+        const defPrn = bridge.printers.find(function(p) { return p.isDefault; }) || bridge.printers[0];
+        const useDuplex = false;
+        const ok = confirm(
+          "📎 [" + banName + "] " + stuList.length + "명 학생별 개별 스테이플 일괄 출력\n\n" +
+          "• 출력 내용: " + (includeReport ? "내신 심층 성적표 + 보너스 약점대비 20제" : "보너스 약점대비 20제") + "\n" +
+          "• 프린터: " + (defPrn.name || defPrn.id) + "\n" +
+          "• 설정: 단면 · 좌상단 스테이플 (학생 1명당 개별 인쇄 잡으로 전송)\n\n" +
+          "지금 시작할까요?"
+        );
+        if (!ok) return;
+
+        let hud = document.getElementById("trBonusStapleHud");
+        if (!hud) {
+          hud = document.createElement("div");
+          hud.id = "trBonusStapleHud";
+          hud.style.cssText = "position:fixed;bottom:18px;right:18px;z-index:9999;background:#0f172a;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,0.35);font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:10px;max-width:460px;";
+          document.body.appendChild(hud);
+        }
+        let canceled = false;
+        const setHud = function(txt, showStop) {
+          hud.innerHTML = '<span>' + trEscNaesin_(txt) + '</span>' +
+            (showStop ? '<button type="button" id="trBonusStpStopBtn" style="border:none;background:#dc2626;color:#fff;font-weight:800;font-size:11.5px;padding:4px 9px;border-radius:6px;cursor:pointer;">⏹ 중단</button>' : '<button type="button" onclick="this.parentNode.remove()" style="border:none;background:rgba(255,255,255,0.18);color:#fff;font-weight:800;font-size:11.5px;padding:4px 9px;border-radius:6px;cursor:pointer;">닫기</button>');
+          const sb = document.getElementById("trBonusStpStopBtn");
+          if (sb) sb.onclick = function() { canceled = true; };
+        };
+
+        let sentCnt = 0, skipCnt = 0, failCnt = 0;
+        const withSol = Boolean(trNaesinUi_.printWithSolutions);
+        for (let i = 0; i < stuList.length; i++) {
+          if (canceled) break;
+          const sInfo = stuList[i];
+          setHud("📎 [" + (i + 1) + "/" + stuList.length + "] " + sInfo.name + " 데이터·20제 불러오는 중...", true);
+          try {
+            let nd = trNaesinCache_.get(sInfo.erpId);
+            if (!nd) {
+              nd = await new Promise(function(res) {
+                google.script.run.withSuccessHandler(res).withFailureHandler(function() { res(null); })
+                  .getStudentNaesinReportData(sInfo.erpId, sInfo.name);
+              });
+              if (nd) trNaesinCache_.set(sInfo.erpId, nd);
+            }
+            const seasons = (nd && nd.eligible && Array.isArray(nd.seasons)) ? nd.seasons : [];
+            const st = seasons.find(function(s) { return s.seasonCode === trNaesinUi_.seasonCode; }) || seasons[0];
+            if (!st || !st.totalSolved) { skipCnt++; continue; }
+
+            const bKey = sInfo.erpId + "|" + st.seasonCode;
+            let bData = trNaesinBonusCache_.get(bKey);
+            if (!bData) {
+              bData = await new Promise(function(res) {
+                google.script.run.withSuccessHandler(res).withFailureHandler(function() { res(null); })
+                  .getStudentNaesinBonus20(sInfo.erpId, st.seasonCode, (st.stu && st.stu.name) || sInfo.name, false);
+              });
+              if (bData && bData.success && Array.isArray(bData.items)) trNaesinBonusCache_.set(bKey, bData);
+            }
+            if (!bData || !Array.isArray(bData.items) || !bData.items.length) { skipCnt++; continue; }
+
+            setHud("📎 [" + (i + 1) + "/" + stuList.length + "] " + sInfo.name + " 좌상단 스테이플 전송 중...", true);
+            const docHtml = trBuildNaesinBonusDocHtml_(st, bData, Boolean(includeReport), withSol, true);
+            const prResp = await fetch("http://127.0.0.1:43821/print/student-job", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                html: docHtml,
+                title: "[" + (i + 1) + "/" + stuList.length + "] " + sInfo.name + (includeReport ? "_성적표_20제" : "_20제"),
+                studentName: sInfo.name,
+                printer: defPrn.id,
+                duplex: useDuplex,
+                landscape: false,
+                staple: "TopLeft",
+                copies: 1
+              })
+            });
+            const prJson = await prResp.json();
+            if (prJson && prJson.ok) sentCnt++;
+            else failCnt++;
+          } catch (_) {
+            failCnt++;
+          }
+        }
+        setHud((canceled ? "⏹ 중단됨 — " : "✅ 완료! ") + sentCnt + "명 학생별 스테이플 전송" + (skipCnt ? (" · 미응시 제외 " + skipCnt + "명") : "") + (failCnt ? (" · 실패 " + failCnt + "명") : ""), false);
       }
 
       function trBuildNaesinReportBodyHtml_(st, forPrint) {
@@ -2934,7 +3080,8 @@
               '</div>' +
               '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
                 '<button type="button" onclick="trSetNaesinSubMode_(\'bonus\')" style="border:none;background:#fff;color:#0f172a;font-weight:800;font-size:12px;padding:7px 12px;border-radius:8px;cursor:pointer;">📝 보너스 20제 보기</button>' +
-                '<button type="button" onclick="trTriggerNaesinBonusPrint_(true)" style="border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.14);color:#fff;font-weight:800;font-size:12px;padding:7px 12px;border-radius:8px;cursor:pointer;">🖨️ 성적표+20제 일괄인쇄</button>' +
+                '<button type="button" onclick="trTriggerNaesinBonusPrint_(true)" style="border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.14);color:#fff;font-weight:800;font-size:12px;padding:7px 12px;border-radius:8px;cursor:pointer;">🖨️ 성적표+20제 인쇄</button>' +
+                '<button type="button" onclick="trRunClassNaesinBonusStapleBatch_(true)" style="border:1px solid rgba(52,211,153,0.65);background:#059669;color:#fff;font-weight:800;font-size:12px;padding:7px 12px;border-radius:8px;cursor:pointer;" title="현재 반 전체 학생의 성적표+보너스 20제를 학생별 개별 인쇄 잡으로 전송해 복합기가 학생마다 좌상단 자동 스테이플">📎 반 전체 학생별 스테이플</button>' +
               '</div>' +
             '</div>'
           ) : '') +
@@ -3024,7 +3171,8 @@
                       '<button type="button" class="btn-stu-step" onclick="trToggleNaesinBonusSol_()">' + (trNaesinUi_.showSolutions ? '🙈 해설 숨기기' : '📖 정답·해설 보기') + '</button>' +
                       '<button type="button" class="btn-stu-step" onclick="trRegenNaesinBonus20_()" style="border-color:#f59e0b;color:#b45309;background:#fffbeb;">🔄 최신 오답 기준 20제 재발급</button>' +
                       '<button type="button" class="btn-stu-step" onclick="trTriggerNaesinBonusPrint_(false)" style="border-color:#2563eb;color:#fff;background:#2563eb;">🖨️ 20제 인쇄</button>' +
-                      '<button type="button" class="btn-stu-step" onclick="trTriggerNaesinBonusPrint_(true)" style="border-color:#0f172a;color:#fff;background:#0f172a;">🖨️ 성적표+20제 일괄인쇄</button>' +
+                      '<button type="button" class="btn-stu-step" onclick="trTriggerNaesinBonusPrint_(true)" style="border-color:#0f172a;color:#fff;background:#0f172a;">🖨️ 성적표+20제 인쇄</button>' +
+                      '<button type="button" class="btn-stu-step" onclick="trRunClassNaesinBonusStapleBatch_(true)" style="border-color:#059669;color:#fff;background:#059669;" title="이 반 전체 학생의 성적표+20제를 학생별로 각각 좌상단 자동 스테이플하여 일괄 인쇄">📎 반 전체 학생별 스테이플</button>' +
                     '</div>' +
                   '</div>' +
                   '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">' +
