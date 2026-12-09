@@ -1,5 +1,5 @@
-/* CMS 평촌 V2 초고속 정적 캐시 서비스 워커 (Build 20261209120920) */
-const CACHE_NAME = "cms-v2-sw-20261209120920";
+/* CMS 평촌 V2 초고속 정적 캐시 서비스 워커 (Build 20261209122348) */
+const CACHE_NAME = "cms-v2-sw-20261209122348";
 const CACHE_PREFIX = "cms-v2-sw-";
 
 self.addEventListener("install", (event) => {
@@ -36,27 +36,32 @@ self.addEventListener("fetch", (event) => {
   if (!url.pathname.startsWith("/v2/")) return;
   if (url.pathname.endsWith("/sw.js") || url.pathname.endsWith("/version.json")) return;
 
-  // ★ Wave 1 속도 최적화: HTML 문서도 Stale-While-Revalidate (4ms 즉시 부팅 + 백그라운드 최신화 + version.json 자동 갱신)
+  // ★ HTML 문서는 Network-First (2.5초 초과/오프라인 시에만 캐시 폴백) -> Cmd+R 1회로 최신 UI 즉시 반영!
   const isHtml = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith(".html");
   if (isHtml) {
     event.respondWith(
-      caches.open(CACHE_NAME).then((cache) =>
-        cache.match(req, { ignoreSearch: false }).then((cached) => {
-          const net = fetch(req, { cache: "no-cache" })
-            .then((resp) => {
-              if (resp && resp.ok && resp.status === 200) {
-                cache.put(req, resp.clone()).catch(() => {});
-              }
+      caches.open(CACHE_NAME).then((cache) => {
+        const net = fetch(req, { cache: "no-cache" })
+          .then((resp) => {
+            if (resp && resp.ok && resp.status === 200) {
+              cache.put(req, resp.clone()).catch(() => {});
               return resp;
-            })
-            .catch(() => null);
-          if (cached) {
+            }
+            return null;
+          })
+          .catch(() => null);
+        return cache.match(req, { ignoreSearch: false }).then((cached) => {
+          if (!cached) {
+            return net.then((r) => r || new Response("Offline", { status: 503 }));
+          }
+          const fastFallback = new Promise((resolve) => setTimeout(() => resolve(null), 2500));
+          return Promise.race([net, fastFallback]).then((fresh) => {
+            if (fresh) return fresh;
             event.waitUntil(net);
             return cached;
-          }
-          return net.then((r) => r || new Response("Offline", { status: 503 }));
-        })
-      )
+          });
+        });
+      })
     );
     return;
   }
