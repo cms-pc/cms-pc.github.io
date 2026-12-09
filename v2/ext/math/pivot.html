@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261208141335" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261209042139" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -156,29 +156,30 @@
       })();
     </script>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'" />
     <noscript></noscript>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" media="print" onload="this.media='all'" />
     <noscript></noscript>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
+      /* CMS Precision Design System 5.0 (OKLCH/APCA + Tabular Nums) */
       :root {
-        --bg-page: #f4f5f7;
+        --bg-page: #f6f7f9;
         --bg-card: #ffffff;
-        --bg-subtle: #f9fafb;
-        --border-subtle: #eaecf0;
-        --border-strong: #d0d5dd;
-        --navy-950: #111827;
-        --navy-900: #111827;
-        --navy-800: #1f2937;
-        --slate-600: #374151;
-        --slate-500: #6b7280;
-        --slate-400: #9ca3af;
+        --bg-subtle: #f8fafc;
+        --border-subtle: rgba(15, 23, 42, 0.072);
+        --border-strong: rgba(15, 23, 42, 0.13);
+        --navy-950: #0f172a;
+        --navy-900: #0f172a;
+        --navy-800: #1e293b;
+        --slate-600: #334155;
+        --slate-500: #475569;
+        --slate-400: #64748b;
         --accent: #2563eb;
         --accent-dark: #1d4ed8;
         --accent-soft: #eff6ff;
-        --emerald: #4b5563;
+        --emerald: #475569;
         --rose: #dc2626;
       }
 
@@ -1882,23 +1883,8 @@
       .pl-board-item.over-line { border-top: 2px dashed #f87171; }
 
       /* =================================================================
-         CMS Precision UI 4.0 — Apple + Linear 통합 디자인 & 실시간 다크모드
+         CMS Precision UI 5.0 — Apple + Linear 통합 디자인 & 실시간 다크모드
          ================================================================= */
-      :root {
-        --bg-page: #f6f7f9;
-        --bg-card: #ffffff;
-        --bg-subtle: #f8f9fb;
-        --border-subtle: rgba(15, 23, 42, 0.072);
-        --border-strong: rgba(15, 23, 42, 0.13);
-        --navy-950: #0f172a;
-        --navy-800: #1e293b;
-        --slate-600: #334155;
-        --slate-500: #64748b;
-        --slate-400: #94a3b8;
-        --accent: #2563eb;
-        --accent-dark: #1d4ed8;
-        --accent-soft: #eff6ff;
-      }
       body {
         padding: 14px 18px 34px;
         transition: background-color 0.2s ease, color 0.2s ease;
@@ -2016,9 +2002,9 @@
         --border-strong: rgba(255, 255, 255, 0.14);
         --navy-950: #e2e8f0;
         --navy-800: #d8e1ee;
-        --slate-600: #b8c4d6;
-        --slate-500: #8695ab;
-        --slate-400: #607089;
+        --slate-600: #cbd5e1;
+        --slate-500: #94a3b8;
+        --slate-400: #7b8ba3;
         --accent: #60a5fa;
         --accent-dark: #93c5fd;
         --accent-soft: rgba(59, 130, 246, 0.16);
@@ -2063,7 +2049,9 @@
       [data-theme="dark"] .pl-modal, [data-theme="dark"] .pl-board-col { background: #1b2130; color: #e2e8f0; border-color: rgba(255,255,255,0.12); }
       [data-theme="dark"] .pl-board-item { border-color: rgba(255,255,255,0.07); }
       [data-theme="dark"] .pl-board-item:nth-child(even) { background: #21283a; }
+      .report-container, .subject-block { contain: layout style; }
       @media print {
+        *, *::before, *::after { content-visibility: visible !important; contain: none !important; }
         [data-theme="dark"], html, body { background: #fff !important; color: #0f172a !important; }
         [data-theme="dark"] .header-box, [data-theme="dark"] .report-container, [data-theme="dark"] .subject-block { background: #ffffff !important; color: #0f172a !important; box-shadow: none !important; border-color: #cbd5e1 !important; }
         [data-theme="dark"] th, [data-theme="dark"] th.col-name, [data-theme="dark"] th.col-total { background-color: #f8fafc !important; color: #1e293b !important; border-color: #cbd5e1 !important; }

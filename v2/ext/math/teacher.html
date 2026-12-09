@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261208141335" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261209042139" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -156,32 +156,33 @@
       })();
     </script>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'" />
     <noscript></noscript>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" media="print" onload="this.media='all'" />
     <noscript></noscript>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+      /* CMS Precision Design System 5.0 (OKLCH/APCA + Tabular Nums) */
       :root {
-        --bg-page: #f4f5f7;
+        --bg-page: #f6f7f9;
         --bg-card: #ffffff;
-        --bg-subtle: #f9fafb;
-        --border-subtle: #eaecf0;
-        --border-control: #d0d5dd;
-        --border-row: #f1f3f5;
-        --navy-950: #111827;
-        --navy-900: #111827;
-        --navy-800: #1f2937;
-        --slate-600: #374151;
-        --slate-500: #6b7280;
-        --slate-400: #9ca3af;
+        --bg-subtle: #f8fafc;
+        --border-subtle: rgba(15, 23, 42, 0.072);
+        --border-control: rgba(15, 23, 42, 0.13);
+        --border-row: rgba(15, 23, 42, 0.055);
+        --navy-950: #0f172a;
+        --navy-900: #0f172a;
+        --navy-800: #1e293b;
+        --slate-600: #334155;
+        --slate-500: #475569;
+        --slate-400: #64748b;
         --primary: #2563eb;
         --primary-dark: #1d4ed8;
         --primary-soft: #eff6ff;
         --rose: #dc2626;
-        --emerald: #6b7280;
-        --amber: #374151;
+        --emerald: #475569;
+        --amber: #334155;
       }
 
       * { box-sizing: border-box; }
@@ -1083,24 +1084,8 @@
       .annot-lb-body img { max-width: 100%; height: auto; border-radius: 6px; }
 
       /* =================================================================
-         CMS Precision UI 4.0 — Apple + Linear 통합 디자인 & 실시간 다크모드
+         CMS Precision UI 5.0 — Apple + Linear 통합 디자인 & 실시간 다크모드
          ================================================================= */
-      :root {
-        --bg-page: #f6f7f9;
-        --bg-card: #ffffff;
-        --bg-subtle: #f8f9fb;
-        --border-subtle: rgba(15, 23, 42, 0.072);
-        --border-control: rgba(15, 23, 42, 0.13);
-        --border-row: rgba(15, 23, 42, 0.055);
-        --navy-950: #0f172a;
-        --navy-800: #1e293b;
-        --slate-600: #334155;
-        --slate-500: #64748b;
-        --slate-400: #94a3b8;
-        --primary: #2563eb;
-        --primary-dark: #1d4ed8;
-        --primary-soft: #eff6ff;
-      }
       body { padding: 14px 18px 34px; transition: background-color 0.2s ease, color 0.2s ease; }
       .report-container {
         border-radius: 14px;
@@ -1158,9 +1143,9 @@
         --border-row: rgba(255, 255, 255, 0.07);
         --navy-950: #e2e8f0;
         --navy-800: #d8e1ee;
-        --slate-600: #b8c4d6;
-        --slate-500: #8695ab;
-        --slate-400: #607089;
+        --slate-600: #cbd5e1;
+        --slate-500: #94a3b8;
+        --slate-400: #7b8ba3;
         --primary: #60a5fa;
         --primary-dark: #93c5fd;
         --primary-soft: rgba(59, 130, 246, 0.16);
@@ -1541,7 +1526,13 @@
         .tr-mmk-no-print { display: none !important; }
       }
 
+      .report-container, .subject-block { contain: layout style; }
+      :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      }
       @media print {
+        *, *::before, *::after { content-visibility: visible !important; contain: none !important; }
         [data-theme="dark"] .tr-adm-card {
           --tr-adm-bg: #ffffff !important; --tr-adm-soft: #f5f5f7 !important; --tr-adm-bdr: rgba(0, 0, 0, 0.12) !important;
           --tr-adm-bdr-strong: rgba(0, 0, 0, 0.25) !important; --tr-adm-ink1: #1d1d1f !important; --tr-adm-ink2: #48484d !important;

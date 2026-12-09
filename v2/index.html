@@ -7,13 +7,11 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261208141335"></script>
+  <script src="./cms-gas-shim.js?v=20261209042139"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="preconnect" href="https://docs.google.com">
@@ -23,41 +21,40 @@
   <link rel="dns-prefetch" href="https://docs.google.com">
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'" />
   <noscript></noscript>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap" media="print" onload="this.media='all'" />
   <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
     :root {
       --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
 
       /* =================================================================
-         CMS Precision UI 3.0 — Cognitive-Minimalist Enterprise Architecture
-         (Sweller CLT · Hick-Hyman Optimal Breadth · NNG Spatial Memory ·
-          Progressive Disclosure · Containerless Hairline Surface System)
+         CMS Precision Design System 5.0 — OKLCH / APCA · Apple + Linear Unified
+         (Sweller CLT · Hick-Hyman Optimal Breadth · Cowan 4±1 · Ware Preattentive)
          ================================================================= */
       --cms-sb-w: 226px;
       --cms-topbar-h: 46px;
-      --bg: #f8f9fb;
-      --sb-bg: #f3f5f8;
+      --bg: #f6f7f9;
+      --sb-bg: #f1f3f6;
       --sb-hover: rgba(15, 23, 42, 0.048);
       --sb-active-bg: #ffffff;
       --sb-active-shadow: 0 1px 2px rgba(15, 23, 42, 0.055), 0 0 0 1px rgba(15, 23, 42, 0.075);
       --surface: #ffffff;
-      --surface-sub: #f6f8fa;
-      --surface-pill: #eef1f5;
-      --glass: rgba(255, 255, 255, 0.86);
+      --surface-sub: #f8fafc;
+      --surface-pill: #eceff3;
+      --glass: rgba(255, 255, 255, 0.82);
 
+      /* APCA (WCAG 3.0) 보정 텍스트 계층 (Lc 106 / Lc 88 / Lc 75 / Lc 64) */
       --text-1: #0f172a;
       --text-2: #334155;
-      --text-3: #64748b;
-      --text-4: #94a3b8;
+      --text-3: #475569;
+      --text-4: #64748b;
 
-      --line: rgba(15, 23, 42, 0.075);
-      --line-strong: rgba(15, 23, 42, 0.13);
+      --line: rgba(15, 23, 42, 0.068);
+      --line-strong: rgba(15, 23, 42, 0.12);
 
       /* 단일 브랜드 포커스 컬러 (시선 분산 원천 차단) */
       --blue: #2563eb;
       --blue-soft: #eff6ff;
-      --blue-border: rgba(37, 99, 235, 0.26);
+      --blue-border: rgba(37, 99, 235, 0.24);
       --indigo: #4f46e5;
       --indigo-soft: #eef2ff;
 
@@ -78,31 +75,32 @@
       --tone-rose-bg:   #fff7f8; --tone-rose-tx:   #881337;
 
       --homeroom-bg: #fafbfc;
-      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 2px 8px -2px rgba(15, 23, 42, 0.03);
-      --shadow-hero: 0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 14px -4px rgba(15, 23, 42, 0.04);
-      --shadow-pop: 0 14px 36px -6px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
-      --radius-lg: 12px;
-      --radius-md: 8px;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.028), 0 6px 20px -8px rgba(15, 23, 42, 0.055);
+      --shadow-hero: 0 1px 2px rgba(15, 23, 42, 0.03), 0 10px 28px -10px rgba(15, 23, 42, 0.075);
+      --shadow-pop: 0 18px 44px -8px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      --radius-lg: 14px;
+      --radius-md: 9px;
       --radius-sm: 6px;
     }
 
     [data-theme="dark"] {
-      --bg: #0b0e14;
-      --sb-bg: #0f131c;
-      --sb-hover: rgba(255, 255, 255, 0.055);
-      --sb-active-bg: #182030;
-      --sb-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.09);
-      --surface: #111621;
-      --surface-sub: #171d2b;
+      /* Eye-Comfort Graphite Dark (극단적 흑백 대비·빛번짐 차단 + APCA 다크 보정) */
+      --bg: #131722;
+      --sb-bg: #171c28;
+      --sb-hover: rgba(255, 255, 255, 0.06);
+      --sb-active-bg: #22293b;
+      --sb-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 3px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.09);
+      --surface: #1b2130;
+      --surface-sub: #21283a;
       --surface-pill: rgba(148, 163, 184, 0.13);
-      --glass: rgba(15, 19, 28, 0.86);
+      --glass: rgba(19, 23, 34, 0.84);
 
-      --text-1: #f1f5f9;
+      --text-1: #e2e8f0;
       --text-2: #cbd5e1;
-      --text-3: #8b9bb4;
-      --text-4: #596780;
+      --text-3: #94a3b8;
+      --text-4: #7b8ba3;
 
-      --line: rgba(255, 255, 255, 0.075);
+      --line: rgba(255, 255, 255, 0.08);
       --line-strong: rgba(255, 255, 255, 0.14);
 
       --blue: #3b82f6;
@@ -122,9 +120,9 @@
       --tone-rose-bg:   rgba(251, 113, 133, 0.14);--tone-rose-tx:   #fecdd3;
 
       --homeroom-bg: rgba(255, 255, 255, 0.025);
-      --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 16px rgba(0, 0, 0, 0.3);
+      --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 18px rgba(0, 0, 0, 0.28);
       --shadow-hero: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px rgba(0, 0, 0, 0.42);
-      --shadow-pop: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 56px rgba(0, 0, 0, 0.68);
+      --shadow-pop: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 22px 50px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.10);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -179,6 +177,17 @@
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 99px; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    .view-pane, [id^="lazyHost_"] { contain: layout style; }
+    #monthlyScheduleList > * { content-visibility: auto; contain-intrinsic-size: auto 72px; }
 
     /* =================================================================
        단일 통합 46px 슬림 컨텍스트 헤더 (전 워크스페이스 공용 · 중복 탭/로고 제로)
@@ -1108,18 +1117,6 @@
       background: var(--text-1);
       color: var(--surface);
     }
-    .date-picker-minimal {
-      height: 34px;
-      padding: 0 10px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--text-1);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      outline: none;
-    }
     .daily-week-nav {
       display: inline-flex;
       align-items: center;
@@ -1787,12 +1784,12 @@
 
     /* ⌘K 빠른 이동 버튼 */
     .cms-sb-search-wrap {
-      padding: 10px 10px 6px;
+      padding: 7px 9px 4px;
       flex-shrink: 0;
     }
     .cms-sb-cmd-btn {
       width: 100%;
-      height: 32px;
+      height: 29px;
       padding: 0 9px;
       border-radius: 8px;
       border: 1px solid var(--line-strong);
@@ -1837,19 +1834,19 @@
       flex: 1;
       overflow-y: auto;
       overflow-x: hidden;
-      padding: 4px 10px 12px;
+      padding: 2px 9px 6px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 6px;
     }
     .cms-sb-scroll::-webkit-scrollbar { width: 4px; }
     .cms-sb-group {
       display: flex;
       flex-direction: column;
-      gap: 1.5px;
+      gap: 1px;
     }
     .cms-sb-sec-label {
-      padding: 4px 9px 3px;
+      padding: 3px 9px 1px;
       font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.01em;
@@ -1862,11 +1859,11 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 3px;
-      padding: 3px;
-      margin: 2px 4px 5px;
-      border-radius: 9px;
-      background: rgba(15, 23, 42, 0.06);
-      border: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 2.5px;
+      margin: 1px 3px 3px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.055);
+      border: 1px solid rgba(15, 23, 42, 0.075);
     }
     [data-theme="dark"] .cms-ns-track-seg {
       background: rgba(255, 255, 255, 0.06);
@@ -1879,8 +1876,8 @@
       font-family: inherit;
       font-size: 11px;
       font-weight: 800;
-      padding: 5px 4px;
-      border-radius: 6.5px;
+      padding: 4px 4px;
+      border-radius: 6px;
       cursor: pointer;
       transition: all 0.16s ease;
       letter-spacing: -0.02em;
@@ -2020,13 +2017,51 @@
 
     /* 사이드바 푸터 */
     .cms-sb-foot {
-      padding: 8px 10px 10px;
+      padding: 6px 9px 7px;
       border-top: 1px solid var(--line);
       display: flex;
       flex-direction: column;
       gap: 2px;
       flex-shrink: 0;
       background: var(--sb-bg);
+    }
+    .cms-sb-v2-micro {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 20px;
+      padding: 0 7px;
+      margin-bottom: 1px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-3);
+    }
+    .cms-sb-v2-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #047857;
+      font-weight: 700;
+    }
+    [data-theme="dark"] .cms-sb-v2-stat { color: #34d399; }
+    .cms-sb-v2-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      flex-shrink: 0;
+    }
+    .cms-sb-v2-legacy {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-4);
+      text-decoration: none;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .cms-sb-v2-legacy:hover {
+      background: var(--surface-pill);
+      color: var(--text-2);
     }
 
     /* 접힘(아이콘 레일) 모드 (데스크톱 >= 1024px) */
@@ -2037,7 +2072,8 @@
       body.cms-sb-collapsed .cms-sb-badge,
       body.cms-sb-collapsed .cms-sb-kbd,
       body.cms-sb-collapsed .cms-sb-micro-acts,
-      body.cms-sb-collapsed .cms-sb-cmd-text {
+      body.cms-sb-collapsed .cms-sb-cmd-text,
+      body.cms-sb-collapsed .cms-sb-v2-micro {
         display: none !important;
       }
       body.cms-sb-collapsed .cms-sb-head {
@@ -2298,14 +2334,6 @@
     .ext-loading-overlay.show { display: flex; }
     @media print {
       .quick-launch-wrap, .ext-workspace-wrap, .cms-sb-backdrop, .cms-cmd-backdrop { display: none !important; }
-    }
-    .brief-rows {
-      margin-top: 10px;
-      padding-top: 9px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
     }
     .brief-row {
       display: flex;
@@ -2756,11 +2784,6 @@
     }
     .tt-date-tag {
       font-size: 11.5px;
-      font-weight: 500;
-      color: var(--text-3);
-    }
-    .tt-hall-tag {
-      font-size: 11px;
       font-weight: 500;
       color: var(--text-3);
     }
@@ -4326,25 +4349,6 @@
       font-weight: 800;
       border-bottom-color: var(--blue);
     }
-    .cms-nstat-strip {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-3);
-    }
-    .cms-nstat-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-    }
-    .cms-nstat-item b { color: var(--text-1); font-weight: 800; font-variant-numeric: tabular-nums; }
-    .cms-nstat-item.is-good b { color: #059669; }
-    .cms-nstat-item.is-warn b { color: #dc2626; }
-    .cms-nstat-item.is-blue b { color: var(--blue); }
     .nhub-left {
       display: flex;
       align-items: center;
@@ -4632,44 +4636,10 @@
     }
 
     /* =================================================================
-       CMS Precision UI 4.0 — Apple + Linear Enterprise Polish Layer
-       · 46px 글래스 탑바 우측 잘림 원천 차단 (통일 28px 컴팩트 컨트롤)
-       · Apple Sonoma / Linear 깊이감 · 마이크로 액센트 · Dynamic Island HUD
+       CMS Precision UI 5.0 — Apple + Linear 통합 폴리시 레이어
+       · 46px 글래스 탑바 3클러스터 정렬 · 1088px 사이드바 0% 스크롤
+       · 전주의적 노이즈 제거 (Ware) · APCA 다크/라이트 계층 정합
        ================================================================= */
-    :root {
-      --bg: #f6f7f9;
-      --sb-bg: #f1f3f6;
-      --surface: #ffffff;
-      --surface-sub: #f8f9fb;
-      --surface-pill: #eceff3;
-      --glass: rgba(255, 255, 255, 0.80);
-      --line: rgba(15, 23, 42, 0.068);
-      --line-strong: rgba(15, 23, 42, 0.115);
-      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.028), 0 6px 20px -8px rgba(15, 23, 42, 0.055);
-      --shadow-hero: 0 1px 2px rgba(15, 23, 42, 0.03), 0 10px 28px -10px rgba(15, 23, 42, 0.075);
-      --shadow-pop: 0 18px 44px -8px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.06);
-      --radius-lg: 14px;
-    }
-    [data-theme="dark"] {
-      /* Apple macOS / Linear Eye-Comfort Graphite Dark (극단적 흑백 대비·빛번짐 제거) */
-      --bg: #131722;
-      --sb-bg: #171c28;
-      --sb-hover: rgba(255, 255, 255, 0.06);
-      --sb-active-bg: #22293b;
-      --sb-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 3px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.09);
-      --surface: #1b2130;
-      --surface-sub: #21283a;
-      --surface-pill: rgba(148, 163, 184, 0.13);
-      --glass: rgba(19, 23, 34, 0.84);
-      --text-1: #e2e8f0;
-      --text-2: #b8c4d6;
-      --text-3: #8695ab;
-      --text-4: #607089;
-      --line: rgba(255, 255, 255, 0.08);
-      --line-strong: rgba(255, 255, 255, 0.14);
-      --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 18px rgba(0, 0, 0, 0.28);
-      --shadow-pop: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 22px 50px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.10);
-    }
 
     /* 탑바: Apple macOS 프로스트 글래스 + 28px 정밀 균형 + 우측 잘림 원천 방지 */
     .top-nav {
@@ -4717,14 +4687,14 @@
     .nav-actions .pill-select { font-size: 11.5px; }
     .nav-actions .search-input {
       height: 28px;
-      width: 136px;
+      width: 154px;
       border-radius: 7px;
       font-size: 12px;
       background: var(--surface-sub);
       border-color: var(--line);
     }
     .nav-actions .search-input:focus {
-      width: 186px;
+      width: 210px;
       background: var(--surface);
       border-color: var(--blue);
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
@@ -4734,14 +4704,20 @@
     .cms-undo-group { padding: 0 2px; border-radius: 7px; }
     .cms-undo-btn { height: 24px; padding: 0 6px; border-radius: 5px; }
 
-    /* 상태 캡슐(자동채점 · AI 서버): 차분한 Apple 글래스 + 긴 텍스트 안전 말줄임 */
+    /* 상태 캡슐(자동채점 · AI 서버): 비활성 시 헤어라인 절제 톤 · 실행/온라인 시에만 상태 강조 */
     .nav-actions .cms-wtauto-pill,
     .nav-actions .cms-br-pill {
       padding: 0 8.5px;
       border-radius: 999px;
-      max-width: 126px;
+      max-width: 124px;
       overflow: hidden;
       font-weight: 600;
+    }
+    .nav-actions .cms-wtauto-pill.is-off,
+    .nav-actions .cms-br-pill:not(.is-online):not(.is-remote) {
+      background: transparent;
+      border-color: var(--line);
+      box-shadow: none;
     }
     .nav-actions .cms-wtauto-pill span:last-child,
     .nav-actions .cms-br-pill span:last-child {
@@ -4760,7 +4736,32 @@
       background: var(--surface-sub);
       color: var(--text-1);
     }
-    .nav-actions .nav-v-sep { height: 15px; margin: 0 2px; background: var(--line-strong); }
+    .nav-actions .nav-v-sep { height: 14px; margin: 0 2px; background: var(--line-strong); }
+
+    /* 데스크톱 상단 스튜디오 버튼: 사이드바 '포털 관리자' 및 '관리자 ▾'과 중복 라벨 축소 -> 28px 컴팩트 아이콘 */
+    @media (min-width: 1024px) {
+      body.cms-ws-portal .nav-actions #adminNavBtn {
+        position: relative;
+        width: 28px;
+        padding: 0;
+        gap: 0;
+        border-color: var(--line);
+        background: transparent;
+        box-shadow: none;
+      }
+      body.cms-ws-portal .nav-actions #adminNavBtn:hover {
+        background: var(--indigo);
+        border-color: var(--indigo);
+      }
+      #adminNavBtnLabel { display: none; }
+      body.cms-ws-portal .nav-actions #adminNavBtn.is-unlocked .admin-unlocked-dot {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 5px;
+        height: 5px;
+      }
+    }
 
     /* 외부 성적/내신 등 비-브리핑 화면에서는 브리핑 전용 '집중' 토글 숨겨 탑바 여유 확보 */
     body:not(.cms-ws-portal) #focusBtn { display: none !important; }
@@ -4769,7 +4770,7 @@
       .live-status { display: none; }
     }
 
-    /* 좌측 사이드바: Apple Squircle 로고 + Linear 좌측 코발트 액센트 + 정밀 리듬 */
+    /* 좌측 사이드바: Apple Squircle 로고 + Linear 좌측 코발트 액센트 + 무스크롤 정밀 리듬 */
     .cms-sb-logo {
       border-radius: 7.5px;
       background: linear-gradient(150deg, #0f172a 0%, #334155 100%);
@@ -4780,116 +4781,108 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 8px rgba(37, 99, 235, 0.35);
     }
     .cms-sb-cmd-btn {
-      height: 30px;
+      height: 29px;
       border-radius: 8px;
       border-color: var(--line-strong);
       background: var(--surface);
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     }
     .cms-sb-item {
-      height: 30px;
-      border-radius: 7.5px;
-      font-size: 12.6px;
-      padding: 0 9px;
+      height: 27.5px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      padding: 0 8.5px;
     }
     .cms-sb-item.active::before {
       content: "";
       position: absolute;
       left: 0;
-      top: 6px;
-      bottom: 6px;
+      top: 5px;
+      bottom: 5px;
       width: 2.5px;
       border-radius: 0 3px 3px 0;
       background: var(--blue);
     }
+    /* 영재·과고 입시실적: 전주의적 피로도 제거 (비활성: 절제된 코발트 틴트 / 활성: 선명한 코발트) */
     .cms-sb-item[data-ql-item="portal_admission"] {
-      height: 33px;
-      margin-top: 4px;
-      margin-bottom: 2px;
-      padding: 0 10px;
-      color: #ffffff;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 52%, #4f46e5 100%);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      box-shadow:
-        0 6px 14px -3px rgba(37, 99, 235, 0.48),
-        0 2px 5px -1px rgba(15, 23, 42, 0.20),
-        inset 0 1px 0 rgba(255, 255, 255, 0.36),
-        inset 0 -1px 0 rgba(15, 23, 42, 0.24);
-      text-shadow: 0 1px 1px rgba(15, 23, 42, 0.24);
-      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      height: 28px;
+      margin-top: 1px;
+      margin-bottom: 1px;
+      padding: 0 8.5px;
+      color: var(--blue);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      box-shadow: none;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
     .cms-sb-item[data-ql-item="portal_admission"] .cms-sb-ico {
-      color: #fde047;
-      filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.35));
+      color: var(--blue);
     }
     .cms-sb-item[data-ql-item="portal_admission"] .cms-sb-badge {
-      background: #ffffff;
-      color: #1d4ed8;
-      font-weight: 900;
-      padding: 0 6px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.26);
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--blue);
+      font-weight: 800;
+      padding: 0 5.5px;
     }
     .cms-sb-item[data-ql-item="portal_admission"]:hover {
-      background: linear-gradient(135deg, #1e40af 0%, #2563eb 48%, #4338ca 100%);
-      color: #ffffff;
-      transform: translateY(-1px);
-      box-shadow:
-        0 9px 20px -3px rgba(37, 99, 235, 0.58),
-        0 3px 6px -1px rgba(15, 23, 42, 0.24),
-        inset 0 1px 0 rgba(255, 255, 255, 0.44),
-        inset 0 -1px 0 rgba(15, 23, 42, 0.24);
-    }
-    .cms-sb-item[data-ql-item="portal_admission"]:hover .cms-sb-ico {
-      color: #fef08a;
+      background: rgba(37, 99, 235, 0.12);
+      border-color: rgba(37, 99, 235, 0.36);
+      color: var(--blue);
     }
     .cms-sb-item[data-ql-item="portal_admission"].active {
-      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 50%, #4338ca 100%);
+      background: var(--blue);
       color: #ffffff;
-      border-color: #fde047;
-      box-shadow:
-        0 0 0 2px rgba(253, 224, 71, 0.42),
-        0 8px 18px -3px rgba(30, 58, 138, 0.56),
-        inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      border-color: var(--blue);
+      box-shadow: 0 3px 10px -2px rgba(37, 99, 235, 0.42);
     }
     .cms-sb-item[data-ql-item="portal_admission"].active::before {
-      background: #fde047;
-      width: 3px;
+      background: #ffffff;
+      width: 2.5px;
     }
     .cms-sb-item[data-ql-item="portal_admission"].active .cms-sb-ico {
-      color: #fde047;
+      color: #ffffff;
     }
     .cms-sb-item[data-ql-item="portal_admission"].active .cms-sb-badge {
-      background: #fef08a;
-      color: #1e3a8a;
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
     }
     [data-theme="dark"] .cms-sb-item[data-ql-item="portal_admission"] {
-      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 52%, #6366f1 100%);
-      border-color: rgba(191, 219, 254, 0.38);
-      box-shadow:
-        0 6px 16px -2px rgba(59, 130, 246, 0.55),
-        0 2px 6px rgba(0, 0, 0, 0.48),
-        inset 0 1px 0 rgba(255, 255, 255, 0.34);
+      background: rgba(59, 130, 246, 0.14);
+      color: #93c5fd;
+      border-color: rgba(96, 165, 250, 0.28);
+    }
+    [data-theme="dark"] .cms-sb-item[data-ql-item="portal_admission"] .cms-sb-ico {
+      color: #93c5fd;
+    }
+    [data-theme="dark"] .cms-sb-item[data-ql-item="portal_admission"] .cms-sb-badge {
+      background: rgba(96, 165, 250, 0.22);
+      color: #bfdbfe;
+    }
+    [data-theme="dark"] .cms-sb-item[data-ql-item="portal_admission"].active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #3b82f6;
     }
     .cms-sb-item[data-ql-item="absence_board"] .cms-sb-badge[data-alert="1"] {
-      background: #ff3b30;
+      background: #e11d48;
       color: #ffffff;
       font-weight: 800;
       min-width: 18px;
       padding: 0 5.5px;
-      box-shadow: 0 2px 6px rgba(255, 59, 48, 0.38);
+      box-shadow: 0 2px 6px rgba(225, 29, 72, 0.32);
     }
     .cms-sb-item[data-ql-item="absence_board"].active .cms-sb-badge[data-alert="1"] {
-      background: #ff3b30;
+      background: #e11d48;
       color: #ffffff;
     }
     .cms-sb-sec-label {
       font-size: 10.5px;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: 0.02em;
       color: var(--text-4);
-      padding: 5px 9px 2px;
+      padding: 3px 9px 1px;
     }
 
     /* 메인 표면·카드·팝오버: 부드러운 곡률 & 정밀 2중 그림자 */
@@ -5205,14 +5198,10 @@
     html[data-text-scale-up="1"] .hero-bar,
     html[data-text-scale-up="1"] .hero-controls,
     html[data-text-scale-up="1"] .tt-head,
-    html[data-text-scale-up="1"] .ref-dock-head,
-    html[data-text-scale-up="1"] .ma-topbar,
-    html[data-text-scale-up="1"] .ga-topbar {
+    html[data-text-scale-up="1"] .ma-topbar {
       flex-wrap: wrap;
       min-width: 0;
     }
-    html[data-text-scale-up="1"] .brief-item,
-    html[data-text-scale-up="1"] .notice-body,
     html[data-text-scale-up="1"] .c-sub,
     html[data-text-scale-up="1"] .c-tch {
       word-break: keep-all;
@@ -5313,7 +5302,7 @@
     #portalTopNav.cms-nav-tight .live-status,
     #portalTopNav.cms-nav-tight .cms-crumb-cat,
     #portalTopNav.cms-nav-tight .cms-crumb-sep { display: none !important; }
-    #portalTopNav.cms-nav-tight .nav-actions .search-input { width: 106px; }
+    #portalTopNav.cms-nav-tight .nav-actions .search-input { width: 112px; }
     #portalTopNav.cms-nav-tight .nav-actions .cms-wtauto-pill span:last-child,
     #portalTopNav.cms-nav-tight .nav-actions .cms-br-pill span:last-child,
     #portalTopNav.cms-nav-tight #tcNavOpenBtn > span.cms-hide-sm { display: none !important; }
@@ -5407,7 +5396,7 @@
         border-radius: 10px;
         font-size: 14px;
       }
-      .cms-sb-item[data-ql-item="portal_admission"] { height: 44px; font-size: 14px; }
+      .cms-sb-item[data-ql-item="portal_admission"] { height: 42px; font-size: 14px; }
       .cms-sb-ico { width: 17px; height: 17px; }
       .cms-sb-sec-label { font-size: 11.5px; padding: 6px 10px 4px; }
       .cms-ns-track-btn { padding: 8px 6px; font-size: 12.5px; }
@@ -5818,12 +5807,13 @@
     }
 
     @media print {
+      *, *::before, *::after { content-visibility: visible !important; contain: none !important; }
       html, body, #portalMainWrap, #naesinWorkspaceWrap, #naesinGradeWorkspaceWrap,
       #schoolVacWorkspaceWrap, #naesinPrepWorkspaceWrap, #naesinOmrWorkspaceWrap,
       #gattWorkspaceWrap, #mattWorkspaceWrap, #stuttWorkspaceWrap,
       #portalAdminWorkspaceWrap, #weeklyTestWorkspaceWrap, #absenceBoardWorkspaceWrap, #mmockWorkspaceWrap { zoom: 1 !important; }
       body { background: #fff !important; color: #000 !important; font-size: 11px; }
-      .quick-launch-wrap, .view-dock, .nav-actions, .hero-controls, .cms-mobile-tabbar, .cms-pinch-pill, .cms-msheet, .cms-msheet-backdrop { display: none !important; }
+      .quick-launch-wrap, .nav-actions, .hero-controls, .cms-mobile-tabbar, .cms-pinch-pill, .cms-msheet, .cms-msheet-backdrop { display: none !important; }
       .top-nav { position: static; border-bottom: 1px solid #ccc; }
       .page-wrap { padding: 10px 0; }
       .surface-card, .tt-card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
@@ -5903,7 +5893,7 @@
         <!-- 포털 브리핑 전용 검색/동기화/인쇄 -->
         <div class="search-wrap cms-portal-only">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input type="text" id="searchInput" class="search-input" placeholder="브리핑 · 시간표 검색" oninput="onSearch(this.value)">
+          <input type="text" id="searchInput" class="search-input" placeholder="브리핑·시간표 검색" oninput="onSearch(this.value)">
           <button id="searchClear" class="search-clear" onclick="clearSearch()">✕</button>
         </div>
 
@@ -5935,6 +5925,8 @@
           <div id="cmsFolderPopMenu" class="cms-folder-pop-menu"></div>
         </div>
 
+        <span class="nav-v-sep cms-portal-only cms-hide-sm" aria-hidden="true"></span>
+
         <!-- 주간테스트 스캔폴더 자동채점 실시간 상태 알약 (전 메뉴 상단 고정 · 클릭 시 실시간 현황창) -->
         <button type="button" id="cmsWtAutoPillBtn" class="cms-wtauto-pill is-off" onclick="cmsToggleWtAutoLiveWin_(event)" title="주간테스트(스캔) 폴더 자동채점 실시간 진행 현황 보기">
           <span class="cms-wtauto-dot"></span>
@@ -5957,6 +5949,8 @@
           <span id="tcNavUnreadBadge" class="tc-nav-badge">0</span>
         </button>
 
+        <span class="nav-v-sep" aria-hidden="true"></span>
+
         <!-- QR 간편 접속 · 글씨 크기 · 다크모드 -->
         <button type="button" class="circle-btn cms-hide-sm" onclick="openQrAccessModal()" title="스마트폰·태블릿 QR 접속 및 짧은 주소">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z"/></svg>
@@ -5970,8 +5964,6 @@
         <button class="circle-btn" id="themeBtn" onclick="toggleTheme()" title="라이트 / 다크 전환">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
-
-        <span class="nav-v-sep" aria-hidden="true"></span>
 
         <!-- 선생님 스포트라이트 / 계정 칩 (전 워크스페이스 상시 유지) -->
         <div id="teacherBox" class="pill-control">
@@ -9697,13 +9689,13 @@
       html += '</div>';
       html += '</nav>';
 
-      // 4. 사이드바 푸터 (초고속 직결 상태 · 학부모 포털 · 관리자 스튜디오 · 모바일 촬영채점)
+      // 4. 사이드바 푸터 (초고속 직결 마이크로 상태 · 학부모 포털 · 관리자 스튜디오 · 모바일 촬영채점)
       const isV2Direct = Boolean(window.__CMS_STANDALONE_V2__);
       html += '<div class="cms-sb-foot">' +
         (isV2Direct
-          ? '<div class="cms-sb-item-row" style="margin-bottom:2px;">' +
-              '<div class="cms-sb-item" style="cursor:default; background:rgba(16,185,129,0.10); border:1px solid rgba(16,185,129,0.28); color:#047857; font-weight:800;" title="구글 iframe 없는 초고속 CDN + Cloudflare 엣지 직결 모드(기본값)로 실행 중입니다"><span class="cms-sb-item-main"><span style="font-size:12px;">⚡</span><span class="cms-sb-label">초고속 직결 (기본)</span></span></div>' +
-              '<span class="cms-sb-micro-acts"><a class="cms-sb-micro-btn" href="/?classic=1" title="비상용 구버전(구글 iframe)으로 열기" style="font-size:10px; width:auto; padding:0 5px;">구버전</a></span>' +
+          ? '<div class="cms-sb-v2-micro" title="구글 iframe 없는 초고속 CDN + Cloudflare 엣지 직결 모드(기본값)로 실행 중입니다">' +
+              '<span class="cms-sb-v2-stat"><span class="cms-sb-v2-dot" aria-hidden="true"></span><span>초고속 V2</span></span>' +
+              '<a class="cms-sb-v2-legacy" href="/?classic=1" title="비상용 구버전(구글 iframe)으로 열기">구버전</a>' +
             '</div>'
           : '<button type="button" id="qlBtn_v2_fast" class="cms-sb-item" onclick="openCmsV2FastPortal_(this)" title="iframe 없는 초고속 직결 포털(100% 동일 UI)로 바로 열기" style="background:linear-gradient(135deg,rgba(37,99,235,0.10),rgba(14,165,233,0.08)); border:1px solid rgba(37,99,235,0.22); color:#1d4ed8; font-weight:800; margin-bottom:2px;"><span class="cms-sb-item-main"><span style="font-size:13px;">⚡</span><span class="cms-sb-label">초고속 직결 열기</span></span></button>') +
         '<button type="button" class="ql-mscan-btn" onclick="openWeeklyTestEntry(\'mscan\',\'\',\'\')" title="모바일 시험지 촬영채점">📷 촬영채점</button>' +
