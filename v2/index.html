@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261209123257"></script>
+  <script src="./cms-gas-shim.js?v=20261209123654"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -7402,6 +7402,10 @@
         deps: []
       }
     };
+    window.PORTAL_LAZY_META_ = PORTAL_LAZY_META_;
+    if (typeof PORTAL_PARTIAL_VERS === "object" && PORTAL_PARTIAL_VERS) {
+      window.PORTAL_PARTIAL_VERS = PORTAL_PARTIAL_VERS;
+    }
 
     const __PORTAL_LAZY_LOADING__ = {};
     const __PORTAL_LAZY_WAITERS__ = {};
