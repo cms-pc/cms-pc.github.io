@@ -3692,12 +3692,13 @@
         const opts = ["1","2","3","4","5","X"];
         let rh = '<div class="ans-row' + rCls + '"><span class="ans-no">' + pi.n + '.</span>' +
           (pi.origLbl ? '<span style="font-size:9.5px; font-weight:700; color:#c4b5fd; max-width:52px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="' + esc_(pi.origLbl) + '">' + esc_(pi.origLbl) + '</span>' : '');
+        const effClickType = (pi.t === "multi" || String(pi.cor || "").indexOf(",") !== -1 || String(pi.cor || "").indexOf("|") !== -1) ? "multi" : pi.t;
         opts.forEach(function(o) {
           const picked = stuSet.indexOf(o) !== -1, isCor = corSet.indexOf(o) !== -1;
           let cls = "bub";
           if (picked) cls += " picked " + (pi.status === "ok" ? "ok" : "bad");
           if (isCor && !picked) cls += " ans-hint";
-          rh += '<button type="button" class="' + cls + '" onclick="toggleAns_(\'' + esc_(act.id) + '\',' + pi.n + ',\'' + o + '\',\'' + pi.t + '\')">' + o + '</button>';
+          rh += '<button type="button" class="' + cls + '" onclick="toggleAns_(\'' + esc_(act.id) + '\',' + pi.n + ',\'' + o + '\',\'' + effClickType + '\')">' + o + '</button>';
         });
         rh += '</div>';
         return rh;
