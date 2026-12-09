@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261209131817" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261209135204" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6653,8 +6653,12 @@
     text-align: center;
     background: #0f172a;
     flex: 1;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
   }
-  .cap-prev-stage { margin: 0 auto; transition: width 0.12s ease; display: inline-block; }
+  .cap-prev-body.is-panning { cursor: grabbing; }
+  .cap-prev-stage { margin: 0 auto; display: inline-block; }
   .cap-prev-body img {
     display: block;
     width: 100%;
@@ -6662,6 +6666,7 @@
     border-radius: 6px;
     border: 1px solid #cbd5e1;
     background: #ffffff;
+    pointer-events: none;
   }
 
   @media print {
@@ -6703,9 +6708,10 @@
     <div class="cap-head" style="padding:11px 16px; gap:8px; flex-wrap:wrap;">
       <strong id="capPrevTitle" style="font-size:13.5px; color:#0f172a;">첨삭 시험지 미리보기</strong>
       <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-        <button type="button" class="cap-btn-secondary" style="height:28px;font-size:11.5px;" onclick="capSetPrevZoom_(100)">100%</button>
-        <button type="button" class="cap-btn-secondary" style="height:28px;font-size:11.5px;" onclick="capSetPrevZoom_(150)">150%</button>
-        <button type="button" class="cap-btn-secondary" style="height:28px;font-size:11.5px;" onclick="capSetPrevZoom_(250)">250%</button>
+        <button type="button" class="cap-btn-secondary" style="height:28px;font-size:11.5px;" onclick="capStepPrevZoom_(-25)">−</button>
+        <button type="button" id="capPrevZoomLbl" class="cap-btn-secondary" style="height:28px;min-width:50px;font-size:11.5px;font-weight:800;" onclick="capSetPrevZoom_(100)">100%</button>
+        <button type="button" class="cap-btn-secondary" style="height:28px;font-size:11.5px;" onclick="capStepPrevZoom_(25)">＋</button>
+        <button type="button" class="cap-btn-secondary" style="height:28px;font-size:11.5px;" onclick="capSetPrevZoom_(200)">200%</button>
         <button type="button" class="cap-btn-secondary" id="capPrevOverlayBtn" style="height:28px;font-size:11.5px;display:none;" onclick="capTogglePrevOverlay_()">🖍 빨간펜 ON</button>
         <button type="button" class="cap-close-btn" onclick="closeCapSinglePreview_()">닫기 ✕</button>
       </div>
@@ -7389,10 +7395,66 @@
       bd.classList.add("open");
 
       let capPrevOverlayOn_ = true;
-      window.capSetPrevZoom_ = function(z) {
+      bodyEl.__capZoomPct = 100;
+      const initLbl = document.getElementById("capPrevZoomLbl");
+      if (initLbl) initLbl.textContent = "100%";
+      window.capSetPrevZoom_ = function(z, optClientX, optClientY) {
         const st = document.getElementById("capPrevStage");
-        if (st) st.style.width = Math.max(50, Math.min(350, Number(z) || 100)) + "%";
+        const prevZ = bodyEl.__capZoomPct || 100;
+        const nextZ = Math.max(50, Math.min(450, Math.round(Number(z) || 100)));
+        const rect = bodyEl.getBoundingClientRect();
+        const mx = typeof optClientX === "number" ? (optClientX - rect.left) : (rect.width / 2);
+        const my = typeof optClientY === "number" ? (optClientY - rect.top) : (rect.height / 2);
+        const relX = (bodyEl.scrollLeft + mx) / prevZ;
+        const relY = (bodyEl.scrollTop + my) / prevZ;
+        bodyEl.__capZoomPct = nextZ;
+        if (st) st.style.width = nextZ + "%";
+        const lbl = document.getElementById("capPrevZoomLbl");
+        if (lbl) lbl.textContent = nextZ + "%";
+        if (nextZ !== prevZ) {
+          bodyEl.scrollLeft = Math.max(0, relX * nextZ - mx);
+          bodyEl.scrollTop = Math.max(0, relY * nextZ - my);
+        }
       };
+      window.capStepPrevZoom_ = function(delta) {
+        window.capSetPrevZoom_((bodyEl.__capZoomPct || 100) + Number(delta || 0));
+      };
+      if (!bodyEl.__capZoomPanBound) {
+        bodyEl.__capZoomPanBound = true;
+        let dragging = false, sx = 0, sy = 0, sl = 0, stPos = 0;
+        bodyEl.addEventListener("mousedown", function(ev) {
+          if (ev.button !== 0) return;
+          ev.preventDefault();
+          dragging = true; sx = ev.clientX; sy = ev.clientY; sl = bodyEl.scrollLeft; stPos = bodyEl.scrollTop;
+          bodyEl.classList.add("is-panning");
+        });
+        window.addEventListener("mousemove", function(ev) {
+          if (!dragging) return;
+          bodyEl.scrollLeft = sl - (ev.clientX - sx);
+          bodyEl.scrollTop = stPos - (ev.clientY - sy);
+        });
+        window.addEventListener("mouseup", function() {
+          if (!dragging) return;
+          dragging = false;
+          bodyEl.classList.remove("is-panning");
+        });
+        bodyEl.addEventListener("wheel", function(ev) {
+          ev.preventDefault();
+          const rawDelta = Number(ev.deltaY || 0);
+          if (!rawDelta) return;
+          const clamped = Math.max(-130, Math.min(130, rawDelta));
+          const factor = Math.pow(1.0022, -clamped);
+          if (typeof window.capSetPrevZoom_ === "function") {
+            window.capSetPrevZoom_((bodyEl.__capZoomPct || 100) * factor, ev.clientX, ev.clientY);
+          }
+        }, { passive: false });
+        bodyEl.addEventListener("dblclick", function(ev) {
+          ev.preventDefault();
+          if (typeof window.capSetPrevZoom_ === "function") {
+            window.capSetPrevZoom_((bodyEl.__capZoomPct || 100) <= 115 ? 220 : 100, ev.clientX, ev.clientY);
+          }
+        });
+      }
       window.capTogglePrevOverlay_ = function() {
         capPrevOverlayOn_ = !capPrevOverlayOn_;
         const sh = document.querySelector("#capPrevStage .wt-vec-sheet");
