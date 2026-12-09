@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261209054536"></script>
+  <script src="./cms-gas-shim.js?v=20261209060118"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -6710,6 +6710,10 @@
           if (typeof ensurePortalLazyPartial_ === "function") {
             ensurePortalLazyPartial_("AdmissionBoardView", null, { silent: true });
           }
+        } else if (wsKey === "admission_docs") {
+          if (typeof ensurePortalLazyPartial_ === "function") {
+            ensurePortalLazyPartial_("AdmissionDocsView", null, { silent: true });
+          }
         } else if (wsKey === "mmock") {
           if (typeof ensurePortalLazyPartial_ === "function") {
             ensurePortalLazyPartial_("MMockView", null, { silent: true });
@@ -6796,7 +6800,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261209_224","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V5","NaesinView":"NS_20261209_V13","NaesinGradeView":"NG_20261209_V6","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261209_V2","MAttendanceView":"MA_20261209_V2","StudentTimetableView":"ST_20261208_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261209_V2","AbsenceBoardView":"AB_20261209_V8","AdmissionBoardView":"ADM_20261209_V10","MMockView":"MM_20261209_V3"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261209_224","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V5","NaesinView":"NS_20261209_V13","NaesinGradeView":"NG_20261209_V6","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261209_V2","MAttendanceView":"MA_20261209_V2","StudentTimetableView":"ST_20261208_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261209_V2","AbsenceBoardView":"AB_20261209_V8","AdmissionBoardView":"ADM_20261209_V11","AdmissionDocsView":"ADMD_20261209_V1","MMockView":"MM_20261209_V3"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -6857,6 +6861,14 @@
         wsKeys: ["admission_board"],
         label: "영재·과고 합격예측 전광판 불러오는 중...",
         isReady: function() { return typeof ensureAdmissionBoardLoaded === "function"; },
+        deps: []
+      },
+      AdmissionDocsView: {
+        hostId: "lazyHost_AdmissionDocsView",
+        wrapId: "admissionDocsWorkspaceWrap",
+        wsKeys: ["admission_docs"],
+        label: "입시서류 · 자소서 · 요강 스튜디오 불러오는 중...",
+        isReady: function() { return typeof ensureAdmissionDocsLoaded === "function"; },
         deps: []
       },
       MMockView: {
@@ -7493,6 +7505,8 @@
           switchGlobalWorkspace("absence_board");
         } else if (INITIAL_PORTAL_MODE === "admission_board" || INITIAL_PORTAL_MODE === "admission_pred") {
           switchGlobalWorkspace("admission_board");
+        } else if (INITIAL_PORTAL_MODE === "admission_docs" || INITIAL_PORTAL_MODE === "admission_essay") {
+          switchGlobalWorkspace("admission_docs");
         } else if (INITIAL_PORTAL_MODE === "mmock") {
           switchGlobalWorkspace("mmock");
         } else if (INITIAL_PORTAL_MODE === "schoolvac" || INITIAL_PORTAL_MODE === "vacation") {
@@ -7699,6 +7713,9 @@
           }
           if ((urlMode === "admission_board" || urlMode === "admission_pred") && STATE.workspace !== "admission_board") {
             switchGlobalWorkspace("admission_board");
+          }
+          if ((urlMode === "admission_docs" || urlMode === "admission_essay") && STATE.workspace !== "admission_docs") {
+            switchGlobalWorkspace("admission_docs");
           }
           if (urlMode === "mmock" && STATE.workspace !== "mmock") {
             switchGlobalWorkspace("mmock");
@@ -9639,16 +9656,27 @@
           '<span class="cms-sb-item-main">' + icBook + '<span class="cms-sb-label">회의 · 규정</span></span>' +
           '<span class="cms-sb-badge" id="vtBadgeMeeting" style="display:none;"></span>' +
         '</button>' +
-        '<button type="button" class="cms-sb-item" data-ql-item="portal_admission" title="영재학교 · 과학고 입시실적" onclick="jumpQlPortalSub(\'admission\')">' +
-          '<span class="cms-sb-item-main">' + icTrophy + '<span class="cms-sb-label">영재·과고 입시실적</span></span>' +
-          '<span class="cms-sb-badge" id="vtBadgeAdmission" style="display:none;"></span>' +
-        '</button>' +
+      '</div>';
+
+      // 그룹 2: 입시전략 (합격예측 · 학생별 생기부/자소서/요강 · 학교 시험 성적 · 역대 입시실적)
+      html += '<div class="cms-sb-group">' +
+        '<div class="cms-sb-sec-label">입시전략</div>' +
         '<button type="button" id="qlBtn_admission_board" class="cms-sb-item" data-ql-item="admission_board" title="영재학교·과학고 실시간 합격예측 전광판 (26·27 실증 239명 + 내신 B/C 연동 · 교사 전용)" onmouseenter="cmsWarmWorkspace_(\'admission_board\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'admission_board\');">' +
           '<span class="cms-sb-item-main">' + icSpark + '<span class="cms-sb-label">합격예측 전광판</span></span>' +
         '</button>' +
+        '<button type="button" id="qlBtn_admission_docs" class="cms-sb-item" data-ql-item="admission_docs" title="학생별 생기부·추천서·11개교 공식 자소서 글자수 자동체크 · 네온 엑스트라 하이 AI 전략 저장" onmouseenter="cmsWarmWorkspace_(\'admission_docs\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'admission_docs\');">' +
+          '<span class="cms-sb-item-main">' + icClipboard + '<span class="cms-sb-label">입시서류 · 자소서</span></span>' +
+        '</button>' +
+        '<button type="button" id="qlBtn_naesingrade" class="cms-sb-item" data-ql-item="naesingrade" title="실제 학교 중간·기말고사 점수 입력 · 학교별 통계 · 입시 내신 연동" onmouseenter="cmsWarmWorkspace_(\'naesingrade\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'naesingrade\');">' +
+          '<span class="cms-sb-item-main">' + icChart + '<span class="cms-sb-label">학교 시험 성적</span></span>' +
+        '</button>' +
+        '<button type="button" class="cms-sb-item" data-ql-item="portal_admission" title="영재학교 · 과학고 역대 입시실적" onclick="jumpQlPortalSub(\'admission\')">' +
+          '<span class="cms-sb-item-main">' + icTrophy + '<span class="cms-sb-label">영재·과고 입시실적</span></span>' +
+          '<span class="cms-sb-badge" id="vtBadgeAdmission" style="display:none;"></span>' +
+        '</button>' +
       '</div>';
 
-      // 그룹 2: 출석 · 학생
+      // 그룹 3: 출석 · 학생
       html += '<div class="cms-sb-group">' +
         '<div class="cms-sb-sec-label">출석 · 학생</div>' +
         '<button type="button" id="qlBtn_absence_board" class="cms-sb-item" data-ql-item="absence_board" title="실시간 총 결석 현황 전광판 (G반·M반·내신 통합 · 전광판 풀스크린)" onmouseenter="cmsWarmWorkspace_(\'absence_board\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'absence_board\'); if(typeof window.abResetToTodayAndRefresh_===\'function\') window.abResetToTodayAndRefresh_();">' +
@@ -9688,9 +9716,6 @@
         '</button>' +
         '<button type="button" id="qlBtn_naesin" class="cms-sb-item" data-ql-item="naesin" title="마등첫등 · 시험일정 · 등원분반표 · 교재배부 · 학교 학사·방학" onmouseenter="cmsWarmWorkspace_(\'naesin\')" onclick="jumpQlNaesinSub(\'timeline\')">' +
           '<span class="cms-sb-item-main">' + icSchool + '<span class="cms-sb-label">일정 · 분반 · 배부</span></span>' +
-        '</button>' +
-        '<button type="button" id="qlBtn_naesingrade" class="cms-sb-item" data-ql-item="naesingrade" title="실제 학교 중간·기말고사 점수 입력 · 학교별 통계 · 추이" onmouseenter="cmsWarmWorkspace_(\'naesingrade\')" onclick="closeAllQlDropdowns(); switchGlobalWorkspace(\'naesingrade\');">' +
-          '<span class="cms-sb-item-main">' + icChart + '<span class="cms-sb-label">학교 시험 성적</span></span>' +
         '</button>' +
       '</div>';
 
@@ -9807,6 +9832,7 @@
       const isMatt = STATE.workspace === "matt";
       const isAbsenceBoard = STATE.workspace === "absence_board";
       const isAdmissionBoard = STATE.workspace === "admission_board";
+      const isAdmissionDocs = STATE.workspace === "admission_docs";
       const isStutt = STATE.workspace === "stutt";
       const isParentHubFamily = STATE.workspace === "parenthub" || STATE.workspace === "parenthub_stutt";
       const isExtGrade = String(STATE.workspace || "").indexOf("ext_") === 0;
@@ -9833,7 +9859,7 @@
       } else if (isPortal) {
         activeItemKey = "portal_" + (STATE.view || "daily");
         const vMap = { daily: "오늘 브리핑", weekly: "주간 시간표", monthly: "월간 일정", meeting: "회의 · 규정", admission: "영재·과고 입시실적" };
-        crumbCat = "브리핑 · 일정";
+        crumbCat = STATE.view === "admission" ? "입시전략" : "브리핑 · 일정";
         crumbCur = vMap[STATE.view] || "오늘 브리핑";
       } else if (isGatt) {
         const gaTab = (typeof GA_STATE !== "undefined" && GA_STATE.mainTab) ? GA_STATE.mainTab : "class";
@@ -9853,8 +9879,12 @@
         crumbCur = "총 결석 현황 전광판";
       } else if (isAdmissionBoard) {
         activeItemKey = "admission_board";
-        crumbCat = "브리핑 · 일정";
-        crumbCur = "영재·과고 합격예측 전광판";
+        crumbCat = "입시전략";
+        crumbCur = "합격예측 전광판";
+      } else if (isAdmissionDocs) {
+        activeItemKey = "admission_docs";
+        crumbCat = "입시전략";
+        crumbCur = "입시서류 · 자소서";
       } else if (isNaesinToday) {
         activeItemKey = "naesin_today";
         crumbCat = (typeof window.cmsGetNaesinTrack_ === "function" && window.cmsGetNaesinTrack_() === "M") ? "중등 내신 · M반(중1)" : "중등 내신 · G반(중2)";
@@ -9877,7 +9907,7 @@
         crumbCur = "일정 · 분반 · 배부";
       } else if (isNaesinGrade) {
         activeItemKey = "naesingrade";
-        crumbCat = (typeof window.cmsGetNaesinTrack_ === "function" && window.cmsGetNaesinTrack_() === "M") ? "중등 내신 · M반(중1)" : "중등 내신 · G반(중2)";
+        crumbCat = (typeof window.cmsGetNaesinTrack_ === "function" && window.cmsGetNaesinTrack_() === "M") ? "입시전략 · M반(중1)" : "입시전략 · G반(중2)";
         crumbCur = "학교 시험 성적";
       } else if (isWeeklyTest) {
         const isBank = typeof WT_STATE !== "undefined" && WT_STATE.section === "bank";
@@ -10273,7 +10303,11 @@
         { cat: "브리핑 · 일정", title: "주간 시간표", desc: "전 반 요일별 정규 수업 시간표", kw: "주간 시간표 트랙 요일", run: function() { jumpQlPortalSub("weekly"); } },
         { cat: "브리핑 · 일정", title: "월간 일정", desc: "월별 학사 · 시험 · 행사 캘린더", kw: "월간 캘린더 달력 학사", run: function() { jumpQlPortalSub("monthly"); } },
         { cat: "브리핑 · 일정", title: "회의 · 규정", desc: "주간 회의자료 및 학원 운영 규정", kw: "회의 규정 매뉴얼 설명회", run: function() { jumpQlPortalSub("meeting"); } },
-        { cat: "브리핑 · 일정", title: "영재·과고 합격예측 전광판", desc: "역대 26·27 실증 합격생 + 재원생 성적·내신 비교 · 영재/과고/불가 실시간 전광판", kw: "영재학교 과학고 합격예측 전광판 진학 서울 경기 한과영 대전 세종 인천 대구 경기북 부천 분당중앙 내신", run: function() { closeAllQlDropdowns(); switchGlobalWorkspace("admission_board"); } },
+
+        { cat: "입시전략", title: "합격예측 전광판", desc: "역대 26·27 실증 합격생 + 재원생 성적·내신 비교 · 실력 한계 기반 1·2·3순위 추천 전광판", kw: "입시전략 영재학교 과학고 합격예측 전광판 진학 서울 경기 한과영 대전 세종 인천 대구 경기북 부천 분당중앙 내신", run: function() { closeAllQlDropdowns(); switchGlobalWorkspace("admission_board"); } },
+        { cat: "입시전략", title: "입시서류 · 자소서 스튜디오", desc: "학생별 생기부·추천서·11개교 공식 2027 입시요강 자소서 글자수 자동체크 · 네온 엑스트라 하이 AI 전략 수립·저장", kw: "입시전략 입시서류 자소서 자기소개서 생기부 생활기록부 추천서 입시요강 글자수 네온 엑스트라 하이 전략", run: function() { closeAllQlDropdowns(); switchGlobalWorkspace("admission_docs"); } },
+        { cat: "입시전략", title: "학교 시험 성적", desc: "시험 후 실제 학교 중간·기말 성적 입력 · 반별/학교별 통계 · 입시 내신 연동", kw: "입시전략 학교 시험 성적 분석 점수 추이 중간 기말 내신", run: function() { switchGlobalWorkspace("naesingrade"); } },
+        { cat: "입시전략", title: "영재·과고 입시실적", desc: "CMS 평촌 역대 영재학교·과학고 합격 실적 현황", kw: "입시전략 영재학교 과학고 입시실적 합격 실적", run: function() { jumpQlPortalSub("admission"); } },
 
         { cat: "출석 · 학생", title: "총 결석 현황 전광판", desc: "G반·M반·G내신·M내신 실시간 결석·지각·조퇴 전광판 · TV 풀스크린", kw: "결석 지각 조퇴 전광판 현황 출석률 실시간 보드 g반 m반 내신", run: function() { closeAllQlDropdowns(); switchGlobalWorkspace("absence_board"); } },
         { cat: "출석 · 학생", title: "G반 수업 출석부", desc: "반별 출결 · 교시별 영상제공 체크", kw: "출석부 g반 출결", run: function() { jumpQlGattSub("class"); } },
@@ -10293,7 +10327,6 @@
         { cat: "중등 내신", title: "등원명단 · 분반표", desc: "일자별 내신 분반 편성 및 등원 인원", kw: "분반 등원 칸반 내신", run: function() { jumpQlNaesinSub("sections"); } },
         { cat: "중등 내신", title: "교재 · 해설지 배부", desc: "내신 교재 수령 및 배부 체크", kw: "교재 해설지 배부 내신", run: function() { jumpQlNaesinSub("materials"); } },
         { cat: "중등 내신", title: "학교 학사 · 방학 캘린더", desc: "학교별 연간 시험·방학 · 다음 내신 시즌 생성", kw: "학사 방학 겨울방학 나이스 시험일정", run: function() { switchGlobalWorkspace("schoolvac"); } },
-        { cat: "중등 내신", title: "학교 시험 성적", desc: "시험 후 실제 학교 중간·기말 성적 입력 · 반별/학교별 통계 · 추이", kw: "학교 시험 성적 분석 점수 추이 중간 기말", run: function() { switchGlobalWorkspace("naesingrade"); } },
 
         { cat: "성적 · 출제", title: "주간테스트 출제 · 채점", desc: "시험지 출제 · QR 인쇄 · 답안 스캔 자동채점", kw: "주간테스트 출제 인쇄 채점 qr", run: function() { openWeeklyTestEntry("exam"); } },
         { cat: "성적 · 출제", title: "교재 관리 · 수학 문제은행", desc: "수학 문제은행 탐색/수정 · 기출 · 교재 개정", kw: "문제은행 교재 db 기출", run: function() { openWeeklyTestEntry("bank"); } },
@@ -10450,7 +10483,7 @@
       const ov = document.getElementById("extLoadingOverlay");
       if (!ov) return;
       if (ov._hudDelayTimer) { clearTimeout(ov._hudDelayTimer); ov._hudDelayTimer = null; }
-      if (STATE.workspace === "portal" || STATE.workspace === "portal_admin" || STATE.workspace === "naesin" || STATE.workspace === "naesingrade" || STATE.workspace === "schoolvac" || STATE.workspace === "naesinprep" || STATE.workspace === "naesinomr" || STATE.workspace === "gatt" || STATE.workspace === "matt" || STATE.workspace === "stutt" || STATE.workspace === "parenthub_stutt" || STATE.workspace === "weeklytest") {
+      if (STATE.workspace === "portal" || STATE.workspace === "portal_admin" || STATE.workspace === "naesin" || STATE.workspace === "naesingrade" || STATE.workspace === "schoolvac" || STATE.workspace === "naesinprep" || STATE.workspace === "naesinomr" || STATE.workspace === "naesin_today" || STATE.workspace === "gatt" || STATE.workspace === "matt" || STATE.workspace === "absence_board" || STATE.workspace === "admission_board" || STATE.workspace === "admission_docs" || STATE.workspace === "mmock" || STATE.workspace === "stutt" || STATE.workspace === "parenthub_stutt" || STATE.workspace === "weeklytest") {
         if (ov._hudHideTimer) { clearTimeout(ov._hudHideTimer); ov._hudHideTimer = null; }
         ov._hudClosing = false;
         ov._hudMetaKey = "";
@@ -10658,7 +10691,7 @@
     window.addEventListener("resize", function() {
       syncExtWorkspaceBounds();
       if (CMS_BTN_LOADER_STATE.activeToken) cmsRepositionBtnLoader_();
-      if (STATE.workspace !== "portal" && STATE.workspace !== "portal_admin" && STATE.workspace !== "naesin" && STATE.workspace !== "naesingrade" && STATE.workspace !== "schoolvac" && STATE.workspace !== "naesinprep" && STATE.workspace !== "naesinomr" && STATE.workspace !== "gatt" && STATE.workspace !== "matt" && STATE.workspace !== "stutt" && STATE.workspace !== "parenthub_stutt" && STATE.workspace !== "weeklytest") {
+      if (STATE.workspace !== "portal" && STATE.workspace !== "portal_admin" && STATE.workspace !== "naesin" && STATE.workspace !== "naesingrade" && STATE.workspace !== "schoolvac" && STATE.workspace !== "naesinprep" && STATE.workspace !== "naesinomr" && STATE.workspace !== "naesin_today" && STATE.workspace !== "gatt" && STATE.workspace !== "matt" && STATE.workspace !== "absence_board" && STATE.workspace !== "admission_board" && STATE.workspace !== "admission_docs" && STATE.workspace !== "mmock" && STATE.workspace !== "stutt" && STATE.workspace !== "parenthub_stutt" && STATE.workspace !== "weeklytest") {
         const meta = getExtLinkMeta_(STATE.workspace);
         const frame = meta ? document.getElementById(meta.frameId) : null;
         if (frame && meta && isGoogleSheetsUrl(meta.url)) {
@@ -11077,6 +11110,7 @@
       const mattWrap = document.getElementById("mattWorkspaceWrap");
       const absenceBoardWrap = document.getElementById("absenceBoardWorkspaceWrap");
       const admissionBoardWrap = document.getElementById("admissionBoardWorkspaceWrap");
+      const admissionDocsWrap = document.getElementById("admissionDocsWorkspaceWrap");
       const mmockWrap = document.getElementById("mmockWorkspaceWrap");
       const stuttWrap = document.getElementById("stuttWorkspaceWrap");
       const portalAdminWrap = document.getElementById("portalAdminWorkspaceWrap");
@@ -11097,6 +11131,7 @@
       if (STATE.workspace !== "absence_board" && typeof window.closeAbsenceBoardWallboardIfActive_ === "function") window.closeAbsenceBoardWallboardIfActive_();
       if (admissionBoardWrap && STATE.workspace !== "admission_board") hideLazyWrap_(admissionBoardWrap);
       if (STATE.workspace !== "admission_board" && typeof window.closeAdmissionBoardWallboardIfActive_ === "function") window.closeAdmissionBoardWallboardIfActive_();
+      if (admissionDocsWrap && STATE.workspace !== "admission_docs") hideLazyWrap_(admissionDocsWrap);
       if (mmockWrap && STATE.workspace !== "mmock") hideLazyWrap_(mmockWrap);
       if (STATE.workspace !== "mmock" && typeof window.mmCloseCameraModal === "function") window.mmCloseCameraModal();
       if (stuttWrap && STATE.workspace !== "stutt" && STATE.workspace !== "parenthub_stutt") hideLazyWrap_(stuttWrap);
@@ -11368,6 +11403,26 @@
             const w = document.getElementById("admissionBoardWorkspaceWrap");
             if (w) { w.style.display = ""; w.classList.add("active"); }
             if (typeof ensureAdmissionBoardLoaded === "function") ensureAdmissionBoardLoaded("qlBtn_admission_board");
+          });
+        }
+      } else if (STATE.workspace === "admission_docs") {
+        hidePortalLoader_();
+        hideExtWrap_();
+        hideMainWrap_();
+        if (admissionDocsWrap) {
+          admissionDocsWrap.classList.add("active");
+          if (admissionDocsWrap.getAttribute("data-lazy-placeholder") === "1") admissionDocsWrap.style.display = "block";
+        }
+        if (document.body && document.body.style) document.body.style.overflow = "";
+        updateExtLoadingOverlay();
+        if (typeof ensureAdmissionDocsLoaded === "function") {
+          ensureAdmissionDocsLoaded("qlBtn_admission_docs");
+        } else if (typeof ensurePortalLazyPartial_ === "function") {
+          ensurePortalLazyPartial_("AdmissionDocsView", function(ok) {
+            if (!ok || STATE.workspace !== "admission_docs") return;
+            const w = document.getElementById("admissionDocsWorkspaceWrap");
+            if (w) { w.style.display = ""; w.classList.add("active"); }
+            if (typeof ensureAdmissionDocsLoaded === "function") ensureAdmissionDocsLoaded("qlBtn_admission_docs");
           });
         }
       } else if (STATE.workspace === "mmock") {
@@ -15370,6 +15425,7 @@
   <div id="lazyHost_MAttendanceView"><div id="mattWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1580px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_AbsenceBoardView"><div id="absenceBoardWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1580px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_AdmissionBoardView"><div id="admissionBoardWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1620px; margin:0 auto; padding:24px 20px;"></div></div>
+  <div id="lazyHost_AdmissionDocsView"><div id="admissionDocsWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1620px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_MMockView"><div id="mmockWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1460px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_StudentTimetableView"><div id="stuttWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1540px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_PortalAdminView"><div id="portalAdminWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1540px; margin:0 auto; padding:24px 20px;"></div></div>
