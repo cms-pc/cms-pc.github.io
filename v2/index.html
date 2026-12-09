@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261209062147"></script>
+  <script src="./cms-gas-shim.js?v=20261209062755"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -1451,7 +1451,7 @@
     }
     .brief-bento-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr) minmax(0, 0.84fr);
     }
     @media (max-width: 980px) {
       .brief-bento-grid {
@@ -1559,6 +1559,313 @@
       background: var(--red-soft);
       color: var(--red);
       margin-right: 5px;
+    }
+
+    /* ── 교사 공지사항 스마트 구조화 카드 (중복 태그 제거 · 내 담당 추출 · 경로 복사 · 접기/펼치기) ── */
+    .nc-card {
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .nc-card:first-child { border-top: none; padding-top: 4px; }
+    .nc-card:last-child { padding-bottom: 2px; }
+    .nc-card.imp {
+      padding-left: 11px;
+      border-left: 2.5px solid var(--red);
+    }
+    .nc-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .nc-head-main { min-width: 0; flex: 1; }
+    .nc-badges {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .nc-badges .pill-imp,
+    .nc-badges .subtle-pill { margin-right: 0; }
+    .nc-due-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.13);
+      color: #b45309;
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      font-variant-numeric: tabular-nums;
+    }
+    .nc-due-pill.urgent {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: rgba(225, 29, 72, 0.25);
+    }
+    .nc-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-1);
+      line-height: 1.42;
+      letter-spacing: -0.015em;
+    }
+    .nc-head:hover .nc-title { color: var(--blue); }
+    .nc-gist {
+      margin-top: 5px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-2);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .nc-my-strip {
+      margin-top: 6px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text-1);
+    }
+    .nc-my-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--blue);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .nc-my-items {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-width: 0;
+    }
+    .nc-my-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--blue-border);
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--text-1);
+    }
+    .nc-foot {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nc-acts {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .nc-path-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2.5px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-sub);
+      color: var(--text-2);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+      max-width: 100%;
+    }
+    .nc-path-btn:hover {
+      border-color: var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .nc-path-note {
+      font-size: 10.5px;
+      color: var(--text-3);
+      font-weight: 500;
+    }
+    .nc-exp-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2.5px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text-3);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.14s;
+      white-space: nowrap;
+    }
+    .nc-exp-btn:hover, .nc-exp-btn.open {
+      color: var(--blue);
+      border-color: var(--blue-border);
+      background: var(--blue-soft);
+    }
+    .nc-detail {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-2);
+    }
+    .nc-lead {
+      color: var(--text-2);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .nc-meta-callout {
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--surface-sub);
+      border: 1px solid var(--line);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-1);
+      line-height: 1.48;
+    }
+    .nc-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .nc-row {
+      display: grid;
+      grid-template-columns: 18px minmax(0, 1fr);
+      gap: 7px;
+      align-items: start;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: var(--surface-sub);
+      border: 1px solid transparent;
+    }
+    .nc-row.is-star {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.22);
+    }
+    .nc-row.is-me {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+    }
+    .nc-row-mk {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .nc-row.is-me .nc-row-mk {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+    .nc-row.is-star .nc-row-mk {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #ffffff;
+    }
+    .nc-row-body { min-width: 0; font-size: 12px; line-height: 1.5; color: var(--text-2); }
+    .nc-row-lbl { font-weight: 750; color: var(--text-1); }
+    .nc-file-chip {
+      display: inline-block;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--text-1);
+      font-size: 11px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-all;
+    }
+    .nc-me {
+      background: rgba(37, 99, 235, 0.14);
+      color: #1d4ed8;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+    .nc-star-note {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #b45309;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .nc-path-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--surface-sub);
+      border: 1px solid var(--line);
+      font-size: 11px;
+    }
+    .nc-path-code {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text-2);
+    }
+    [data-theme="dark"] .nc-due-pill {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, 0.32);
+    }
+    [data-theme="dark"] .nc-me {
+      background: rgba(96, 165, 250, 0.24);
+      color: #93c5fd;
+    }
+    [data-theme="dark"] .nc-star-note {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+    }
+    [data-theme="dark"] .nc-row.is-star {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(251, 191, 36, 0.25);
     }
     .ops-kv-row {
       display: grid;
@@ -7448,6 +7755,8 @@
       admissionShowAll: false,
       refDrawer: "",
       showUpcomingExams: false,
+      expandedNotices: {},
+      expandAllNotices: false,
       qrTarget: "portal",
       qrIncludeTeacher: true,
       theme: INITIAL_STUDENT_READONLY ? "light" : (cmsSafeLsGet_("CMS_MIN_THEME", "light") || "light"),
@@ -12279,6 +12588,190 @@
       renderDaily();
     }
 
+    function toggleBriefNotice_(noticeKey) {
+      if (!STATE.expandedNotices) STATE.expandedNotices = {};
+      const cur = STATE.expandAllNotices ? (STATE.expandedNotices[noticeKey] !== false) : Boolean(STATE.expandedNotices[noticeKey]);
+      STATE.expandedNotices[noticeKey] = !cur;
+      renderDaily();
+    }
+
+    function toggleAllBriefNotices_() {
+      STATE.expandAllNotices = !STATE.expandAllNotices;
+      STATE.expandedNotices = {};
+      renderDaily();
+    }
+
+    function cmsFmtNoticeInline_(rawText, teacherName) {
+      let s = esc(String(rawText || ""));
+      // [파일명.pdf] 또는 대괄호 긴 파일명 칩 강조
+      s = s.replace(/\[([^\]]{5,})\]/g, function(_, inner) {
+        return '<span class="nc-file-chip">' + inner + '</span>';
+      });
+      // ★ 강조 메모 하이라이트
+      s = s.replace(/(★[^·\n<]+)/g, function(m) {
+        return '<span class="nc-star-note">' + m.trim() + '</span>';
+      });
+      // 현재 선택된 선생님 이름 자동 하이라이트
+      const tch = String(teacherName || "").trim();
+      if (tch && tch.length >= 2) {
+        const safeTch = esc(tch).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        s = s.replace(new RegExp(safeTch, "g"), '<mark class="nc-me">' + esc(tch) + '</mark>');
+      }
+      return s;
+    }
+
+    function cmsComputeDueBadge_(tagText, baseDateStr) {
+      const m = String(tagText || "").match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
+      if (!m) return { text: tagText, urgent: false };
+      const mm = parseInt(m[1], 10);
+      const dd = parseInt(m[2], 10);
+      const base = baseDateStr ? new Date(baseDateStr + "T00:00:00") : new Date();
+      if (isNaN(base.getTime()) || mm < 1 || mm > 12 || dd < 1 || dd > 31) {
+        return { text: tagText, urgent: false };
+      }
+      let yr = base.getFullYear();
+      let tgt = new Date(yr, mm - 1, dd);
+      const diffCheck = Math.round((tgt.getTime() - base.getTime()) / 86400000);
+      if (diffCheck < -120) {
+        tgt = new Date(yr + 1, mm - 1, dd);
+      }
+      const diff = Math.round((tgt.getTime() - base.getTime()) / 86400000);
+      if (diff === 0) return { text: "오늘 마감 (" + mm + "/" + dd + ")", urgent: true };
+      if (diff > 0 && diff <= 30) return { text: "마감 " + mm + "/" + dd + " · D-" + diff, urgent: diff <= 3 };
+      if (diff < 0 && diff >= -7) return { text: "마감 경과 (" + mm + "/" + dd + ")", urgent: true };
+      return { text: tagText, urgent: false };
+    }
+
+    function cmsParseNoticeCard_(n, idx, baseDateStr, teacherName) {
+      let cleanTitle = String(n.title || "").trim();
+      // 중복 [필독] 접두어 자동 정리
+      if (n.important) {
+        cleanTitle = cleanTitle.replace(/^\s*\[?\s*필독\s*\]?\s*/i, "").trim();
+      }
+      // 제목 앞 [교재작업 마감 12/21] 등 대괄호 메타 태그 분리
+      let dueBadge = null;
+      const tagM = cleanTitle.match(/^\[([^\]]{2,24})\]\s*/);
+      if (tagM) {
+        const inner = tagM[1].trim();
+        if (/마감|기한|까지|\d{1,2}\/\d{1,2}/.test(inner)) {
+          dueBadge = cmsComputeDueBadge_(inner, baseDateStr);
+          cleanTitle = cleanTitle.slice(tagM[0].length).trim();
+        }
+      }
+
+      const rawLines = String(n.content || "").split(/\r?\n/).map(function(ln) { return ln.trim(); }).filter(Boolean);
+      const leads = [];
+      const callouts = [];
+      const rows = [];
+      const paths = [];
+      const circledMap = { "①": "1", "②": "2", "③": "3", "④": "4", "⑤": "5", "⑥": "6", "⑦": "7", "⑧": "8", "⑨": "9" };
+      const tch = String(teacherName || "").trim();
+      const myTasks = [];
+
+      rawLines.forEach(function(ln) {
+        // UNC 네트워크 경로(\\server\...) 별도 추출 → 1클릭 복사 칩
+        const uncM = ln.match(/(\\\\[^\s()]+(?:\\[^\s()]+)*)/);
+        if (uncM && /(?:경로|폴더|위치|제출)/.test(ln)) {
+          let fullPath = uncM[1].trim();
+          // 경로 뒤에 공백+한글 폴더명이 이어지는 경우(예: 2027 G수학\# G 교재\2027년 1월 (메모)) 정밀 추출
+          const afterColon = ln.replace(/^[•·\-*]\s*/, "").split(/:\s*/);
+          const lbl = afterColon.length > 1 ? afterColon[0].trim() : "경로";
+          let rest = afterColon.length > 1 ? afterColon.slice(1).join(": ").trim() : ln;
+          let note = "";
+          const parenNote = rest.match(/\s*\(([^)]+)\)\s*$/);
+          if (parenNote && !/^\d{4}년/.test(parenNote[1])) {
+            note = parenNote[1].trim();
+            rest = rest.slice(0, rest.length - parenNote[0].length).trim();
+          }
+          if (rest.indexOf("\\\\") === 0) fullPath = rest;
+          paths.push({ label: lbl || "경로", path: fullPath, note: note });
+          return;
+        }
+
+        // 번호 항목 (①②③... 또는 1. 2.)
+        const cHead = ln.charAt(0);
+        if (circledMap[cHead] || /^\d+[.)]\s+/.test(ln)) {
+          const mk = circledMap[cHead] || ln.match(/^(\d+)/)[1];
+          const body = circledMap[cHead] ? ln.slice(1).trim() : ln.replace(/^\d+[.)]\s+/, "").trim();
+          const sepIdx = body.indexOf(":");
+          const lbl = sepIdx > 0 && sepIdx < 48 ? body.slice(0, sepIdx).trim() : "";
+          const val = sepIdx > 0 && sepIdx < 48 ? body.slice(sepIdx + 1).trim() : body;
+          const isMe = Boolean(tch && body.indexOf(tch) !== -1);
+          rows.push({ mk: mk, label: lbl, value: val, isStar: body.indexOf("★") !== -1 && !isMe, isMe: isMe });
+          if (isMe) {
+            const shortLbl = (lbl || body).replace(/\([^)]*\)/g, "").trim();
+            const parts = val.split(/\s+·\s+/).filter(function(p) { return p.indexOf(tch) !== -1; });
+            const taskDetail = parts.map(function(p) {
+              return p.replace(tch, "").replace(/★.*$/, "").trim();
+            }).filter(Boolean).join(", ");
+            myTasks.push((circledMap[cHead] ? cHead : (mk + ".")) + " " + shortLbl + (taskDetail ? (" · " + taskDetail) : ""));
+          }
+          return;
+        }
+
+        // 불릿 항목 (•, ·, -, *)
+        if (/^[•·\-*]\s*/.test(ln)) {
+          const body = ln.replace(/^[•·\-*]\s*/, "").trim();
+          const isStar = body.indexOf("★") === 0;
+          const cleanBody = isStar ? body.replace(/^★\s*/, "").trim() : body;
+          const sepIdx = cleanBody.indexOf(":");
+          const lbl = sepIdx > 0 && sepIdx < 36 ? cleanBody.slice(0, sepIdx).trim() : "";
+          const val = sepIdx > 0 && sepIdx < 36 ? cleanBody.slice(sepIdx + 1).trim() : cleanBody;
+          const isMe = Boolean(tch && cleanBody.indexOf(tch) !== -1);
+          rows.push({ mk: isStar ? "★" : "•", label: lbl, value: val, isStar: isStar, isMe: isMe });
+          if (isMe) {
+            myTasks.push((lbl || cleanBody).slice(0, 26));
+          }
+          return;
+        }
+
+        // 기한/마감/주의 메타 라인
+        if (/^(작업기한|제출기한|마감|기한|일시|대상|유의)\s*:/.test(ln)) {
+          callouts.push(ln);
+          if (!dueBadge) {
+            const dMatch = ln.match(/(\d{1,2}\/\d{1,2})/);
+            if (dMatch) dueBadge = cmsComputeDueBadge_("마감 " + dMatch[1], baseDateStr);
+          }
+          return;
+        }
+
+        leads.push(ln);
+      });
+
+      // 접힘 상태 요약 1줄 선택: 기한 콜아웃 > ★ 핵심항목 > 첫 문장
+      let gistHtml = "";
+      if (callouts.length) {
+        gistHtml = cmsFmtNoticeInline_(callouts[0], tch);
+      } else {
+        const starRow = rows.find(function(r) { return r.isStar; });
+        if (starRow) {
+          gistHtml = (starRow.label ? ('<strong style="color:var(--text-1);">★ ' + esc(starRow.label) + ':</strong> ') : '★ ') + cmsFmtNoticeInline_(starRow.value, tch);
+        } else if (leads.length) {
+          gistHtml = cmsFmtNoticeInline_(leads[0], tch);
+        } else if (rows.length) {
+          const r0 = rows[0];
+          gistHtml = (r0.label ? ('<strong style="color:var(--text-1);">' + esc(r0.label) + ':</strong> ') : '') + cmsFmtNoticeInline_(r0.value, tch);
+        }
+      }
+
+      const detailCount = leads.length + callouts.length + rows.length;
+      const isSimple = detailCount <= 1 && paths.length === 0 && String(n.content || "").length <= 75;
+
+      return {
+        key: "nt_" + idx + "_" + String(n.title || "").slice(0, 18),
+        cleanTitle: cleanTitle || n.title || "",
+        dueBadge: dueBadge,
+        leads: leads,
+        callouts: callouts,
+        rows: rows,
+        paths: paths,
+        myTasks: myTasks,
+        gistHtml: gistHtml,
+        detailCount: detailCount,
+        isSimple: isSimple
+      };
+    }
+
     function toggleRefDrawer(key) {
       STATE.refDrawer = (!key || STATE.refDrawer === key) ? "" : key;
       syncRefDrawerUI();
@@ -12601,16 +13094,98 @@
       // 단일 평면 3단 아키텍처 브리핑 (중첩 박스·상단 중복 칩·이모지 제거 → 즉각적 스캔)
       let briefHtml = '<div class="brief-bento-grid">';
 
-      // (1) 교사 공지사항
-      briefHtml += '<div class="bento-col"><div class="bento-head"><span class="bento-title">교사 공지사항</span><span class="bento-count' + (notices.length ? ' has-items' : '') + '">' + notices.length + '건</span></div><div class="bento-list">';
-      if (notices.length) {
-        notices.forEach(function(n) {
-          briefHtml += '<div class="bento-item' + (n.important ? ' imp' : '') + '">' +
-            (n.important ? '<span class="pill-imp">필독</span>' : '') +
-            (n.target && n.target !== "전체" ? '<span class="subtle-pill" style="margin-right:5px;">' + esc(n.target) + '</span>' : '') +
-            '<strong style="color:var(--text-1); font-weight:600;">' + esc(n.title) + '</strong>' +
-            (n.content ? '<div style="color:var(--text-2); font-size:12px; margin-top:2px; white-space:pre-line;">' + esc(n.content) + '</div>' : '') +
+      // (1) 교사 공지사항 (스마트 구조화 · 중복 [필독] 제거 · 내 담당 추출 · 경로 1클릭 복사 · 접기/펼치기)
+      const parsedNotices = notices.map(function(n, idx) {
+        return { raw: n, parsed: cmsParseNoticeCard_(n, idx, d, STATE.teacher) };
+      });
+      const hasExpandableNotices = parsedNotices.some(function(x) { return !x.parsed.isSimple; });
+      briefHtml += '<div class="bento-col"><div class="bento-head"><span class="bento-title">교사 공지사항</span>' +
+        '<span style="display:inline-flex; align-items:center; gap:6px;">' +
+        '<span class="bento-count' + (notices.length ? ' has-items' : '') + '">' + notices.length + '건</span>' +
+        (hasExpandableNotices ? '<button type="button" class="brief-toggle-btn' + (STATE.expandAllNotices ? ' open' : '') + '" onclick="toggleAllBriefNotices_()">' + (STATE.expandAllNotices ? '모두 접기' : '전체 펼치기') + '</button>' : '') +
+        '</span></div><div class="bento-list">';
+      if (parsedNotices.length) {
+        parsedNotices.forEach(function(item) {
+          const n = item.raw;
+          const p = item.parsed;
+          const expMap = STATE.expandedNotices || {};
+          const isOpen = p.isSimple ? true : (Boolean(STATE.query) || (STATE.expandAllNotices ? (expMap[p.key] !== false) : Boolean(expMap[p.key])));
+          const keyAttr = esc(p.key).replace(/'/g, "\\'");
+
+          briefHtml += '<div class="nc-card' + (n.important ? ' imp' : '') + '">';
+          briefHtml += '<div class="nc-head"' + (!p.isSimple ? (' onclick="toggleBriefNotice_(\'' + keyAttr + '\')"') : '') + '>' +
+            '<div class="nc-head-main">' +
+              '<div class="nc-badges">' +
+                (n.important ? '<span class="pill-imp">필독</span>' : '') +
+                (n.target && n.target !== "전체" ? '<span class="subtle-pill">' + esc(n.target) + '</span>' : '') +
+                (p.dueBadge ? '<span class="nc-due-pill' + (p.dueBadge.urgent ? ' urgent' : '') + '">' + esc(p.dueBadge.text) + '</span>' : '') +
+              '</div>' +
+              '<div class="nc-title">' + esc(p.cleanTitle) + '</div>' +
+            '</div>' +
           '</div>';
+
+          if (!isOpen && p.gistHtml) {
+            briefHtml += '<div class="nc-gist">' + p.gistHtml + '</div>';
+          }
+
+          if (!isOpen && p.myTasks.length) {
+            briefHtml += '<div class="nc-my-strip">' +
+              '<span class="nc-my-tag">👤 ' + esc(STATE.teacher) + ' 담당</span>' +
+              '<span class="nc-my-items">' + p.myTasks.map(function(t) { return '<span class="nc-my-chip">' + esc(t) + '</span>'; }).join("") + '</span>' +
+            '</div>';
+          }
+
+          if (isOpen && !p.isSimple) {
+            briefHtml += '<div class="nc-detail">';
+            p.callouts.forEach(function(co) {
+              briefHtml += '<div class="nc-meta-callout">' + cmsFmtNoticeInline_(co, STATE.teacher) + '</div>';
+            });
+            p.leads.forEach(function(ld) {
+              briefHtml += '<div class="nc-lead">' + cmsFmtNoticeInline_(ld, STATE.teacher) + '</div>';
+            });
+            if (p.rows.length) {
+              briefHtml += '<div class="nc-rows">';
+              p.rows.forEach(function(r) {
+                briefHtml += '<div class="nc-row' + (r.isMe ? ' is-me' : (r.isStar ? ' is-star' : '')) + '">' +
+                  '<span class="nc-row-mk">' + esc(r.mk) + '</span>' +
+                  '<div class="nc-row-body">' +
+                    (r.label ? ('<span class="nc-row-lbl">' + esc(r.label) + '</span>: ') : '') +
+                    cmsFmtNoticeInline_(r.value, STATE.teacher) +
+                  '</div>' +
+                '</div>';
+              });
+              briefHtml += '</div>';
+            }
+            p.paths.forEach(function(pt) {
+              const pArg = JSON.stringify(pt.path).replace(/"/g, "&quot;");
+              const lArg = JSON.stringify(pt.label).replace(/"/g, "&quot;");
+              briefHtml += '<div class="nc-path-bar">' +
+                '<span class="nc-path-code" title="' + esc(pt.path) + '">📁 ' + esc(pt.path) + (pt.note ? (' (' + esc(pt.note) + ')') : '') + '</span>' +
+                '<button type="button" class="nc-path-btn" onclick="event.stopPropagation(); copyStr(' + pArg + ', ' + lArg + ')">복사</button>' +
+              '</div>';
+            });
+            briefHtml += '</div>';
+          } else if (p.isSimple && n.content) {
+            briefHtml += '<div class="nc-lead" style="margin-top:4px;">' + cmsFmtNoticeInline_(n.content, STATE.teacher) + '</div>';
+          }
+
+          if (!p.isSimple) {
+            briefHtml += '<div class="nc-foot"><div class="nc-acts">';
+            if (!isOpen) {
+              p.paths.forEach(function(pt) {
+                const pArg = JSON.stringify(pt.path).replace(/"/g, "&quot;");
+                const lArg = JSON.stringify(pt.label).replace(/"/g, "&quot;");
+                briefHtml += '<button type="button" class="nc-path-btn" title="' + esc(pt.path + (pt.note ? (' · ' + pt.note) : '')) + '" onclick="event.stopPropagation(); copyStr(' + pArg + ', ' + lArg + ')">📁 ' + esc(pt.label) + ' 복사' + (pt.note ? (' <span class="nc-path-note">· ' + esc(pt.note) + '</span>') : '') + '</button>';
+              });
+            }
+            briefHtml += '</div>' +
+              '<button type="button" class="nc-exp-btn' + (isOpen ? ' open' : '') + '" onclick="event.stopPropagation(); toggleBriefNotice_(\'' + keyAttr + '\')">' +
+                (isOpen ? '접기 ▴' : ('상세 보기 (' + p.detailCount + ') ▾')) +
+              '</button>' +
+            '</div>';
+          }
+
+          briefHtml += '</div>';
         });
       } else {
         briefHtml += '<div class="bento-empty">오늘 등록된 별도 교사 공지사항이 없습니다.</div>';
