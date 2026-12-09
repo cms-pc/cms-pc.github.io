@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261209082416" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261209083049" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -2619,18 +2619,23 @@
         let targetBook = "";
         if (y && g && ban && tHierarchy[y][g][ban][erpId]) {
           const booksObj = tHierarchy[y][g][ban][erpId].books;
+          const isMTrackSel = classifyTrackClient_(g) === "M";
           const sortedBooks = Object.keys(booksObj).sort(function(a, b) {
-            // M반은 경시 메인 교재(M1~M4QR)를 고등 교재보다 먼저 정렬
-            const aHs = a.indexOf("고등") === 0 ? 1 : 0;
-            const bHs = b.indexOf("고등") === 0 ? 1 : 0;
-            if (aHs !== bHs) return aHs - bHs;
+            if (isMTrackSel) {
+              // M반: 경시 메인 교재 우선 + 최신 월(예: 26.11 > 26.10) 우선
+              const aHs = a.indexOf("고등") === 0 ? 1 : 0;
+              const bHs = b.indexOf("고등") === 0 ? 1 : 0;
+              if (aHs !== bHs) return aHs - bHs;
+              const aYm = (a.match(/\((\d{2}\.\d{2})\)/) || ["", ""])[1];
+              const bYm = (b.match(/\((\d{2}\.\d{2})\)/) || ["", ""])[1];
+              if (aYm !== bYm) return bYm.localeCompare(aYm);
+            }
             return a.localeCompare(b, "ko");
           });
           sortedBooks.forEach(book => { 
             document.getElementById("selBook").innerHTML += `<option value="${book}">${book}</option>`; 
           });
           if (sortedBooks.length > 0) {
-            const isMTrackSel = classifyTrackClient_(g) === "M";
             targetBook = (prevBook && booksObj[prevBook]) ? prevBook : (isMTrackSel ? sortedBooks[0] : sortedBooks[sortedBooks.length - 1]);
             document.getElementById("selBook").value = targetBook;
             const roundsObj = booksObj[targetBook] || {};
