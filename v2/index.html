@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261209050655"></script>
+  <script src="./cms-gas-shim.js?v=20261209051748"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -1894,12 +1894,35 @@
       color: #ffffff;
       box-shadow: 0 2px 6px rgba(5, 150, 105, 0.28);
     }
-    body.cms-sb-collapsed .cms-ns-track-seg {
+    body.cms-sb-collapsed .cms-sb-nav .cms-ns-track-seg {
       grid-template-columns: 1fr;
       margin: 2px 2px 4px;
       padding: 2px;
     }
-    body.cms-sb-collapsed .cms-ns-track-btn .trk-sub { display: none; }
+    body.cms-sb-collapsed .cms-sb-nav .cms-ns-track-btn .trk-sub { display: none; }
+    .cms-top-ns-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .cms-top-ns-seg {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    .cms-top-ns-seg .cms-ns-track-btn {
+      padding: 3px 9px;
+      font-size: 11.5px;
+      line-height: 1.25;
+    }
+    @media (max-width: 640px) {
+      .cms-top-ns-seg .cms-ns-track-btn { padding: 3px 7px; font-size: 11px; }
+      .cms-top-ns-seg .cms-ns-track-btn .trk-sub { display: none; }
+    }
     .cms-sb-item {
       position: relative;
       width: 100%;
@@ -5881,6 +5904,10 @@
           <span class="cms-crumb-sep">/</span>
           <strong id="cmsTopCrumbCur" class="cms-crumb-cur">오늘 브리핑</strong>
         </div>
+        <div id="cmsTopNaesinTrackSeg" class="cms-top-ns-seg" role="group" aria-label="중등 내신 트랙 전환" style="display:none;">
+          <button type="button" class="cms-ns-track-btn is-g active" data-track="G" onclick="cmsSetNaesinTrack_('G')" title="G반 (중2 · 영재입시 내신)">G반<span class="trk-sub"> (중2)</span></button>
+          <button type="button" class="cms-ns-track-btn is-m" data-track="M" onclick="cmsSetNaesinTrack_('M')" title="M반 (중1 · 2026년 M반 내신)">M반<span class="trk-sub"> (중1)</span></button>
+        </div>
         <span class="live-status"><span class="live-dot"></span><span id="liveClock"></span></span>
         <span id="cmsSwrSyncChip" style="display:none; align-items:center; gap:5px; font-size:11px; font-weight:700; color:var(--blue); background:var(--blue-soft); border:1px solid var(--blue-border); padding:2px 8px; border-radius:999px; white-space:nowrap;"></span>
       </div>
@@ -6769,7 +6796,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261209_224","NaesinPrepView":"NP_20261204_V31","NaesinOmrView":"NO_20261208_V3","NaesinView":"NS_20261209_V12","NaesinGradeView":"NG_20261202_V5","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261209_V2","MAttendanceView":"MA_20261209_V2","StudentTimetableView":"ST_20261208_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261209_V2","AbsenceBoardView":"AB_20261209_V8","AdmissionBoardView":"ADM_20261209_V9","MMockView":"MM_20261209_V3"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261209_224","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V4","NaesinView":"NS_20261209_V13","NaesinGradeView":"NG_20261209_V6","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261209_V2","MAttendanceView":"MA_20261209_V2","StudentTimetableView":"ST_20261208_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261209_V2","AbsenceBoardView":"AB_20261209_V8","AdmissionBoardView":"ADM_20261209_V9","MMockView":"MM_20261209_V3"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -9413,7 +9440,7 @@
         const isOmrVis = typeof STATE !== "undefined" && (STATE.workspace === "naesinomr" || STATE.workspace === "naesin_today");
         window.noSwitchSeasonTrack_(sc, !isOmrVis);
       }
-      if (typeof NS_STATE !== "undefined" && NS_STATE.seasonCode !== sc) {
+      if (typeof NS_STATE !== "undefined" && (NS_STATE.seasonCode !== sc || (typeof NAESIN !== "undefined" && !NAESIN))) {
         if (typeof window.onNaesinSeasonChange === "function" && typeof STATE !== "undefined" && STATE.workspace === "naesin") {
           window.onNaesinSeasonChange(sc, null, true);
         } else {
@@ -9876,6 +9903,15 @@
       const curEl = document.getElementById("cmsTopCrumbCur");
       if (catEl) catEl.textContent = crumbCat;
       if (curEl) curEl.textContent = crumbCur;
+      const topSeg = document.getElementById("cmsTopNaesinTrackSeg");
+      const isAnyNaesinWs = Boolean(isNaesinToday || isNaesinOmr || isNaesinPrep || isSchoolVac || isNaesin || isNaesinGrade);
+      if (topSeg) {
+        topSeg.style.display = isAnyNaesinWs ? "inline-flex" : "none";
+        const trk = (typeof window.cmsGetNaesinTrack_ === "function") ? window.cmsGetNaesinTrack_() : "G";
+        topSeg.querySelectorAll(".cms-ns-track-btn[data-track]").forEach(function(b) {
+          b.classList.toggle("active", b.getAttribute("data-track") === trk);
+        });
+      }
       const pinchTitleEl = document.getElementById("cmsPinchNavTitle");
       if (pinchTitleEl) pinchTitleEl.textContent = crumbCur;
 
