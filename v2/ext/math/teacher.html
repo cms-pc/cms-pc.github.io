@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261209052219" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261209054536" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1381,7 +1381,11 @@
       .tr-adm-sch-chip.sc-4 { border-color: var(--tr-adm-ink1); }
       .tr-adm-sch-chip.sc-0 { opacity: 0.48; }
       .tr-adm-sch-chip.is-top-pick { border: 1.5px solid var(--tr-adm-accent); background: var(--tr-adm-accent-soft); }
-      .tr-adm-sch-chip.is-strat-pick { border: 1.5px dashed var(--tr-adm-em); }
+      .tr-adm-sch-chip.is-safe-pick,
+      .tr-adm-sch-chip.is-strat-pick { border: 1.5px solid var(--tr-adm-em); background: rgba(5, 150, 105, 0.06); }
+      .tr-adm-sch-chip.is-chal-pick { border: 1.5px dashed #d97706; background: rgba(245, 158, 11, 0.06); }
+      .tr-adm-sch-chip.is-alt-pick { border: 1.5px dashed #6366f1; background: rgba(99, 102, 241, 0.06); }
+      .tr-adm-sch-chip.is-rec-blocked { opacity: 0.56; }
       .tr-adm-sch-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
       .tr-adm-sch-nm { font-size: 11.5px; font-weight: 800; color: var(--tr-adm-ink1); }
       .tr-adm-sch-st {
@@ -1392,7 +1396,10 @@
       .tr-adm-sch-st.st-3 { background: transparent; border: 1px solid var(--tr-adm-bdr-strong); color: var(--tr-adm-ink1); }
       .tr-adm-sch-sub { font-size: 10px; color: var(--tr-adm-ink3); font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: space-between; gap: 3px; }
       .tr-adm-sch-badge { font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 5px; background: var(--tr-adm-accent); color: #fff; white-space: nowrap; }
+      .tr-adm-sch-badge.is-safe,
       .tr-adm-sch-badge.is-strat { background: var(--tr-adm-em); }
+      .tr-adm-sch-badge.is-chal { background: #d97706; }
+      .tr-adm-sch-badge.is-alt { background: #4f46e5; }
       .tr-adm-sch-rec { font-size: 9.5px; color: var(--tr-adm-ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .tr-adm-sch-note { font-size: 9.5px; font-weight: 700; color: var(--tr-adm-neg); }
       .tr-adm-pinpoint-bar {
@@ -5928,8 +5935,11 @@
         const dlt = sch.docAdjPct || 0;
         const examW = sch.examWeight != null ? Math.round(sch.examWeight * 100) : 70;
         const docW = sch.docWeight != null ? Math.round(sch.docWeight * 100) : 30;
-        return '<div class="tr-ht-head"><span>' + escAdmHtml_(sch.name || sch.shortName) + ' 적합도 · 서류 근거</span><span class="tr-ht-sub">' + escAdmHtml_(sch.status) + ' · ' + sch.probPct + '%</span></div>' +
-          (sch.recLabel ? ('<div class="tr-ht-row"><span class="tr-ht-k">공식 추천서/서류</span><span class="tr-ht-v"><strong>' + escAdmHtml_(sch.recLabel) + '</strong> (서류 ' + docW + '% · 지필 ' + examW + '%)</span></div>') : '') +
+        return '<div class="tr-ht-head"><span>' + escAdmHtml_(sch.name || sch.shortName) + ' 적합도 · 2027 추세</span><span class="tr-ht-sub">' + escAdmHtml_(sch.status) + ' · ' + sch.probPct + '%' + (sch.euScore != null ? (' · EU ' + sch.euScore) : '') + '</span></div>' +
+          (sch.compTrend ? ('<div class="tr-ht-row"><span class="tr-ht-k">2026→2027 경쟁률 추세</span><span class="tr-ht-v"><strong>' + escAdmHtml_(sch.compTrend) + '</strong></span></div>') : '') +
+          (sch.quotaNote ? ('<div class="tr-ht-row"><span class="tr-ht-k">모집 정원 · 지역인재</span><span class="tr-ht-v">' + escAdmHtml_(sch.quotaNote) + '</span></div>') : '') +
+          (sch.examStyle ? ('<div class="tr-ht-row"><span class="tr-ht-k">2단계 출제 · 전형 성향</span><span class="tr-ht-v">' + escAdmHtml_(sch.examStyle) + (sch.domainFitNote ? (' · <strong style="color:var(--tr-adm-em);">' + escAdmHtml_(sch.domainFitNote) + '</strong>') : '') + '</span></div>') : '') +
+          (sch.recLabel ? ('<div class="tr-ht-row"><span class="tr-ht-k">공식 추천서/서류</span><span class="tr-ht-v"><strong>' + escAdmHtml_(sch.recLabel) + '</strong> (서류 ' + docW + '% · 지필 ' + examW + '%)' + (sch.recBlocked ? ' · <span class="tr-ht-warn">교원 수 미달</span>' : '') + '</span></div>') : '') +
           (dlt !== 0 ? ('<div class="tr-ht-row"><span class="tr-ht-k">학력 기본 ➔ 서류 보정</span><span class="tr-ht-v">' + baseP + '% ➔ <strong>' + sch.probPct + '% (' + (dlt > 0 ? '+' : '') + dlt + '%p)</strong></span></div>') : '') +
           (sch.docFlags && sch.docFlags.length ? ('<div class="tr-ht-row"><span class="tr-ht-k">서류 가감 요인</span><span class="tr-ht-v">' + escAdmHtml_(sch.docFlags.join(' · ')) + '</span></div>') : '') +
           (prof ? (
@@ -6350,19 +6360,21 @@
           ? ('<div class="tr-adm-emp-mini"><strong style="color:var(--tr-adm-ink1);">역대 유사 선배 실증 (근접 ' + emp.k + '명)</strong><br>영재 ' + emp.giftedCnt + '명(' + emp.giftedPct + '%) · 과고 ' + emp.scihighCnt + '명(' + emp.scihighPct + '%) · 총 합격률 <strong style="color:var(--tr-adm-ink1);">' + emp.anyPassPct + '%</strong></div>')
           : '';
 
-        // Tier 2B: 최다확률 1순위 핀포인트 + 11개 학교 적합도 (모노톤 + 호버 시 역대 합격선·서류 근거)
+        // Tier 2B: 실력 한계 기반 3단계 맞춤 지원 추천 + 11개 학교 적합도 (모노톤 + 호버 시 2027 추세·서류 근거)
         const pp = s.pinpoint || null;
         const dp = s.docProfile || {};
         const pinpointBarHtml = (pp && pp.primaryProbPct != null) ? (
           '<div class="tr-adm-pinpoint-bar">' +
             '<div class="tr-adm-pinpoint-top">' +
-              '<span style="font-weight:800; color:var(--tr-adm-ink1);">🏆 최다 확률 핀포인트</span>' +
-              '<span class="tr-adm-pinpoint-pill" style="border-color:var(--tr-adm-accent); color:var(--tr-adm-accent);">1순위 ' + escAdmHtml_(pp.primarySchoolName) + ' ' + pp.primaryProbPct + '%</span>' +
-              (pp.strategicSchoolId && pp.strategicSchoolId !== pp.primarySchoolId ? ('<span class="tr-adm-pinpoint-pill">목표 대안 ' + escAdmHtml_(pp.strategicSchoolShort) + ' ' + pp.strategicProbPct + '%</span>') : '') +
-              (pp.sciSchoolId && pp.sciSchoolId !== pp.primarySchoolId ? ('<span class="tr-adm-pinpoint-pill">2차 과고 ' + escAdmHtml_(pp.sciSchoolShort) + ' ' + pp.sciProbPct + '%</span>') : '') +
+              '<span style="font-weight:800; color:var(--tr-adm-ink1);">🎯 실력 한계 3단계 맞춤 추천</span>' +
+              '<span class="tr-adm-pinpoint-pill" style="border-color:var(--tr-adm-accent); color:var(--tr-adm-accent);">🎯 1순위 ' + escAdmHtml_(pp.primarySchoolShort) + ' ' + pp.primaryProbPct + '%</span>' +
+              (pp.safeSchoolId && pp.safeProbPct != null ? ('<span class="tr-adm-pinpoint-pill" style="border-color:var(--tr-adm-em); color:var(--tr-adm-em);">🛡️ 2순위 ' + escAdmHtml_(pp.safeSchoolShort) + ' ' + pp.safeProbPct + '%' + (pp.safeGapPct > 0 ? (' (+' + pp.safeGapPct + '%p)') : '') + '</span>') : '') +
+              (pp.challengeSchoolId && pp.challengeProbPct != null ? ('<span class="tr-adm-pinpoint-pill" style="border-color:' + (pp.challengeMode === "challenge" ? '#d97706; color:#b45309;' : '#6366f1; color:#4f46e5;') + '">' + (pp.challengeMode === "challenge" ? '🚀 도전 ' : '✨ 대안 ') + escAdmHtml_(pp.challengeSchoolShort) + ' ' + pp.challengeProbPct + '%</span>') : '') +
+              (!pp.isSciFocus && !pp.safeIsSci && pp.sciSchoolId ? ('<span class="tr-adm-pinpoint-pill">2차 과고 ' + escAdmHtml_(pp.sciSchoolShort) + ' ' + pp.sciProbPct + '%</span>') : '') +
               (dp.hasInput ? '<span style="font-size:10px; font-weight:800; color:var(--tr-adm-em);">✓ 서류·추천서 반영됨</span>' : '') +
             '</div>' +
             '<div>· ' + escAdmHtml_(pp.primaryPickReason || '') + '</div>' +
+            (pp.trendTheoryReason ? ('<div style="font-size:10.5px; color:var(--tr-adm-ink3); margin-top:2px;">📊 ' + escAdmHtml_(pp.trendTheoryReason) + '</div>') : '') +
             (pp.docCompareReason ? ('<div style="color:var(--tr-adm-ink1); font-weight:600; margin-top:2px;">· ' + escAdmHtml_(pp.docCompareReason) + '</div>') : '') +
             (dp.aiSummary ? ('<div style="margin-top:4px; padding-top:4px; border-top:1px solid var(--tr-adm-bdr); color:var(--tr-adm-ink1);"><strong>🌟 네온·엑스트라하이 진단:</strong> ' + escAdmHtml_(dp.aiSummary) + '</div>') : '') +
           '</div>'
@@ -6371,16 +6383,25 @@
         const schGridHtml = (s.schools || []).map(function(x) {
           const skey = "sc_" + x.id;
           const isTopPick = pp && pp.primarySchoolId === x.id;
-          const isStratPick = pp && pp.strategicSchoolId === x.id && x.id !== pp.primarySchoolId;
-          const pickCls = isTopPick ? " is-top-pick" : (isStratPick ? " is-strat-pick" : "");
+          const isSafePick = pp && pp.safeSchoolId === x.id && x.id !== pp.primarySchoolId;
+          const isChalPick = pp && pp.challengeSchoolId === x.id && x.id !== pp.primarySchoolId && x.id !== pp.safeSchoolId;
+          const pickCls = (isTopPick ? " is-top-pick" : (isSafePick ? " is-safe-pick" : (isChalPick ? (pp.challengeMode === "challenge" ? " is-chal-pick" : " is-alt-pick") : ""))) + (x.recBlocked ? " is-rec-blocked" : "");
           const dlt = x.docAdjPct || 0;
           const dltHtml = dlt !== 0 ? (' (' + (dlt > 0 ? '+' : '') + dlt + '%p)') : '';
-          const tagHtml = isTopPick ? '<span class="tr-adm-sch-badge">★ 최고확률</span>' : (isStratPick ? '<span class="tr-adm-sch-badge is-strat">목표</span>' : '');
+          const tagHtml = isTopPick
+            ? '<span class="tr-adm-sch-badge">🎯 1순위</span>'
+            : (isSafePick
+              ? '<span class="tr-adm-sch-badge is-safe">🛡️ 2순위</span>'
+              : (isChalPick
+                ? (pp.challengeMode === "challenge"
+                  ? '<span class="tr-adm-sch-badge is-chal">🚀 도전</span>'
+                  : '<span class="tr-adm-sch-badge is-alt">✨ 대안</span>')
+                : ''));
           teacherAdmTipMap_.set(skey, trAdmBuildSchoolTipHtml_(s, x, hb.schoolZProfiles));
           return '<div class="tr-adm-sch-chip sc-' + x.statusCode + pickCls + '" data-tr-tip="' + escAdmHtml_(skey) + '" style="cursor:help;">' +
             '<div class="tr-adm-sch-top"><span class="tr-adm-sch-nm">' + escAdmHtml_(x.shortName) + '</span><span class="tr-adm-sch-st st-' + x.statusCode + '">' + escAdmHtml_(x.status) + '</span></div>' +
             '<div class="tr-adm-sch-sub"><span>추정 ' + x.probPct + '%' + escAdmHtml_(dltHtml) + '</span>' + tagHtml + '</div>' +
-            (x.recLabel ? ('<div class="tr-adm-sch-rec">' + escAdmHtml_(x.recLabel) + '</div>') : '') +
+            (x.recLabel ? ('<div class="tr-adm-sch-rec">' + escAdmHtml_(x.recLabel) + (x.comp27 ? (' · ' + escAdmHtml_(x.comp27)) : '') + '</div>') : '') +
             (x.note ? ('<div class="tr-adm-sch-note">' + escAdmHtml_(x.note) + '</div>') : '') +
           '</div>';
         }).join("");
