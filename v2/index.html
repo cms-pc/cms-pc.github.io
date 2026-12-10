@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261210122510"></script>
+  <script src="./cms-gas-shim.js?v=20261210131631"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -7410,7 +7410,7 @@
       return '<svg class="cms-ic' + (cls ? (' ' + cls) : '') + '" style="width:' + s + 'px;height:' + s + 'px;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
     };
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261210_236","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V8","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261210_V8","MAttendanceView":"MA_20261210_V9","StudentTimetableView":"ST_20261210_V7","PortalAdminView":"PA_20261210_V2","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261210_V1","AdmissionBoardView":"ADM_20261210_V9","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4","LectureNoteView":"MLN_20261210_V5"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261210_236","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V8","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261210_V9","MAttendanceView":"MA_20261210_V10","StudentTimetableView":"ST_20261210_V7","PortalAdminView":"PA_20261210_V2","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261210_V1","AdmissionBoardView":"ADM_20261210_V9","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4","LectureNoteView":"MLN_20261210_V5"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -9132,6 +9132,551 @@
     window.addEventListener("scroll", function() {
       if (CMS_BTN_LOADER_STATE.activeToken) cmsRepositionBtnLoader_();
     }, true);
+
+    // =========================================================================
+    // ★ 대용량 교안(15MB 초과 PDF · 이미지 · HWPX 등) 자동 압축 · 변환 공용 엔진
+    // - 15MB(M반 5.5MB) 이하 파일은 원본 무손실 그대로 통과 (0ms)
+    // - 초과 PDF: pdf.js 페이지별 적응형 DPI·품질 최적화 → 표준 PDF 1.4(/DCTDecode) 자동 재조립
+    // - 초과 이미지: 해상도·JPEG 품질 적응형 축소(.jpg 전환)
+    // - 초과 HWPX: 내부 BinData 대용량 이미지 리사이즈 + DEFLATE 최대 압축 (원본 .hwpx 구조 보존)
+    // =========================================================================
+    (function initCmsHandoutAutoCompressor_() {
+      const SCRIPT_PROMISES_ = {};
+
+      function fmtMb_(bytes) {
+        return (Math.max(0, Number(bytes) || 0) / (1024 * 1024)).toFixed(1) + "MB";
+      }
+
+      function loadScriptFromUrls_(urls, checkFn) {
+        if (checkFn()) return Promise.resolve(urls[0]);
+        const key = urls[0];
+        if (SCRIPT_PROMISES_[key]) return SCRIPT_PROMISES_[key];
+        SCRIPT_PROMISES_[key] = (async function() {
+          for (let i = 0; i < urls.length; i++) {
+            const url = urls[i];
+            try {
+              await new Promise(function(resolve, reject) {
+                const s = document.createElement("script");
+                s.src = url;
+                s.async = true;
+                s.onload = function() { resolve(); };
+                s.onerror = function() { reject(new Error("load failed: " + url)); };
+                document.head.appendChild(s);
+              });
+              if (checkFn()) return url;
+            } catch (_) {}
+          }
+          delete SCRIPT_PROMISES_[key];
+          throw new Error("필요한 압축 라이브러리를 불러오지 못했습니다. 네트워크 상태를 확인해 주세요.");
+        })();
+        return SCRIPT_PROMISES_[key];
+      }
+
+      async function ensurePdfJsLoaded_() {
+        const primary = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js";
+        const fallback = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        const loadedUrl = await loadScriptFromUrls_([primary, fallback], function() {
+          return Boolean(window.pdfjsLib && typeof window.pdfjsLib.getDocument === "function");
+        });
+        if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = loadedUrl.indexOf("cdnjs") !== -1
+            ? "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"
+            : "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+        }
+        return window.pdfjsLib;
+      }
+
+      async function ensureJsZipLoaded_() {
+        await loadScriptFromUrls_([
+          "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",
+          "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"
+        ], function() {
+          return Boolean(window.JSZip);
+        });
+        return window.JSZip;
+      }
+
+      function canvasToBlob_(canvas, mime, quality) {
+        return new Promise(function(resolve, reject) {
+          if (typeof canvas.toBlob === "function") {
+            canvas.toBlob(function(blob) {
+              if (blob) resolve(blob);
+              else reject(new Error("이미지 인코딩에 실패했습니다."));
+            }, mime, quality);
+          } else {
+            try {
+              const dataUrl = canvas.toDataURL(mime, quality);
+              const b64 = dataUrl.split(",")[1] || "";
+              const bin = atob(b64);
+              const u8 = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+              resolve(new Blob([u8], { type: mime }));
+            } catch (err) {
+              reject(err);
+            }
+          }
+        });
+      }
+
+      async function canvasToBytes_(canvas, mime, quality) {
+        const blob = await canvasToBlob_(canvas, mime, quality);
+        const ab = await blob.arrayBuffer();
+        return new Uint8Array(ab);
+      }
+
+      // 순수 바이너리 PDF 1.4 조립기 (외부 PDF 작성 라이브러리 0개 · 정확한 바이트 오프셋 xref 생성)
+      function buildPdfFromJpegPages_(pages) {
+        if (!Array.isArray(pages) || !pages.length) {
+          throw new Error("변환할 PDF 페이지가 없습니다.");
+        }
+        const enc = new TextEncoder();
+        const chunks = [];
+        let totalLen = 0;
+        function pushBytes_(u8) {
+          chunks.push(u8);
+          totalLen += u8.length;
+        }
+        function pushStr_(s) {
+          pushBytes_(enc.encode(s));
+        }
+
+        // PDF 헤더 + 바이너리 힌트 주석
+        pushStr_("%PDF-1.4\n");
+        pushBytes_(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+
+        const pageCount = pages.length;
+        const totalObjs = 2 + pageCount * 3;
+        const offsets = new Array(totalObjs + 1);
+
+        // 1: Catalog
+        offsets[1] = totalLen;
+        pushStr_("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+        // 2: Pages
+        const kidRefs = [];
+        for (let i = 0; i < pageCount; i++) {
+          kidRefs.push((3 + i * 3) + " 0 R");
+        }
+        offsets[2] = totalLen;
+        pushStr_("2 0 obj\n<< /Type /Pages /Kids [" + kidRefs.join(" ") + "] /Count " + pageCount + " >>\nendobj\n");
+
+        for (let i = 0; i < pageCount; i++) {
+          const pg = pages[i];
+          const pageObjId = 3 + i * 3;
+          const contentObjId = 4 + i * 3;
+          const imgObjId = 5 + i * 3;
+          const wPt = Number(pg.widthPt || 595.28).toFixed(2);
+          const hPt = Number(pg.heightPt || 841.89).toFixed(2);
+          const pxW = Math.max(1, Math.round(pg.pixelW || 1));
+          const pxH = Math.max(1, Math.round(pg.pixelH || 1));
+          const jpgBytes = pg.jpegBytes;
+
+          // Page object
+          offsets[pageObjId] = totalLen;
+          pushStr_(
+            pageObjId + " 0 obj\n" +
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + wPt + " " + hPt + "] " +
+            "/Resources << /XObject << /Im0 " + imgObjId + " 0 R >> >> " +
+            "/Contents " + contentObjId + " 0 R >>\nendobj\n"
+          );
+
+          // Content stream
+          const contentStr = "q\n" + wPt + " 0 0 " + hPt + " 0 0 cm\n/Im0 Do\nQ\n";
+          const contentBytes = enc.encode(contentStr);
+          offsets[contentObjId] = totalLen;
+          pushStr_(contentObjId + " 0 obj\n<< /Length " + contentBytes.length + " >>\nstream\n");
+          pushBytes_(contentBytes);
+          pushStr_("endstream\nendobj\n");
+
+          // Image XObject (Baseline JPEG /DCTDecode)
+          offsets[imgObjId] = totalLen;
+          pushStr_(
+            imgObjId + " 0 obj\n" +
+            "<< /Type /XObject /Subtype /Image /Width " + pxW + " /Height " + pxH +
+            " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpgBytes.length + " >>\nstream\n"
+          );
+          pushBytes_(jpgBytes);
+          pushStr_("\nendstream\nendobj\n");
+        }
+
+        // Cross-reference table
+        const xrefOffset = totalLen;
+        let xref = "xref\n0 " + (totalObjs + 1) + "\n0000000000 65535 f \n";
+        for (let id = 1; id <= totalObjs; id++) {
+          xref += String(offsets[id]).padStart(10, "0") + " 00000 n \n";
+        }
+        xref += "trailer\n<< /Size " + (totalObjs + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF\n";
+        pushStr_(xref);
+
+        const out = new Uint8Array(totalLen);
+        let pos = 0;
+        for (let c = 0; c < chunks.length; c++) {
+          out.set(chunks[c], pos);
+          pos += chunks[c].length;
+        }
+        return out;
+      }
+      window.cmsBuildPdfFromJpegPages_ = buildPdfFromJpegPages_;
+
+      async function downscaleCanvas_(srcCanvas, factor) {
+        const w = Math.max(320, Math.round(srcCanvas.width * factor));
+        const h = Math.max(320, Math.round(srcCanvas.height * factor));
+        const tmp = document.createElement("canvas");
+        tmp.width = w;
+        tmp.height = h;
+        const ctx = tmp.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(srcCanvas, 0, 0, w, h);
+        return tmp;
+      }
+
+      async function compressPdfFile_(file, maxBytes, targetBytes, onProgress) {
+        if (onProgress) onProgress("압축 엔진 불러오는 중...");
+        const pdfjsLib = await ensurePdfJsLoaded_();
+        const origBuf = await file.arrayBuffer();
+
+        let pdfDoc = null;
+        try {
+          pdfDoc = await pdfjsLib.getDocument({ data: origBuf.slice(0) }).promise;
+        } catch (errWorker) {
+          // 워커 차단 환경 폴백
+          pdfDoc = await pdfjsLib.getDocument({ data: origBuf.slice(0), disableWorker: true }).promise;
+        }
+
+        try {
+          const numPages = pdfDoc.numPages || 0;
+          if (!numPages) throw new Error("PDF 페이지를 읽을 수 없습니다.");
+
+          const budgetPerPage = Math.floor((targetBytes * 0.92) / numPages);
+          let initLongEdge = 1900;
+          let initQuality = 0.82;
+          if (budgetPerPage < 120000) {
+            initLongEdge = 1150;
+            initQuality = 0.56;
+          } else if (budgetPerPage < 220000) {
+            initLongEdge = 1350;
+            initQuality = 0.66;
+          } else if (budgetPerPage < 420000) {
+            initLongEdge = 1600;
+            initQuality = 0.74;
+          }
+
+          const passProfiles = [
+            { maxLongEdge: initLongEdge, quality: initQuality, label: "자동 압축 중" },
+            { maxLongEdge: Math.max(960, Math.round(initLongEdge * 0.78)), quality: Math.max(0.45, Number((initQuality * 0.80).toFixed(2))), label: "추가 압축 중" },
+            { maxLongEdge: 860, quality: 0.40, label: "고압축 변환 중" }
+          ];
+
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d", { alpha: false });
+          let bestBytes = null;
+
+          for (let passIdx = 0; passIdx < passProfiles.length; passIdx++) {
+            const prof = passProfiles[passIdx];
+            const encodedPages = [];
+            let accBytes = 0;
+
+            for (let p = 1; p <= numPages; p++) {
+              if (onProgress) {
+                onProgress(prof.label + " (" + p + "/" + numPages + "쪽)...");
+              }
+              const page = await pdfDoc.getPage(p);
+              try {
+                const vp1 = page.getViewport({ scale: 1 });
+                const longestPt = Math.max(vp1.width || 595.28, vp1.height || 841.89);
+                const scale = Math.min(2.2, Math.max(0.65, prof.maxLongEdge / longestPt));
+                const vp = page.getViewport({ scale: scale });
+
+                canvas.width = Math.max(1, Math.round(vp.width));
+                canvas.height = Math.max(1, Math.round(vp.height));
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                await page.render({ canvasContext: ctx, viewport: vp, background: "#ffffff" }).promise;
+
+                // 남은 페이지 예산 기준으로 과도하게 큰 스캔 페이지만 즉시 동적 재압축
+                const remPages = numPages - p + 1;
+                const remBudget = Math.max(38000, Math.floor(targetBytes * 0.93) - accBytes);
+                const pageCap = Math.max(42000, Math.floor((remBudget / remPages) * 1.45));
+
+                let curCanvas = canvas;
+                let jpgBytes = await canvasToBytes_(curCanvas, "image/jpeg", prof.quality);
+
+                if (jpgBytes.length > pageCap) {
+                  const q2 = Math.max(0.42, Number((prof.quality - 0.16).toFixed(2)));
+                  const try2 = await canvasToBytes_(curCanvas, "image/jpeg", q2);
+                  if (try2.length < jpgBytes.length) jpgBytes = try2;
+                }
+                if (jpgBytes.length > pageCap * 1.15) {
+                  const scaledCanvas = await downscaleCanvas_(curCanvas, 0.78);
+                  const try3 = await canvasToBytes_(scaledCanvas, "image/jpeg", Math.max(0.42, Number((prof.quality - 0.18).toFixed(2))));
+                  if (try3.length < jpgBytes.length) {
+                    curCanvas = scaledCanvas;
+                    jpgBytes = try3;
+                  }
+                }
+
+                accBytes += jpgBytes.length;
+                encodedPages.push({
+                  widthPt: vp1.width || 595.28,
+                  heightPt: vp1.height || 841.89,
+                  pixelW: curCanvas.width,
+                  pixelH: curCanvas.height,
+                  jpegBytes: jpgBytes
+                });
+              } finally {
+                try { page.cleanup(); } catch (_) {}
+              }
+              if (p % 3 === 0) {
+                await new Promise(function(r) { setTimeout(r, 0); });
+              }
+            }
+
+            if (onProgress) onProgress("압축 PDF 생성 중...");
+            const pdfBytes = buildPdfFromJpegPages_(encodedPages);
+            if (!bestBytes || pdfBytes.byteLength < bestBytes.byteLength) {
+              bestBytes = pdfBytes;
+            }
+            if (pdfBytes.byteLength <= maxBytes) {
+              const outName = /\.pdf$/i.test(file.name) ? file.name : (file.name.replace(/\.[^.]+$/, "") + ".pdf");
+              const outFile = new File([pdfBytes], outName, { type: "application/pdf", lastModified: Date.now() });
+              return {
+                compressed: true,
+                file: outFile,
+                arrayBuffer: pdfBytes.buffer,
+                fileName: outName,
+                mimeType: "application/pdf",
+                byteSize: pdfBytes.byteLength,
+                origSize: file.size,
+                summary: fmtMb_(file.size) + " → " + fmtMb_(pdfBytes.byteLength) + " (" + numPages + "쪽 PDF 자동 압축)"
+              };
+            }
+          }
+
+          throw new Error(
+            "PDF를 최대로 압축했으나 " + fmtMb_(bestBytes ? bestBytes.byteLength : file.size) +
+            "로 " + fmtMb_(maxBytes) + " 한도를 초과합니다. 구글 드라이브 링크로 등록하거나 파일을 나누어 올려주세요."
+          );
+        } finally {
+          try { if (pdfDoc) await pdfDoc.destroy(); } catch (_) {}
+        }
+      }
+
+      async function decodeImageSource_(file) {
+        if (typeof createImageBitmap === "function") {
+          try {
+            const bmp = await createImageBitmap(file);
+            return {
+              src: bmp,
+              width: bmp.width,
+              height: bmp.height,
+              cleanup: function() { try { bmp.close(); } catch (_) {} }
+            };
+          } catch (_) {}
+        }
+        const url = URL.createObjectURL(file);
+        return await new Promise(function(resolve, reject) {
+          const img = new Image();
+          img.onload = function() {
+            resolve({
+              src: img,
+              width: img.naturalWidth || img.width,
+              height: img.naturalHeight || img.height,
+              cleanup: function() { try { URL.revokeObjectURL(url); } catch (_) {} }
+            });
+          };
+          img.onerror = function() {
+            try { URL.revokeObjectURL(url); } catch (_) {}
+            reject(new Error("이미지 파일을 디코딩할 수 없습니다."));
+          };
+          img.src = url;
+        });
+      }
+
+      async function compressImageFile_(file, maxBytes, targetBytes, onProgress) {
+        if (onProgress) onProgress("이미지 자동 압축 변환 중...");
+        const dec = await decodeImageSource_(file);
+        try {
+          const ladder = [
+            { maxDim: 3200, q: 0.88 },
+            { maxDim: 2400, q: 0.82 },
+            { maxDim: 1920, q: 0.76 },
+            { maxDim: 1600, q: 0.68 },
+            { maxDim: 1280, q: 0.58 },
+            { maxDim: 1024, q: 0.48 }
+          ];
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d", { alpha: false });
+          let bestBytes = null;
+
+          for (let i = 0; i < ladder.length; i++) {
+            const step = ladder[i];
+            const longSide = Math.max(dec.width || 1, dec.height || 1);
+            const ratio = Math.min(1, step.maxDim / longSide);
+            canvas.width = Math.max(1, Math.round(dec.width * ratio));
+            canvas.height = Math.max(1, Math.round(dec.height * ratio));
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(dec.src, 0, 0, canvas.width, canvas.height);
+
+            const bytes = await canvasToBytes_(canvas, "image/jpeg", step.q);
+            if (!bestBytes || bytes.byteLength < bestBytes.byteLength) {
+              bestBytes = bytes;
+            }
+            if (bytes.byteLength <= targetBytes) break;
+          }
+
+          if (!bestBytes || bestBytes.byteLength > maxBytes) {
+            throw new Error("이미지 압축 후에도 " + fmtMb_(maxBytes) + "를 초과합니다. 해상도를 줄이거나 링크로 등록해 주세요.");
+          }
+          const outName = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+          const outFile = new File([bestBytes], outName, { type: "image/jpeg", lastModified: Date.now() });
+          return {
+            compressed: true,
+            file: outFile,
+            arrayBuffer: bestBytes.buffer,
+            fileName: outName,
+            mimeType: "image/jpeg",
+            byteSize: bestBytes.byteLength,
+            origSize: file.size,
+            summary: fmtMb_(file.size) + " → " + fmtMb_(bestBytes.byteLength) + " (이미지 자동 압축)"
+          };
+        } finally {
+          dec.cleanup();
+        }
+      }
+
+      async function compressHwpxOrBinaryFile_(file, maxBytes, targetBytes, onProgress) {
+        if (onProgress) onProgress("문서 파일 압축 준비 중...");
+        const JSZipLib = await ensureJsZipLoaded_();
+        const isHwpx = /\.hwpx$/i.test(file.name);
+
+        if (isHwpx) {
+          try {
+            const zip = await JSZipLib.loadAsync(await file.arrayBuffer());
+            const imgNames = Object.keys(zip.files).filter(function(n) {
+              return !zip.files[n].dir && /^BinData\/.+\.(jpe?g|png|webp)$/i.test(n);
+            });
+            for (let i = 0; i < imgNames.length; i++) {
+              const name = imgNames[i];
+              if (onProgress) onProgress("HWPX 내부 이미지 압축 (" + (i + 1) + "/" + imgNames.length + ")...");
+              const rawU8 = await zip.files[name].async("uint8array");
+              if (rawU8.byteLength < 250 * 1024) continue;
+              const isPng = /\.png$/i.test(name);
+              const blob = new Blob([rawU8], { type: isPng ? "image/png" : "image/jpeg" });
+              try {
+                const dec = await decodeImageSource_(blob);
+                try {
+                  const longSide = Math.max(dec.width || 1, dec.height || 1);
+                  const ratio = Math.min(1, 1600 / longSide);
+                  const c = document.createElement("canvas");
+                  c.width = Math.max(1, Math.round(dec.width * ratio));
+                  c.height = Math.max(1, Math.round(dec.height * ratio));
+                  const ctx = c.getContext("2d");
+                  if (!isPng) {
+                    ctx.fillStyle = "#ffffff";
+                    ctx.fillRect(0, 0, c.width, c.height);
+                  }
+                  ctx.drawImage(dec.src, 0, 0, c.width, c.height);
+                  const nextU8 = await canvasToBytes_(c, isPng ? "image/png" : "image/jpeg", isPng ? undefined : 0.72);
+                  if (nextU8.byteLength < rawU8.byteLength * 0.92) {
+                    zip.file(name, nextU8);
+                  }
+                } finally {
+                  dec.cleanup();
+                }
+              } catch (_) {}
+            }
+            if (onProgress) onProgress("HWPX 재압축 중...");
+            const outU8 = await zip.generateAsync({
+              type: "uint8array",
+              compression: "DEFLATE",
+              compressionOptions: { level: 9 }
+            });
+            if (outU8.byteLength <= maxBytes) {
+              const outFile = new File([outU8], file.name, { type: file.type || "application/haansofthwpx", lastModified: Date.now() });
+              return {
+                compressed: true,
+                file: outFile,
+                arrayBuffer: outU8.buffer,
+                fileName: file.name,
+                mimeType: outFile.type,
+                byteSize: outU8.byteLength,
+                origSize: file.size,
+                summary: fmtMb_(file.size) + " → " + fmtMb_(outU8.byteLength) + " (HWPX 자동 압축)"
+              };
+            }
+          } catch (_) {}
+        }
+
+        // HWP 등 기타 문서: 표준 ZIP 최대 압축 시도
+        if (onProgress) onProgress("ZIP 자동 압축 중...");
+        const zipOut = new JSZipLib();
+        zipOut.file(file.name, await file.arrayBuffer());
+        const zipU8 = await zipOut.generateAsync({
+          type: "uint8array",
+          compression: "DEFLATE",
+          compressionOptions: { level: 9 }
+        });
+        if (zipU8.byteLength <= maxBytes) {
+          const zipName = file.name.replace(/\.zip$/i, "") + ".zip";
+          const outFile = new File([zipU8], zipName, { type: "application/zip", lastModified: Date.now() });
+          return {
+            compressed: true,
+            file: outFile,
+            arrayBuffer: zipU8.buffer,
+            fileName: zipName,
+            mimeType: "application/zip",
+            byteSize: zipU8.byteLength,
+            origSize: file.size,
+            summary: fmtMb_(file.size) + " → " + fmtMb_(zipU8.byteLength) + " (ZIP 자동 압축)"
+          };
+        }
+
+        throw new Error(
+          "자동 압축 후에도 " + fmtMb_(zipU8.byteLength) + "로 " + fmtMb_(maxBytes) +
+          " 한도를 초과합니다. PDF로 저장 후 올리시거나 구글 드라이브 링크로 등록해 주세요."
+        );
+      }
+
+      window.cmsCompressHandoutFile_ = async function(file, opts) {
+        if (!file) throw new Error("선택된 파일이 없습니다.");
+        const o = opts || {};
+        const maxBytes = Number(o.maxBytes) > 0 ? Number(o.maxBytes) : (15 * 1024 * 1024);
+        const targetBytes = Number(o.targetBytes) > 0 ? Math.min(Number(o.targetBytes), maxBytes) : Math.floor(maxBytes * 0.84);
+        const onProgress = typeof o.onProgress === "function" ? o.onProgress : null;
+        const mime = file.type || (/\.pdf$/i.test(file.name) ? "application/pdf" : "application/octet-stream");
+
+        if (file.size <= maxBytes) {
+          return {
+            compressed: false,
+            file: file,
+            arrayBuffer: null,
+            fileName: file.name,
+            mimeType: mime,
+            byteSize: file.size,
+            origSize: file.size,
+            summary: ""
+          };
+        }
+
+        const isPdf = mime === "application/pdf" || /\.pdf$/i.test(file.name);
+        const isImg = mime.indexOf("image/") === 0 || /\.(png|jpe?g|webp|bmp|gif)$/i.test(file.name);
+
+        if (isPdf) {
+          return await compressPdfFile_(file, maxBytes, targetBytes, onProgress);
+        }
+        if (isImg) {
+          return await compressImageFile_(file, maxBytes, targetBytes, onProgress);
+        }
+        return await compressHwpxOrBinaryFile_(file, maxBytes, targetBytes, onProgress);
+      };
+    })();
 
     function copyStr(txt, name) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
