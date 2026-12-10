@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261209142113"></script>
+  <script src="./cms-gas-shim.js?v=20261210043912"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -5189,6 +5189,7 @@
     .nav-actions .cms-br-pill,
     .nav-actions .cms-wtauto-pill,
     .nav-actions .tc-nav-btn,
+    .nav-actions .cms-aichat-nav-btn,
     .nav-actions .admin-entry-pill,
     .nav-actions .cms-undo-group,
     .nav-actions .ql-ext-btn {
@@ -5242,6 +5243,28 @@
       white-space: nowrap;
     }
     .nav-actions .tc-nav-btn { padding: 0 8.5px; gap: 5px; }
+    .nav-actions .cms-aichat-nav-btn {
+      padding: 0 9.5px;
+      gap: 5px;
+      border: 1px solid rgba(79, 70, 229, 0.28);
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.1) 0%, rgba(124, 58, 237, 0.08) 100%);
+      color: #4338ca;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      transition: all 0.14s ease;
+    }
+    .nav-actions .cms-aichat-nav-btn:hover {
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.18) 0%, rgba(124, 58, 237, 0.14) 100%);
+      border-color: rgba(79, 70, 229, 0.45);
+    }
+    html[data-theme="dark"] .nav-actions .cms-aichat-nav-btn,
+    body.dark-mode .nav-actions .cms-aichat-nav-btn {
+      color: #c7d2fe;
+      border-color: rgba(129, 140, 248, 0.38);
+      background: rgba(99, 102, 241, 0.2);
+    }
     .nav-actions .ql-ext-btn {
       padding: 0 8.5px;
       background: var(--surface);
@@ -5880,6 +5903,7 @@
       .nav-actions #themeBtn { display: none !important; }
       .nav-actions .circle-btn,
       .nav-actions .tc-nav-btn,
+      .nav-actions .cms-aichat-nav-btn,
       .nav-actions .cms-ts-btn,
       .nav-actions .pill-control {
         height: 36px;
@@ -5887,7 +5911,8 @@
         font-size: 13px;
       }
       .nav-actions .circle-btn { width: 36px; }
-      .nav-actions .tc-nav-btn { padding: 0 10px; }
+      .nav-actions .tc-nav-btn,
+      .nav-actions .cms-aichat-nav-btn { padding: 0 10px; }
       .nav-actions .cms-ts-btn { padding: 0 10px; }
       .cms-mobile-more-btn { display: inline-flex; }
 
@@ -6460,6 +6485,12 @@
           </button>
           <div id="cmsBridgePopMenu" class="cms-br-menu" onclick="event.stopPropagation()"></div>
         </div>
+
+        <!-- 포털 내장 API형 AI 채팅 스튜디오 (무과금 백그라운드 직결 · ⌘J) -->
+        <button type="button" id="cmsAiChatNavBtn" class="cms-aichat-nav-btn" onclick="if(typeof toggleAiChatDrawer==='function') toggleAiChatDrawer();" title="API처럼 바로 쓰는 백그라운드 AI 채팅창 (⌘J)">
+          <span aria-hidden="true" style="font-size:12.5px; line-height:1;">✦</span>
+          <span class="cms-hide-sm">AI 채팅</span>
+        </button>
 
         <!-- 팀소통·AI 메신저 드로어 -->
         <button type="button" id="tcNavOpenBtn" class="tc-nav-btn" onclick="if(typeof toggleTeamChatDrawer==='function') toggleTeamChatDrawer();" title="선생님 팀 소통 메신저 · AI 공동개발 보드">
@@ -7298,7 +7329,7 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261209_229","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V8","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261209_V7","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261209_V4","MAttendanceView":"MA_20261209_V4","StudentTimetableView":"ST_20261208_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261209_V3","AbsenceBoardView":"AB_20261209_V10","AdmissionBoardView":"ADM_20261209_V25","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261209_229","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V8","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261209_V4","MAttendanceView":"MA_20261209_V4","StudentTimetableView":"ST_20261208_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261209_V10","AdmissionBoardView":"ADM_20261210_V1","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -7399,6 +7430,14 @@
         wsKeys: [],
         label: "팀소통 · AI 메신저 불러오는 중...",
         isReady: function() { return typeof window.toggleTeamChatDrawer === "function" && !window.toggleTeamChatDrawer.__cmsLazyStub; },
+        deps: []
+      },
+      AiChatView: {
+        hostId: "lazyHost_AiChatView",
+        wrapId: "",
+        wsKeys: [],
+        label: "CMS AI 채팅 스튜디오 불러오는 중...",
+        isReady: function() { return typeof window.toggleAiChatDrawer === "function" && !window.toggleAiChatDrawer.__cmsLazyStub; },
         deps: []
       }
     };
@@ -7622,6 +7661,8 @@
     cmsRegisterLazyEntryStub_("openSvGenNaesinModal", "SchoolVacationView", "");
     cmsRegisterLazyEntryStub_("toggleTeamChatDrawer", "TeamChatView", "tcNavOpenBtn");
     cmsRegisterLazyEntryStub_("openTeamChatDrawer", "TeamChatView", "tcNavOpenBtn");
+    cmsRegisterLazyEntryStub_("toggleAiChatDrawer", "AiChatView", "cmsAiChatNavBtn");
+    cmsRegisterLazyEntryStub_("openAiChatDrawer", "AiChatView", "cmsAiChatNavBtn");
 
     let __WT_VIEW_LOADING__ = false;
     let __WT_VIEW_WAITERS__ = [];
@@ -8132,6 +8173,20 @@
           if (!INITIAL_STUDENT_READONLY) {
             ev.preventDefault();
             toggleCmsCmdPalette();
+            return;
+          }
+        }
+        if ((ev.metaKey || ev.ctrlKey) && (ev.key === "j" || ev.key === "J")) {
+          if (!INITIAL_STUDENT_READONLY && typeof toggleAiChatDrawer === "function") {
+            ev.preventDefault();
+            toggleAiChatDrawer();
+            return;
+          }
+        }
+        if (ev.key === "Escape" && !INITIAL_STUDENT_READONLY && typeof closeAiChatDrawer === "function") {
+          const dr = document.getElementById("cmsAiChatDrawer");
+          if (dr && dr.classList.contains("open")) {
+            closeAiChatDrawer();
             return;
           }
         }
@@ -10916,6 +10971,7 @@
         });
       });
 
+      items.push({ cat: "도구", title: "✦ CMS AI 채팅 열기 (⌘J · 백그라운드 무과금 직결)", desc: "추가 API 과금 없이 현재 화면 연동 · 멀티턴 스트리밍 AI 채팅", kw: "ai 채팅 챗봇 gemini 제미나이 질문 첨삭 대화 ⌘j", run: function() { if (typeof toggleAiChatDrawer === "function") toggleAiChatDrawer(); } });
       items.push({ cat: "도구", title: "관리자 PC AI 브릿지 서버 상태 · 제어", desc: "원격 서술형 채점·AI 작업 서버 연결 확인 및 켜기/끄기", kw: "ai 서버 브릿지 관리자 서술형 원격", run: function() { toggleCmsBridgePopover(); } });
       items.push({ cat: "도구", title: "팀소통 · AI 메신저 열기 (카톡방 연동)", desc: "선생님 팀 채팅 · 카톡방 1:1 연결 및 공동개발 보드", kw: "채팅 메신저 팀소통 팀채팅 카톡 카카오톡 대화방 연동 ai", run: function() { if (typeof toggleTeamChatDrawer === "function") toggleTeamChatDrawer(); } });
       items.push({ cat: "브리핑 · 일정", title: "영재학교 · 과학고 입시실적", desc: "학교별 최종·단계별 합격 실적 전용 화면", kw: "입시실적 영재학교 과학고 합격 실적 입결", run: function() { jumpQlPortalSub("admission"); } });
@@ -14978,6 +15034,7 @@
     function cmsBridgeModeLabel_(mode) {
       const m = String(mode || "").toLowerCase();
       if (!m) return "AI 분석";
+      if (m === "ai_chat") return "AI 채팅";
       if (m.indexOf("twin") !== -1) return "쌍둥이 변형";
       if (m.indexOf("legacy_grade") !== -1) return "구양식 AI 채점";
       if (m.indexOf("grade") !== -1) return "서술형 AI 채점";
@@ -15091,8 +15148,10 @@
         clearTimeout(CMS_BRIDGE_RELAY.liveWinAutoCloseTimer);
         CMS_BRIDGE_RELAY.liveWinAutoCloseTimer = null;
       }
-      CMS_BRIDGE_RELAY.liveWinOpen = true;
-      CMS_BRIDGE_RELAY.liveWinMinimized = false;
+      if (jobMode !== "ai_chat") {
+        CMS_BRIDGE_RELAY.liveWinOpen = true;
+        CMS_BRIDGE_RELAY.liveWinMinimized = false;
+      }
       if (pinnedByUser) {
         CMS_BRIDGE_RELAY.liveWinPinnedByUser = true;
         const bp = document.getElementById("cmsBridgePopWrap");
@@ -15917,9 +15976,10 @@
               stallSec: Number(res.stallSec || 0),
               thoughtText: String(res.thoughtText || ""),
               preview: String(res.preview || ""),
+              streamText: live.mode === "ai_chat" ? String(res.preview || "") : "",
               message: live.message
             });
-            cmsScheduleRemoteJobPoll_(reqId, 1800);
+            cmsScheduleRemoteJobPoll_(reqId, live.mode === "ai_chat" ? 1100 : 1800);
           })
           .withFailureHandler(function() {
             const live = CMS_BRIDGE_RELAY.activeRemoteJobs[reqId];
@@ -15992,8 +16052,10 @@
         clearTimeout(CMS_BRIDGE_RELAY.liveWinAutoCloseTimer);
         CMS_BRIDGE_RELAY.liveWinAutoCloseTimer = null;
       }
-      CMS_BRIDGE_RELAY.liveWinOpen = true;
-      CMS_BRIDGE_RELAY.liveWinMinimized = false;
+      if (jobMode !== "ai_chat") {
+        CMS_BRIDGE_RELAY.liveWinOpen = true;
+        CMS_BRIDGE_RELAY.liveWinMinimized = false;
+      }
       cmsRenderBridgeRelayUi_();
       cmsEnsureBridgeLiveTimers_();
 
@@ -16075,6 +16137,8 @@
           thinkingLevel: effThinkLevel,
           freshSession: msg.freshSession !== false,
           forceRecreateTab: Boolean(msg.forceRecreateTab),
+          chatMode: Boolean(msg.chatMode),
+          streamFullText: Boolean(msg.streamFullText || msg.chatMode),
           requester: requester,
           prompt: msg.prompt || "",
           attachments: Array.isArray(msg.attachments) ? msg.attachments : []
@@ -16256,6 +16320,7 @@
   <div id="lazyHost_StudentTimetableView"><div id="stuttWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1540px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_PortalAdminView"><div id="portalAdminWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1540px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_TeamChatView"></div>
+  <div id="lazyHost_AiChatView"></div>
   <div id="wtLazyMountHost"><div id="weeklyTestWorkspaceWrap" style="display:none; max-width:1600px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="npLazyMountHost"><section id="naesinPrepWorkspaceWrap" style="display:none; max-width:1620px; margin:0 auto; padding:24px 20px;"></section></div>
   <div id="noLazyMountHost"><section id="naesinOmrWorkspaceWrap" style="display:none; max-width:1580px; margin:0 auto; padding:18px 20px 44px;"></section></div>
