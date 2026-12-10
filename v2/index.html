@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261210080327"></script>
+  <script src="./cms-gas-shim.js?v=20261210080813"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -6383,7 +6383,7 @@
     }
   </style>
 </head>
-<body data-initial-mode="" data-initial-student="" data-initial-erp="" data-initial-name="" data-initial-wt-exam="" data-initial-wt-cls="" data-initial-wt-pchan="" data-wt-auto-watch="" data-wt-view-ver="20261210_230" class="cms-ws-portal">
+<body data-initial-mode="" data-initial-student="" data-initial-erp="" data-initial-name="" data-initial-wt-exam="" data-initial-wt-cls="" data-initial-wt-pchan="" data-wt-auto-watch="" data-wt-view-ver="20261210_231" class="cms-ws-portal">
 <script>(function(){try{var p=new URLSearchParams(location.search);var b=document.body;var m=p.get('mode')||'';if(m)b.setAttribute('data-initial-mode',m);if(p.get('student')==='1'){b.setAttribute('data-initial-student','1');b.className='st-student-readonly';}if(p.get('erp'))b.setAttribute('data-initial-erp',p.get('erp'));if(p.get('name'))b.setAttribute('data-initial-name',p.get('name'));if(p.get('wtExamId'))b.setAttribute('data-initial-wt-exam',p.get('wtExamId'));if(p.get('wtClassKey'))b.setAttribute('data-initial-wt-cls',p.get('wtClassKey'));if(p.get('wtAutoWatch'))b.setAttribute('data-wt-auto-watch',p.get('wtAutoWatch'));}catch(_){}})();</script>
 
   <!-- 초기 다크 네이비 진행률 HUD 로더 -->
@@ -7407,7 +7407,7 @@
       return '<svg class="cms-ic' + (cls ? (' ' + cls) : '') + '" style="width:' + s + 'px;height:' + s + 'px;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
     };
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261210_230","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V8","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261210_V5","MAttendanceView":"MA_20261210_V6","StudentTimetableView":"ST_20261210_V3","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261210_V1","AdmissionBoardView":"ADM_20261210_V9","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261210_231","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V8","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261210_V5","MAttendanceView":"MA_20261210_V6","StudentTimetableView":"ST_20261210_V3","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261210_V1","AdmissionBoardView":"ADM_20261210_V9","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4","LectureNoteView":"MLN_20261210_V1"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -7517,6 +7517,27 @@
         label: "CMS AI 채팅 스튜디오 불러오는 중...",
         isReady: function() { return typeof window.toggleAiChatDrawer === "function" && !window.toggleAiChatDrawer.__cmsLazyStub; },
         deps: []
+      },
+      LectureNoteView: {
+        hostId: "lazyHost_LectureNoteView",
+        wrapId: "",
+        wsKeys: [],
+        label: "수학 강의노트 · 교안 스튜디오 불러오는 중...",
+        isReady: function() { return typeof window.mountMathLectureStudio_ === "function"; },
+        deps: []
+      }
+    };
+    window.ensureMathLectureNoteStudioLoaded_ = function(cb) {
+      if (typeof window.mountMathLectureStudio_ === "function") {
+        if (typeof cb === "function") cb(true);
+        return;
+      }
+      if (typeof ensurePortalLazyPartial_ === "function") {
+        ensurePortalLazyPartial_("LectureNoteView", function(ok) {
+          if (typeof cb === "function") cb(Boolean(ok));
+        });
+      } else if (typeof cb === "function") {
+        cb(false);
       }
     };
     window.PORTAL_LAZY_META_ = PORTAL_LAZY_META_;
@@ -16418,6 +16439,7 @@
   <div id="lazyHost_PortalAdminView"><div id="portalAdminWorkspaceWrap" data-lazy-placeholder="1" style="display:none; max-width:1540px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="lazyHost_TeamChatView"></div>
   <div id="lazyHost_AiChatView"></div>
+  <div id="lazyHost_LectureNoteView"></div>
   <div id="wtLazyMountHost"><div id="weeklyTestWorkspaceWrap" style="display:none; max-width:1600px; margin:0 auto; padding:24px 20px;"></div></div>
   <div id="npLazyMountHost"><section id="naesinPrepWorkspaceWrap" style="display:none; max-width:1620px; margin:0 auto; padding:24px 20px;"></section></div>
   <div id="noLazyMountHost"><section id="naesinOmrWorkspaceWrap" style="display:none; max-width:1580px; margin:0 auto; padding:18px 20px 44px;"></section></div>
