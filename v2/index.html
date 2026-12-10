@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261210060414"></script>
+  <script src="./cms-gas-shim.js?v=20261210061105"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -16720,6 +16720,7 @@
           </select>
           <input type="text" id="crvSearchInput" class="crv-input" placeholder="이름 · 반 · ERP_ID 검색" oninput="crvRenderTable_()" style="min-width:175px;" />
           <button type="button" class="crv-btn" onclick="crvLoadPayload_(true)">↻ 최신 시트 다시 불러오기</button>
+          <button type="button" class="crv-btn" style="border-color:rgba(37,99,235,0.35); color:#1d4ed8;" onclick="crvDownloadSmsImportXlsx_()" title="CREVERSE ERP [문자 발송 > Import] 공식 규격(헤더없음·A열 STD_ID) 엑셀 다운로드">📨 SMS Import 엑셀</button>
           <label style="display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; margin-left:auto; cursor:pointer;">
             <input type="checkbox" id="crvOnlyUnfilledChk" checked />
             <span>이미 채워진 ERP 칸 보호</span>
@@ -16735,8 +16736,10 @@
               <option value="off">끄기 (수동 버튼만 사용)</option>
             </select>
           </div>
-          <span id="crvAutoLastText" style="font-size:11.5px; color:var(--text-3,#475569);">어느 선생님이든 G반·M반·내신 출석 체크 시 20초 뒤 자동 일괄 반영</span>
+          <span id="crvAutoLastText" style="font-size:11.5px; color:var(--text-3,#475569);">어느 선생님이든 G반·M반·내신 출석 체크 시 즉시(~3~5초 내) CREVERSE ERP 자동 반영</span>
         </div>
+
+        <div id="crvPreAbsBox" style="display:none; padding:9px 12px; border-radius:10px; border:1px solid rgba(245,158,11,0.38); background:rgba(245,158,11,0.08); font-size:12px; line-height:1.5;"></div>
 
         <div id="crvSetupPanel" style="display:none; padding:10px 12px; border-radius:10px; border:1px dashed var(--border, #94a3b8); background:var(--surface-2, #f8fafc); font-size:12px;">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
@@ -16829,7 +16832,8 @@
         if (w && w.online) {
           pill.className = "crv-pill on";
           const erpState = w.std9000Open ? "출석부 준비됨" : (w.erpOpen ? "ERP 실행중(출석부 탭 열기 필요)" : "ERP 미실행");
-          txt.textContent = (w.label || "Windows 워커") + " 온라인 · " + erpState;
+          const verTag = w.version ? (" v" + w.version) : "";
+          txt.textContent = (w.label || "Windows 워커") + verTag + " 온라인 · " + erpState;
         } else {
           pill.className = "crv-pill off";
           txt.textContent = "Windows 워커 오프라인 (start_worker_admin.bat 실행 필요)";
@@ -16997,7 +17001,22 @@
               if (lg && lg.at) {
                 autoTxt.textContent = "최근 자동반영 " + lg.at + " (" + lg.date + ") · " + (lg.ok ? ("매칭 " + lg.matchedCount + " / 반영 " + lg.updatedCount + (lg.saved ? " · 저장✅" : "")) : ("오류: " + lg.message)) + (waitCnt ? " · 대기중 " + waitCnt + "일" : "");
               } else if (waitCnt) {
-                autoTxt.textContent = "⏳ 교사 출석 변경 감지됨 (" + waitCnt + "일 대기 · 20초 디바운스 후 자동 반영)";
+                autoTxt.textContent = "⚡ 교사 출석 변경 감지됨 (" + waitCnt + "일 대기 · 즉시 CREVERSE ERP 반영 중)";
+              }
+            }
+            const preBox = document.getElementById("crvPreAbsBox");
+            if (preBox) {
+              const preList = Array.isArray(res.preAbsenceRows) ? res.preAbsenceRows : [];
+              if (preList.length) {
+                preBox.style.display = "block";
+                preBox.innerHTML = '<strong style="color:#b45309;">📲 올림(Allim) 학부모 사전통보결석 (' + preList.length + '건):</strong> ' +
+                  preList.slice(0, 12).map(function(p) {
+                    return '<span style="display:inline-block; margin:2px 6px 0 0; padding:1px 7px; border-radius:999px; background:rgba(255,255,255,0.75); border:1px solid rgba(217,119,6,0.28); font-weight:700;">' +
+                      crvEsc_(p.name || p.erpId) + ' (' + crvEsc_(p.preAbsReason) + ')</span>';
+                  }).join("");
+              } else {
+                preBox.style.display = "none";
+                preBox.innerHTML = "";
               }
             }
             const sm = res.summary || {};
@@ -17152,6 +17171,74 @@
             items: items,
             requester: (window.CMS_AUTH_USER && window.CMS_AUTH_USER.name) || "관리자"
           });
+      };
+      window.crvDownloadSmsImportXlsx_ = function() {
+        const items = (CRV_UI.payload && Array.isArray(CRV_UI.payload.items)) ? CRV_UI.payload.items : [];
+        if (!items.length) {
+          if (typeof toast === "function") toast("내보낼 출결 대상자가 없습니다.", "warn");
+          return;
+        }
+        const dateVal = (document.getElementById("crvDateInput") || {}).value || crvTodayIso_();
+        const issueItems = items.filter(function(it) {
+          return it.erpType === "Absence" || it.erpType === "Late" || it.erpType === "Leave Early";
+        });
+        const useItems = issueItems.length ? issueItems : items;
+        const typeKr = { Attendance: "출석", Absence: "결석", Late: "지각", "Leave Early": "조퇴" };
+        const seen = {};
+        const rows = [];
+        useItems.forEach(function(it) {
+          const eid = String(it.erpId || "").replace(/\D/g, "").trim();
+          if (!eid || seen[eid]) return;
+          seen[eid] = true;
+          rows.push({
+            erpId: eid,
+            name: it.name || "",
+            col2: it.ban || "",
+            col3: typeKr[it.erpType] || it.erpType || "",
+            col4: it.rawNote || it.erpMemo || (dateVal + " 수업")
+          });
+        });
+        const tag = (issueItems.length ? "결석지각_" : "출결_") + dateVal;
+        if (typeof window.cmsDownloadCreverseSmsImportXlsx_ === "function") {
+          window.cmsDownloadCreverseSmsImportXlsx_(rows, tag, "[CMS]{std_name} 학생 ({F2}) {F3} 안내드립니다. ({F4})");
+        }
+      };
+
+      // ===== 홈페이지 출석 체크 ➔ CREVERSE ERP 실시간 자동 반영 확인 HUD =====
+      const CRV_LIVE_WATCH = { t1: null, t2: null, triggeredAt: 0, lastNotifiedTs: 0 };
+      window.cmsNotifyErpSyncPending_ = function(sourceLabel) {
+        try {
+          const now = Date.now();
+          CRV_LIVE_WATCH.triggeredAt = now;
+          if (CRV_LIVE_WATCH.t1) clearTimeout(CRV_LIVE_WATCH.t1);
+          if (CRV_LIVE_WATCH.t2) clearTimeout(CRV_LIVE_WATCH.t2);
+          const checkOnce_ = function(isFinal) {
+            if (typeof google === "undefined" || !google.script || !google.script.run) return;
+            google.script.run
+              .withSuccessHandler(function(st) {
+                if (!st || !st.success || !st.worker || !st.worker.online) return;
+                if (st.autoSyncMode === "off") return;
+                const lg = st.lastAutoLog;
+                if (lg && Number(lg.ts || 0) >= CRV_LIVE_WATCH.triggeredAt - 1500 && Number(lg.ts || 0) > CRV_LIVE_WATCH.lastNotifiedTs) {
+                  CRV_LIVE_WATCH.lastNotifiedTs = Number(lg.ts || 0);
+                  if (CRV_LIVE_WATCH.t2) { clearTimeout(CRV_LIVE_WATCH.t2); CRV_LIVE_WATCH.t2 = null; }
+                  if (typeof toast === "function") {
+                    if (lg.ok) {
+                      toast("⚡ CREVERSE ERP 즉시 반영 완료 (" + (lg.at || "") + " · 반영 " + Number(lg.updatedCount || 0) + "건" + (lg.saved ? " · 저장✅" : "") + ")");
+                    } else {
+                      toast("⚠ CREVERSE ERP 자동반영 확인 필요: " + String(lg.message || "").slice(0, 60), "warn");
+                    }
+                  }
+                } else if (isFinal && st.dirty && ((st.dirty.ready && st.dirty.ready.length) || (st.dirty.waiting && st.dirty.waiting.length))) {
+                  setTimeout(function() { checkOnce_(false); }, 6000);
+                }
+              })
+              .withFailureHandler(function() {})
+              .getCreverseSyncStatus();
+          };
+          CRV_LIVE_WATCH.t1 = setTimeout(function() { checkOnce_(false); }, 4500);
+          CRV_LIVE_WATCH.t2 = setTimeout(function() { checkOnce_(true); }, 11000);
+        } catch (_) {}
       };
     })();
   </script>
@@ -18175,6 +18262,9 @@
                 '<button type="button" class="cms-ctc-btn em sm"' + (isXlsxBusy ? ' disabled' : '') + ' onclick="cmsDownloadFilteredContactsXlsx_()" title="현재 선택한 반·검색 결과 ' + rows.length + '명을 진짜 엑셀(.xlsx) 파일로 다운로드합니다">' +
                   (isXlsxBusy ? '<span class="cms-ctc-spin"></span> 엑셀 생성 중...' : ('📊 엑셀(.xlsx) 다운로드 (' + rows.length + '명)')) +
                 '</button>' +
+                '<button type="button" class="cms-ctc-btn sm" style="border-color:rgba(37,99,235,0.38); color:#1d4ed8;" onclick="cmsDownloadFilteredCreverseSmsImport_()" title="CREVERSE ERP [문자 발송 > Import] 공식 규격(헤더없음·A열 STD_ID) 엑셀을 다운로드합니다">' +
+                  '📨 CREVERSE SMS Import (' + rows.length + '명)' +
+                '</button>' +
                 '<button type="button" class="cms-ctc-btn sm"' + (isCsvBusy ? ' disabled' : '') + ' onclick="cmsDownloadFilteredContactsCsv_()" title="CSV 파일 다운로드">' +
                   (isCsvBusy ? '<span class="cms-ctc-spin"></span>' : 'CSV') +
                 '</button>' +
@@ -18563,8 +18653,9 @@
         fr.readAsText(f, "utf-8");
       };
 
-      // ===== 5. 무의존 순수 JS 진짜 OOXML 엑셀(.xlsx) 생성기 (010 앞자리 0 보존 · 한글 100% 무깨짐) =====
-      function buildSimpleXlsxBlob_(sheetTitle, headers, dataRows, colWidths) {
+      // ===== 5. 무의존 순수 JS 진짜 OOXML 엑셀(.xlsx) 생성기 (010 앞자리 0 보존 · 한글 100% 무깨짐 · CREVERSE SMS Import 무헤더 지원) =====
+      function buildSimpleXlsxBlob_(sheetTitle, headers, dataRows, colWidths, opts) {
+        const noHeader = Boolean(opts && opts.noHeader);
         const xmlEsc = function(s) {
           return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
         };
@@ -18573,15 +18664,20 @@
           while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
           return s;
         };
-        const colsXml = '<cols>' + (colWidths || headers.map(function() { return 16; })).map(function(w, i) {
+        const colCnt = noHeader ? ((dataRows[0] && dataRows[0].length) || 4) : headers.length;
+        const colsXml = '<cols>' + (colWidths || Array.from({ length: colCnt }, function() { return 16; })).map(function(w, i) {
           return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
         }).join("") + '</cols>';
 
-        let rowsXml = '<row r="1" ht="24" customHeight="1">' + headers.map(function(h, ci) {
-          return '<c r="' + colRef(ci) + '1" t="inlineStr" s="1"><is><t>' + xmlEsc(h) + '</t></is></c>';
-        }).join("") + '</row>';
+        let rowsXml = "";
+        if (!noHeader) {
+          rowsXml += '<row r="1" ht="24" customHeight="1">' + headers.map(function(h, ci) {
+            return '<c r="' + colRef(ci) + '1" t="inlineStr" s="1"><is><t>' + xmlEsc(h) + '</t></is></c>';
+          }).join("") + '</row>';
+        }
+        const startRow = noHeader ? 1 : 2;
         for (let ri = 0; ri < dataRows.length; ri++) {
-          const rNo = ri + 2;
+          const rNo = ri + startRow;
           rowsXml += '<row r="' + rNo + '" ht="20" customHeight="1">' + dataRows[ri].map(function(val, ci) {
             return '<c r="' + colRef(ci) + rNo + '" t="inlineStr" s="2"><is><t>' + xmlEsc(val) + '</t></is></c>';
           }).join("") + '</row>';
@@ -18652,7 +18748,7 @@
             name: "xl/worksheets/sheet1.xml",
             data: XML_HDR +
               '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-              '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+              (noHeader ? '' : '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>') +
               colsXml + '<sheetData>' + rowsXml + '</sheetData></worksheet>'
           }
         ];
@@ -18759,6 +18855,66 @@
           setTimeout(function() { URL.revokeObjectURL(url); }, 2500);
           if (typeof toast === "function") toast("📊 엑셀(.xlsx) 다운로드 완료: " + exp.tag + " (" + exp.body.length + "명 중 연락처 " + filledCnt + "명)");
         });
+      };
+
+      // ===== 6. CREVERSE ERP [문자 발송 > Import] 공식 규격(.xlsx · 헤더없음 · A열=STD_ID) 원클릭 생성기 =====
+      window.cmsDownloadCreverseSmsImportXlsx_ = function(rowObjs, tag, templateHint) {
+        const list = Array.isArray(rowObjs) ? rowObjs : [];
+        const dataRows = [];
+        let skippedNoId = 0;
+        const seen = {};
+        list.forEach(function(it) {
+          if (!it) return;
+          const eid = String(it.erpId || "").replace(/\D/g, "").trim();
+          if (!eid) { skippedNoId++; return; }
+          if (seen[eid]) return;
+          seen[eid] = true;
+          dataRows.push([
+            eid,
+            String(it.col2 != null ? it.col2 : (it.ban || "")).trim(),
+            String(it.col3 != null ? it.col3 : (it.school || "")).trim(),
+            String(it.col4 != null ? it.col4 : (it.note || "")).trim()
+          ]);
+        });
+        if (!dataRows.length) {
+          if (typeof toast === "function") toast("CREVERSE STD_ID가 있는 발송 대상 학생이 없습니다.", "warn");
+          return;
+        }
+        const d = new Date();
+        const ymd = d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2);
+        const safeTag = String(tag || "SMS").replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 32);
+        const blob = buildSimpleXlsxBlob_("SMS_Import", [], dataRows, [14, 18, 16, 28], { noHeader: true });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "CREVERSE_SMS_Import_" + safeTag + "_" + ymd + ".xlsx";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function() { URL.revokeObjectURL(url); }, 2500);
+        if (templateHint && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(templateHint).catch(function() {});
+        }
+        if (typeof toast === "function") {
+          toast("📨 CREVERSE SMS Import 엑셀(" + dataRows.length + "명 · 헤더없음 F1=STD_ID) 생성 완료!" + (skippedNoId ? " (ID없음 " + skippedNoId + "명 제외)" : "") + " · ERP [문자 발송→Import]에 바로 올리세요");
+        }
+      };
+
+      window.cmsDownloadFilteredCreverseSmsImport_ = function() {
+        const rows = getFilteredContactRows_();
+        if (!rows.length) {
+          if (typeof toast === "function") toast("다운로드할 학생이 없습니다.", "warn");
+          return;
+        }
+        const tag = CTC.mgrBan || (CTC.mgrTrack === "ALL" ? "전체" : (CTC.mgrTrack + "반"));
+        const smsRows = rows.map(function(r) {
+          return {
+            erpId: r.erpId || "",
+            name: r.name || "",
+            col2: CTC.mgrBan || r.primaryBan || (r.bans || []).join(", "),
+            col3: r.school || "",
+            col4: r.grade || ((r.track || "G") + "반")
+          };
+        });
+        window.cmsDownloadCreverseSmsImportXlsx_(smsRows, tag, "[CMS]{std_name} 학생 ({F2}) 안내드립니다.");
       };
 
       window.cmsDownloadFilteredContactsCsv_ = function() {
