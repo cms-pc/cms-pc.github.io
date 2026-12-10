@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261210061105"></script>
+  <script src="./cms-gas-shim.js?v=20261210062451"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -131,15 +131,38 @@
       background: var(--bg);
       color: var(--text-1);
       font-size: 13.5px;
-      line-height: 1.5;
+      line-height: 1.56;
       -webkit-font-smoothing: antialiased;
-      font-variant-numeric: tabular-nums;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum" 1, "ss01" 1, "cv05" 1;
       transition: background-color 0.2s ease, color 0.2s ease;
       max-width: 100%;
       overflow-x: clip;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x pan-y;
     }
+    /* 최신 타이포그래피 연구(Wallace CHI 2022 · Korean Keep-All · APCA) 전역 가독성 레이어 */
+    h1, h2, h3, .hero-title, .sc-title, .bento-title {
+      text-wrap: balance;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .notice-card, .brief-strip, .surface-card, .clean-list, .bento-col, .cms-br-desc, .cms-ctc-body {
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .cms-ic {
+      width: 14px; height: 14px; display: inline-block; flex-shrink: 0;
+      vertical-align: -2px; stroke: currentColor; fill: none;
+    }
+    .cms-ic-in { display: inline-flex; align-items: center; gap: 5px; }
+    .cms-live-pill-dot {
+      width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0;
+      background: #10b981; box-shadow: 0 0 0 2.5px rgba(16, 185, 129, 0.20);
+    }
+    .cms-live-pill-dot.is-idle { background: #94a3b8; box-shadow: none; }
     body {
       padding-left: var(--cms-sb-w);
       transition: background-color 0.2s ease, color 0.2s ease, padding-left 0.18s cubic-bezier(0.16, 1, 0.3, 1);
@@ -6488,7 +6511,7 @@
 
         <!-- 포털 내장 API형 AI 채팅 스튜디오 (무과금 백그라운드 직결 · ⌘J) -->
         <button type="button" id="cmsAiChatNavBtn" class="cms-aichat-nav-btn" onclick="if(typeof toggleAiChatDrawer==='function') toggleAiChatDrawer();" title="API처럼 바로 쓰는 백그라운드 AI 채팅창 (⌘J)">
-          <span aria-hidden="true" style="font-size:12.5px; line-height:1;">✦</span>
+          <svg class="cms-ic" style="width:13px;height:13px;vertical-align:0;" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 14.3 9.7 21.2 12 14.3 14.3 12 21.2 9.7 14.3 2.8 12 9.7 9.7 12 2.8z" fill="currentColor" fill-opacity="0.16"/></svg>
           <span class="cms-hide-sm">AI 채팅</span>
         </button>
 
@@ -6546,7 +6569,7 @@
 
   <!-- 핀치 확대 시 현재 시야 상단에 항상 따라다니는 Apple Dynamic Island 네비게이션 필 -->
   <div id="cmsPinchNavPill" class="cms-pinch-pill" role="toolbar" aria-label="확대 화면 빠른 이동 바">
-    <button type="button" class="cms-pinch-btn" onclick="openCmsMobileSidebar()" aria-label="메뉴 열기">☰ 메뉴</button>
+    <button type="button" class="cms-pinch-btn cms-ic-in" onclick="openCmsMobileSidebar()" aria-label="메뉴 열기"><svg class="cms-ic" style="width:13px;height:13px;vertical-align:0;" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>메뉴</span></button>
     <span id="cmsPinchNavTitle" class="cms-pinch-title">오늘 브리핑</span>
     <span id="cmsPinchNavScale" class="cms-pinch-scale">×1.0</span>
     <button type="button" class="cms-pinch-btn primary" onclick="cmsResetPinchZoom_()" title="원래 배율(100%)로 복원">↺ 100%</button>
@@ -6596,8 +6619,8 @@
       </div>
 
       <div class="portal-login-tabs">
-        <button type="button" id="portalLoginTabTeacher" class="portal-login-tab active" onclick="switchPortalLoginTab('teacher')">👤 선생님 로그인</button>
-        <button type="button" id="portalLoginTabAdmin" class="portal-login-tab" onclick="switchPortalLoginTab('admin')">🔐 관리자 로그인</button>
+        <button type="button" id="portalLoginTabTeacher" class="portal-login-tab active cms-ic-in" style="justify-content:center;" onclick="switchPortalLoginTab('teacher')"><svg class="cms-ic" style="width:14px;height:14px;vertical-align:0;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor" fill-opacity="0.12"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>선생님 로그인</span></button>
+        <button type="button" id="portalLoginTabAdmin" class="portal-login-tab cms-ic-in" style="justify-content:center;" onclick="switchPortalLoginTab('admin')"><svg class="cms-ic" style="width:14px;height:14px;vertical-align:0;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5" fill="currentColor" fill-opacity="0.12"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg><span>관리자 로그인</span></button>
       </div>
 
       <div id="portalLoginTeacherField" class="portal-login-field">
@@ -6617,7 +6640,7 @@
       <button type="button" id="portalLoginSubmitBtn" class="portal-login-submit" onclick="submitPortalLogin()">로그인하고 포털 열기</button>
 
       <div id="portalLoginHint" class="portal-login-hint">
-        💡 최초 로그인 비밀번호는 관리자에게 문의해 주세요.<br>
+        최초 로그인 비밀번호는 관리자에게 문의해 주세요.<br>
         로그인 후 상단 본인 이름 메뉴에서 개인 비밀번호로 언제든 변경할 수 있습니다.
       </div>
     </div>
@@ -6627,7 +6650,7 @@
   <div id="portalChangePinModal" class="portal-auth-modal" onclick="if(event.target===this) closePortalChangePinModal()">
     <div class="portal-auth-modal-card" style="width:min(400px, 94vw);">
       <div style="padding:14px 18px; background:#0f172a; color:#fff; display:flex; align-items:center; justify-content:space-between;">
-        <strong style="font-size:14px;">🔑 내 로그인 비밀번호 변경</strong>
+        <strong class="cms-ic-in" style="font-size:14px;"><svg class="cms-ic" style="width:15px;height:15px;vertical-align:0;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4" fill="currentColor" fill-opacity="0.15"/><path d="m11 12 8.5-8.5M17 6l2.5 2.5M14.5 8.5 17 11"/></svg><span>내 로그인 비밀번호 변경</span></strong>
         <button type="button" style="border:none; background:rgba(255,255,255,0.16); color:#fff; width:28px; height:28px; border-radius:8px; cursor:pointer; font-weight:800;" onclick="closePortalChangePinModal()">✕</button>
       </div>
       <div style="padding:18px; display:flex; flex-direction:column; gap:12px;">
@@ -6656,7 +6679,7 @@
   <div id="portalAdminAcctsModal" class="portal-auth-modal" onclick="if(event.target===this) closePortalAdminAccountsModal()">
     <div class="portal-auth-modal-card">
       <div style="padding:14px 18px; background:#0f172a; color:#fff; display:flex; align-items:center; justify-content:space-between;">
-        <strong style="font-size:14px;">👥 선생님 로그인 현황 · 비밀번호 관리</strong>
+        <strong class="cms-ic-in" style="font-size:14px;"><svg class="cms-ic" style="width:15px;height:15px;vertical-align:0;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" fill="currentColor" fill-opacity="0.14"/><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.2a5.2 5.2 0 0 1 4.8 5.3"/></svg><span>선생님 로그인 현황 · 비밀번호 관리</span></strong>
         <button type="button" style="border:none; background:rgba(255,255,255,0.16); color:#fff; width:28px; height:28px; border-radius:8px; cursor:pointer; font-weight:800;" onclick="closePortalAdminAccountsModal()">✕</button>
       </div>
       <div id="portalAdminAcctsBody" style="padding:14px 18px; overflow-y:auto; flex:1; background:#f8fafc;"></div>
@@ -6750,7 +6773,7 @@
               <span>수업 · 성적 핵심 수칙</span><span class="ref-tab-chev">▾</span>
             </button>
             <button id="refBtn_admission" class="ref-tab-btn" onclick="toggleRefDrawer('admission')">
-              <span>🏆 영재·과고 입시실적</span><span id="refBadgeAdmission" class="subtle-pill blue" style="display:none; font-size:10.5px; padding:1px 6px;"></span><span class="ref-tab-chev">▾</span>
+              <span class="cms-ic-in"><svg class="cms-ic" style="width:13px;height:13px;vertical-align:0;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4"/><path d="M6 4h12v5a6 6 0 0 1-12 0V4z" fill="currentColor" fill-opacity="0.14"/><path d="M6 6H4a2 2 0 0 0 0 4h2M18 6h2a2 2 0 0 1 0 4h-2"/></svg><span>영재·과고 입시실적</span></span><span id="refBadgeAdmission" class="subtle-pill blue" style="display:none; font-size:10.5px; padding:1px 6px;"></span><span class="ref-tab-chev">▾</span>
             </button>
           </div>
           <div id="refQuickFolderWrap"></div>
@@ -6791,7 +6814,7 @@
 
         <div id="refPanel_admission" class="ref-drawer-panel">
           <div class="sc-header">
-            <span class="sc-title">🏆 영재학교 · 과학고 입시실적</span>
+            <span class="sc-title cms-ic-in"><svg class="cms-ic" style="width:14px;height:14px;vertical-align:0;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4"/><path d="M6 4h12v5a6 6 0 0 1-12 0V4z" fill="currentColor" fill-opacity="0.14"/><path d="M6 6H4a2 2 0 0 0 0 4h2M18 6h2a2 2 0 0 1 0 4h-2"/></svg><span>영재학교 · 과학고 입시실적</span></span>
             <div style="display:flex; align-items:center; gap:10px;">
               <span class="sc-meta" id="dailyAdmMeta">구글 시트 [입시실적] 탭 실시간 연동</span>
               <button class="step-btn" style="height:26px; font-size:11.5px;" onclick="toggleRefDrawer('')">접기</button>
@@ -6922,7 +6945,7 @@
 
       <div class="surface-card">
         <div class="sc-header">
-          <span class="sc-title">🏆 학교별 합격 실적 대시보드</span>
+          <span class="sc-title cms-ic-in"><svg class="cms-ic" style="width:14px;height:14px;vertical-align:0;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4"/><path d="M6 4h12v5a6 6 0 0 1-12 0V4z" fill="currentColor" fill-opacity="0.14"/><path d="M6 6H4a2 2 0 0 0 0 4h2M18 6h2a2 2 0 0 1 0 4h-2"/></svg><span>학교별 합격 실적 대시보드</span></span>
           <span class="sc-meta" id="admissionViewMeta">구글 시트 [입시실적] 탭 실시간 연동</span>
         </div>
         <div id="admissionViewBody"></div>
@@ -7329,7 +7352,62 @@
       };
     }
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261209_229","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V8","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261209_V4","MAttendanceView":"MA_20261209_V4","StudentTimetableView":"ST_20261210_V1","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261209_V10","AdmissionBoardView":"ADM_20261210_V8","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4"};
+    // =========================================================================
+    // CMS 통합 커스텀 듀오톤 SVG 아이콘 시스템 (전 워크스페이스 공용 · AI 이모지 대체)
+    // =========================================================================
+    window.CMS_ICONS_ = {
+      trophy: '<path d="M8 21h8M12 17v4"/><path d="M6 4h12v5a6 6 0 0 1-12 0V4z" fill="currentColor" fill-opacity="0.14"/><path d="M6 6H4a2 2 0 0 0 0 4h2M18 6h2a2 2 0 0 1 0 4h-2"/>',
+      user: '<circle cx="12" cy="8" r="4" fill="currentColor" fill-opacity="0.13"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+      users: '<circle cx="9" cy="8" r="3.5" fill="currentColor" fill-opacity="0.13"/><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.2a5.2 5.2 0 0 1 4.8 5.3"/>',
+      lock: '<rect x="4" y="11" width="16" height="10" rx="2.5" fill="currentColor" fill-opacity="0.12"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
+      key: '<circle cx="8" cy="15" r="4" fill="currentColor" fill-opacity="0.14"/><path d="m11 12 8.5-8.5M17 6l2.5 2.5M14.5 8.5 17 11"/>',
+      logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+      folder: '<path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4l2 2.5h7A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5V6.5z" fill="currentColor" fill-opacity="0.12"/>',
+      file: '<path d="M14 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V9l-6-6z" fill="currentColor" fill-opacity="0.11"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+      clipboard: '<rect x="8" y="3" width="8" height="4" rx="1.2" fill="currentColor" fill-opacity="0.15"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2" fill="currentColor" fill-opacity="0.08"/><path d="M9 12h6M9 16h4"/>',
+      check: '<circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.13"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/>',
+      alert: '<path d="M12 3.4 21 19a1.2 1.2 0 0 1-1 1.8H4a1.2 1.2 0 0 1-1-1.8L12 3.4z" fill="currentColor" fill-opacity="0.13"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none"/>',
+      info: '<circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.12"/><path d="M12 16v-4.5"/><circle cx="12" cy="8" r="0.9" fill="currentColor" stroke="none"/>',
+      bolt: '<path d="M13 2 4.5 13.2h6.8L10.5 22 19.5 10.8h-6.8L13 2z" fill="currentColor" fill-opacity="0.15"/>',
+      refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
+      search: '<circle cx="11" cy="11" r="7" fill="currentColor" fill-opacity="0.10"/><path d="m20 20-3.8-3.8"/>',
+      edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" fill="currentColor" fill-opacity="0.12"/>',
+      save: '<path d="M5 4h11l3 3v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4z" fill="currentColor" fill-opacity="0.10"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
+      phone: '<path d="M5.4 4h3.2l1.6 4.2-2 1.5a11.5 11.5 0 0 0 6.1 6.1l1.5-2L20 15.4v3.2a1.8 1.8 0 0 1-2 1.8A16.5 16.5 0 0 1 3.6 6 1.8 1.8 0 0 1 5.4 4z" fill="currentColor" fill-opacity="0.12"/>',
+      message: '<path d="M21 14a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3z" fill="currentColor" fill-opacity="0.12"/>',
+      eye: '<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6S2.5 12 2.5 12z" fill="currentColor" fill-opacity="0.10"/><circle cx="12" cy="12" r="2.8"/>',
+      eyeOff: '<path d="m3 3 18 18M10.6 10.6a2.5 2.5 0 0 0 3.5 3.5M9.9 5.2A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a16.8 16.8 0 0 1-3.2 4.1M6.3 6.3A16.3 16.3 0 0 0 2.5 12s3.5 7 9.5 7a9.7 9.7 0 0 0 3.6-.7"/>',
+      addressBook: '<rect x="5" y="3" width="15" height="18" rx="2.5" fill="currentColor" fill-opacity="0.10"/><path d="M3 8h2M3 12h2M3 16h2"/><circle cx="12.5" cy="10" r="2.2"/><path d="M9 16.5a3.8 3.8 0 0 1 7 0"/>',
+      download: '<path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+      chartBar: '<rect x="4" y="12" width="4" height="8" rx="1" fill="currentColor" fill-opacity="0.14"/><rect x="10" y="8" width="4" height="12" rx="1" fill="currentColor" fill-opacity="0.14"/><rect x="16" y="4" width="4" height="16" rx="1" fill="currentColor" fill-opacity="0.14"/>',
+      mail: '<rect x="3" y="5" width="18" height="14" rx="2.5" fill="currentColor" fill-opacity="0.10"/><path d="m4 7 8 6 8-6"/>',
+      rocket: '<path d="M12 3c3.5 1.8 5.2 5.4 5.2 9.5L14 15.7h-4L6.8 12.5C6.8 8.4 8.5 4.8 12 3z" fill="currentColor" fill-opacity="0.12"/><circle cx="12" cy="9.5" r="1.4" fill="currentColor" stroke="none"/><path d="m8 15.7-1.8 2.6M16 15.7l1.8 2.6M12 15.7v4.3"/>',
+      settings: '<circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity="0.14"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 0 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 0 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 0 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 0 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+      target: '<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.10"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+      flame: '<path d="M12 2.5c2.2 3.2 6 5.6 6 10.2a6 6 0 1 1-12 0c0-2.1 1-4.1 2.3-5.6.3 1.5 1.1 2.4 2.1 2.6-.4-2.4.2-5 1.6-7.2z" fill="currentColor" fill-opacity="0.18"/>',
+      pin: '<path d="M12 21s-6-5.3-6-10.2a6 6 0 1 1 12 0C18 15.7 12 21 12 21z" fill="currentColor" fill-opacity="0.12"/><circle cx="12" cy="10.6" r="2.2"/>',
+      bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6.5 6.5 0 0 0-3.8 11.8c.6.5 1 1.2 1.1 2h5.4c.1-.8.5-1.5 1.1-2A6.5 6.5 0 0 0 12 3z" fill="currentColor" fill-opacity="0.12"/>',
+      sun: '<circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.15"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+      moon: '<path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z" fill="currentColor" fill-opacity="0.14"/>',
+      camera: '<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.6-2h4.8L16 6h1.5A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-9z" fill="currentColor" fill-opacity="0.12"/><circle cx="12" cy="13" r="3.2"/>',
+      spark: '<path d="M12 2.8 14.3 9.7 21.2 12 14.3 14.3 12 21.2 9.7 14.3 2.8 12 9.7 9.7 12 2.8z" fill="currentColor" fill-opacity="0.15"/>',
+      shield: '<path d="M12 3 4.5 6.2V12c0 4.6 3.2 7.8 7.5 9 4.3-1.2 7.5-4.4 7.5-9V6.2L12 3z" fill="currentColor" fill-opacity="0.12"/><path d="m9.2 12.2 2 2 3.8-4"/>',
+      qr: '<rect x="3" y="3" width="7" height="7" rx="1.2" fill="currentColor" fill-opacity="0.12"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z"/>',
+      monitor: '<rect x="3" y="4" width="18" height="12" rx="2" fill="currentColor" fill-opacity="0.11"/><path d="M8 20h8M12 16v4"/>',
+      signal: '<path d="M12 12h.01"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13"/>',
+      clock: '<circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.10"/><path d="M12 7v5l3.5 2"/>',
+      video: '<rect x="3" y="6" width="13" height="12" rx="2.2" fill="currentColor" fill-opacity="0.12"/><path d="m16 10 5-2.8v9.6L16 14"/>',
+      megaphone: '<path d="m3 11 14-5v12L3 13v-2z" fill="currentColor" fill-opacity="0.12"/><path d="M7 14v4.5a1.5 1.5 0 0 0 3 0V15"/>',
+      typeSize: '<path d="M4 19 8.5 6 13 19M5.8 14.5h5.4M16 19v-8M13.5 13.5 16 11l2.5 2.5"/>'
+    };
+    window.cmsIc_ = function(name, size, cls) {
+      const p = window.CMS_ICONS_[name] || "";
+      if (!p) return "";
+      const s = Number(size) || 14;
+      return '<svg class="cms-ic' + (cls ? (' ' + cls) : '') + '" style="width:' + s + 'px;height:' + s + 'px;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+    };
+
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261209_229","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V8","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261209_V4","MAttendanceView":"MA_20261209_V4","StudentTimetableView":"ST_20261210_V2","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261210_V1","AdmissionBoardView":"ADM_20261210_V9","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -8389,17 +8467,18 @@
       el.classList.remove("is-info", "is-success", "is-warn", "is-loading", "has-bar", "is-indeterminate");
       el.classList.add("is-" + tone);
 
-      if (msgEl) msgEl.textContent = text;
-      else el.textContent = text;
+      const cleanText = text.replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\uFE0F]+\s*/gu, "");
+      if (msgEl) msgEl.textContent = cleanText || text;
+      else el.textContent = cleanText || text;
 
       const hasPct = typeof o.pct === "number" && !isNaN(o.pct);
       const clampedPct = hasPct ? Math.max(0, Math.min(100, Math.round(o.pct))) : null;
 
       if (iconEl) {
         if (tone === "loading") iconEl.innerHTML = CMS_HUD_RING_SVG;
-        else if (tone === "success") iconEl.textContent = "✓";
-        else if (tone === "warn") iconEl.textContent = "!";
-        else iconEl.textContent = "i";
+        else if (tone === "success") iconEl.innerHTML = window.cmsIc_("check", 14);
+        else if (tone === "warn") iconEl.innerHTML = window.cmsIc_("alert", 14);
+        else iconEl.innerHTML = window.cmsIc_("info", 14);
       }
       if (badgeEl) {
         const badgeTxt = o.badge || (tone === "loading" ? cmsInferHudBadge_(text) : (tone === "success" ? "완료" : (tone === "warn" ? "확인" : "")));
@@ -9082,7 +9161,7 @@
 
       pop.innerHTML =
         '<div class="cms-ts-head">' +
-          '<span class="cms-ts-title">🔤 글씨 크기 유연 조절</span>' +
+          '<span class="cms-ts-title cms-ic-in">' + window.cmsIc_("typeSize", 14) + '<span>글씨 크기 유연 조절</span></span>' +
           '<button type="button" class="cms-ts-reset" onclick="applyTextScale(1)">기본값(100%)</button>' +
         '</div>' +
         '<div class="cms-ts-stepper">' +
@@ -9562,11 +9641,11 @@
       popHtml += '<button class="pop-item" onclick="switchGlobalWorkspace(\'naesin\'); document.getElementById(\'linksPopover\').classList.remove(\'open\');"><span>G내신대비 통합 현황 (선생님 화면)</span><span class="sub">열기</span></button>';
       popHtml += '<button class="pop-item" onclick="switchGlobalWorkspace(\'gatt\'); document.getElementById(\'linksPopover\').classList.remove(\'open\');"><span>G반 통합 출석부 (수업·영상·독서실)</span><span class="sub">열기</span></button>';
       popHtml += '<button class="pop-item" onclick="switchGlobalWorkspace(\'stutt\'); document.getElementById(\'linksPopover\').classList.remove(\'open\');"><span>학생별 시간표 · 보강영상 조회</span><span class="sub">열기</span></button>';
-      popHtml += '<button class="pop-item" onclick="switchGlobalWorkspace(\'naesin\'); if(typeof requestNaesinAdminMode===\'function\') requestNaesinAdminMode(false); document.getElementById(\'linksPopover\').classList.remove(\'open\');"><span>G내신대비 관리자 스튜디오</span><span class="sub">관리 ⚙</span></button>';
-      popHtml += '<button class="pop-item" onclick="openInAppPortalAdmin(false); document.getElementById(\'linksPopover\').classList.remove(\'open\');"><span>시간표·공지 관리자 스튜디오</span><span class="sub">관리 ⚙</span></button>';
-      popHtml += '<button class="pop-item" onclick="jumpQlGattSub(\'promote\'); document.getElementById(\'linksPopover\').classList.remove(\'open\');"><span>반배정 · 승급 관리 스튜디오 (출석부 통합)</span><span class="sub">관리 ⚙</span></button>';
+      popHtml += '<button class="pop-item" onclick="switchGlobalWorkspace(\'naesin\'); if(typeof requestNaesinAdminMode===\'function\') requestNaesinAdminMode(false); document.getElementById(\'linksPopover\').classList.remove(\'open\');"><span>G내신대비 관리자 스튜디오</span><span class="sub">관리</span></button>';
+      popHtml += '<button class="pop-item" onclick="openInAppPortalAdmin(false); document.getElementById(\'linksPopover\').classList.remove(\'open\');"><span>시간표·공지 관리자 스튜디오</span><span class="sub">관리</span></button>';
+      popHtml += '<button class="pop-item" onclick="jumpQlGattSub(\'promote\'); document.getElementById(\'linksPopover\').classList.remove(\'open\');"><span>반배정 · 승급 관리 스튜디오 (출석부 통합)</span><span class="sub">관리</span></button>';
       if (window.CMS_AUTH_USER && window.CMS_AUTH_USER.role === "admin") {
-        popHtml += '<button class="pop-item" onclick="if(typeof openCreverseSyncModal===\'function\') openCreverseSyncModal(); document.getElementById(\'linksPopover\').classList.remove(\'open\');"><span>CREVERSE ERP 자동 출석 연동</span><span class="sub">관리 ⚙</span></button>';
+        popHtml += '<button class="pop-item" onclick="if(typeof openCreverseSyncModal===\'function\') openCreverseSyncModal(); document.getElementById(\'linksPopover\').classList.remove(\'open\');"><span>CREVERSE ERP 자동 출석 연동</span><span class="sub">관리</span></button>';
       }
       popHtml += '<button class="pop-item" onclick="openQrAccessModal(); document.getElementById(\'linksPopover\').classList.remove(\'open\');"><span>QR코드 · 다른 기기 짧은 접속주소</span><span class="sub">열기</span></button>';
       popHtml += '<a class="pop-item" href="' + esc(PORTAL.sheetUrl) + '" target="_blank" rel="noopener"><span>구글 시트 DB 원본 보기</span><span class="sub">열기 ↗</span></a>';
@@ -10334,8 +10413,8 @@
               '<span class="cms-sb-v2-stat"><span class="cms-sb-v2-dot" aria-hidden="true"></span><span>초고속 V2</span></span>' +
               '<a class="cms-sb-v2-legacy" href="/?classic=1" title="비상용 구버전(구글 iframe)으로 열기">구버전</a>' +
             '</div>'
-          : '<button type="button" id="qlBtn_v2_fast" class="cms-sb-item" onclick="openCmsV2FastPortal_(this)" title="iframe 없는 초고속 직결 포털(100% 동일 UI)로 바로 열기" style="background:linear-gradient(135deg,rgba(37,99,235,0.10),rgba(14,165,233,0.08)); border:1px solid rgba(37,99,235,0.22); color:#1d4ed8; font-weight:800; margin-bottom:2px;"><span class="cms-sb-item-main"><span style="font-size:13px;">⚡</span><span class="cms-sb-label">초고속 직결 열기</span></span></button>') +
-        '<button type="button" class="ql-mscan-btn" onclick="openWeeklyTestEntry(\'mscan\',\'\',\'\')" title="모바일 시험지 촬영채점">📷 촬영채점</button>' +
+          : '<button type="button" id="qlBtn_v2_fast" class="cms-sb-item" onclick="openCmsV2FastPortal_(this)" title="iframe 없는 초고속 직결 포털(100% 동일 UI)로 바로 열기" style="background:linear-gradient(135deg,rgba(37,99,235,0.10),rgba(14,165,233,0.08)); border:1px solid rgba(37,99,235,0.22); color:#1d4ed8; font-weight:700; margin-bottom:2px;"><span class="cms-sb-item-main">' + window.cmsIc_("bolt", 14) + '<span class="cms-sb-label">초고속 직결 열기</span></span></button>') +
+        '<button type="button" class="ql-mscan-btn cms-ic-in" style="justify-content:center;" onclick="openWeeklyTestEntry(\'mscan\',\'\',\'\')" title="모바일 시험지 촬영채점">' + window.cmsIc_("camera", 14) + '<span>촬영채점</span></button>' +
         '<div class="cms-sb-item-row" data-ql-row="parenthub" onmouseenter="warmParentHubFrame()" onmouseleave="cancelWarmExtFrame()">' +
           '<button type="button" id="qlBtn_parenthub" class="cms-sb-item" data-ql-item="parenthub" title="학부모 · 학생 통합 포털 미리보기" onclick="jumpQlParentHub()">' +
             '<span class="cms-sb-item-main">' + icParent + '<span class="cms-sb-label">학부모 포털</span></span>' +
@@ -10785,19 +10864,19 @@
             '<span>글씨 크기 · ' + tsPct + '%<span class="cms-msheet-tile-sub">누르면 한 단계 확대</span></span>' +
           '</button>' +
           '<button type="button" class="cms-msheet-tile" onclick="toggleTheme(); renderCmsMobileToolsSheet_();">' +
-            '<span class="cms-msheet-tile-ico">' + (isDark ? '☀️' : '🌙') + '</span>' +
+            '<span class="cms-msheet-tile-ico">' + window.cmsIc_(isDark ? "sun" : "moon", 18) + '</span>' +
             '<span>' + (isDark ? '라이트 모드' : '다크 모드') + '<span class="cms-msheet-tile-sub">화면 테마 전환</span></span>' +
           '</button>' +
           '<button type="button" class="cms-msheet-tile" onclick="closeCmsMobileToolsSheet(); cmsToggleWtAutoLiveWin_(event);">' +
-            '<span class="cms-msheet-tile-ico">⚡</span>' +
+            '<span class="cms-msheet-tile-ico">' + window.cmsIc_("bolt", 18) + '</span>' +
             '<span>' + esc(wtTxt) + '<span class="cms-msheet-tile-sub">스캔폴더 자동채점</span></span>' +
           '</button>' +
           '<button type="button" class="cms-msheet-tile" onclick="closeCmsMobileToolsSheet(); toggleCmsBridgePopover(event);">' +
-            '<span class="cms-msheet-tile-ico">🤖</span>' +
+            '<span class="cms-msheet-tile-ico">' + window.cmsIc_("spark", 18) + '</span>' +
             '<span>' + esc(brTxt) + '<span class="cms-msheet-tile-sub">AI 브릿지 연결 상태</span></span>' +
           '</button>' +
           '<button type="button" class="cms-msheet-tile" onclick="closeCmsMobileToolsSheet(); openQrAccessModal();">' +
-            '<span class="cms-msheet-tile-ico">📱</span>' +
+            '<span class="cms-msheet-tile-ico">' + window.cmsIc_("qr", 18) + '</span>' +
             '<span>QR 간편 접속<span class="cms-msheet-tile-sub">짧은 주소 · QR 공유</span></span>' +
           '</button>' +
           '<button type="button" class="cms-msheet-tile" onclick="closeCmsMobileToolsSheet(); if(window.CMS_UNDO) window.CMS_UNDO.undo();">' +
@@ -10806,7 +10885,7 @@
           '</button>' +
           (!isTeacher
             ? ('<button type="button" class="cms-msheet-tile" style="grid-column:1 / -1;" onclick="closeCmsMobileToolsSheet(); openInAppPortalAdmin(false, this);">' +
-                '<span class="cms-msheet-tile-ico">🛡️</span>' +
+                '<span class="cms-msheet-tile-ico">' + window.cmsIc_("shield", 18) + '</span>' +
                 '<span>포털 관리자 스튜디오<span class="cms-msheet-tile-sub">시간표 · 월간 일정 · 공지 바로 편집</span></span>' +
               '</button>')
             : '') +
@@ -10933,7 +11012,7 @@
         { cat: "출석 · 학생", title: "반배정 · 승급 관리", desc: "반이동 · 다음 STEP 승급 · 출석부 자동정렬", kw: "반배정 승급 반이동 진급 step", run: function() { jumpQlGattSub("promote"); } },
 
         { cat: "중등 내신", title: "오늘 수업 · 출결·진도", desc: "통합 출석 1탭 · 1·2STEP/오답 진도표 · 우측 슬라이드 즉시 채점", kw: "오늘 수업 내신 출석부 출결 진도 현황 매트릭스", run: function() { openNaesinOmrEntry("today"); } },
-        { cat: "중등 내신", title: "🎯 직전보강 대상자 선정 · 근거 분석", desc: "5대 객관 지표(모의·정답률·미해결오답·풀이량·직전시험) 기반 자동 선정 · 확정 · 학부모 안내문자", kw: "직전보강 대상자 선정 근거 보강 소집 문자 내신", run: function() { openNaesinOmrEntry("today", "booster"); } },
+        { cat: "중등 내신", title: "직전보강 대상자 선정 · 근거 분석", desc: "5대 객관 지표(모의·정답률·미해결오답·풀이량·직전시험) 기반 자동 선정 · 확정 · 학부모 안내문자", kw: "직전보강 대상자 선정 근거 보강 소집 문자 내신", run: function() { openNaesinOmrEntry("today", "booster"); } },
         { cat: "중등 내신", title: "채점 · OMR · 오답", desc: "OMR·서술형 AI 채점 · 답안지 인쇄 · 맞춤 오답노트 · 학원 학습 리포트", kw: "omr 채점 오답 서술형 리포트 성적표 스캔 인쇄", run: function() { openNaesinOmrEntry("omr"); } },
         { cat: "중등 내신", title: "기출 · 예상문제 스튜디오", desc: "학교별 시험범위 · 기출은행 · 예상시험지 HWPX/PDF · 직전보강", kw: "기출 예상 변형 hwpx pdf 직전보강 범위", run: function() { switchGlobalWorkspace("naesinprep"); } },
         { cat: "중등 내신", title: "일정 · 분반 · 배부 (마등첫등)", desc: "학교별 시험일정 · 마등/첫등 · 잔류인원표", kw: "내신 일정 마등 첫등 잔류 운영", run: function() { jumpQlNaesinSub("timeline"); } },
@@ -10971,7 +11050,7 @@
         });
       });
 
-      items.push({ cat: "도구", title: "✦ CMS AI 채팅 열기 (⌘J · 백그라운드 무과금 직결)", desc: "추가 API 과금 없이 현재 화면 연동 · 멀티턴 스트리밍 AI 채팅", kw: "ai 채팅 챗봇 gemini 제미나이 질문 첨삭 대화 ⌘j", run: function() { if (typeof toggleAiChatDrawer === "function") toggleAiChatDrawer(); } });
+      items.push({ cat: "도구", title: "CMS AI 채팅 열기 (⌘J · 백그라운드 무과금 직결)", desc: "추가 API 과금 없이 현재 화면 연동 · 멀티턴 스트리밍 AI 채팅", kw: "ai 채팅 챗봇 gemini 제미나이 질문 첨삭 대화 ⌘j", run: function() { if (typeof toggleAiChatDrawer === "function") toggleAiChatDrawer(); } });
       items.push({ cat: "도구", title: "관리자 PC AI 브릿지 서버 상태 · 제어", desc: "원격 서술형 채점·AI 작업 서버 연결 확인 및 켜기/끄기", kw: "ai 서버 브릿지 관리자 서술형 원격", run: function() { toggleCmsBridgePopover(); } });
       items.push({ cat: "도구", title: "팀소통 · AI 메신저 열기 (카톡방 연동)", desc: "선생님 팀 채팅 · 카톡방 1:1 연결 및 공동개발 보드", kw: "채팅 메신저 팀소통 팀채팅 카톡 카카오톡 대화방 연동 ai", run: function() { if (typeof toggleTeamChatDrawer === "function") toggleTeamChatDrawer(); } });
       items.push({ cat: "브리핑 · 일정", title: "영재학교 · 과학고 입시실적", desc: "학교별 최종·단계별 합격 실적 전용 화면", kw: "입시실적 영재학교 과학고 합격 실적 입결", run: function() { jumpQlPortalSub("admission"); } });
@@ -13434,7 +13513,7 @@
 
           if (!isOpen && p.myTasks.length) {
             briefHtml += '<div class="nc-my-strip">' +
-              '<span class="nc-my-tag">👤 ' + esc(STATE.teacher) + ' 담당</span>' +
+              '<span class="nc-my-tag cms-ic-in">' + window.cmsIc_("user", 12) + '<span>' + esc(STATE.teacher) + ' 담당</span></span>' +
               '<span class="nc-my-items">' + p.myTasks.map(function(t) { return '<span class="nc-my-chip">' + esc(t) + '</span>'; }).join("") + '</span>' +
             '</div>';
           }
@@ -13464,7 +13543,7 @@
               const pArg = JSON.stringify(pt.path).replace(/"/g, "&quot;");
               const lArg = JSON.stringify(pt.label).replace(/"/g, "&quot;");
               briefHtml += '<div class="nc-path-bar">' +
-                '<span class="nc-path-code" title="' + esc(pt.path) + '">📁 ' + esc(pt.path) + (pt.note ? (' (' + esc(pt.note) + ')') : '') + '</span>' +
+                '<span class="nc-path-code cms-ic-in" title="' + esc(pt.path) + '">' + window.cmsIc_("folder", 12) + '<span>' + esc(pt.path) + (pt.note ? (' (' + esc(pt.note) + ')') : '') + '</span></span>' +
                 '<button type="button" class="nc-path-btn" onclick="event.stopPropagation(); copyStr(' + pArg + ', ' + lArg + ')">복사</button>' +
               '</div>';
             });
@@ -13479,7 +13558,7 @@
               p.paths.forEach(function(pt) {
                 const pArg = JSON.stringify(pt.path).replace(/"/g, "&quot;");
                 const lArg = JSON.stringify(pt.label).replace(/"/g, "&quot;");
-                briefHtml += '<button type="button" class="nc-path-btn" title="' + esc(pt.path + (pt.note ? (' · ' + pt.note) : '')) + '" onclick="event.stopPropagation(); copyStr(' + pArg + ', ' + lArg + ')">📁 ' + esc(pt.label) + ' 복사' + (pt.note ? (' <span class="nc-path-note">· ' + esc(pt.note) + '</span>') : '') + '</button>';
+                briefHtml += '<button type="button" class="nc-path-btn cms-ic-in" title="' + esc(pt.path + (pt.note ? (' · ' + pt.note) : '')) + '" onclick="event.stopPropagation(); copyStr(' + pArg + ', ' + lArg + ')">' + window.cmsIc_("folder", 12) + '<span>' + esc(pt.label) + ' 복사' + (pt.note ? (' <span class="nc-path-note">· ' + esc(pt.note) + '</span>') : '') + '</span></button>';
               });
             }
             briefHtml += '</div>' +
@@ -13595,7 +13674,7 @@
         const mB = bstAlert.M;
         briefHtml += '<div class="brief-naesin-bar" style="margin-top:6px; border-color:rgba(220,38,38,0.28); background:linear-gradient(90deg, rgba(254,242,242,0.82) 0%, rgba(255,251,235,0.68) 100%);">' +
           '<div class="brief-naesin-items">' +
-            '<span class="brief-ns-tag" style="background:#dc2626; color:#fff;">🔥 직전보강 선정</span>' +
+            '<span class="brief-ns-tag cms-ic-in" style="background:#dc2626; color:#fff;">' + window.cmsIc_("flame", 12) + '<span>직전보강 선정</span></span>' +
             (bstAlert.windowLabel ? ('<span class="brief-ns-chip"><span class="brief-ns-lbl ex">임박 시험</span><strong>' + esc(bstAlert.windowLabel) + '</strong></span>') : '') +
             (gB && (gB.confirmedCount > 0 || gB.mustCount > 0 || gB.recCount > 0)
               ? ('<span class="brief-ns-chip" style="cursor:pointer;" onclick="openNaesinBoosterFromBrief_(\'G\')" title="클릭하여 G반(중2) 직전보강 대상자·근거 보드 열기">' +
@@ -13615,8 +13694,8 @@
               : '') +
           '</div>' +
           '<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">' +
-            (gB ? '<button type="button" class="brief-toggle-btn" style="color:#b91c1c; border-color:rgba(220,38,38,0.35); font-weight:800;" onclick="openNaesinBoosterFromBrief_(\'G\')">🎯 G반 대상자 →</button>' : '') +
-            (mB ? '<button type="button" class="brief-toggle-btn" style="color:#1d4ed8; border-color:rgba(37,99,235,0.32); font-weight:800;" onclick="openNaesinBoosterFromBrief_(\'M\')">🎯 M반 대상자 →</button>' : '') +
+            (gB ? '<button type="button" class="brief-toggle-btn cms-ic-in" style="color:#b91c1c; border-color:rgba(220,38,38,0.35); font-weight:700;" onclick="openNaesinBoosterFromBrief_(\'G\')">' + window.cmsIc_("target", 12) + '<span>G반 대상자 →</span></button>' : '') +
+            (mB ? '<button type="button" class="brief-toggle-btn cms-ic-in" style="color:#1d4ed8; border-color:rgba(37,99,235,0.32); font-weight:700;" onclick="openNaesinBoosterFromBrief_(\'M\')">' + window.cmsIc_("target", 12) + '<span>M반 대상자 →</span></button>' : '') +
           '</div>' +
         '</div>';
       }
@@ -14012,7 +14091,7 @@
       if (parts.active.length > 0) {
         const hasToday = parts.active.some(function(w) { return w.bucket === "today"; });
         out += '<div class="mtg-sec-head' + (hasToday ? ' urgent' : '') + '">' +
-          '<span>' + (hasToday ? '📌 오늘 · 진행중' : '진행중') + '</span>' +
+          '<span class="cms-ic-in">' + (hasToday ? (window.cmsIc_("pin", 12) + '<span>오늘 · 진행중</span>') : '<span>진행중</span>') + '</span>' +
           '<span>' + parts.active.length + '건</span>' +
         '</div>' +
         '<div class="clean-list">' + parts.active.map(renderRow_).join("") + '</div>';
@@ -14068,7 +14147,7 @@
         const admRows = (PORTAL && Array.isArray(PORTAL.admissionResults)) ? PORTAL.admissionResults : [];
         if (admRows.length > 0) {
           html += '<div class="surface-card" style="' + (t === "ALL" ? 'grid-column:1 / -1;' : '') + '">' +
-            '<div class="sc-header"><span class="sc-title">🏆 영재학교 · 과학고 입시실적</span><span class="sc-meta">시트 [입시실적] 실시간 연동</span></div>' +
+            '<div class="sc-header"><span class="sc-title cms-ic-in">' + window.cmsIc_("trophy", 14) + '<span>영재학교 · 과학고 입시실적</span></span><span class="sc-meta">시트 [입시실적] 실시간 연동</span></div>' +
             renderAdmissionResultsHtml_() +
           '</div>';
         }
@@ -14566,7 +14645,7 @@
           tSel.style.display = "none";
         }
         if (lockedChip) {
-          lockedChip.textContent = "👤 " + auth.teacher + " ▾";
+          lockedChip.innerHTML = window.cmsIc_("user", 13) + '<span>' + esc(auth.teacher) + ' ▾</span>';
           lockedChip.style.display = "inline-flex";
         }
         if (adminAcctBtn) adminAcctBtn.style.display = "none";
@@ -14597,11 +14676,11 @@
       if (PORTAL_LOGIN_MODE_ === "admin") {
         if (pinLbl) pinLbl.textContent = "관리자 비밀번호";
         if (pinInp) { pinInp.value = ""; pinInp.placeholder = "관리자 비밀번호 입력"; pinInp.focus(); }
-        if (hintEl) hintEl.innerHTML = '🔐 <strong>관리자 로그인</strong> 시 기존처럼 모든 선생님을 자유롭게 전환할 수 있으며, 포털 관리 · AI 승인 기능도 바로 활성화됩니다.';
+        if (hintEl) hintEl.innerHTML = '<span class="cms-ic-in">' + window.cmsIc_("lock", 13) + '<span><strong>관리자 로그인</strong> 시 기존처럼 모든 선생님을 자유롭게 전환할 수 있으며, 포털 관리 · AI 승인 기능도 바로 활성화됩니다.</span></span>';
       } else {
         if (pinLbl) pinLbl.textContent = "비밀번호";
         if (pinInp) { pinInp.value = ""; pinInp.placeholder = "비밀번호 입력"; }
-        if (hintEl) hintEl.innerHTML = '💡 최초 로그인 비밀번호는 관리자에게 문의해 주세요.<br>로그인 후 상단 본인 이름 메뉴에서 개인 비밀번호로 언제든 변경할 수 있습니다.';
+        if (hintEl) hintEl.innerHTML = '최초 로그인 비밀번호는 관리자에게 문의해 주세요.<br>로그인 후 상단 본인 이름 메뉴에서 개인 비밀번호로 언제든 변경할 수 있습니다.';
       }
     }
 
@@ -14743,13 +14822,13 @@
       if (!auth.loggedIn) return;
       let html = '';
       if (auth.role === "admin") {
-        html += '<div style="padding:7px 11px 6px; font-size:11px; font-weight:800; color:#1d4ed8; border-bottom:1px solid #e2e8f0; margin-bottom:3px;">🔐 관리자 계정 로그인 중</div>' +
-          '<button type="button" class="portal-acct-item" onclick="closePortalAccountMenu_(); openPortalAdminAccountsModal();">👥 선생님 로그인 현황 · 비번 초기화</button>' +
-          '<button type="button" class="portal-acct-item danger" onclick="closePortalAccountMenu_(); portalLogoutNow();">🚪 로그아웃</button>';
+        html += '<div class="cms-ic-in" style="padding:7px 11px 6px; font-size:11.5px; font-weight:700; color:#1d4ed8; border-bottom:1px solid #e2e8f0; margin-bottom:3px; width:100%;">' + window.cmsIc_("lock", 13) + '<span>관리자 계정 로그인 중</span></div>' +
+          '<button type="button" class="portal-acct-item cms-ic-in" onclick="closePortalAccountMenu_(); openPortalAdminAccountsModal();">' + window.cmsIc_("users", 13) + '<span>선생님 로그인 현황 · 비번 초기화</span></button>' +
+          '<button type="button" class="portal-acct-item danger cms-ic-in" onclick="closePortalAccountMenu_(); portalLogoutNow();">' + window.cmsIc_("logout", 13) + '<span>로그아웃</span></button>';
       } else {
-        html += '<div style="padding:7px 11px 6px; font-size:11px; font-weight:800; color:#475569; border-bottom:1px solid #e2e8f0; margin-bottom:3px;">👤 ' + esc(auth.teacher) + ' 선생님 로그인 중</div>' +
-          '<button type="button" class="portal-acct-item" onclick="closePortalAccountMenu_(); openPortalChangePinModal();">🔑 비밀번호 변경</button>' +
-          '<button type="button" class="portal-acct-item danger" onclick="closePortalAccountMenu_(); portalLogoutNow();">🚪 로그아웃</button>';
+        html += '<div class="cms-ic-in" style="padding:7px 11px 6px; font-size:11.5px; font-weight:700; color:#475569; border-bottom:1px solid #e2e8f0; margin-bottom:3px; width:100%;">' + window.cmsIc_("user", 13) + '<span>' + esc(auth.teacher) + ' 선생님 로그인 중</span></div>' +
+          '<button type="button" class="portal-acct-item cms-ic-in" onclick="closePortalAccountMenu_(); openPortalChangePinModal();">' + window.cmsIc_("key", 13) + '<span>비밀번호 변경</span></button>' +
+          '<button type="button" class="portal-acct-item danger cms-ic-in" onclick="closePortalAccountMenu_(); portalLogoutNow();">' + window.cmsIc_("logout", 13) + '<span>로그아웃</span></button>';
       }
       menu.innerHTML = html;
 
@@ -14987,9 +15066,9 @@
     };
 
     function cmsBridgeModelBadge_(tier, think) {
-      const mMap = { hydrogen: "⚡ 하이드로젠", argon: "⚖️ 아르곤", neon: "🌟 네온", carbon: "💎 카본", auto: "🔄 자동" };
+      const mMap = { hydrogen: "하이드로젠", argon: "아르곤", neon: "네온", carbon: "카본", auto: "자동" };
       const tMap = { medium: "미디움", low: "로우", high: "하이", xhigh: "엑스트라", auto: "기본" };
-      const m = mMap[String(tier || "hydrogen").toLowerCase()] || "⚡ 하이드로젠";
+      const m = mMap[String(tier || "hydrogen").toLowerCase()] || "하이드로젠";
       const t = tMap[String(think || "medium").toLowerCase()] || "미디움";
       return m + " · " + t;
     }
@@ -15275,7 +15354,7 @@
         bodyHtml +=
           '<div style="padding:8px 10px; border-radius:9px; background:var(--blue-soft); border:1px solid var(--blue-border); display:flex; flex-direction:column; gap:5px; margin-bottom:4px;">' +
             '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">' +
-              '<span style="font-size:11.5px; font-weight:900; color:#1d4ed8; display:inline-flex; align-items:center; gap:6px;"><span class="cms-br-pulse-dot is-blue"></span>📂 주간테스트 자동채점 중 (' + aPct + '%)</span>' +
+              '<span style="font-size:11.5px; font-weight:700; color:#1d4ed8; display:inline-flex; align-items:center; gap:6px;"><span class="cms-br-pulse-dot is-blue"></span>' + window.cmsIc_("folder", 13) + '<span>주간테스트 자동채점 중 (' + aPct + '%)</span></span>' +
               '<button type="button" class="cms-br-btn" style="height:22px; padding:0 8px; font-size:10.5px;" onclick="cmsOpenWtAutoLiveWin_()">상세 현황 →</button>' +
             '</div>' +
             '<div style="font-size:11px; color:var(--text-1); font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + esc(aj.fileName || "") + ' · ' + esc(aj.stageText || "진행 중...") + ' (' + aSec + '초)</div>' +
@@ -15311,27 +15390,27 @@
           '</div>' +
           stepsHtml +
           '<div class="cms-br-desc" style="color:var(--text-2); background:var(--blue-soft); border:1px solid var(--blue-border); border-radius:8px; padding:7px 9px;">' +
-            esc(curJob.message || ("🖥️ " + hostLbl + " AI 서버에서 처리 중입니다...")) +
+            esc(curJob.message || (hostLbl + " AI 서버에서 처리 중입니다...")) +
             (curJob.stallSec >= 15 ? (' <span style="color:#b45309; font-weight:700;">(고난도 분석 ' + curJob.stallSec + '초째)</span>') : '') +
           '</div>';
 
         if (curJob.thoughtText) {
           bodyHtml +=
             '<div class="cms-br-stream-card">' +
-              '<div class="cms-br-stream-lbl"><span>💭 AI 실시간 추론 과정</span><span>' + (pollAgo <= 3 ? '수신 중' : (pollAgo + '초 전 갱신')) + '</span></div>' +
+              '<div class="cms-br-stream-lbl"><span class="cms-ic-in">' + window.cmsIc_("spark", 12) + '<span>AI 실시간 추론 과정</span></span><span>' + (pollAgo <= 3 ? '수신 중' : (pollAgo + '초 전 갱신')) + '</span></div>' +
               '<div class="cms-br-stream-txt" data-br-autoscroll="1">' + esc(curJob.thoughtText) + '</div>' +
             '</div>';
         }
         if (curJob.preview) {
           bodyHtml +=
             '<div class="cms-br-stream-card">' +
-              '<div class="cms-br-stream-lbl"><span>✍️ 실시간 응답 미리보기</span><strong style="color:var(--blue);">' + chars.toLocaleString() + '자 생성됨</strong></div>' +
+              '<div class="cms-br-stream-lbl"><span class="cms-ic-in">' + window.cmsIc_("edit", 12) + '<span>실시간 응답 미리보기</span></span><strong style="color:var(--blue);">' + chars.toLocaleString() + '자 생성됨</strong></div>' +
               '<div class="cms-br-stream-txt" data-br-autoscroll="1">' + esc(curJob.preview) + '</div>' +
             '</div>';
         } else if (!curJob.thoughtText) {
           bodyHtml +=
             '<div class="cms-br-stream-card">' +
-              '<div class="cms-br-stream-lbl"><span>📡 서버 실시간 신호</span><span>' + (pollAgo <= 3 ? '연결 정상' : (pollAgo + '초 전 확인')) + '</span></div>' +
+              '<div class="cms-br-stream-lbl"><span class="cms-ic-in">' + window.cmsIc_("signal", 12) + '<span>서버 실시간 신호</span></span><span>' + (pollAgo <= 3 ? '연결 정상' : (pollAgo + '초 전 확인')) + '</span></div>' +
               '<div class="cms-br-desc">' +
                 (st === "PENDING"
                   ? "관리자 PC 서버가 작업을 수령할 차례를 기다리는 중입니다. 순서가 되면 자동으로 Gemini가 실행됩니다."
@@ -15347,8 +15426,8 @@
             const cls = isErr ? (idx === 3 ? " is-err" : " is-done") : " is-done";
             return '<div class="cms-br-step' + cls + '">' + esc(lbl) + '</div>';
           }).join("") + '</div>' +
-          '<div class="cms-br-desc" style="padding:8px 10px; border-radius:8px; border:1px solid ' + (isErr ? 'rgba(225,29,72,0.3)' : 'rgba(16,185,129,0.35)') + '; background:' + (isErr ? 'var(--red-soft)' : 'rgba(16,185,129,0.08)') + '; color:' + (isErr ? 'var(--red)' : '#047857') + '; font-weight:700;">' +
-            esc(finJob.message || (isErr ? "⚠️ AI 작업 중 오류가 발생했습니다." : ("✅ " + cmsBridgeModeLabel_(finJob.mode) + " 완료 (" + Number(finJob.chars || 0).toLocaleString() + "자 · " + (finJob.elapsedSec || 1) + "초)"))) +
+          '<div class="cms-br-desc" style="padding:8px 10px; border-radius:8px; border:1px solid ' + (isErr ? 'rgba(225,29,72,0.3)' : 'rgba(16,185,129,0.35)') + '; background:' + (isErr ? 'var(--red-soft)' : 'rgba(16,185,129,0.08)') + '; color:' + (isErr ? 'var(--red)' : '#047857') + '; font-weight:600;">' +
+            '<span class="cms-ic-in">' + window.cmsIc_(isErr ? "alert" : "check", 14) + '<span>' + esc(finJob.message || (isErr ? "AI 작업 중 오류가 발생했습니다." : (cmsBridgeModeLabel_(finJob.mode) + " 완료 (" + Number(finJob.chars || 0).toLocaleString() + "자 · " + (finJob.elapsedSec || 1) + "초)"))) + '</span></span>' +
           '</div>';
       }
 
@@ -15361,7 +15440,7 @@
       bodyHtml +=
         '<div class="cms-br-jobs-box" style="' + ((!curJob && !finJob) ? 'border-top:none; padding-top:0;' : '') + '">' +
           '<div class="cms-br-jobs-hd">' +
-            '<span>🖥️ ' + esc(hostLbl) + ' 전체 처리 현황 (' + actCnt + '/' + maxC + (qLen > 0 ? (' · 대기 ' + qLen) : '') + ')</span>' +
+            '<span class="cms-ic-in">' + window.cmsIc_("monitor", 13) + '<span>' + esc(hostLbl) + ' 전체 처리 현황 (' + actCnt + '/' + maxC + (qLen > 0 ? (' · 대기 ' + qLen) : '') + ')</span></span>' +
             '<button type="button" style="border:none; background:none; color:var(--blue); font-size:10.5px; font-weight:700; cursor:pointer; padding:0;" onclick="cmsRefreshBridgeRelayStatus_(false, false)">새로고침</button>' +
           '</div>' +
           cmsRenderBridgeServerJobsHtml_(6) +
@@ -15626,18 +15705,18 @@
         '<div class="cms-br-jobs-hd"><span>내 AI 실행 엔진 (전 메뉴 공통)</span><span>기본: 하이드로젠·미디움</span></div>' +
         '<div style="display:flex; gap:6px;">' +
           '<select style="flex:1; min-width:0; height:29px; padding:0 6px; border-radius:7px; border:1px solid var(--line-strong); background:var(--surface); color:var(--text-1); font-size:11.5px; font-weight:700; font-family:inherit; cursor:pointer;" onchange="window.cmsSetPreferredAiModel_(this.value, null)" title="AI 모델 선택">' +
-            '<option value="hydrogen"' + (prefM === "hydrogen" ? ' selected' : '') + '>⚡ 하이드로젠 (고속·기본)</option>' +
-            '<option value="argon"' + (prefM === "argon" ? ' selected' : '') + '>⚖️ 아르곤 (균형)</option>' +
-            '<option value="neon"' + (prefM === "neon" ? ' selected' : '') + '>🌟 네온 (최상위·느림)</option>' +
-            '<option value="carbon"' + (prefM === "carbon" ? ' selected' : '') + '>💎 카본 (심층)</option>' +
-            '<option value="auto"' + (prefM === "auto" ? ' selected' : '') + '>🔄 현재모델 유지</option>' +
+            '<option value="hydrogen"' + (prefM === "hydrogen" ? ' selected' : '') + '>하이드로젠 (고속·기본)</option>' +
+            '<option value="argon"' + (prefM === "argon" ? ' selected' : '') + '>아르곤 (균형)</option>' +
+            '<option value="neon"' + (prefM === "neon" ? ' selected' : '') + '>네온 (최상위·느림)</option>' +
+            '<option value="carbon"' + (prefM === "carbon" ? ' selected' : '') + '>카본 (심층)</option>' +
+            '<option value="auto"' + (prefM === "auto" ? ' selected' : '') + '>현재모델 유지</option>' +
           '</select>' +
-          '<select style="width:108px; height:29px; padding:0 6px; border-radius:7px; border:1px solid var(--line-strong); background:var(--surface); color:var(--text-1); font-size:11.5px; font-weight:700; font-family:inherit; cursor:pointer;" onchange="window.cmsSetPreferredAiModel_(null, this.value)" title="AI 사고 수준 선택">' +
-            '<option value="medium"' + (prefT === "medium" ? ' selected' : '') + '>⚖️ 미디움 (기본)</option>' +
-            '<option value="low"' + (prefT === "low" ? ' selected' : '') + '>⚡ 로우 (초고속)</option>' +
-            '<option value="high"' + (prefT === "high" ? ' selected' : '') + '>🔼 하이 (정밀)</option>' +
-            '<option value="xhigh"' + (prefT === "xhigh" ? ' selected' : '') + '>🔥 엑스트라 (심층)</option>' +
-            '<option value="auto"' + (prefT === "auto" ? ' selected' : '') + '>🔄 수준 유지</option>' +
+          '<select style="width:108px; height:29px; padding:0 6px; border-radius:7px; border:1px solid var(--line-strong); background:var(--surface); color:var(--text-1); font-size:11.5px; font-weight:600; font-family:inherit; cursor:pointer;" onchange="window.cmsSetPreferredAiModel_(null, this.value)" title="AI 사고 수준 선택">' +
+            '<option value="medium"' + (prefT === "medium" ? ' selected' : '') + '>미디움 (기본)</option>' +
+            '<option value="low"' + (prefT === "low" ? ' selected' : '') + '>로우 (초고속)</option>' +
+            '<option value="high"' + (prefT === "high" ? ' selected' : '') + '>하이 (정밀)</option>' +
+            '<option value="xhigh"' + (prefT === "xhigh" ? ' selected' : '') + '>엑스트라 (심층)</option>' +
+            '<option value="auto"' + (prefT === "auto" ? ' selected' : '') + '>수준 유지</option>' +
           '</select>' +
         '</div>' +
       '</div>';
@@ -15653,10 +15732,10 @@
         '</div>';
       }
       if (CMS_BRIDGE_RELAY.localIsHost && CMS_BRIDGE_RELAY.localLastPollErr) {
-        html += '<div class="cms-br-desc" style="color:#b45309; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:6px 8px;">⚠️ 서버 통신 주의: ' + esc(CMS_BRIDGE_RELAY.localLastPollErr) + '</div>';
+        html += '<div class="cms-br-desc cms-ic-in" style="color:#b45309; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:6px 8px;">' + window.cmsIc_("alert", 13) + '<span>서버 통신 주의: ' + esc(CMS_BRIDGE_RELAY.localLastPollErr) + '</span></div>';
       }
       if (CMS_BRIDGE_RELAY.localExtConnected && !cmsIsLocalExtLatest_()) {
-        html += '<div class="cms-br-desc" style="color:#1d4ed8; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:6px 8px;">🔄 <code>chrome://extensions</code> 에서 브릿지 확장의 <strong>새로고침(🔄)</strong>을 눌러 v2.1.1로 반영해 주세요.</div>';
+        html += '<div class="cms-br-desc cms-ic-in" style="color:#1d4ed8; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:6px 8px;">' + window.cmsIc_("refresh", 13) + '<span><code>chrome://extensions</code> 에서 브릿지 확장의 <strong>새로고침</strong>을 눌러 v2.1.1로 반영해 주세요.</span></div>';
       }
 
       if (isAdminRole) {
@@ -15678,7 +15757,7 @@
           const autoStartFile = isMacOs
             ? "관리자PC_맥미니_AI서버_자동시작_등록.command"
             : "관리자PC_AI서버_부팅자동시작_등록.bat";
-          html += '<div class="cms-br-desc" style="font-size:10.5px;">💡 부팅 시 자동 대기하려면 <code>Gemini자동브릿지_크롬확장/' + autoStartFile + '</code>을 1회 실행하세요.' +
+          html += '<div class="cms-br-desc" style="font-size:11px;">부팅 시 자동 대기하려면 <code>Gemini자동브릿지_크롬확장/' + autoStartFile + '</code>을 1회 실행하세요.' +
             (isMacOs ? ' (맥미니 절전방지 + App Nap 해제 포함)' : '') + '</div>';
         }
       } else {
@@ -16470,36 +16549,35 @@
 
           bodyHtml +=
             '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
-              '<div style="font-size:12.5px; font-weight:900; color:var(--text-1); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:255px;" title="' + escHtml_(aj.fileName || "") + '">📄 ' + escHtml_(aj.fileName || "scan.pdf") + '</div>' +
-              '<span style="font-size:11px; font-weight:700; color:var(--text-3);">' + escHtml_(sizeKb) + ' · ⏱ ' + escHtml_(elapsedTxt) + '</span>' +
+              '<div class="cms-ic-in" style="font-size:12.5px; font-weight:700; color:var(--text-1); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:255px;" title="' + escHtml_(aj.fileName || "") + '">' + window.cmsIc_("file", 13) + '<span style="overflow:hidden; text-overflow:ellipsis;">' + escHtml_(aj.fileName || "scan.pdf") + '</span></div>' +
+              '<span class="cms-ic-in" style="font-size:11px; font-weight:600; color:var(--text-3);">' + escHtml_(sizeKb) + ' · ' + window.cmsIc_("clock", 11) + '<span>' + escHtml_(elapsedTxt) + '</span></span>' +
             '</div>' +
             stepsHtml +
             '<div class="cms-wtauto-prog"><div class="cms-wtauto-prog-fill" style="width:' + pct + '%;"></div></div>' +
-            '<div style="padding:8px 10px; border-radius:9px; background:var(--blue-soft); border:1px solid var(--blue-border); font-size:12px; font-weight:800; color:#1e40af; line-height:1.45;">' +
-              '⚡ ' + escHtml_(aj.stageText || "시험지 QR 판별 및 분석 중...") +
-              '<div style="font-size:10.5px; font-weight:600; color:' + (sinceUpd > 35 ? '#dc2626' : '#475569') + '; margin-top:3px;">' +
+            '<div style="padding:8px 10px; border-radius:9px; background:var(--blue-soft); border:1px solid var(--blue-border); font-size:12px; font-weight:700; color:#1e40af; line-height:1.45;">' +
+              '<span class="cms-ic-in">' + window.cmsIc_("bolt", 13) + '<span>' + escHtml_(aj.stageText || "시험지 QR 판별 및 분석 중...") + '</span></span>' +
+              '<div style="font-size:11px; font-weight:500; color:' + (sinceUpd > 35 ? '#dc2626' : '#475569') + '; margin-top:4px;">' +
                 (sinceUpd > 35
-                  ? ('⚠️ ' + sinceUpd + '초 동안 진행 신호가 멈춰 있습니다. 아래 [🔄 재시도]를 눌러 즉시 다시 시작할 수 있습니다.')
-                  : ('📡 실시간 신호 정상 (' + (sinceUpd <= 4 ? '방금 전 갱신' : (sinceUpd + '초 전 갱신')) + ')')) +
+                  ? ('<span class="cms-ic-in">' + window.cmsIc_("alert", 12) + '<span>' + sinceUpd + '초 동안 진행 신호가 멈춰 있습니다. 아래 [재시도]를 눌러 즉시 다시 시작할 수 있습니다.</span></span>')
+                  : ('<span class="cms-ic-in">' + window.cmsIc_("signal", 12) + '<span>실시간 신호 정상 (' + (sinceUpd <= 4 ? '방금 전 갱신' : (sinceUpd + '초 전 갱신')) + ')</span></span>')) +
               '</div>' +
             '</div>' +
             '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
               '<button type="button" class="cms-br-btn primary" style="flex:1;" onclick="openWeeklyTestEntry(\'exam\'); if(typeof openWtSubTab===\'function\') setTimeout(function(){ openWtSubTab(\'grade\'); }, 120);">주간테스트 채점 화면 →</button>' +
-              '<button type="button" class="cms-br-btn" onclick="cmsWtAutoForceRetry_(\'' + escHtml_(aj.jobId || "") + '\')" title="멈춰있는 작업을 대기열로 돌려 즉시 다시 채점합니다">🔄 재시도</button>' +
+              '<button type="button" class="cms-br-btn cms-ic-in" onclick="cmsWtAutoForceRetry_(\'' + escHtml_(aj.jobId || "") + '\')" title="멈춰있는 작업을 대기열로 돌려 즉시 다시 채점합니다">' + window.cmsIc_("refresh", 12) + '<span>재시도</span></button>' +
               '<button type="button" class="cms-br-btn" onclick="try{window.postMessage({source:\'CMS_PORTAL_WEBAPP\',type:\'CMS_GEM_SHOW_TAB\'},\'*\');}catch(_){}">Gemini 창</button>' +
             '</div>';
         } else if (MON.online) {
           bodyHtml +=
-            '<div style="padding:9px 11px; border-radius:9px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.28); font-size:12px; color:#047857; font-weight:700; line-height:1.5;">' +
-              '🟢 <strong>주간테스트(스캔)</strong> 폴더 실시간 감시 중' +
-              (MON.pendingCount > 0 ? (' · 대기 중 ' + MON.pendingCount + '건') : '') +
-              '<div style="font-size:11px; font-weight:600; color:#475569; margin-top:3px;">스캔 PDF가 들어오면 QR 자동 판별 ➔ 하이드로젠·하이 서술형 채점 ➔ ERP 성적 기록 ➔ <code>채점완료/</code> 자동 이동까지 논스톱 처리됩니다.</div>' +
+            '<div style="padding:10px 12px; border-radius:10px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.28); font-size:12.5px; color:#047857; font-weight:600; line-height:1.52;">' +
+              '<span class="cms-ic-in"><span class="cms-live-pill-dot"></span><strong>주간테스트(스캔)</strong><span>폴더 실시간 감시 중' + (MON.pendingCount > 0 ? (' · 대기 중 ' + MON.pendingCount + '건') : '') + '</span></span>' +
+              '<div style="font-size:11.5px; font-weight:500; color:#475569; margin-top:4px;">스캔 PDF가 들어오면 QR 자동 판별 ➔ 하이드로젠·하이 서술형 채점 ➔ ERP 성적 기록 ➔ <code>채점완료/</code> 자동 이동까지 논스톱 처리됩니다.</div>' +
             '</div>';
         } else {
           bodyHtml +=
-            '<div style="padding:9px 11px; border-radius:9px; background:var(--red-soft); border:1px solid rgba(225,29,72,0.28); font-size:12px; color:var(--red); font-weight:700; line-height:1.5;">' +
-              '⚪ 로컬 스캔 감시 데몬 또는 크롬 확장 브릿지가 연결되지 않았습니다.' +
-              '<div style="font-size:11px; font-weight:600; color:var(--text-2); margin-top:3px;">크롬 확장 프로그램(v2.2.4)이 켜져 있는지 확인 후 새로고침해 주세요.</div>' +
+            '<div style="padding:10px 12px; border-radius:10px; background:var(--red-soft); border:1px solid rgba(225,29,72,0.28); font-size:12.5px; color:var(--red); font-weight:600; line-height:1.52;">' +
+              '<span class="cms-ic-in"><span class="cms-live-pill-dot is-idle"></span><span>로컬 스캔 감시 데몬 또는 크롬 확장 브릿지가 연결되지 않았습니다.</span></span>' +
+              '<div style="font-size:11.5px; font-weight:500; color:var(--text-2); margin-top:4px;">크롬 확장 프로그램(v2.2.4)이 켜져 있는지 확인 후 새로고침해 주세요.</div>' +
             '</div>';
         }
 
@@ -16508,21 +16586,25 @@
         bodyHtml +=
           '<div class="cms-br-jobs-box">' +
             '<div class="cms-br-jobs-hd">' +
-              '<span>📋 최근 자동채점 처리 이력 (' + hist.length + '건)</span>' +
-              '<button type="button" style="border:none; background:none; color:var(--blue); font-size:10.5px; font-weight:700; cursor:pointer; padding:0;" onclick="cmsQueryWtAutoStatusNow_()">새로고침</button>' +
+              '<span class="cms-ic-in">' + window.cmsIc_("clipboard", 13) + '<span>최근 자동채점 처리 이력 (' + hist.length + '건)</span></span>' +
+              '<button type="button" style="border:none; background:none; color:var(--blue); font-size:11px; font-weight:600; cursor:pointer; padding:0;" onclick="cmsQueryWtAutoStatusNow_()">새로고침</button>' +
             '</div>';
         if (!hist.length) {
-          bodyHtml += '<div style="font-size:11px; color:var(--text-3); padding:4px 2px;">아직 자동채점 완료 이력이 없습니다.</div>';
+          bodyHtml += '<div style="font-size:11.5px; color:var(--text-3); padding:4px 2px;">아직 자동채점 완료 이력이 없습니다.</div>';
         } else {
           hist.forEach(function(h) {
             const isOk = h.status === "graded";
             const isNon = h.status === "non_exam" || h.status === "duplicate_skipped";
-            const badge = isOk ? "✅ 채점완료" : (isNon ? "📁 이동" : "⚠️ 오류");
+            const badgeHtml = isOk
+              ? ('<span style="color:#059669;" class="cms-ic-in">' + window.cmsIc_("check", 13) + '<span>채점완료</span></span>')
+              : (isNon
+                ? ('<span style="color:#475569;" class="cms-ic-in">' + window.cmsIc_("folder", 13) + '<span>이동</span></span>')
+                : ('<span style="color:#dc2626;" class="cms-ic-in">' + window.cmsIc_("alert", 13) + '<span>오류</span></span>'));
             const tsShort = String(h.ts || "").replace(/^\d{4}-/, "").slice(0, 11);
             bodyHtml +=
               '<div class="cms-br-job-row' + (isOk ? '' : (isNon ? '' : ' is-err')) + '" style="flex-direction:column; align-items:stretch; gap:2px;">' +
-                '<div style="display:flex; justify-content:space-between; gap:6px; font-weight:800;">' +
-                  '<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + badge + ' ' + escHtml_(h.finalName || h.fileName || "") + '</span>' +
+                '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-weight:600;">' +
+                  '<span class="cms-ic-in" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0;">' + badgeHtml + ' <span style="overflow:hidden; text-overflow:ellipsis;">' + escHtml_(h.finalName || h.fileName || "") + '</span></span>' +
                   '<span style="font-size:10px; color:var(--text-3); flex-shrink:0;">' + escHtml_(tsShort) + '</span>' +
                 '</div>' +
                 (h.summary ? ('<div style="font-size:10.5px; color:var(--text-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escHtml_(h.summary) + '</div>') : '') +
@@ -16701,11 +16783,11 @@
     <div class="crv-modal" role="dialog" aria-modal="true" aria-label="CREVERSE ERP 자동 출석 연동">
       <div class="crv-head">
         <div class="crv-title">
-          <span>🔄 CREVERSE ERP 출석부(STD9000) 자동 연동</span>
+          <span class="cms-ic-in"><svg class="cms-ic" style="width:15px;height:15px;vertical-align:0;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>CREVERSE ERP 출석부(STD9000) 자동 연동</span></span>
           <span id="crvWorkerPill" class="crv-pill off"><span class="crv-dot"></span><span id="crvWorkerPillText">워커 확인 중...</span></span>
         </div>
         <div style="display:flex; align-items:center; gap:6px;">
-          <button type="button" class="crv-btn" onclick="crvToggleSetupPanel_()">⚙ 워커 연결키</button>
+          <button type="button" class="crv-btn cms-ic-in" onclick="crvToggleSetupPanel_()"><svg class="cms-ic" style="width:13px;height:13px;vertical-align:0;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity="0.14"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 0 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 0 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 0 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 0 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>워커 연결키</span></button>
           <button type="button" class="crv-btn" onclick="closeCreverseSyncModal()">닫기 ✕</button>
         </div>
       </div>
@@ -16720,8 +16802,8 @@
           </select>
           <input type="text" id="crvSearchInput" class="crv-input" placeholder="이름 · 반 · ERP_ID 검색" oninput="crvRenderTable_()" style="min-width:175px;" />
           <button type="button" class="crv-btn" onclick="crvLoadPayload_(true)">↻ 최신 시트 다시 불러오기</button>
-          <button type="button" class="crv-btn" style="border-color:rgba(37,99,235,0.35); color:#1d4ed8;" onclick="crvDownloadSmsImportXlsx_()" title="CREVERSE ERP [문자 발송 > Import] 공식 규격(헤더없음·A열 STD_ID) 엑셀 다운로드">📨 SMS Import 엑셀</button>
-          <label style="display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; margin-left:auto; cursor:pointer;">
+          <button type="button" class="crv-btn cms-ic-in" style="border-color:rgba(37,99,235,0.35); color:#1d4ed8;" onclick="crvDownloadSmsImportXlsx_()" title="CREVERSE ERP [문자 발송 > Import] 공식 규격(헤더없음·A열 STD_ID) 엑셀 다운로드"><svg class="cms-ic" style="width:13px;height:13px;vertical-align:0;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="currentColor" fill-opacity="0.10"/><path d="m4 7 8 6 8-6"/></svg><span>SMS Import 엑셀</span></button>
+          <label style="display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:600; margin-left:auto; cursor:pointer;">
             <input type="checkbox" id="crvOnlyUnfilledChk" checked />
             <span>이미 채워진 ERP 칸 보호</span>
           </label>
@@ -16729,7 +16811,7 @@
 
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:9px 12px; border-radius:10px; border:1px solid rgba(16,185,129,0.3); background:rgba(16,185,129,0.06); font-size:12.5px;">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong>⚡ 전 교사 출석 체크 시 자동 연동</strong>
+            <strong class="cms-ic-in"><svg class="cms-ic" style="width:13px;height:13px;vertical-align:0;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.2h6.8L10.5 22 19.5 10.8h-6.8L13 2z" fill="currentColor" fill-opacity="0.16"/></svg><span>전 교사 출석 체크 시 자동 연동</span></strong>
             <select id="crvAutoModeSelect" class="crv-select" style="height:28px; font-size:12px;" onchange="crvChangeAutoMode_(this.value)">
               <option value="fill_and_save">자동 입력 + 자동 저장 (무인)</option>
               <option value="fill_only">자동 입력만 (저장 전 확인)</option>
@@ -16745,7 +16827,7 @@
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
             <strong>Windows 자동화 워커(`C:\dev\creverse-att-worker\config.json`) 1회 연결 설정</strong>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="crv-btn primary" style="height:28px; font-size:11.5px;" onclick="crvOneClickDownloadSetup_()">⚡ 1클릭 자동 연결 파일 받기</button>
+              <button type="button" class="crv-btn primary cms-ic-in" style="height:28px; font-size:11.5px;" onclick="crvOneClickDownloadSetup_()"><svg class="cms-ic" style="width:12px;height:12px;vertical-align:0;" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.2h6.8L10.5 22 19.5 10.8h-6.8L13 2z" fill="currentColor" fill-opacity="0.18"/></svg><span>1클릭 자동 연결 파일 받기</span></button>
               <button type="button" class="crv-btn" style="height:28px; font-size:11.5px;" onclick="crvLoadWorkerSetup_(false)">키 불러오기</button>
               <button type="button" class="crv-btn" style="height:28px; font-size:11.5px;" onclick="crvCopyWorkerConfig_()">config.json 복사</button>
             </div>
@@ -16796,9 +16878,9 @@
           제외 반: <code>[종강]</code> · <code>[오류]</code> · <code>과학</code> 자동 제외 · 수학반 행의 7자리 ERP_ID 기준 1:1 매칭
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" id="crvBtnPreview" class="crv-btn" onclick="crvRunJob_('preview')">🔍 ERP 매칭 사전 점검 (읽기전용)</button>
-          <button type="button" id="crvBtnFillOnly" class="crv-btn warn" onclick="crvRunJob_('fill_only')">✍️ ERP 입력만 (저장 안 함)</button>
-          <button type="button" id="crvBtnFillSave" class="crv-btn primary" onclick="crvRunJob_('fill_and_save')">🚀 ERP 자동 입력 + 저장</button>
+          <button type="button" id="crvBtnPreview" class="crv-btn cms-ic-in" onclick="crvRunJob_('preview')"><svg class="cms-ic" style="width:13px;height:13px;vertical-align:0;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="currentColor" fill-opacity="0.10"/><path d="m20 20-3.8-3.8"/></svg><span>ERP 매칭 사전 점검 (읽기전용)</span></button>
+          <button type="button" id="crvBtnFillOnly" class="crv-btn warn cms-ic-in" onclick="crvRunJob_('fill_only')"><svg class="cms-ic" style="width:13px;height:13px;vertical-align:0;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" fill="currentColor" fill-opacity="0.12"/></svg><span>ERP 입력만 (저장 안 함)</span></button>
+          <button type="button" id="crvBtnFillSave" class="crv-btn primary cms-ic-in" onclick="crvRunJob_('fill_and_save')"><svg class="cms-ic" style="width:13px;height:13px;vertical-align:0;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.5 1.8 5.2 5.4 5.2 9.5L14 15.7h-4L6.8 12.5C6.8 8.4 8.5 4.8 12 3z" fill="currentColor" fill-opacity="0.14"/><circle cx="12" cy="9.5" r="1.4" fill="currentColor" stroke="none"/><path d="m8 15.7-1.8 2.6M16 15.7l1.8 2.6M12 15.7v4.3"/></svg><span>ERP 자동 입력 + 저장</span></button>
         </div>
       </div>
     </div>
@@ -16999,9 +17081,9 @@
               const lg = res.lastAutoLog;
               const waitCnt = (res.dirty && Array.isArray(res.dirty.ready) ? res.dirty.ready.length : 0) + (res.dirty && Array.isArray(res.dirty.waiting) ? res.dirty.waiting.length : 0);
               if (lg && lg.at) {
-                autoTxt.textContent = "최근 자동반영 " + lg.at + " (" + lg.date + ") · " + (lg.ok ? ("매칭 " + lg.matchedCount + " / 반영 " + lg.updatedCount + (lg.saved ? " · 저장✅" : "")) : ("오류: " + lg.message)) + (waitCnt ? " · 대기중 " + waitCnt + "일" : "");
+                autoTxt.textContent = "최근 자동반영 " + lg.at + " (" + lg.date + ") · " + (lg.ok ? ("매칭 " + lg.matchedCount + " / 반영 " + lg.updatedCount + (lg.saved ? " · 저장 완료" : "")) : ("오류: " + lg.message)) + (waitCnt ? " · 대기중 " + waitCnt + "일" : "");
               } else if (waitCnt) {
-                autoTxt.textContent = "⚡ 교사 출석 변경 감지됨 (" + waitCnt + "일 대기 · 즉시 CREVERSE ERP 반영 중)";
+                autoTxt.textContent = "교사 출석 변경 감지됨 (" + waitCnt + "일 대기 · 즉시 CREVERSE ERP 반영 중)";
               }
             }
             const preBox = document.getElementById("crvPreAbsBox");
@@ -17009,7 +17091,7 @@
               const preList = Array.isArray(res.preAbsenceRows) ? res.preAbsenceRows : [];
               if (preList.length) {
                 preBox.style.display = "block";
-                preBox.innerHTML = '<strong style="color:#b45309;">📲 올림(Allim) 학부모 사전통보결석 (' + preList.length + '건):</strong> ' +
+                preBox.innerHTML = '<strong class="cms-ic-in" style="color:#b45309;">' + window.cmsIc_("megaphone", 13) + '<span>올림(Allim) 학부모 사전통보결석 (' + preList.length + '건):</span></strong> ' +
                   preList.slice(0, 12).map(function(p) {
                     return '<span style="display:inline-block; margin:2px 6px 0 0; padding:1px 7px; border-radius:999px; background:rgba(255,255,255,0.75); border:1px solid rgba(217,119,6,0.28); font-weight:700;">' +
                       crvEsc_(p.name || p.erpId) + ' (' + crvEsc_(p.preAbsReason) + ')</span>';
@@ -17070,14 +17152,14 @@
         if (!box) return;
         box.classList.add("show");
         if (!res.ok) {
-          box.innerHTML = '<div style="color:#dc2626; font-weight:800;">❌ 실행 오류: ' + crvEsc_(res.message || "알 수 없는 오류") + '</div>';
+          box.innerHTML = '<div class="cms-ic-in" style="color:#dc2626; font-weight:700;">' + window.cmsIc_("alert", 14) + '<span>실행 오류: ' + crvEsc_(res.message || "알 수 없는 오류") + '</span></div>';
           return;
         }
         const r = res.result || {};
         const unmatchedP = Array.isArray(r.unmatchedPortal) ? r.unmatchedPortal : [];
         const failedRows = Array.isArray(r.failedRows) ? r.failedRows : [];
-        let html = '<div style="font-weight:800; color:#047857;">✅ ' + crvEsc_(res.message || "완료되었습니다.") + '</div>' +
-          '<div style="display:flex; gap:12px; flex-wrap:wrap; font-weight:700;">' +
+        let html = '<div class="cms-ic-in" style="font-weight:700; color:#047857;">' + window.cmsIc_("check", 14) + '<span>' + crvEsc_(res.message || "완료되었습니다.") + '</span></div>' +
+          '<div style="display:flex; gap:12px; flex-wrap:wrap; font-weight:600;">' +
             '<span>ERP 전체행: ' + (r.totalErpRows || 0) + '</span>' +
             '<span>수학반 매칭: ' + (r.matchedCount || 0) + '</span>' +
             '<span style="color:#2563eb;">입력(예정/완료): ' + (r.updatedCount || 0) + '</span>' +
@@ -17086,12 +17168,12 @@
             (r.statusBarText ? '<span>상태바: <code>' + crvEsc_(r.statusBarText) + '</code></span>' : '') +
           '</div>';
         if (unmatchedP.length) {
-          html += '<div style="color:#b45309;"><strong>⚠ 포털엔 있으나 오늘 ERP 수학반에 없는 학생 (' + unmatchedP.length + '명):</strong> ' +
+          html += '<div style="color:#b45309;"><strong class="cms-ic-in">' + window.cmsIc_("alert", 13) + '<span>포털엔 있으나 오늘 ERP 수학반에 없는 학생 (' + unmatchedP.length + '명):</span></strong> ' +
             unmatchedP.slice(0, 20).map(function(x) { return crvEsc_(x.name + "(" + x.erpId + ")"); }).join(", ") +
             (unmatchedP.length > 20 ? " 외 " + (unmatchedP.length - 20) + "명" : "") + '</div>';
         }
         if (failedRows.length) {
-          html += '<div style="color:#dc2626;"><strong>❌ 입력 검증 실패 (' + failedRows.length + '건):</strong> ' +
+          html += '<div style="color:#dc2626;"><strong class="cms-ic-in">' + window.cmsIc_("alert", 13) + '<span>입력 검증 실패 (' + failedRows.length + '건):</span></strong> ' +
             failedRows.slice(0, 10).map(function(x) { return crvEsc_(x.name + "(" + x.erpId + "): " + x.reason); }).join(" / ") + '</div>';
         }
         box.innerHTML = html;
@@ -17800,7 +17882,7 @@
         const cls = "cms-ctc-prog show" + (isDone ? " done" : (isErr ? " err" : ""));
         const iconHtml = st.active
           ? '<span class="cms-ctc-spin" style="color:#38bdf8;"></span><span class="cms-ctc-live-dot" title="실시간 동작 중"></span>'
-          : (isDone ? '<span style="color:#34d399; font-size:14px;">✓</span>' : '<span style="color:#fca5a5; font-size:14px;">⚠️</span>');
+          : (isDone ? ('<span style="color:#34d399; display:inline-flex;">' + window.cmsIc_("check", 14) + '</span>') : ('<span style="color:#fca5a5; display:inline-flex;">' + window.cmsIc_("alert", 14) + '</span>'));
         const elapsedTxt = st.active && st.startedAt ? ('경과 ' + fmtElapsedCtc_(st.startedAt)) : (isDone ? "완료" : (isErr ? "중단" : ""));
         const pctVal = Math.max(5, Math.min(100, Math.round(Number(st.pct || 0))));
         const idAttr = scope === "card" ? "ctcSingleSyncProg" : "ctcMgrSyncProg";
@@ -17996,9 +18078,9 @@
             '</div>' +
             (has
               ? ('<div class="cms-ctc-acts">' +
-                  '<button type="button" class="cms-ctc-btn sm" onclick="cmsCopyContactVal_(\'' + escCtc_(phone) + '\', \'' + escCtc_(name + " " + label) + '\')">📋 복사</button>' +
-                  '<a class="cms-ctc-btn sm pri" href="tel:' + escCtc_(tel) + '">📞 전화</a>' +
-                  '<a class="cms-ctc-btn sm em" href="sms:' + escCtc_(tel) + '">💬 문자</a>' +
+                  '<button type="button" class="cms-ctc-btn sm cms-ic-in" onclick="cmsCopyContactVal_(\'' + escCtc_(phone) + '\', \'' + escCtc_(name + " " + label) + '\')">' + window.cmsIc_("clipboard", 12) + '<span>복사</span></button>' +
+                  '<a class="cms-ctc-btn sm pri cms-ic-in" href="tel:' + escCtc_(tel) + '">' + window.cmsIc_("phone", 12) + '<span>전화</span></a>' +
+                  '<a class="cms-ctc-btn sm em cms-ic-in" href="sms:' + escCtc_(tel) + '">' + window.cmsIc_("message", 12) + '<span>문자</span></a>' +
                 '</div>')
               : '') +
           '</div>';
@@ -18022,7 +18104,7 @@
             '</div>' +
             '<div style="display:flex; justify-content:flex-end; gap:6px; margin-top:4px;">' +
               '<button type="button" class="cms-ctc-btn"' + (isSaving ? ' disabled' : '') + ' onclick="cmsToggleContactCardEdit_(false)">취소</button>' +
-              '<button type="button" class="cms-ctc-btn pri"' + (isSaving ? ' disabled' : '') + ' onclick="cmsSaveContactCardEdit_()">' + (isSaving ? '<span class="cms-ctc-spin"></span> 저장 중...' : '💾 보안 시트 저장') + '</button>' +
+              '<button type="button" class="cms-ctc-btn pri cms-ic-in"' + (isSaving ? ' disabled' : '') + ' onclick="cmsSaveContactCardEdit_()">' + (isSaving ? '<span class="cms-ctc-spin"></span> 저장 중...' : (window.cmsIc_("save", 13) + '<span>보안 시트 저장</span>')) + '</button>' +
             '</div>';
         } else {
           const isSingleSync = Boolean(CTC.sync && CTC.sync.active);
@@ -18035,7 +18117,7 @@
                 (rec.updatedAt ? ('최종 동기화: ' + escCtc_(rec.updatedAt) + ' (' + escCtc_(rec.source || "ERP") + ')') : '아직 ERP 연락처가 수집되지 않았습니다') +
               '</span>' +
               '<div style="display:inline-flex; align-items:center; gap:4px;">' +
-                '<button type="button" class="cms-ctc-btn sm" onclick="cmsToggleContactCardReveal_()">' + (CTC.cardReveal ? '🙈 번호 가리기' : '👁 전체 번호 보기') + '</button>' +
+                '<button type="button" class="cms-ctc-btn sm cms-ic-in" onclick="cmsToggleContactCardReveal_()">' + (CTC.cardReveal ? (window.cmsIc_("eyeOff", 12) + '<span>번호 가리기</span>') : (window.cmsIc_("eye", 12) + '<span>전체 번호 보기</span>')) + '</button>' +
                 '<button type="button" class="cms-ctc-btn sm"' + (cardBusy ? ' disabled' : '') + ' onclick="cmsRefreshSingleContactCard_()" title="보안 시트에서 최신 연락처 다시 불러오기">' + (cardBusy ? '<span class="cms-ctc-spin"></span>' : '↻') + '</button>' +
               '</div>' +
             '</div>' +
@@ -18046,17 +18128,17 @@
             renderSyncProgHtml_("card") +
             '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; padding-top:4px; border-top:1px solid var(--line);">' +
               '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
-                (eid ? '<button type="button" class="cms-ctc-btn sm pri"' + (isSingleSync ? ' disabled' : '') + ' onclick="cmsSyncSingleContactErp_(\'' + escCtc_(eid) + '\')">' + (isSingleSync ? '<span class="cms-ctc-spin"></span> 수집 진행 중...' : '🔄 이 학생 ERP 즉시 수집') + '</button>' : '') +
-                '<button type="button" class="cms-ctc-btn sm" onclick="cmsToggleContactCardEdit_(true)">✏️ 직접 수정</button>' +
+                (eid ? '<button type="button" class="cms-ctc-btn sm pri cms-ic-in"' + (isSingleSync ? ' disabled' : '') + ' onclick="cmsSyncSingleContactErp_(\'' + escCtc_(eid) + '\')">' + (isSingleSync ? '<span class="cms-ctc-spin"></span> 수집 진행 중...' : (window.cmsIc_("refresh", 12) + '<span>이 학생 ERP 즉시 수집</span>')) + '</button>' : '') +
+                '<button type="button" class="cms-ctc-btn sm cms-ic-in" onclick="cmsToggleContactCardEdit_(true)">' + window.cmsIc_("edit", 12) + '<span>직접 수정</span></button>' +
               '</div>' +
-              '<button type="button" class="cms-ctc-btn sm" onclick="closeStudentContactCard(); openStudentContactsManagerModal(\'' + escCtc_(t.track || "ALL") + '\', \'' + escCtc_(banTxt) + '\')">📇 반별 엑셀 · 전체보기</button>' +
+              '<button type="button" class="cms-ctc-btn sm cms-ic-in" onclick="closeStudentContactCard(); openStudentContactsManagerModal(\'' + escCtc_(t.track || "ALL") + '\', \'' + escCtc_(banTxt) + '\')">' + window.cmsIc_("addressBook", 12) + '<span>반별 엑셀 · 전체보기</span></button>' +
             '</div>';
         }
 
         box.innerHTML =
           '<div class="cms-ctc-hdr">' +
             '<div style="min-width:0;">' +
-              '<div class="cms-ctc-title">📞 ' + escCtc_(name) + (banTxt ? (' · ' + escCtc_(banTxt)) : '') + '</div>' +
+              '<div class="cms-ctc-title cms-ic-in">' + window.cmsIc_("phone", 15) + '<span>' + escCtc_(name) + (banTxt ? (' · ' + escCtc_(banTxt)) : '') + '</span></div>' +
               '<div class="cms-ctc-sub">' + (eid ? ('ERP ID: ' + escCtc_(eid)) : 'ERP ID 없음') + (schTxt ? (' · ' + escCtc_(schTxt)) : '') + '</div>' +
             '</div>' +
             '<button type="button" class="cms-ctc-close" onclick="closeStudentContactCard()" aria-label="닫기">✕</button>' +
@@ -18204,8 +18286,8 @@
         const rows = getFilteredContactRows_();
         const wk = CTC.worker || {};
         const wkBadge = wk.online
-          ? '<span style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:800; color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; padding:3px 9px; border-radius:99px;">🟢 Parallels ERP 워커 온라인' + (wk.studentInfoOpen ? ' · [학생 정보] 열림' : '') + '</span>'
-          : '<span style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:#475569; background:var(--surface); border:1px solid var(--line-strong); padding:3px 9px; border-radius:99px;">🌙 Parallels 절전 대기 (동기화 클릭 시 자동 기상)</span>';
+          ? '<span style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; padding:3px 10px; border-radius:99px;"><span class="cms-live-pill-dot"></span><span>Parallels ERP 워커 온라인' + (wk.studentInfoOpen ? ' · [학생 정보] 열림' : '') + '</span></span>'
+          : '<span style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:#475569; background:var(--surface); border:1px solid var(--line-strong); padding:3px 10px; border-radius:99px;">' + window.cmsIc_("moon", 12) + '<span>Parallels 절전 대기 (동기화 클릭 시 자동 기상)</span></span>';
 
         const scopeLbl = (CTC.mgrTrack === "ALL" ? "전체" : (CTC.mgrTrack + "반")) + (CTC.mgrBan ? (" · " + CTC.mgrBan) : "");
         const syncOn = Boolean(CTC.sync && CTC.sync.active);
@@ -18218,7 +18300,7 @@
         box.innerHTML =
           '<div class="cms-ctc-hdr">' +
             '<div>' +
-              '<div class="cms-ctc-title">📇 학생 · 학부모 연락처 관리 & 반별 엑셀(.xlsx) 다운로드</div>' +
+              '<div class="cms-ctc-title cms-ic-in">' + window.cmsIc_("addressBook", 16) + '<span>학생 · 학부모 연락처 관리 & 반별 엑셀(.xlsx) 다운로드</span></div>' +
               '<div class="cms-ctc-sub">' +
                 (CTC.loading && !CTC.loaded
                   ? '<span style="display:inline-flex; align-items:center; gap:6px; color:#2563eb;"><span class="cms-ctc-spin"></span> 비공개 보안 시트 연결 · 최신 연락처 불러오는 중...</span>'
@@ -18234,14 +18316,14 @@
             '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:10px 12px; border-radius:12px; background:var(--surface-sub); border:1px solid var(--line);">' +
               '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' + wkBadge + '</div>' +
               '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
-                '<button type="button" class="cms-ctc-btn pri sm"' + (syncOn ? ' disabled' : '') + ' onclick="cmsStartCreverseContactsSync_(\'missing_only\')" title="아직 연락처가 없는 미수집 재원생만 CREVERSE [학생 정보]에서 자동 수집합니다">' +
-                  (syncOn ? ('<span class="cms-ctc-spin"></span> 수집 진행 중 (' + syncPctLbl + '%)') : ('⚡ 미수집(' + Number(CTC.stats.missingCount || 0) + '명) 자동 수집')) +
+                '<button type="button" class="cms-ctc-btn pri sm cms-ic-in"' + (syncOn ? ' disabled' : '') + ' onclick="cmsStartCreverseContactsSync_(\'missing_only\')" title="아직 연락처가 없는 미수집 재원생만 CREVERSE [학생 정보]에서 자동 수집합니다">' +
+                  (syncOn ? ('<span class="cms-ctc-spin"></span> 수집 진행 중 (' + syncPctLbl + '%)') : (window.cmsIc_("bolt", 12) + '<span>미수집(' + Number(CTC.stats.missingCount || 0) + '명) 자동 수집</span>')) +
                 '</button>' +
-                '<button type="button" class="cms-ctc-btn sm"' + (syncOn ? ' disabled' : '') + ' onclick="cmsStartCreverseContactsSync_(\'full\')" title="선택된 반 또는 전체 재원생 연락처를 CREVERSE ERP에서 최신 동기화합니다">' +
-                  (syncOn ? '<span class="cms-ctc-spin"></span> 대기 중...' : ('🔄 ' + escCtc_(scopeLbl) + ' 전체 동기화')) +
+                '<button type="button" class="cms-ctc-btn sm cms-ic-in"' + (syncOn ? ' disabled' : '') + ' onclick="cmsStartCreverseContactsSync_(\'full\')" title="선택된 반 또는 전체 재원생 연락처를 CREVERSE ERP에서 최신 동기화합니다">' +
+                  (syncOn ? '<span class="cms-ctc-spin"></span> 대기 중...' : (window.cmsIc_("refresh", 12) + '<span>' + escCtc_(scopeLbl) + ' 전체 동기화</span>')) +
                 '</button>' +
-                '<label class="cms-ctc-btn sm" style="cursor:' + (isImportBusy ? 'wait; opacity:0.72; pointer-events:none;' : 'pointer;') + '" title="CREVERSE [학생 정보]에서 엑셀 버튼으로 저장한 CSV/TSV/XLS 파일을 직접 가져옵니다">' +
-                  (isImportBusy ? '<span class="cms-ctc-spin"></span> 가져오는 중...' : '📥 엑셀 가져오기') +
+                '<label class="cms-ctc-btn sm cms-ic-in" style="cursor:' + (isImportBusy ? 'wait; opacity:0.72; pointer-events:none;' : 'pointer;') + '" title="CREVERSE [학생 정보]에서 엑셀 버튼으로 저장한 CSV/TSV/XLS 파일을 직접 가져옵니다">' +
+                  (isImportBusy ? '<span class="cms-ctc-spin"></span> 가져오는 중...' : (window.cmsIc_("download", 12) + '<span>엑셀 가져오기</span>')) +
                   '<input type="file" accept=".csv,.tsv,.txt,.xls,.html" style="display:none;" onchange="cmsImportContactsFile_(this.files, this)">' +
                 '</label>' +
                 '<button type="button" class="cms-ctc-btn sm"' + (isReloadBusy ? ' disabled' : '') + ' onclick="cmsReloadContactsBundle_()" title="보안 시트 최신 연락처 새로고침">' +
@@ -18258,12 +18340,12 @@
                 '<input id="cmsCtcSearchInp" type="search" class="cms-ctc-inp" style="width:210px; height:32px; font-size:12.5px;" placeholder="이름 · ERP ID · 학부모 · 번호 검색" value="' + escCtc_(CTC.mgrQuery) + '" oninput="cmsOnContactsMgrSearch_(this.value)">' +
               '</div>' +
               '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
-                '<button type="button" class="cms-ctc-btn sm" onclick="cmsToggleContactsMgrReveal_()">' + (CTC.mgrReveal ? '🙈 마스킹' : '👁 전체 번호') + '</button>' +
-                '<button type="button" class="cms-ctc-btn em sm"' + (isXlsxBusy ? ' disabled' : '') + ' onclick="cmsDownloadFilteredContactsXlsx_()" title="현재 선택한 반·검색 결과 ' + rows.length + '명을 진짜 엑셀(.xlsx) 파일로 다운로드합니다">' +
-                  (isXlsxBusy ? '<span class="cms-ctc-spin"></span> 엑셀 생성 중...' : ('📊 엑셀(.xlsx) 다운로드 (' + rows.length + '명)')) +
+                '<button type="button" class="cms-ctc-btn sm cms-ic-in" onclick="cmsToggleContactsMgrReveal_()">' + (CTC.mgrReveal ? (window.cmsIc_("eyeOff", 12) + '<span>마스킹</span>') : (window.cmsIc_("eye", 12) + '<span>전체 번호</span>')) + '</button>' +
+                '<button type="button" class="cms-ctc-btn em sm cms-ic-in"' + (isXlsxBusy ? ' disabled' : '') + ' onclick="cmsDownloadFilteredContactsXlsx_()" title="현재 선택한 반·검색 결과 ' + rows.length + '명을 진짜 엑셀(.xlsx) 파일로 다운로드합니다">' +
+                  (isXlsxBusy ? '<span class="cms-ctc-spin"></span> 엑셀 생성 중...' : (window.cmsIc_("chartBar", 12) + '<span>엑셀(.xlsx) 다운로드 (' + rows.length + '명)</span>')) +
                 '</button>' +
-                '<button type="button" class="cms-ctc-btn sm" style="border-color:rgba(37,99,235,0.38); color:#1d4ed8;" onclick="cmsDownloadFilteredCreverseSmsImport_()" title="CREVERSE ERP [문자 발송 > Import] 공식 규격(헤더없음·A열 STD_ID) 엑셀을 다운로드합니다">' +
-                  '📨 CREVERSE SMS Import (' + rows.length + '명)' +
+                '<button type="button" class="cms-ctc-btn sm cms-ic-in" style="border-color:rgba(37,99,235,0.38); color:#1d4ed8;" onclick="cmsDownloadFilteredCreverseSmsImport_()" title="CREVERSE ERP [문자 발송 > Import] 공식 규격(헤더없음·A열 STD_ID) 엑셀을 다운로드합니다">' +
+                  window.cmsIc_("mail", 12) + '<span>CREVERSE SMS Import (' + rows.length + '명)</span>' +
                 '</button>' +
                 '<button type="button" class="cms-ctc-btn sm"' + (isCsvBusy ? ' disabled' : '') + ' onclick="cmsDownloadFilteredContactsCsv_()" title="CSV 파일 다운로드">' +
                   (isCsvBusy ? '<span class="cms-ctc-spin"></span>' : 'CSV') +
@@ -18297,7 +18379,7 @@
                           '<td>' + escCtc_(r.parent1Name || "-") + '</td>' +
                           '<td style="font-weight:700; font-variant-numeric:tabular-nums; color:' + (r.parent1Phone ? 'var(--text-1)' : 'var(--text-4)') + ';">' + escCtc_(fmt(r.parent1Phone)) + '</td>' +
                           '<td style="font-variant-numeric:tabular-nums; color:var(--text-3);">' + escCtc_(fmt(r.parent2Phone)) + '</td>' +
-                          '<td><button type="button" class="cms-ctc-btn sm" onclick="openStudentContactCard(\'' + escCtc_(r.erpId) + '\', \'' + escCtc_(r.name) + '\', \'' + escCtc_(banDisp) + '\', \'' + escCtc_(r.track) + '\')">📞 상세</button></td>' +
+                          '<td><button type="button" class="cms-ctc-btn sm cms-ic-in" onclick="openStudentContactCard(\'' + escCtc_(r.erpId) + '\', \'' + escCtc_(r.name) + '\', \'' + escCtc_(banDisp) + '\', \'' + escCtc_(r.track) + '\')">' + window.cmsIc_("phone", 12) + '<span>상세</span></button></td>' +
                         '</tr>';
                       }).join("")) +
                   '</tbody></table>')) +

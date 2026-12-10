@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261210061105" data-ext-app="science"></script>
+  <script src="../cms-ext-shim.js?v=20261210062451" data-ext-app="science"></script>
   <title>CMS 과학 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -129,15 +129,15 @@
       .vtab-btn:hover { border-color: #93c5fd; color: var(--accent-dark); background: #eff6ff; }
       .vtab-btn.active { background: var(--accent-soft); border-color: #93c5fd; color: var(--accent-dark); box-shadow: 0 1px 3px rgba(37, 99, 235, 0.12); }
       .vtab-btn.vtab-upload {
-        border-color: #fcd34d; background: #fffbeb; color: #b45309;
+        border-color: rgba(0, 87, 194, 0.24); background: #eef4fc; color: #004ea8;
       }
       .vtab-btn.vtab-upload:hover {
-        border-color: #f59e0b; background: #fef3c7; color: #92400e;
+        border-color: #0057c2; background: #dbeafe; color: #003e8a;
       }
       .vtab-btn.vtab-upload.active {
-        background: linear-gradient(135deg, #f59e0b, #ea580c);
-        border-color: #d97706; color: #ffffff;
-        box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
+        background: #0057c2;
+        border-color: #004ea8; color: #ffffff;
+        box-shadow: 0 4px 12px -4px rgba(0, 87, 194, 0.36);
       }
       .vtab-cnt {
         font-size: 10.6px; font-weight: 900; padding: 1px 6px; border-radius: 999px;
@@ -3859,7 +3859,7 @@
   .wt-box.is-upload-mode.is-upload-clean .wt-remix-filter-only { display: none !important; }
   .wt-upload-clean-note {
     background: #ecfdf5; border: 1.2px solid #86efac; border-radius: 9px;
-    padding: 8px 11px; font-size: 11.4px; font-weight: 700; color: #065f46; line-height: 1.5;
+    padding: 8px 11px; font-size: 12px; font-weight: 700; color: #065f46; line-height: 1.55;
   }
   .wt-box-head {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
@@ -4116,12 +4116,13 @@
     gap: 8px; flex-wrap: wrap; padding-top: 2px;
   }
   .wt-beginner-pill-btn {
-    height: 29px; padding: 0 11px; border-radius: 8px; border: 1.4px solid #16a34a;
-    background: #16a34a; color: #ffffff; font-size: 11.4px; font-weight: 900;
+    height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #046c4e;
+    background: #046c4e; color: #ffffff; font-size: 12px; font-weight: 700;
     cursor: pointer; font-family: inherit; white-space: nowrap;
-    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.2);
+    display: inline-flex; align-items: center; gap: 5px;
+    box-shadow: 0 2px 6px rgba(4, 108, 78, 0.18);
   }
-  .wt-beginner-pill-btn:hover { background: #15803d; }
+  .wt-beginner-pill-btn:hover { background: #03543f; }
   .wt-a4-logo img { width: 94px; height: auto; display: block; }
   .wt-a4-logo-fallback { font-size: 26px; font-weight: 900; letter-spacing: -0.04em; color: #475569; }
   .wt-a4-title-wrap { text-align: center; }
@@ -4494,8 +4495,8 @@
           </select>
         </div>
         <div class="wt-level-banner-foot">
-          <span style="font-size:11px; font-weight:700; color:#1e3a8a;">✅ 대학 일반물리·고급물리 자동 제외 · 앞머리 단위 -1점 일괄 공지</span>
-          <button type="button" class="wt-beginner-pill-btn" onclick="wtAutoApplyBeginnerPreset_()" title="고등 물리학 목차 내에서 가장 쉬운 초급·입문 조건으로 한 번에 맞춥니다">🌱 초급·입문 바로 세팅</button>
+          <span style="font-size:12px; font-weight:700; color:#1e3a8a;">대학 일반물리·고급물리 자동 제외 · 앞머리 단위 -1점 일괄 공지</span>
+          <button type="button" class="wt-beginner-pill-btn" onclick="wtAutoApplyBeginnerPreset_()" title="고등 물리학 목차 내에서 가장 쉬운 초급·입문 조건으로 한 번에 맞춥니다"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V10"/><path d="M12 14c-4 0-7-2.5-7-6 3.5 0 7 2 7 6Z"/><path d="M12 11c3.5 0 6-2 6-5-3 0-6 1.8-6 5Z"/></svg>초급·입문 바로 세팅</button>
         </div>
       </div>
 
@@ -4514,7 +4515,7 @@
             <label for="wtDiffSel">원본 난이도</label>
             <select id="wtDiffSel" onchange="wtAutoPickSources_()">
               <option value="all" selected>전체 난이도</option>
-              <option value="beginner_pool">🌱 초급 추천 (개념연습 + Lv.1)</option>
+              <option value="beginner_pool">초급 추천 (개념연습 + Lv.1)</option>
               <option value="1">●○○ Lv.1 기본</option>
               <option value="2">●●○ Lv.2 실전</option>
               <option value="3">●●● Lv.3 심화</option>
@@ -6078,7 +6079,7 @@
 
     const scopeTag = currScope === "HS_P1" ? "고등 물리학Ⅰ" : (currScope === "HS_P2" ? "고등 물리학Ⅱ" : (currScope === "HS_ALL" ? "고등 물리학Ⅰ·Ⅱ" : "전체 과정"));
     if (poolEl) {
-      poolEl.textContent = (isBeginnerMode ? "🌱 초급 추천 · " : "") + scopeTag + " " + poolItems.length.toLocaleString() + "문항 중 유형 균형 선별";
+      poolEl.textContent = (isBeginnerMode ? "초급 추천 · " : "") + scopeTag + " " + poolItems.length.toLocaleString() + "문항 중 유형 균형 선별";
     }
     if (sumEl) {
       const rates = picked.map(function(x) { return Number(x.correctRate); }).filter(function(v) { return isFinite(v) && v > 0; });
@@ -6094,20 +6095,20 @@
     if (!listEl) return;
     if (!wtState.picked.length) {
       listEl.innerHTML = wtState.pickMode === "upload"
-        ? '<div style="grid-column:1/-1; padding:34px 16px; text-align:center; color:#475569; font-size:12.4px; line-height:1.7;">📤 왼쪽 점선 영역에 <strong>만들어 둔 시험지(PDF · .hwpx · 스캔 이미지)</strong>를 끌어다 놓은 뒤<br><strong>[📤 올린 시험지 분석 · AI 변형 WT 생성]</strong> 버튼을 누르면 추출된 원 문항이 여기에 정리되고<br>아래에 CMS WT 맞춤 변형 시험지가 자동으로 완성됩니다.</div>'
-        : '<div style="grid-column:1/-1; padding:24px 12px; text-align:center; color:#64748b; font-size:12.2px;">선택한 출처·대단원·유형 조건에 맞는 문항이 없습니다. 난이도 또는 EBS 필터를 완화해 주세요.</div>';
+        ? '<div style="grid-column:1/-1; padding:34px 16px; text-align:center; color:#475569; font-size:12.8px; line-height:1.7;">왼쪽 점선 영역에 <strong>만들어 둔 시험지(PDF · .hwpx · 스캔 이미지)</strong>를 끌어다 놓은 뒤<br><strong>[올린 시험지 분석 · AI 변형 WT 생성]</strong> 버튼을 누르면 추출된 원 문항이 여기에 정리되고<br>아래에 CMS WT 맞춤 변형 시험지가 자동으로 완성됩니다.</div>'
+        : '<div style="grid-column:1/-1; padding:24px 12px; text-align:center; color:#5a6170; font-size:12.5px;">선택한 출처·대단원·유형 조건에 맞는 문항이 없습니다. 난이도 또는 EBS 필터를 완화해 주세요.</div>';
       return;
     }
     listEl.innerHTML = wtState.picked.map(function(it, idx) {
       const grp = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(it) : (it.isCustom ? "CUSTOM" : "BUILTIN");
-      const srcTag = grp === "KICE" ? '<span class="tb-kice-badge" style="font-size:10px;padding:1px 6px;">📝 평가원</span>'
-        : (grp === "HAKPYEONG" ? '<span class="tb-hak-badge" style="font-size:10px;padding:1px 6px;">📋 학평</span>'
-        : (grp === "SSHS" ? '<span class="tb-sshs-badge" style="font-size:10px;padding:1px 6px;">🏫 서울과고</span>'
-        : (grp === "CONCEPT" ? '<span class="tb-concept-badge" style="font-size:10px;padding:1px 6px;">⚡ 개념증명</span>'
-        : (grp === "DRILL" ? '<span class="tb-drill-badge" style="font-size:10px;padding:1px 6px;">✏️ 개념연습</span>'
-        : (grp === "OPENSTAX" ? '<span class="tb-openstax-badge" style="font-size:10px;padding:1px 6px;">🎓 일반물리</span>'
-        : (it.isCustom ? '<span class="tb-custom-badge" style="font-size:10px;padding:1px 6px;">📘 ' + wtEsc_((it.sourceBook || "교재").slice(0, 12)) + '</span>'
-        : '<span class="tb-era-pill" style="font-size:10px;padding:1px 6px;">🏛 창의물리</span>'))))));
+      const srcTag = grp === "KICE" ? '<span class="tb-kice-badge" style="font-size:12px;padding:1px 7px;">평가원</span>'
+        : (grp === "HAKPYEONG" ? '<span class="tb-hak-badge" style="font-size:12px;padding:1px 7px;">학평</span>'
+        : (grp === "SSHS" ? '<span class="tb-sshs-badge" style="font-size:12px;padding:1px 7px;">서울과고</span>'
+        : (grp === "CONCEPT" ? '<span class="tb-concept-badge" style="font-size:12px;padding:1px 7px;">개념증명</span>'
+        : (grp === "DRILL" ? '<span class="tb-drill-badge" style="font-size:12px;padding:1px 7px;">개념연습</span>'
+        : (grp === "OPENSTAX" ? '<span class="tb-openstax-badge" style="font-size:12px;padding:1px 7px;">일반물리</span>'
+        : (it.isCustom ? '<span class="tb-custom-badge" style="font-size:12px;padding:1px 7px;">' + wtEsc_((it.sourceBook || "교재").slice(0, 12)) + '</span>'
+        : '<span class="tb-era-pill" style="font-size:12px;padding:1px 7px;">창의물리</span>'))))));
       const ebsTag = (typeof tbBuildEbsRateBadge_ === "function") ? tbBuildEbsRateBadge_(it) : "";
       const typeName = wtGetItemTypeInfo_(it).name;
       return '<div class="wt-src-card">' +
@@ -6116,14 +6117,14 @@
             '<span class="wt-src-num">' + (idx + 1) + '</span>' + srcTag + ebsTag +
           '</div>' +
           '<div style="display:flex; gap:4px;">' +
-            '<button type="button" class="wt-mini-btn" onclick="wtAutoSwapSource_(' + idx + ')" title="같은 조건의 다른 문항으로 교체">🔄</button>' +
-            '<button type="button" class="wt-mini-btn" style="color:#dc2626;" onclick="wtAutoRemoveSource_(' + idx + ')" title="제외">✕</button>' +
+            '<button type="button" class="wt-mini-btn" onclick="wtAutoSwapSource_(' + idx + ')" title="같은 조건의 다른 문항으로 교체" aria-label="문항 교체"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>' +
+            '<button type="button" class="wt-mini-btn" style="color:#b91c1c;" onclick="wtAutoRemoveSource_(' + idx + ')" title="제외" aria-label="제외"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>' +
           '</div>' +
         '</div>' +
         '<div class="wt-src-title">' + wtEsc_(it.title || it.id) + '</div>' +
         '<div class="wt-src-foot">' +
-          '<span style="font-size:10.5px; color:#1d4ed8; font-weight:800;">' + wtEsc_(typeName) + '</span>' +
-          '<span style="font-size:10px; color:#64748b; font-weight:700;">' + wtEsc_(it.eraYear || it.course || it.id) + '</span>' +
+          '<span style="font-size:12px; color:#004ea8; font-weight:700;">' + wtEsc_(typeName) + '</span>' +
+          '<span style="font-size:12px; color:#5a6170; font-weight:600;">' + wtEsc_(it.eraYear || it.course || it.id) + '</span>' +
         '</div>' +
       '</div>';
     }).join("");

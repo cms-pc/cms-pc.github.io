@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261210061105" data-ext-app="science"></script>
+  <script src="../cms-ext-shim.js?v=20261210062451" data-ext-app="science"></script>
   <title>CMS 과학 성적표</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -3026,8 +3026,16 @@
         activeStuNoteIdx = Math.max(0, Math.min(studentNotes.length - 1, Number(idx) || 0));
         renderStudentNotesView_();
       }
+      function escStuNote_(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
       function formatStuMark_(s) {
-        return escapeHtml(s).replace(/==([^=]{1,40})==/g, '<span class="sn-mark">$1</span>');
+        return escStuNote_(s).replace(/==([^=]{1,40})==/g, '<span class="sn-mark">$1</span>');
       }
       function renderStudentNotesView_() {
         const picker = document.getElementById("stuNotesPickerBar");
@@ -3047,7 +3055,7 @@
           picker.innerHTML = studentNotes.map(function(n, idx) {
             const meta = [n.quarter, n.round].filter(Boolean).join(" ");
             return '<button type="button" class="sn-picker-chip' + (idx === activeStuNoteIdx ? ' active' : '') + '" onclick="selectStudentNote_(' + idx + ')">' +
-              (meta ? ('[' + escapeHtml(meta) + '] ') : '') + escapeHtml(n.title || "강의노트") +
+              (meta ? ('[' + escStuNote_(meta) + '] ') : '') + escStuNote_(n.title || "강의노트") +
             '</button>';
           }).join("");
         }
@@ -3069,12 +3077,12 @@
           const num = String(idx + 1).padStart(2, "0");
           const safeSvg = (c.svg && String(c.svg).indexOf("<svg") >= 0 && String(c.svg).indexOf("<script") < 0) ? String(c.svg) : "";
           const figHtml = c.img
-            ? '<div class="sn-fig-wrap"><img src="' + escapeHtml(c.img) + '" alt="개념 도식" /></div>'
+            ? '<div class="sn-fig-wrap"><img src="' + escStuNote_(c.img) + '" alt="개념 도식" /></div>'
             : (safeSvg ? '<div class="sn-fig-wrap">' + safeSvg + '</div>' : "");
           return '<article class="sn-concept-card">' +
-            '<div class="sn-concept-hd"><span class="sn-num-badge">개념 ' + num + '</span><span class="sn-concept-ttl">' + escapeHtml(c.title || "") + '</span></div>' +
+            '<div class="sn-concept-hd"><span class="sn-num-badge">개념 ' + num + '</span><span class="sn-concept-ttl">' + escStuNote_(c.title || "") + '</span></div>' +
             '<p class="sn-body">' + formatStuMark_(c.desc || "") + '</p>' +
-            (c.analogy ? '<div class="sn-analogy"><strong>쉬운 비유:</strong> ' + escapeHtml(c.analogy) + '</div>' : "") +
+            (c.analogy ? '<div class="sn-analogy"><strong>쉬운 비유:</strong> ' + escStuNote_(c.analogy) + '</div>' : "") +
             figHtml +
           '</article>';
         }).join("");
@@ -3082,7 +3090,7 @@
         const formulasHtml = formulas.length
           ? ('<div class="sn-sec-head"><span class="sn-sec-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span class="sn-sec-ttl">한눈에 공식 · 법칙</span></div>' +
             '<div class="sn-formulas">' + formulas.map(function(f) {
-              return '<div class="sn-formula-card"><div class="sn-formula-name">' + escapeHtml(f.name || "") + '</div><div class="sn-formula-eq">' + escapeHtml(f.eq || "") + '</div><div class="sn-formula-desc">' + escapeHtml(f.desc || "") + '</div></div>';
+              return '<div class="sn-formula-card"><div class="sn-formula-name">' + escStuNote_(f.name || "") + '</div><div class="sn-formula-eq">' + escStuNote_(f.eq || "") + '</div><div class="sn-formula-desc">' + escStuNote_(f.desc || "") + '</div></div>';
             }).join("") + '</div>')
           : "";
 
@@ -3096,18 +3104,18 @@
         const quizHtml = quiz.length
           ? ('<div class="sn-sec-head"><span class="sn-sec-ico" style="background:#046c4e;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="sn-sec-ttl">30초 핵심 체크</span></div>' +
             '<div class="sn-quiz-list">' + quiz.map(function(qz) {
-              return '<div class="sn-quiz-item"><div class="sn-quiz-q">' + escapeHtml(qz.q || "") + '</div>' +
+              return '<div class="sn-quiz-item"><div class="sn-quiz-q">' + escStuNote_(qz.q || "") + '</div>' +
                 '<button type="button" class="sn-quiz-ans-btn no-print" onclick="this.nextElementSibling.classList.toggle(\'show\')">정답 확인</button>' +
-                '<div class="sn-quiz-ans"><strong>정답:</strong> ' + escapeHtml(qz.a || "") + '</div></div>';
+                '<div class="sn-quiz-ans"><strong>정답:</strong> ' + escStuNote_(qz.a || "") + '</div></div>';
             }).join("") + '</div>')
           : "";
 
-        host.innerHTML = '<section class="stu-note-sheet font-' + escapeHtml(effFont) + ' theme-' + escapeHtml(effTheme) + '">' +
+        host.innerHTML = '<section class="stu-note-sheet font-' + escStuNote_(effFont) + ' theme-' + escStuNote_(effTheme) + '">' +
           '<header class="sn-masthead"><div>' +
-            '<div class="sn-kicker"><span class="sn-kicker-dot"></span><span>CMS PHYSICS STUDY NOTE · ' + escapeHtml(cur.unit || "물리") + '</span></div>' +
-            '<h2 class="sn-title">' + escapeHtml(cur.title || "핵심 요약노트") + '</h2>' +
-            (cur.subtitle ? '<p class="sn-subtitle">' + escapeHtml(cur.subtitle) + '</p>' : "") +
-          '</div><div class="sn-meta-box"><strong>' + escapeHtml([cur.year ? cur.year + "년" : "", cur.quarter, cur.round].filter(Boolean).join(" · ")) + '</strong></div></header>' +
+            '<div class="sn-kicker"><span class="sn-kicker-dot"></span><span>CMS PHYSICS STUDY NOTE · ' + escStuNote_(cur.unit || "물리") + '</span></div>' +
+            '<h2 class="sn-title">' + escStuNote_(cur.title || "핵심 요약노트") + '</h2>' +
+            (cur.subtitle ? '<p class="sn-subtitle">' + escStuNote_(cur.subtitle) + '</p>' : "") +
+          '</div><div class="sn-meta-box"><strong>' + escStuNote_([cur.year ? cur.year + "년" : "", cur.quarter, cur.round].filter(Boolean).join(" · ")) + '</strong></div></header>' +
           (sn.bigIdea ? ('<div class="sn-big-idea"><div class="sn-big-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3"/></svg></div><div><div class="sn-big-lbl">오늘 이것만 기억하자</div><div class="sn-big-txt">' + formatStuMark_(sn.bigIdea) + '</div></div></div>') : "") +
           '<div class="sn-sec-head"><span class="sn-sec-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><span class="sn-sec-ttl">핵심 개념 정리</span></div>' +
           '<div class="sn-concepts">' + conceptsHtml + '</div>' +
