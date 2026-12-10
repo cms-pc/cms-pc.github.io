@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261210134117"></script>
+  <script src="./cms-gas-shim.js?v=20261210142753"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -15930,6 +15930,7 @@
       const m = String(mode || "").toLowerCase();
       if (!m) return "AI 분석";
       if (m === "ai_chat") return "AI 채팅";
+      if (m.indexOf("remedial") !== -1) return "15분 기초 학습지";
       if (m.indexOf("twin") !== -1) return "쌍둥이 변형";
       if (m.indexOf("legacy_grade") !== -1) return "구양식 AI 채점";
       if (m.indexOf("grade") !== -1) return "서술형 AI 채점";
@@ -17085,8 +17086,19 @@
         const d = ev && ev.data;
         if (!d || typeof d !== "object") return;
 
-        // 1) 로컬 크롬 확장 상태 감지
+        // 1) 로컬 크롬 확장 상태 감지 (+ 외부 성적표 iframe 브릿지 중계 반환)
         if (d.source === "CMS_GEMINI_BRIDGE_EXT") {
+          if (d.reqId && CMS_BRIDGE_RELAY.iframeListeners && CMS_BRIDGE_RELAY.iframeListeners[d.reqId]) {
+            const ifr = CMS_BRIDGE_RELAY.iframeListeners[d.reqId];
+            try {
+              if (ifr && ifr.win && !ifr.win.closed) {
+                ifr.win.postMessage(d, ifr.origin && ifr.origin !== "null" ? ifr.origin : "*");
+              }
+            } catch (_) {}
+            if (d.type === "CMS_GEM_RESULT" || d.type === "CMS_GEM_ERROR" || d.type === "CMS_GEM_CANCELLED") {
+              delete CMS_BRIDGE_RELAY.iframeListeners[d.reqId];
+            }
+          }
           if (d.type === "CMS_GEM_EXT_READY" && !d.remoteHost && !d.synthetic) {
             CMS_BRIDGE_RELAY.localExtConnected = true;
             if (d.version) CMS_BRIDGE_RELAY.localExtVersion = String(d.version);
@@ -17196,6 +17208,55 @@
           }
           if (d.type === "CMS_GEM_SHOW_TAB" && CMS_BRIDGE_RELAY.routeMode === "remote") {
             cmsOpenBridgeLiveWin_(true);
+          }
+          return;
+        }
+
+        // 3) 동일 오리진 외부 앱 iframe(학생별 성적조회 등) → 포털 통합 AI 브릿지(로컬/원격 자동 라우팅) 중계
+        if (d.source === "CMS_EXT_IFRAME_BRIDGE") {
+          const okOrigin = !ev.origin || ev.origin === window.location.origin || /^https:\/\/(cms-pc\.github\.io|cholonglim\.github\.io|script\.google\.com|[\w-]+\.googleusercontent\.com)$/i.test(ev.origin);
+          if (!okOrigin) return;
+          if (!CMS_BRIDGE_RELAY.iframeListeners) CMS_BRIDGE_RELAY.iframeListeners = {};
+          if (d.type === "CMS_GEM_PING") {
+            cmsRefreshBridgeRelayStatus_(false, false);
+            const routeMode = CMS_BRIDGE_RELAY.routeMode || "offline";
+            const ready = routeMode === "local" || routeMode === "local_host" || routeMode === "remote";
+            try {
+              if (ev.source && !ev.source.closed) {
+                ev.source.postMessage({
+                  source: "CMS_GEMINI_BRIDGE_EXT",
+                  type: "CMS_GEM_EXT_READY",
+                  ready: ready,
+                  routeMode: routeMode,
+                  remoteHost: routeMode === "remote",
+                  hostLabel: CMS_BRIDGE_RELAY.remoteHostLabel || "관리자 PC",
+                  version: CMS_BRIDGE_RELAY.localExtVersion || CMS_BRIDGE_RELAY.remoteVersion || "2.1.0"
+                }, ev.origin && ev.origin !== "null" ? ev.origin : "*");
+              }
+            } catch (_) {}
+            return;
+          }
+          if (d.type === "CMS_GEM_RUN_AUTO" && d.reqId) {
+            CMS_BRIDGE_RELAY.iframeListeners[d.reqId] = { win: ev.source, origin: ev.origin };
+            const fwd = Object.assign({}, d, { source: "CMS_PORTAL_WEBAPP" });
+            if (CMS_BRIDGE_RELAY.routeMode === "remote") {
+              cmsDispatchRemoteBridgeJob_(fwd);
+            } else if (CMS_BRIDGE_RELAY.routeMode === "local" || CMS_BRIDGE_RELAY.routeMode === "local_host") {
+              try { window.postMessage(fwd, "*"); } catch (_) {}
+            } else {
+              // 오프라인으로 보일 때도 즉시 1회 상태 갱신 후 원격 제출 시도
+              cmsDispatchRemoteBridgeJob_(fwd);
+            }
+            return;
+          }
+          if (d.type === "CMS_GEM_CANCEL_AUTO" && d.reqId) {
+            if (CMS_BRIDGE_RELAY.activeRemoteJobs[d.reqId]) {
+              cmsCancelRemoteBridgeJob_(d.reqId);
+            } else {
+              try { window.postMessage({ source: "CMS_PORTAL_WEBAPP", type: "CMS_GEM_CANCEL_AUTO", reqId: d.reqId }, "*"); } catch (_) {}
+            }
+            delete CMS_BRIDGE_RELAY.iframeListeners[d.reqId];
+            return;
           }
         }
       });

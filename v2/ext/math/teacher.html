@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261210134117" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261210142753" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1677,6 +1677,478 @@
       @media print {
         .mg-bridge-banner { display: none !important; }
       }
+
+      /* ★ 15분 취약 유형 기초 3문항 복습 학습지 (교사 전용 · Zero-Emoji · Apple Monochrome) */
+      .tr-rem-inline-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid rgba(37, 99, 235, 0.28);
+        background: rgba(37, 99, 235, 0.06);
+        color: #1d4ed8;
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+      }
+      .tr-rem-inline-btn:hover {
+        background: rgba(37, 99, 235, 0.13);
+        border-color: rgba(37, 99, 235, 0.5);
+      }
+      .tr-rem-inline-btn.is-alert {
+        border-color: rgba(225, 29, 72, 0.34);
+        background: #fff1f2;
+        color: #be123c;
+      }
+      .tr-rem-inline-btn.is-alert:hover {
+        background: #ffe4e6;
+        border-color: rgba(225, 29, 72, 0.56);
+      }
+      .tr-rem-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 10px 0 12px;
+        padding: 10px 13px;
+        border-radius: 12px;
+        border: 1px solid rgba(225, 29, 72, 0.24);
+        background: linear-gradient(135deg, rgba(255, 241, 242, 0.92) 0%, rgba(255, 251, 235, 0.85) 100%);
+      }
+      .tr-rem-strip-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        min-width: 0;
+        flex: 1;
+      }
+      .tr-rem-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2.5px 8px;
+        border-radius: 999px;
+        background: #be123c;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .tr-rem-strip-txt {
+        font-size: 12px;
+        font-weight: 500;
+        color: #334155;
+        line-height: 1.5;
+        word-break: keep-all;
+      }
+      .tr-rem-strip-txt strong { color: #0f172a; font-weight: 700; }
+      .tr-rem-cta-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: none;
+        background: #0f172a;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 7px 13px;
+        border-radius: 9px;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+        transition: background 0.14s ease, transform 0.1s ease;
+      }
+      .tr-rem-cta-btn:hover { background: #1e293b; transform: translateY(-1px); }
+      .tr-rem-osb-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid rgba(190, 18, 60, 0.36);
+        background: #be123c;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 5px 11px;
+        border-radius: 999px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: filter 0.14s ease;
+      }
+      .tr-rem-osb-btn:hover { filter: brightness(1.08); }
+
+      /* 모달 레이아웃 */
+      #trRemModalBackdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 12000;
+        background: rgba(15, 23, 42, 0.56);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+      }
+      #trRemModalBackdrop.open { display: flex; }
+      .tr-rem-modal {
+        width: min(940px, 96vw);
+        max-height: 92vh;
+        background: #ffffff;
+        color: #0f172a;
+        border-radius: 18px;
+        border: 1px solid rgba(15, 23, 42, 0.12);
+        box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      .tr-rem-mhead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 20px;
+        border-bottom: 1px solid #e2e8f0;
+        background: #f8fafc;
+      }
+      .tr-rem-mhead-l { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+      .tr-rem-mtitle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15.5px;
+        font-weight: 700;
+        color: #0f172a;
+        letter-spacing: -0.02em;
+      }
+      .tr-rem-msub { font-size: 12px; font-weight: 500; color: #475569; }
+      .tr-rem-mhead-r { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+      .tr-rem-bridge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3.5px 9px;
+        border-radius: 999px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #475569;
+      }
+      .tr-rem-bridge-pill.is-ok { border-color: rgba(5, 150, 105, 0.35); background: #ecfdf5; color: #047857; }
+      .tr-rem-bridge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+      .tr-rem-mclose {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        cursor: pointer;
+      }
+      .tr-rem-mclose:hover { background: #f1f5f9; }
+      .tr-rem-mbody {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px 20px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .tr-rem-subj-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+      .tr-rem-subj-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 9px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .tr-rem-subj-tab.active { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+      .tr-rem-subj-dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
+      .tr-rem-subj-dot.is-weak { background: #e11d48; }
+      .tr-rem-subj-tab.active .tr-rem-subj-dot.is-weak { background: #fb7185; }
+      .tr-rem-panel {
+        border: 1px solid #e2e8f0;
+        border-radius: 13px;
+        padding: 13px 15px;
+        background: #f8fafc;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .tr-rem-sec-lbl {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #1e293b;
+      }
+      .tr-rem-sec-hint { font-size: 11px; font-weight: 500; color: #64748b; }
+      .tr-rem-type-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .tr-rem-type-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.12s ease;
+      }
+      .tr-rem-type-chip.is-weak { border-color: rgba(225, 29, 72, 0.3); }
+      .tr-rem-type-chip.selected {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+        color: #ffffff;
+      }
+      .tr-rem-type-pct {
+        font-size: 10.5px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        opacity: 0.85;
+      }
+      .tr-rem-controls-row {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 10px;
+        align-items: end;
+      }
+      @media (max-width: 720px) { .tr-rem-controls-row { grid-template-columns: 1fr; } }
+      .tr-rem-seg {
+        display: inline-flex;
+        gap: 3px;
+        padding: 3px;
+        border-radius: 10px;
+        background: #e2e8f0;
+        width: 100%;
+      }
+      .tr-rem-seg-btn {
+        flex: 1;
+        border: none;
+        background: transparent;
+        color: #334155;
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 6px 8px;
+        border-radius: 7px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .tr-rem-seg-btn.active {
+        background: #ffffff;
+        color: #0f172a;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+      }
+      .tr-rem-inp {
+        width: 100%;
+        height: 34px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 0 10px;
+        font-family: inherit;
+        font-size: 12px;
+        background: #ffffff;
+        color: #0f172a;
+      }
+      .tr-rem-gen-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding-top: 4px;
+      }
+      .tr-rem-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7.5px 14px;
+        border-radius: 9px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #1e293b;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .tr-rem-btn:hover { background: #f1f5f9; }
+      .tr-rem-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+      .tr-rem-btn.pri { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+      .tr-rem-btn.pri:hover { background: #1e40af; }
+      .tr-rem-btn.dark { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+      .tr-rem-btn.dark:hover { background: #1e293b; }
+      .tr-rem-btn.danger { border-color: rgba(225, 29, 72, 0.35); color: #be123c; background: #fff1f2; }
+      .tr-rem-status-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid rgba(37, 99, 235, 0.28);
+        background: #eff6ff;
+        color: #1e40af;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .tr-rem-status-box.is-err {
+        border-color: rgba(225, 29, 72, 0.35);
+        background: #fff1f2;
+        color: #be123c;
+      }
+      .tr-rem-concept-box {
+        padding: 11px 14px;
+        border-radius: 11px;
+        border: 1px solid #bfdbfe;
+        background: #f0f9ff;
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: #0f172a;
+      }
+      .tr-rem-concept-title {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #0369a1;
+        margin-bottom: 4px;
+      }
+      .tr-rem-qcard {
+        border: 1px solid #e2e8f0;
+        border-radius: 13px;
+        padding: 14px 16px;
+        background: #ffffff;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .tr-rem-qhead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .tr-rem-qnum {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+      .tr-rem-qtag {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        color: #475569;
+      }
+      .tr-rem-qstem {
+        font-size: 13px;
+        line-height: 1.65;
+        color: #0f172a;
+        word-break: keep-all;
+      }
+      .tr-rem-qsvg {
+        margin: 4px auto;
+        text-align: center;
+      }
+      .tr-rem-qsvg svg { max-width: 240px; max-height: 165px; height: auto; }
+      .tr-rem-qhint {
+        font-size: 11.5px;
+        color: #475569;
+        background: #f8fafc;
+        border-left: 3px solid #94a3b8;
+        padding: 5px 9px;
+        border-radius: 0 6px 6px 0;
+      }
+      .tr-rem-qsol {
+        border-top: 1px dashed #cbd5e1;
+        padding-top: 8px;
+        font-size: 12px;
+        line-height: 1.62;
+        color: #334155;
+      }
+      .tr-rem-edit-grid { display: flex; flex-direction: column; gap: 7px; }
+      .tr-rem-ta {
+        width: 100%;
+        min-height: 64px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-family: inherit;
+        font-size: 12px;
+        line-height: 1.55;
+        resize: vertical;
+        background: #ffffff;
+        color: #0f172a;
+      }
+      .tr-rem-mfoot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 12px 20px;
+        border-top: 1px solid #e2e8f0;
+        background: #f8fafc;
+      }
+
+      [data-theme="dark"] .tr-rem-strip {
+        background: rgba(225, 29, 72, 0.12);
+        border-color: rgba(251, 113, 133, 0.32);
+      }
+      [data-theme="dark"] .tr-rem-strip-txt { color: #cbd5e1; }
+      [data-theme="dark"] .tr-rem-strip-txt strong { color: #f8fafc; }
+      [data-theme="dark"] .tr-rem-cta-btn { background: #2563eb; }
+      [data-theme="dark"] .tr-rem-inline-btn { background: rgba(59, 130, 246, 0.14); color: #93c5fd; border-color: rgba(96, 165, 250, 0.35); }
+      [data-theme="dark"] .tr-rem-inline-btn.is-alert { background: rgba(244, 63, 94, 0.16); color: #fda4af; border-color: rgba(251, 113, 133, 0.38); }
+      [data-theme="dark"] .tr-rem-modal { background: #141824; color: #f1f5f9; border-color: rgba(255,255,255,0.12); }
+      [data-theme="dark"] .tr-rem-mhead, [data-theme="dark"] .tr-rem-mfoot { background: #1a2030; border-color: rgba(255,255,255,0.09); }
+      [data-theme="dark"] .tr-rem-mtitle, [data-theme="dark"] .tr-rem-sec-lbl, [data-theme="dark"] .tr-rem-qnum, [data-theme="dark"] .tr-rem-qstem { color: #f8fafc; }
+      [data-theme="dark"] .tr-rem-msub, [data-theme="dark"] .tr-rem-sec-hint, [data-theme="dark"] .tr-rem-qsol { color: #94a3b8; }
+      [data-theme="dark"] .tr-rem-panel { background: #1b2233; border-color: rgba(255,255,255,0.09); }
+      [data-theme="dark"] .tr-rem-qcard { background: #191f2e; border-color: rgba(255,255,255,0.1); }
+      [data-theme="dark"] .tr-rem-subj-tab, [data-theme="dark"] .tr-rem-type-chip, [data-theme="dark"] .tr-rem-btn, [data-theme="dark"] .tr-rem-inp, [data-theme="dark"] .tr-rem-ta, [data-theme="dark"] .tr-rem-mclose {
+        background: #232b3e; border-color: rgba(255,255,255,0.14); color: #e2e8f0;
+      }
+      [data-theme="dark"] .tr-rem-subj-tab.active { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+      [data-theme="dark"] .tr-rem-type-chip.selected { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+      [data-theme="dark"] .tr-rem-seg { background: #0f172a; }
+      [data-theme="dark"] .tr-rem-seg-btn { color: #94a3b8; }
+      [data-theme="dark"] .tr-rem-seg-btn.active { background: #2563eb; color: #ffffff; }
+      [data-theme="dark"] .tr-rem-concept-box { background: rgba(14, 165, 233, 0.12); border-color: rgba(56, 189, 248, 0.28); color: #e2e8f0; }
+      [data-theme="dark"] .tr-rem-concept-title { color: #38bdf8; }
+      [data-theme="dark"] .tr-rem-qtag { background: rgba(255,255,255,0.08); color: #cbd5e1; }
+      [data-theme="dark"] .tr-rem-qhint { background: rgba(255,255,255,0.04); color: #cbd5e1; }
     </style>
     <style>@media print{html{zoom:1!important;}}</style>
     <script>(function(){function applySc(v){var s=parseFloat(v);if(!isFinite(s)||s<0.85||s>1.5)return;document.documentElement.style.zoom=(Math.round(s*100)===100)?"":String(s);}try{var t=localStorage.getItem("CMS_MIN_THEME");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);applySc(localStorage.getItem("CMS_TEXT_SCALE_V1"));}catch(_){}window.addEventListener("message",function(e){if(!e||!e.data)return;if(e.data.type==="CMS_THEME_SYNC"&&(e.data.theme==="dark"||e.data.theme==="light"))document.documentElement.setAttribute("data-theme",e.data.theme);if(e.data.type==="CMS_TEXT_SCALE_SYNC"&&e.data.scale!=null)applySc(e.data.scale);});})();</script>
@@ -4522,6 +4994,16 @@
           </button>
         `).join("");
 
+        const weakRemCtxs = (typeof TR_REM_CONTEXTS !== "undefined" && Array.isArray(TR_REM_CONTEXTS))
+          ? TR_REM_CONTEXTS.filter(c => c && c.needsRemedial)
+          : [];
+        const weakestRemCtx = weakRemCtxs.length
+          ? weakRemCtxs.slice().sort((a, b) => (a.sortScore - b.sortScore))[0]
+          : null;
+        const remBannerBtnHtml = weakestRemCtx
+          ? `<button type="button" class="tr-rem-osb-btn annot-no-print" onclick="openTrRemedialModal_(${weakestRemCtx.idx})" title="성취도 75% 이하 또는 취약 유형이 감지된 과목의 15분 기초 3문항 학습지를 바로 생성·출력합니다">${typeof trRemIc_ === "function" ? trRemIc_("sheet", 13) : ""}<span>취약 과목 15분 학습지 (${weakRemCtxs.length}과목 권장)</span></button>`
+          : "";
+
         banner.className = `overall-signal-banner tier-${compSig.tier}`;
         banner.style.display = "flex";
         banner.innerHTML = `
@@ -4531,7 +5013,7 @@
               ${renderSignalBadgeHtml_(compSig)}
               <span class="osb-meta">${escHtml_(metaTxt)}</span>
             </div>
-            <div class="osb-subj-chips">${chipsHtml}</div>
+            <div class="osb-subj-chips">${chipsHtml}${remBannerBtnHtml}</div>
           </div>
           <div class="osb-desc">${summaryHtml}</div>
         `;
@@ -4637,6 +5119,8 @@
         const avgColLabel = `평균(${activeTrackLabel})`;
         const pctColLabel = `백분율(${activeTrackLabel})`;
         const subjectDiagnostics = [];
+        window.TR_REM_CONTEXTS = [];
+        const TR_REM_CONTEXTS = window.TR_REM_CONTEXTS;
 
         matchingRows.forEach((row, idx) => {
           const subject = row[8]; 
@@ -4795,6 +5279,83 @@
             ? `<span class="subj-total-pill">총괄 ${String(totalHistRow[9]).trim() === "미응시" ? "미응시" : escHtml_(totalHistRow[74]) + "점"}</span>`
             : "";
 
+          // ★ 15분 기초 3문항 보강 학습지 자동 진단 컨텍스트 등록 (성취도 75% 이하 / 주의 시그널 / 취약 유형)
+          const curScoreNum = isCurrentAbsent ? null : (isFinite(parseFloat(mySubjectScore)) ? parseFloat(mySubjectScore) : null);
+          const overallAvgNum = (subjMetrics && subjMetrics.overallAvg !== null && isFinite(subjMetrics.overallAvg)) ? subjMetrics.overallAvg : null;
+          const banAvgNum = (subjMetrics && isFinite(subjMetrics.banAvgForMe)) ? subjMetrics.banAvgForMe : (isFinite(parseFloat(classAvg)) ? parseFloat(classAvg) : 0);
+          const rankedTypes = mergedTypeData.map(function(t) {
+            const mp = isFinite(parseFloat(t.myPct)) ? parseFloat(t.myPct) : (isFinite(parseFloat(t.myCumulPct)) ? parseFloat(t.myCumulPct) : null);
+            const bp = isFinite(parseFloat(t.banAvgPct)) ? parseFloat(t.banAvgPct) : (isFinite(parseFloat(t.cumulBanAvgPct)) ? parseFloat(t.cumulBanAvgPct) : null);
+            const yp = isFinite(parseFloat(t.yearAvgPct)) ? parseFloat(t.yearAvgPct) : (isFinite(parseFloat(t.cumulAvgPct)) ? parseFloat(t.cumulAvgPct) : null);
+            const gap = (mp !== null && bp !== null) ? (mp - bp) : 0;
+            const isWeak = (mp !== null && mp <= 75) || (bp !== null && mp !== null && (bp - mp) >= 10);
+            return { name: String(t.name || "").trim(), myPct: mp, banAvgPct: bp, yearAvgPct: yp, gap: gap, isWeak: isWeak };
+          }).filter(function(t) { return Boolean(t.name); }).sort(function(a, b) {
+            const am = a.myPct === null ? 999 : a.myPct;
+            const bm = b.myPct === null ? 999 : b.myPct;
+            if (am !== bm) return am - bm;
+            return a.gap - b.gap;
+          });
+          const weakTypesOnly = rankedTypes.filter(function(t) { return t.isWeak; });
+          const reasons = [];
+          if (curScoreNum !== null && curScoreNum <= 75) reasons.push(`이번 회차 ${curScoreNum.toFixed(0)}점`);
+          if (overallAvgNum !== null && overallAvgNum <= 75) reasons.push(`누적 성취도 ${overallAvgNum.toFixed(1)}%`);
+          if (subjSig.tier === "danger" || subjSig.tier === "warn") reasons.push(subjSig.label);
+          if (weakTypesOnly.length > 0) reasons.push(`취약 유형 ${weakTypesOnly.length}개`);
+          const needsRemedial = Boolean(
+            (curScoreNum !== null && curScoreNum <= 75) ||
+            (overallAvgNum !== null && overallAvgNum <= 75) ||
+            subjSig.tier === "danger" ||
+            subjSig.tier === "warn" ||
+            weakTypesOnly.length > 0
+          );
+          const effSortScore = Math.min(
+            curScoreNum !== null ? curScoreNum : 999,
+            overallAvgNum !== null ? overallAvgNum : 999,
+            weakTypesOnly.length && weakTypesOnly[0].myPct !== null ? weakTypesOnly[0].myPct : 999
+          );
+          const remCtx = {
+            idx: idx,
+            erpId: (document.getElementById("selStudent") || {}).value || "",
+            stuName: (document.getElementById("rName") || {}).innerText || "",
+            school: (document.getElementById("rSchool") || {}).innerText || "",
+            ban: (document.getElementById("rClass") || {}).innerText || (document.getElementById("selBan") || {}).value || "",
+            year: String(year || row[80] || ""),
+            gyeyeol: String(row[5] || (document.getElementById("selGyeyeol") || {}).value || ""),
+            book: String(row[6] || (document.getElementById("selBook") || {}).value || ""),
+            pureRound: String(pureRound || ""),
+            subject: String(subject || ""),
+            curScore: curScoreNum,
+            overallAvg: overallAvgNum,
+            banAvg: banAvgNum,
+            isAbsent: isCurrentAbsent,
+            sig: subjSig,
+            types: rankedTypes,
+            weakTypes: weakTypesOnly,
+            needsRemedial: needsRemedial,
+            reasons: reasons,
+            sortScore: effSortScore
+          };
+          TR_REM_CONTEXTS.push(remCtx);
+
+          const weakTypePreviewTxt = (weakTypesOnly.length ? weakTypesOnly : rankedTypes).slice(0, 2).map(function(t) {
+            return `${t.name}${t.myPct !== null ? `(${t.myPct}%)` : ""}`;
+          }).join(", ");
+          const remTriggerStripHtml = needsRemedial
+            ? `<div class="tr-rem-strip annot-no-print">
+                <div class="tr-rem-strip-left">
+                  <span class="tr-rem-pill">${typeof trRemIc_ === "function" ? trRemIc_("alert", 12) : ""}보강 권장</span>
+                  <span class="tr-rem-strip-txt">
+                    <strong>${escHtml_(subject)}</strong> ${escHtml_(reasons.slice(0, 2).join(" · "))}${weakTypePreviewTxt ? ` — 집중 유형: <strong>${escHtml_(weakTypePreviewTxt)}</strong>` : ""}
+                  </span>
+                </div>
+                <button type="button" class="tr-rem-cta-btn" onclick="openTrRemedialModal_(${idx})">
+                  ${typeof trRemIc_ === "function" ? trRemIc_("sheet", 14) : ""}
+                  <span>15분 기초 3문항 학습지 만들기</span>
+                </button>
+              </div>`
+            : "";
+
           const block = document.createElement("div");
           block.className = "subject-block paginated-item";
           block.innerHTML = `
@@ -4804,6 +5365,7 @@
                 <span class="subj-round-caption">${escHtml_(roundCaptionTxt)}</span>
                 ${totalSubjPillHtml}
                 ${renderSignalBadgeHtml_(subjSig)}
+                <button type="button" class="tr-rem-inline-btn annot-no-print${needsRemedial ? " is-alert" : ""}" onclick="openTrRemedialModal_(${idx})" title="이 과목의 취약 유형 기초 3문항(15분) 복습 학습지를 생성·출력합니다">${typeof trRemIc_ === "function" ? trRemIc_("sheet", 12) : ""}<span>15분 기초 3문항</span></button>
               </span>
             </div>
             <div class="table-card desktop-score-wrap">
@@ -4836,6 +5398,7 @@
             </div>
             <div class="line-chart-container"><canvas id="lineChart_${idx}"></canvas></div>
             ${diagnosticCardHTML}
+            ${remTriggerStripHtml}
             ${typeAnalysisHTML}
             <div class="annot-sheet-slot"
               id="annotSlot_${idx}"
@@ -7110,6 +7673,969 @@
         </div>
       </div>
     </div>
+    <div id="trRemModalBackdrop" class="annot-no-print" onclick="if(event.target===this) closeTrRemedialModal_()">
+      <div class="tr-rem-modal" onclick="event.stopPropagation()">
+        <div class="tr-rem-mhead">
+          <div class="tr-rem-mhead-l">
+            <div class="tr-rem-mtitle" id="trRemModalTitle">15분 기초 3문항 복습 학습지</div>
+            <div class="tr-rem-msub" id="trRemModalSub">-</div>
+          </div>
+          <div class="tr-rem-mhead-r">
+            <span class="tr-rem-bridge-pill" id="trRemBridgePill"><span class="tr-rem-bridge-dot"></span><span>AI 브릿지 확인 중</span></span>
+            <button type="button" class="tr-rem-mclose" onclick="closeTrRemedialModal_()" aria-label="닫기">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="tr-rem-mbody" id="trRemModalBody"></div>
+        <div class="tr-rem-mfoot" id="trRemModalFoot"></div>
+      </div>
+    </div>
+
+    <script>
+      // =========================================================================
+      // ★ 취약 유형 15분 기초 3문항 복습 학습지 스튜디오 (AI 브릿지 연동 + A4 1쪽 출력)
+      // =========================================================================
+      (function initTrRemedialStudio_() {
+        const CACHE_KEY = "CMS_TR_REM15_CACHE_V1";
+        const EDGE_API = "https://cms-edge-api.cms-edge-api.workers.dev";
+        const ST = {
+          open: false,
+          activeIdx: 0,
+          selectedTypes: [],
+          level: "very_easy", // "very_easy" | "ladder" | "basic"
+          teacherNote: "",
+          busy: false,
+          reqId: "",
+          statusMsg: "",
+          isError: false,
+          startedAt: 0,
+          timer: null,
+          pollTimer: null,
+          bridgeReady: false,
+          bridgeLabel: "AI 브릿지 연결 대기",
+          showSolutions: false,
+          editIdx: -1,
+          manualOpen: false,
+          worksheet: null
+        };
+
+        function trRemIc_(name, size) {
+          const sz = size || 14;
+          const base = 'width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"';
+          if (name === "sheet") {
+            return '<svg ' + base + '><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" fill="currentColor" fill-opacity="0.13"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>';
+          }
+          if (name === "alert") {
+            return '<svg ' + base + '><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.16"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r="0.6" fill="currentColor"/></svg>';
+          }
+          if (name === "spark") {
+            return '<svg ' + base + '><path d="M12 3l2.1 5.9L20 11l-5.9 2.1L12 19l-2.1-5.9L4 11l5.9-2.1z" fill="currentColor" fill-opacity="0.15"/></svg>';
+          }
+          if (name === "printer") {
+            return '<svg ' + base + '><path d="M6 9V4h12v5"/><rect x="4" y="9" width="16" height="8" rx="2" fill="currentColor" fill-opacity="0.12"/><path d="M7 14h10v6H7z"/></svg>';
+          }
+          if (name === "edit") {
+            return '<svg ' + base + '><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" fill="currentColor" fill-opacity="0.13"/></svg>';
+          }
+          if (name === "copy") {
+            return '<svg ' + base + '><rect x="9" y="9" width="11" height="11" rx="2" fill="currentColor" fill-opacity="0.12"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+          }
+          if (name === "refresh") {
+            return '<svg ' + base + '><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>';
+          }
+          return "";
+        }
+        window.trRemIc_ = trRemIc_;
+
+        function escR_(s) {
+          return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        }
+
+        function getCtx_(idx) {
+          const list = Array.isArray(window.TR_REM_CONTEXTS) ? window.TR_REM_CONTEXTS : [];
+          return list[idx] || list[0] || null;
+        }
+
+        function cacheKeyFor_(ctx) {
+          if (!ctx) return "";
+          return [ctx.erpId, ctx.year, ctx.book, ctx.pureRound, ctx.subject].join("|");
+        }
+
+        function readCacheMap_() {
+          try {
+            const raw = localStorage.getItem(CACHE_KEY);
+            const obj = raw ? JSON.parse(raw) : {};
+            return (obj && typeof obj === "object") ? obj : {};
+          } catch (_) { return {}; }
+        }
+
+        function writeCacheEntry_(key, wsObj) {
+          if (!key || !wsObj) return;
+          try {
+            const map = readCacheMap_();
+            map[key] = wsObj;
+            const keys = Object.keys(map);
+            if (keys.length > 36) {
+              keys.sort(function(a, b) { return Number((map[a] && map[a].savedAt) || 0) - Number((map[b] && map[b].savedAt) || 0); });
+              keys.slice(0, keys.length - 36).forEach(function(k) { delete map[k]; });
+            }
+            localStorage.setItem(CACHE_KEY, JSON.stringify(map));
+          } catch (_) {}
+        }
+
+        function getV2Token_() {
+          try { return String(localStorage.getItem("CMS_V2_TOKEN_V1") || "").trim(); } catch (_) { return ""; }
+        }
+
+        function canUseParentBridge_() {
+          try {
+            return Boolean(window.parent && window.parent !== window);
+          } catch (_) { return false; }
+        }
+
+        function updateBridgePill_() {
+          const pill = document.getElementById("trRemBridgePill");
+          if (!pill) return;
+          pill.className = "tr-rem-bridge-pill" + (ST.bridgeReady ? " is-ok" : "");
+          pill.innerHTML = '<span class="tr-rem-bridge-dot"></span><span>' + escR_(ST.bridgeLabel) + '</span>';
+        }
+
+        function pingBridge_() {
+          if (canUseParentBridge_()) {
+            try {
+              window.parent.postMessage({ source: "CMS_EXT_IFRAME_BRIDGE", type: "CMS_GEM_PING" }, "*");
+            } catch (_) {}
+          }
+          const tok = getV2Token_();
+          if (tok) {
+            fetch(EDGE_API, {
+              method: "POST",
+              mode: "cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "v2_rpc", token: tok, method: "getBridgeRelayStatus", args: [false] })
+            }).then(function(r) { return r.json(); }).then(function(j) {
+              const res = j && j.result ? j.result : null;
+              if (res && res.success && res.online && !ST.bridgeReady) {
+                ST.bridgeReady = true;
+                ST.bridgeLabel = (res.hostLabel || "관리자 PC") + " AI 서버 연결됨";
+                updateBridgePill_();
+              } else if (!ST.bridgeReady) {
+                ST.bridgeLabel = "AI 브릿지 대기 (원격/수동 가능)";
+                updateBridgePill_();
+              }
+            }).catch(function() {});
+          }
+        }
+
+        function stopTimers_() {
+          if (ST.timer) { clearInterval(ST.timer); ST.timer = null; }
+          if (ST.pollTimer) { clearTimeout(ST.pollTimer); ST.pollTimer = null; }
+        }
+
+        function buildRemedialPrompt_(ctx) {
+          const pickedTypes = ST.selectedTypes.length
+            ? ST.selectedTypes.slice()
+            : ((ctx.weakTypes && ctx.weakTypes.length ? ctx.weakTypes : ctx.types).slice(0, 3).map(function(t) { return t.name; }));
+          const typeDescList = pickedTypes.map(function(name) {
+            const hit = (ctx.types || []).find(function(t) { return t.name === name; });
+            if (!hit) return "- " + name;
+            return "- " + name + (hit.myPct !== null ? (" (학생 성취도 " + hit.myPct + "%" + (hit.banAvgPct !== null ? (", 반 평균 " + hit.banAvgPct + "%") : "") + ")") : "");
+          });
+          const levelMap = {
+            very_easy: "아주 쉽게 · 기초 개념 확인 (계산 부담 최소, 1번 4분 · 2번 5분 · 3번 6분, 학생이 막힘없이 풀어 자신감을 회복할 수 있는 가장 쉬운 기초 입문 수준)",
+            ladder: "기초 → 기본 3단계 사다리 (1번 아주 쉬운 개념 확인 4분 → 2번 기초 원리 적용 5분 → 3번 대표 기본 유형 확인 6분)",
+            basic: "기본 유형 다지기 (각 5분, 과목 핵심 공식을 바로 적용하는 깔끔한 대표 기본 문항)"
+          };
+          const levelRule = levelMap[ST.level] || levelMap.very_easy;
+          const scoreSummary = [
+            ctx.curScore !== null ? ("최근 회차 " + ctx.curScore.toFixed(0) + "점") : "최근 미응시",
+            ctx.overallAvg !== null ? ("누적 평균 " + ctx.overallAvg.toFixed(1) + "%") : "",
+            ctx.banAvg ? ("반 평균 " + ctx.banAvg.toFixed(1) + "점") : "",
+            ctx.sig && ctx.sig.label ? ("진단: " + ctx.sig.label) : ""
+          ].filter(Boolean).join(" / ");
+
+          return [
+            "당신은 CMS 평촌 영재·과학고 입시관의 베테랑 수학 선생님입니다.",
+            "아래 학생이 해당 과목에서 어려움을 겪고 있어, 15분 안에 스스로 풀면서 핵심 개념을 복습하고 자신감을 회복할 수 있는 **아주 쉽고 친절한 3문항 복습 학습지**를 출제해 주세요.",
+            "",
+            "[학생 · 시험 정보]",
+            "- 학생: " + (ctx.stuName || "학생") + " (" + (ctx.ban || "-") + ", " + (ctx.gyeyeol || "G") + " 계열)",
+            "- 과목 · 교재 · 회차: " + ctx.subject + " / " + (ctx.book || "-") + " / " + (ctx.pureRound ? (ctx.pureRound + "회차") : "-"),
+            "- 현재 성취도: " + scoreSummary,
+            "- 집중 보강할 취약 유형:",
+            typeDescList.length ? typeDescList.join("\n") : ("- " + ctx.subject + " 핵심 기초 개념 전반"),
+            ST.teacherNote ? ("- 담당 선생님 추가 요청: " + ST.teacherNote) : "",
+            "",
+            "[출제 절대 원칙]",
+            "1. 문항 수와 시간: 정확히 3문항, 총 15분(1번 4분, 2번 5분, 3번 6분) 안에 해결 가능하도록 간결하게 출제합니다.",
+            "2. 난이도 설정: " + levelRule,
+            "3. 교육과정·답안 무결성: 중등~해당 교재 기초 범위 내에서 완전히 풀리고, 답이 깔끔한 정수나 간단한 기약분수(또는 간단한 식)가 나오도록 숫자를 설계합니다. 출제 후 3문항의 정답을 반드시 대입·역산 검산하여 오류가 0건이어야 합니다.",
+            "4. 발문과 수식: 모든 수식은 KaTeX 표준 인라인 `$ ... $`로 감싸고(예: `$x^2 - 5x + 6 = 0$`, `$\\frac{3}{4}$`), 불필요한 함정이나 장황한 문장을 피합니다.",
+            "5. 도형(선택): 기하 문항에서 간단한 도형이 이해에 꼭 필요하면 깔끔한 흑백 `<svg viewBox=\"0 0 240 160\" ...>...</svg>`를 `svg` 필드에 넣고, 필요 없으면 `\"\"`로 비워둡니다.",
+            "6. 핵심 개념 박스: 문제 풀기 전 1분 만에 떠올릴 수 있는 핵심 공식·원리 2~3줄을 `conceptSummary`에 작성합니다.",
+            "",
+            "[출력 형식 — 반드시 아래 JSON 객체 하나만 출력 (다른 인사말·설명 금지)]",
+            "```json",
+            "{",
+            '  "title": "15분 기초 복습 학습지 제목 (예: 원주각과 닮음 핵심 기초 3제)",',
+            '  "targetSummary": "취약 유형 요약 (1줄)",',
+            '  "encourageNote": "학생에게 건네는 짧고 따뜻한 격려 1문장 (이모지 금지)",',
+            '  "conceptSummary": "문제 풀기 전 1분 핵심 개념 정리 (2~3줄, 수식은 $...$ 사용)",',
+            '  "problems": [',
+            "    {",
+            '      "no": 1,',
+            '      "type": "해당 세부 유형명",',
+            '      "difficulty": "기초",',
+            '      "minutes": 4,',
+            '      "stem": "문제 본문 (수식은 $...$ 사용, 줄바꿈은 \\n)",',
+            '      "svg": "",',
+            '      "hint": "막힐 때 보는 1줄 힌트 (답을 직접 노출하지 말 것)",',
+            '      "answer": "최종 정답 (예: $12$)",',
+            '      "solution": "학생 눈높이 단계별 친절 풀이 (1단계 → 2단계 → 정답)",',
+            '      "teachTip": "선생님 지도 포인트 1줄"',
+            "    }",
+            "  ]",
+            "}",
+            "```"
+          ].filter(Boolean).join("\n");
+        }
+
+        function fixRawLatexBackslashesInJson_(txt) {
+          // JSON 문자열 안에 AI가 단일 백슬래시(\frac, \sqrt, \triangle 등)를 쓴 경우 JSON.parse 전에 안전 복구
+          return txt.replace(/\\(?!["\\/bfnrtu])/g, "\\\\");
+        }
+
+        function parseAiWorksheetJson_(rawText) {
+          let src = String(rawText || "").trim();
+          if (!src) return null;
+          const fenced = src.match(/```(?:json)?\s*([\s\S]*?)```/i);
+          if (fenced && fenced[1]) src = fenced[1].trim();
+          const firstBrace = src.indexOf("{");
+          const lastBrace = src.lastIndexOf("}");
+          if (firstBrace >= 0 && lastBrace > firstBrace) {
+            src = src.slice(firstBrace, lastBrace + 1);
+          }
+
+          let parsed = null;
+          const candidates = [
+            src,
+            fixRawLatexBackslashesInJson_(src),
+            fixRawLatexBackslashesInJson_(src).replace(/,\s*([}\]])/g, "$1")
+          ];
+          for (let i = 0; i < candidates.length; i++) {
+            try {
+              parsed = JSON.parse(candidates[i]);
+              if (parsed && Array.isArray(parsed.problems) && parsed.problems.length) break;
+            } catch (_) {}
+          }
+          if (!parsed || !Array.isArray(parsed.problems) || !parsed.problems.length) return null;
+
+          const problems = parsed.problems.slice(0, 3).map(function(p, idx) {
+            return {
+              no: idx + 1,
+              type: String(p.type || "").trim() || "핵심 기초",
+              difficulty: String(p.difficulty || "기초").trim(),
+              minutes: Math.max(2, Math.min(10, Number(p.minutes) || (idx === 0 ? 4 : (idx === 1 ? 5 : 6)))),
+              stem: String(p.stem || "").trim(),
+              svg: String(p.svg || "").trim(),
+              hint: String(p.hint || "").trim(),
+              answer: String(p.answer || "").trim(),
+              solution: String(p.solution || "").trim(),
+              teachTip: String(p.teachTip || "").trim()
+            };
+          }).filter(function(p) { return Boolean(p.stem); });
+
+          if (!problems.length) return null;
+          return {
+            title: String(parsed.title || "15분 기초 복습 학습지").trim(),
+            targetSummary: String(parsed.targetSummary || "").trim(),
+            encourageNote: String(parsed.encourageNote || "천천히 핵심 공식부터 떠올리며 한 문제씩 풀어 보세요.").trim(),
+            conceptSummary: String(parsed.conceptSummary || "").trim(),
+            problems: problems,
+            savedAt: Date.now()
+          };
+        }
+
+        function handleAiRawResult_(rawText) {
+          stopTimers_();
+          ST.busy = false;
+          ST.reqId = "";
+          const ctx = getCtx_(ST.activeIdx);
+          const ws = parseAiWorksheetJson_(rawText);
+          if (!ws) {
+            ST.isError = true;
+            ST.statusMsg = "AI 응답 형식을 해석하지 못했습니다. [다시 생성]을 눌러 주세요.";
+            renderModal_();
+            return;
+          }
+          ws.meta = ctx ? {
+            erpId: ctx.erpId,
+            stuName: ctx.stuName,
+            school: ctx.school,
+            ban: ctx.ban,
+            year: ctx.year,
+            gyeyeol: ctx.gyeyeol,
+            book: ctx.book,
+            pureRound: ctx.pureRound,
+            subject: ctx.subject,
+            level: ST.level,
+            pickedTypes: ST.selectedTypes.slice()
+          } : {};
+          ST.worksheet = ws;
+          ST.isError = false;
+          ST.statusMsg = "";
+          ST.editIdx = -1;
+          if (ctx) writeCacheEntry_(cacheKeyFor_(ctx), ws);
+          renderModal_();
+        }
+
+        function handleAiError_(errMsg) {
+          stopTimers_();
+          ST.busy = false;
+          ST.reqId = "";
+          ST.isError = true;
+          ST.statusMsg = String(errMsg || "AI 브릿지 응답 중 오류가 발생했습니다. [프롬프트 복사]로 수동 실행하거나 다시 시도해 주세요.");
+          renderModal_();
+        }
+
+        // 부모 포털 iframe 브릿지 응답 수신
+        window.addEventListener("message", function(ev) {
+          const d = ev && ev.data;
+          if (!d || typeof d !== "object" || d.source !== "CMS_GEMINI_BRIDGE_EXT") return;
+          if (d.type === "CMS_GEM_EXT_READY") {
+            ST.bridgeReady = Boolean(d.ready !== false);
+            ST.bridgeLabel = d.remoteHost
+              ? ((d.hostLabel || "관리자 PC") + " AI 서버 연결됨")
+              : (d.ready === false ? "AI 브릿지 오프라인 (수동 가능)" : "포털 AI 브릿지 연결됨");
+            updateBridgePill_();
+            return;
+          }
+          if (!ST.busy || !ST.reqId || d.reqId !== ST.reqId) return;
+          if (d.type === "CMS_GEM_STATUS") {
+            const cleanM = String(d.message || "").replace(/^[^\w가-힣]+/, "").trim();
+            if (cleanM) {
+              ST.statusMsg = cleanM;
+              renderStatusOnly_();
+            }
+          } else if (d.type === "CMS_GEM_RESULT") {
+            handleAiRawResult_(d.rawText || "");
+          } else if (d.type === "CMS_GEM_ERROR" || d.type === "CMS_GEM_CANCELLED") {
+            handleAiError_(d.message || d.error || "AI 실행이 중단되었습니다.");
+          }
+        });
+
+        function renderStatusOnly_() {
+          const box = document.getElementById("trRemStatusText");
+          if (box && ST.busy) {
+            const sec = Math.max(1, Math.round((Date.now() - ST.startedAt) / 1000));
+            box.textContent = (ST.statusMsg || "AI 브릿지가 기초 3문항을 출제하고 검산 중입니다...") + " (" + sec + "초)";
+          }
+        }
+
+        async function runStandaloneEdgeBridge_(reqId, prompt) {
+          const tok = getV2Token_();
+          if (!tok) {
+            handleAiError_("포털 로그인 토큰을 찾지 못했습니다. 교사 포털 안에서 열거나 [프롬프트 복사]를 이용해 주세요.");
+            return;
+          }
+          let requester = "선생님";
+          try { requester = localStorage.getItem("CMS_MIN_TEACHER") || "선생님"; } catch (_) {}
+          try {
+            const subResp = await fetch(EDGE_API, {
+              method: "POST",
+              mode: "cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "v2_rpc",
+                token: tok,
+                method: "submitBridgeRelayJob",
+                args: [{
+                  reqId: reqId,
+                  mode: "remedial_15m",
+                  modelTier: "neon",
+                  thinkingLevel: "high",
+                  freshSession: true,
+                  requester: requester,
+                  prompt: prompt,
+                  attachments: []
+                }]
+              })
+            });
+            const subJson = await subResp.json();
+            const subRes = subJson && subJson.result ? subJson.result : subJson;
+            if (!subRes || !subRes.success) {
+              handleAiError_((subRes && subRes.message) || "AI 서버 접수에 실패했습니다.");
+              return;
+            }
+            ST.statusMsg = (subRes.hostLabel || "관리자 PC") + " AI 서버 대기열 접수 완료 — 문항 출제 중...";
+            renderStatusOnly_();
+
+            const pollOnce = async function() {
+              if (!ST.busy || ST.reqId !== reqId) return;
+              if (Date.now() - ST.startedAt > 180000) {
+                handleAiError_("AI 응답 대기 시간이 초과되었습니다. 다시 시도해 주세요.");
+                return;
+              }
+              try {
+                const pr = await fetch(EDGE_API, {
+                  method: "POST",
+                  mode: "cors",
+                  headers: { "Content-Type": "text/plain;charset=utf-8" },
+                  body: JSON.stringify({
+                    action: "v2_rpc",
+                    token: tok,
+                    method: "pollBridgeRelayJob",
+                    args: [reqId]
+                  })
+                });
+                const pj = await pr.json();
+                const res = pj && pj.result ? pj.result : pj;
+                if (!ST.busy || ST.reqId !== reqId) return;
+                if (res && res.success) {
+                  const st = String(res.status || "").toUpperCase();
+                  if (st === "DONE") {
+                    handleAiRawResult_(res.resultText || "");
+                    return;
+                  }
+                  if (st === "ERROR" || st === "CANCELED") {
+                    handleAiError_(res.message || "AI 작업 중 오류가 발생했습니다.");
+                    return;
+                  }
+                  if (res.chars > 0) {
+                    ST.statusMsg = "AI가 기초 3문항과 해설을 작성 중입니다 (" + Number(res.chars).toLocaleString() + "자)...";
+                    renderStatusOnly_();
+                  }
+                }
+              } catch (_) {}
+              ST.pollTimer = setTimeout(pollOnce, 1800);
+            };
+            ST.pollTimer = setTimeout(pollOnce, 1800);
+          } catch (err) {
+            handleAiError_("AI 서버 통신 오류: " + (err && err.message ? err.message : String(err)));
+          }
+        }
+
+        window.trRemStartGenerate_ = function() {
+          if (ST.busy) return;
+          const ctx = getCtx_(ST.activeIdx);
+          if (!ctx) return;
+          const noteEl = document.getElementById("trRemTeacherNoteInp");
+          if (noteEl) ST.teacherNote = noteEl.value.trim();
+
+          const prompt = buildRemedialPrompt_(ctx);
+          const reqId = "REM15_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+          ST.busy = true;
+          ST.reqId = reqId;
+          ST.isError = false;
+          ST.startedAt = Date.now();
+          ST.statusMsg = "AI 브릿지에 15분 기초 3문항 출제를 요청하는 중입니다...";
+          stopTimers_();
+          ST.timer = setInterval(renderStatusOnly_, 1000);
+          renderModal_();
+
+          if (canUseParentBridge_()) {
+            try {
+              window.parent.postMessage({
+                source: "CMS_EXT_IFRAME_BRIDGE",
+                type: "CMS_GEM_RUN_AUTO",
+                reqId: reqId,
+                mode: "remedial_15m",
+                modelTier: "neon",
+                thinkingLevel: "high",
+                freshSession: true,
+                quietFocus: true,
+                prompt: prompt,
+                attachments: []
+              }, "*");
+              return;
+            } catch (_) {}
+          }
+          runStandaloneEdgeBridge_(reqId, prompt);
+        };
+
+        window.trRemCancelGenerate_ = function() {
+          if (!ST.busy) return;
+          const oldId = ST.reqId;
+          stopTimers_();
+          ST.busy = false;
+          ST.reqId = "";
+          ST.isError = false;
+          ST.statusMsg = "";
+          if (oldId && canUseParentBridge_()) {
+            try {
+              window.parent.postMessage({ source: "CMS_EXT_IFRAME_BRIDGE", type: "CMS_GEM_CANCEL_AUTO", reqId: oldId }, "*");
+            } catch (_) {}
+          }
+          renderModal_();
+        };
+
+        window.trRemCopyPrompt_ = function() {
+          const ctx = getCtx_(ST.activeIdx);
+          if (!ctx) return;
+          const noteEl = document.getElementById("trRemTeacherNoteInp");
+          if (noteEl) ST.teacherNote = noteEl.value.trim();
+          const prompt = buildRemedialPrompt_(ctx);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(prompt).then(function() {
+              ST.manualOpen = true;
+              ST.isError = false;
+              ST.statusMsg = "프롬프트를 복사했습니다. Gemini에 붙여넣고 나온 결과를 아래에 붙여넣어 적용하세요.";
+              renderModal_();
+            });
+          }
+        };
+
+        window.trRemApplyManualPaste_ = function() {
+          const ta = document.getElementById("trRemManualTa");
+          const raw = ta ? ta.value.trim() : "";
+          if (!raw) { alert("붙여넣을 AI 응답이 비어 있습니다."); return; }
+          handleAiRawResult_(raw);
+        };
+
+        window.trRemSwitchSubj_ = function(idx) {
+          if (ST.busy) return;
+          selectSubjectContext_(idx);
+          renderModal_();
+        };
+
+        window.trRemToggleTypeByIdx_ = function(tIdx) {
+          const ctx = getCtx_(ST.activeIdx);
+          const tObj = ctx && Array.isArray(ctx.types) ? ctx.types[tIdx] : null;
+          if (!tObj || !tObj.name) return;
+          const tName = tObj.name;
+          const i = ST.selectedTypes.indexOf(tName);
+          if (i >= 0) ST.selectedTypes.splice(i, 1);
+          else ST.selectedTypes.push(tName);
+          renderModal_();
+        };
+
+        window.trRemSetNote_ = function(val) {
+          ST.teacherNote = String(val || "");
+        };
+
+        window.trRemSetLevel_ = function(lv) {
+          ST.level = lv;
+          renderModal_();
+        };
+
+        window.trRemToggleSol_ = function() {
+          ST.showSolutions = !ST.showSolutions;
+          renderModal_();
+        };
+
+        window.trRemToggleEdit_ = function(pIdx) {
+          ST.editIdx = (ST.editIdx === pIdx) ? -1 : pIdx;
+          renderModal_();
+        };
+
+        window.trRemSaveEdit_ = function(pIdx) {
+          if (!ST.worksheet || !ST.worksheet.problems || !ST.worksheet.problems[pIdx]) return;
+          const p = ST.worksheet.problems[pIdx];
+          const g = function(id) { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+          p.stem = g("trRemEdStem_" + pIdx) || p.stem;
+          p.hint = g("trRemEdHint_" + pIdx);
+          p.answer = g("trRemEdAns_" + pIdx) || p.answer;
+          p.solution = g("trRemEdSol_" + pIdx) || p.solution;
+          ST.editIdx = -1;
+          const ctx = getCtx_(ST.activeIdx);
+          if (ctx) writeCacheEntry_(cacheKeyFor_(ctx), ST.worksheet);
+          renderModal_();
+        };
+
+        function buildRemedialPrintHtml_(ctx, ws, withSolutions) {
+          const stuNm = (ctx && ctx.stuName) || "학생";
+          const clsTxt = [ctx && ctx.ban, ctx && ctx.school].filter(Boolean).join(" · ");
+          const subjTxt = [ctx && ctx.subject, ctx && ctx.book, ctx && ctx.pureRound ? (ctx.pureRound + "회차") : ""].filter(Boolean).join(" · ");
+          const todayObj = new Date();
+          const dateStr = todayObj.getFullYear() + "." + String(todayObj.getMonth() + 1).padStart(2, "0") + "." + String(todayObj.getDate()).padStart(2, "0");
+          const totalMin = (ws.problems || []).reduce(function(a, p) { return a + (Number(p.minutes) || 5); }, 0);
+          const levelLbl = ST.level === "ladder" ? "기초 → 기본 3단계" : (ST.level === "basic" ? "기본 다지기" : "기초 개념 다지기");
+
+          const qHtml = (ws.problems || []).map(function(p, idx) {
+            const cleanSvg = (typeof trNsnSanitizeSvg_ === "function" && p.svg) ? trNsnSanitizeSvg_(p.svg) : "";
+            return '<div class="rw-q">' +
+              '<div class="rw-qh">' +
+                '<div class="rw-qhl"><span class="rw-qn">' + (idx + 1) + '</span><span class="rw-qtype">' + escR_(p.type) + '</span></div>' +
+                '<span class="rw-qtime">예상 ' + (p.minutes || 5) + '분 · ' + escR_(p.difficulty || "기초") + '</span>' +
+              '</div>' +
+              '<div class="rw-qbody">' +
+                '<div class="rw-qstem">' + renderReportMathHtml_(p.stem, false) + '</div>' +
+                (cleanSvg ? ('<div class="rw-qsvg">' + cleanSvg + '</div>') : '') +
+              '</div>' +
+              '<div class="rw-work">' +
+                '<div class="rw-work-lbl">풀이 과정</div>' +
+                '<div class="rw-work-foot">' +
+                  (p.hint ? ('<div class="rw-hint"><strong>힌트</strong> ' + renderReportMathHtml_(p.hint, false) + '</div>') : '<div></div>') +
+                  '<div class="rw-ansbox"><span>답</span><span class="rw-ansline"></span></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+
+          const solPageHtml = withSolutions ? (
+            '<div class="rw-pb"></div>' +
+            '<div class="rw-head">' +
+              '<div><div class="rw-eyebrow">CMS PYEONGCHON · TEACHER ANSWER & COACHING KEY</div><div class="rw-title">' + escR_(ws.title) + ' — 정답 및 친절 해설</div></div>' +
+              '<div class="rw-meta">' + escR_(stuNm) + (clsTxt ? (' (' + escR_(clsTxt) + ')') : '') + '<br>' + escR_(subjTxt) + ' · ' + dateStr + '</div>' +
+            '</div>' +
+            '<table class="rw-ans-tbl"><thead><tr>' +
+              (ws.problems || []).map(function(p, i) { return '<th>' + (i + 1) + '번 (' + escR_(p.type) + ')</th>'; }).join("") +
+            '</tr></thead><tbody><tr>' +
+              (ws.problems || []).map(function(p) { return '<td>' + renderReportMathHtml_(p.answer || "-", false) + '</td>'; }).join("") +
+            '</tr></tbody></table>' +
+            '<div class="rw-sol-list">' +
+              (ws.problems || []).map(function(p, i) {
+                return '<div class="rw-sol-card">' +
+                  '<div class="rw-sol-head"><span>' + (i + 1) + '번 · ' + escR_(p.type) + '</span><span class="rw-sol-ans">정답: ' + renderReportMathHtml_(p.answer || "-", false) + '</span></div>' +
+                  '<div class="rw-sol-body">' + renderReportMathHtml_(p.solution || "", false) + '</div>' +
+                  (p.teachTip ? ('<div class="rw-sol-tip"><strong>지도 포인트</strong> ' + escR_(p.teachTip) + '</div>') : '') +
+                '</div>';
+              }).join("") +
+            '</div>'
+          ) : "";
+
+          const printBridgeScript =
+            '<scr' + 'ipt>' +
+              '(function(){' +
+                'var STU=' + JSON.stringify(stuNm) + ';' +
+                'var TTL=' + JSON.stringify(stuNm + '_' + (ctx && ctx.subject ? ctx.subject : '수학') + '_15분복습3제') + ';' +
+                'fetch("http://127.0.0.1:43821/print/status").then(function(r){return r.ok?r.json():null;}).then(function(info){' +
+                  'var w=document.getElementById("rwStpWrap"),ps=document.getElementById("rwStpPrn");' +
+                  'if(info&&info.ok&&info.stapleBatchSupported&&Array.isArray(info.printers)&&info.printers.length&&w&&ps){' +
+                    'ps.innerHTML=info.printers.map(function(p){return "<option value=\\""+String(p.id).replace(/"/g,"")+"\\""+(p.isDefault?" selected":"")+">"+String(p.name||p.id).replace(/</g,"&lt;")+"</option>";}).join("");' +
+                    'w.style.display="inline-flex";' +
+                  '}' +
+                '}).catch(function(){});' +
+                'window.rwRunStaplePrint_=async function(){' +
+                  'var b=document.getElementById("rwStpBtn"),ps=document.getElementById("rwStpPrn"),ms=document.getElementById("rwStpMode");' +
+                  'if(b){b.disabled=true;b.textContent="전송 중...";} ' +
+                  'try{' +
+                    'var r=await fetch("http://127.0.0.1:43821/print/student-job",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({html:"<!DOCTYPE html>"+document.documentElement.outerHTML,title:TTL,studentName:STU,printer:ps?ps.value:"",duplex:false,landscape:false,staple:ms?ms.value:"Off",copies:1})});' +
+                    'var j=await r.json();' +
+                    'if(j&&j.ok){if(b){b.disabled=false;b.textContent="인쇄 완료 ("+j.pageCount+"쪽)";b.style.background="#0284c7";}}' +
+                    'else{if(b){b.disabled=false;b.textContent="프린터 바로 출력";}alert("인쇄 오류: "+((j&&j.error)||"오류"));}' +
+                  '}catch(e){if(b){b.disabled=false;b.textContent="프린터 바로 출력";}alert("프린트 브릿지 연결 오류: "+(e&&e.message?e.message:e));}' +
+                '};' +
+              '})();' +
+            '</scr' + 'ipt>';
+
+          return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>' + escR_(stuNm) + ' · 15분 기초 복습 학습지</title>' +
+            '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />' +
+            '<style>' +
+              '@page{size:A4 portrait;margin:10mm 11mm;}' +
+              '*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}' +
+              'body{font-family:"Pretendard Variable","Pretendard","Malgun Gothic",sans-serif;color:#0f172a;margin:0;padding:12px;background:#ffffff;font-size:11.5px;line-height:1.55;}' +
+              '.rw-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 14px;background:#0f172a;color:#fff;border-radius:10px;margin-bottom:12px;font-size:12px;}' +
+              '.rw-bar button{border:none;background:#2563eb;color:#fff;font-family:inherit;font-size:12px;font-weight:700;padding:6px 13px;border-radius:7px;cursor:pointer;}' +
+              '.rw-page{display:flex;flex-direction:column;min-height:272mm;}' +
+              '.rw-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2px solid #0f172a;padding-bottom:7px;margin-bottom:8px;}' +
+              '.rw-eyebrow{font-size:9px;font-weight:700;letter-spacing:0.06em;color:#2563eb;margin-bottom:2px;}' +
+              '.rw-title{font-size:16px;font-weight:800;letter-spacing:-0.02em;color:#0f172a;}' +
+              '.rw-meta{font-size:10.5px;font-weight:600;color:#475569;text-align:right;line-height:1.45;}' +
+              '.rw-info-strip{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 11px;border-radius:8px;background:#f8fafc;border:1px solid #cbd5e1;margin-bottom:8px;font-size:10.5px;color:#334155;}' +
+              '.rw-concept{padding:8px 12px;border-radius:8px;border:1px solid #bfdbfe;background:#f0f9ff;margin-bottom:9px;font-size:10.8px;line-height:1.55;word-break:keep-all;}' +
+              '.rw-concept-hd{font-size:10px;font-weight:800;color:#0369a1;margin-bottom:3px;letter-spacing:-0.01em;}' +
+              '.rw-q-wrap{flex:1;display:flex;flex-direction:column;gap:9px;}' +
+              '.rw-q{flex:1;display:flex;flex-direction:column;border:1px solid #cbd5e1;border-radius:9px;padding:9px 12px;break-inside:avoid;}' +
+              '.rw-qh{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}' +
+              '.rw-qhl{display:flex;align-items:center;gap:6px;}' +
+              '.rw-qn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:#0f172a;color:#fff;font-size:11.5px;font-weight:800;}' +
+              '.rw-qtype{font-size:10.5px;font-weight:700;color:#1e293b;}' +
+              '.rw-qtime{font-size:9.8px;font-weight:600;color:#64748b;}' +
+              '.rw-qbody{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px;}' +
+              '.rw-qstem{flex:1;font-size:11.5px;line-height:1.62;color:#0f172a;word-break:keep-all;}' +
+              '.rw-qsvg{flex-shrink:0;}.rw-qsvg svg{max-width:165px;max-height:112px;width:auto;height:auto;}' +
+              '.rw-work{flex:1;min-height:40mm;border-top:1px dashed #cbd5e1;padding-top:5px;display:flex;flex-direction:column;justify-content:space-between;}' +
+              '.rw-work-lbl{font-size:9px;font-weight:600;color:#94a3b8;}' +
+              '.rw-work-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;}' +
+              '.rw-hint{font-size:9.5px;color:#64748b;line-height:1.4;max-width:68%;word-break:keep-all;}' +
+              '.rw-hint strong{color:#334155;}' +
+              '.rw-ansbox{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #334155;border-radius:6px;padding:3px 10px;min-width:110px;height:26px;font-size:10.5px;font-weight:700;color:#0f172a;}' +
+              '.rw-ansline{flex:1;}' +
+              '.rw-footer{margin-top:8px;padding:6px 11px;border-radius:7px;background:#f8fafc;border:1px solid #cbd5e1;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:600;color:#475569;}' +
+              '.rw-pb{page-break-before:always;break-before:page;}' +
+              '.rw-ans-tbl{width:100%;border-collapse:collapse;margin:10px 0 12px;font-size:11.5px;text-align:center;}' +
+              '.rw-ans-tbl th,.rw-ans-tbl td{border:1px solid #94a3b8;padding:6px 8px;}' +
+              '.rw-ans-tbl th{background:#f1f5f9;font-weight:700;color:#334155;}' +
+              '.rw-ans-tbl td{font-weight:800;color:#1d4ed8;}' +
+              '.rw-sol-list{display:flex;flex-direction:column;gap:10px;}' +
+              '.rw-sol-card{border:1px solid #cbd5e1;border-radius:9px;padding:10px 13px;break-inside:avoid;}' +
+              '.rw-sol-head{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800;color:#0f172a;margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid #e2e8f0;}' +
+              '.rw-sol-ans{color:#1d4ed8;}' +
+              '.rw-sol-body{font-size:11px;line-height:1.65;color:#1e293b;word-break:keep-all;}' +
+              '.rw-sol-tip{margin-top:6px;padding:5px 9px;border-radius:6px;background:#f8fafc;border-left:3px solid #2563eb;font-size:10px;color:#334155;}' +
+              '@media print{body{padding:0;}.rw-bar{display:none!important;}.rw-page{min-height:273mm;}}' +
+            '</style></head><body>' +
+            '<div class="rw-bar">' +
+              '<span><strong>' + escR_(stuNm) + '</strong> · ' + escR_(ws.title) + ' (' + (withSolutions ? '학생용 1쪽 + 교사 해설지 1쪽' : '학생용 1쪽') + ')</span>' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                '<span id="rwStpWrap" style="display:none;align-items:center;gap:5px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);padding:3px 6px;border-radius:8px;">' +
+                  '<select id="rwStpPrn" style="height:26px;border-radius:5px;background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:600;padding:0 5px;"></select>' +
+                  '<select id="rwStpMode" style="height:26px;border-radius:5px;background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:600;padding:0 5px;"><option value="Off" selected>스테이플 없음</option><option value="TopLeft">좌상단 스테이플</option></select>' +
+                  '<button type="button" id="rwStpBtn" style="background:#059669;" onclick="window.rwRunStaplePrint_()">프린터 바로 출력</button>' +
+                '</span>' +
+                '<button type="button" onclick="window.print()">인쇄 / PDF 저장</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="rw-page">' +
+              '<div class="rw-head">' +
+                '<div><div class="rw-eyebrow">CMS PYEONGCHON · 15-MIN FOUNDATION REVIEW</div><div class="rw-title">' + escR_(ws.title) + '</div></div>' +
+                '<div class="rw-meta"><strong>' + escR_(stuNm) + '</strong>' + (clsTxt ? (' · ' + escR_(clsTxt)) : '') + '<br>' + escR_(subjTxt) + ' · ' + dateStr + '</div>' +
+              '</div>' +
+              '<div class="rw-info-strip">' +
+                '<span><strong>복습 유형:</strong> ' + escR_(ws.targetSummary || (ctx && ctx.subject) || "-") + '</span>' +
+                '<span><strong>' + escR_(levelLbl) + '</strong> · 총 3문항 · 권장 ' + totalMin + '분</span>' +
+              '</div>' +
+              (ws.conceptSummary ? ('<div class="rw-concept"><div class="rw-concept-hd">풀기 전 1분 핵심 개념 정리</div><div>' + renderReportMathHtml_(ws.conceptSummary, false) + '</div></div>') : '') +
+              '<div class="rw-q-wrap">' + qHtml + '</div>' +
+              '<div class="rw-footer">' +
+                '<span>' + escR_(ws.encourageNote || "핵심 개념을 떠올리며 차근차근 풀어 보세요.") + '</span>' +
+                '<span>소요 시간: ____분 &nbsp;|&nbsp; 이해도: □ 스스로 해결 &nbsp; □ 복습 필요 &nbsp;|&nbsp; 확인: ( &nbsp;&nbsp;&nbsp;&nbsp; )</span>' +
+              '</div>' +
+            '</div>' +
+            solPageHtml +
+            printBridgeScript +
+          '</body></html>';
+        }
+
+        window.trRemPrintWorksheet_ = function(withSolutions) {
+          if (!ST.worksheet || !Array.isArray(ST.worksheet.problems) || !ST.worksheet.problems.length) return;
+          const ctx = getCtx_(ST.activeIdx);
+          const w = window.open("", "_blank", "width=980,height=1120");
+          if (!w) { alert("브라우저 팝업이 차단되었습니다. 팝업 허용 후 다시 눌러 주세요."); return; }
+          const html = buildRemedialPrintHtml_(ctx, ST.worksheet, Boolean(withSolutions));
+          w.document.open();
+          w.document.write(html);
+          w.document.close();
+        };
+
+        function selectSubjectContext_(idx) {
+          const ctx = getCtx_(idx);
+          ST.activeIdx = ctx ? ctx.idx : 0;
+          ST.editIdx = -1;
+          ST.isError = false;
+          ST.statusMsg = "";
+          if (ctx) {
+            const weakBase = (ctx.weakTypes && ctx.weakTypes.length) ? ctx.weakTypes : (ctx.types || []);
+            ST.selectedTypes = weakBase.slice(0, 3).map(function(t) { return t.name; });
+            const cached = readCacheMap_()[cacheKeyFor_(ctx)] || null;
+            ST.worksheet = cached;
+            if (cached && cached.meta && cached.meta.level) {
+              ST.level = cached.meta.level;
+            } else {
+              ST.level = "very_easy";
+            }
+          } else {
+            ST.selectedTypes = [];
+            ST.worksheet = null;
+          }
+        }
+
+        function renderModal_() {
+          const bd = document.getElementById("trRemModalBackdrop");
+          const titleEl = document.getElementById("trRemModalTitle");
+          const subEl = document.getElementById("trRemModalSub");
+          const bodyEl = document.getElementById("trRemModalBody");
+          const footEl = document.getElementById("trRemModalFoot");
+          if (!bd || !bodyEl || !footEl) return;
+
+          const list = Array.isArray(window.TR_REM_CONTEXTS) ? window.TR_REM_CONTEXTS : [];
+          const ctx = getCtx_(ST.activeIdx);
+          if (!ctx) return;
+
+          if (titleEl) {
+            titleEl.innerHTML = trRemIc_("sheet", 17) + '<span>15분 취약 유형 기초 3문항 학습지</span>';
+          }
+          if (subEl) {
+            const scoreStr = ctx.curScore !== null ? ("이번 회차 " + ctx.curScore.toFixed(0) + "점") : "미응시";
+            const avgStr = ctx.overallAvg !== null ? (" · 누적 " + ctx.overallAvg.toFixed(1) + "%") : "";
+            subEl.textContent = [ctx.stuName, ctx.ban, ctx.book, ctx.pureRound ? (ctx.pureRound + "회차") : "", ctx.subject + " (" + scoreStr + avgStr + ")"].filter(Boolean).join(" · ");
+          }
+          updateBridgePill_();
+
+          let html = "";
+          // 1) 과목 전환 탭
+          if (list.length > 1) {
+            html += '<div class="tr-rem-subj-tabs">' + list.map(function(c) {
+              const sc = c.curScore !== null ? (c.curScore.toFixed(0) + "점") : (c.overallAvg !== null ? (c.overallAvg.toFixed(0) + "%") : "-");
+              return '<button type="button" class="tr-rem-subj-tab' + (c.idx === ctx.idx ? ' active' : '') + '" onclick="trRemSwitchSubj_(' + c.idx + ')">' +
+                '<span class="tr-rem-subj-dot' + (c.needsRemedial ? ' is-weak' : '') + '"></span>' +
+                '<span>' + escR_(c.subject) + '</span>' +
+                '<span style="opacity:0.78;font-variant-numeric:tabular-nums;">' + escR_(sc) + '</span>' +
+              '</button>';
+            }).join("") + '</div>';
+          }
+
+          // 2) 취약 유형 & 난이도 설정 패널
+          html += '<div class="tr-rem-panel">';
+          html += '<div class="tr-rem-sec-lbl"><span>집중 보강할 취약 유형 선택</span><span class="tr-rem-sec-hint">성취도가 낮은 순서로 자동 선택됩니다 (복수 선택 가능)</span></div>';
+          if (ctx.types && ctx.types.length) {
+            html += '<div class="tr-rem-type-chips">' + ctx.types.map(function(t, tIdx) {
+              const sel = ST.selectedTypes.indexOf(t.name) >= 0;
+              const pctTxt = t.myPct !== null ? (t.myPct + "%" + (t.banAvgPct !== null ? (" · 반 " + t.banAvgPct + "%") : "")) : "";
+              return '<button type="button" class="tr-rem-type-chip' + (t.isWeak ? ' is-weak' : '') + (sel ? ' selected' : '') + '" onclick="trRemToggleTypeByIdx_(' + tIdx + ')">' +
+                '<span>' + escR_(t.name) + '</span>' +
+                (pctTxt ? '<span class="tr-rem-type-pct">' + escR_(pctTxt) + '</span>' : '') +
+              '</button>';
+            }).join("") + '</div>';
+          } else {
+            html += '<div style="font-size:12px;color:#64748b;">세부 유형 데이터가 아직 없는 과목입니다. <strong>' + escR_(ctx.subject) + ' (' + escR_(ctx.book || "기본") + ')</strong> 핵심 기초 개념 기준으로 출제됩니다. 아래 칸에 원하는 단원명을 적으셔도 됩니다.</div>';
+          }
+
+          html += '<div class="tr-rem-controls-row">' +
+            '<div>' +
+              '<div class="tr-rem-sec-lbl" style="margin-bottom:5px;"><span>15분 난이도 설계</span></div>' +
+              '<div class="tr-rem-seg">' +
+                '<button type="button" class="tr-rem-seg-btn' + (ST.level === 'very_easy' ? ' active' : '') + '" onclick="trRemSetLevel_(\'very_easy\')">아주 쉽게 · 기초</button>' +
+                '<button type="button" class="tr-rem-seg-btn' + (ST.level === 'ladder' ? ' active' : '') + '" onclick="trRemSetLevel_(\'ladder\')">기초→기본 사다리</button>' +
+                '<button type="button" class="tr-rem-seg-btn' + (ST.level === 'basic' ? ' active' : '') + '" onclick="trRemSetLevel_(\'basic\')">기본 유형 다지기</button>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="tr-rem-sec-lbl" style="margin-bottom:5px;"><span>선생님 추가 요청 (선택)</span></div>' +
+              '<input type="text" id="trRemTeacherNoteInp" class="tr-rem-inp" placeholder="예: 정수 답 위주로, 공식 대입 연습부터" value="' + escR_(ST.teacherNote) + '" oninput="trRemSetNote_(this.value)">' +
+            '</div>' +
+          '</div>';
+
+          html += '<div class="tr-rem-gen-bar">' +
+            '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">' +
+              '<button type="button" class="tr-rem-btn pri" onclick="trRemStartGenerate_()" ' + (ST.busy ? 'disabled' : '') + '>' +
+                trRemIc_(ST.worksheet ? "refresh" : "spark", 14) +
+                '<span>' + (ST.busy ? 'AI 브릿지 출제 중...' : (ST.worksheet ? '새 3문항 다시 생성' : 'AI 브릿지로 15분 3문항 생성')) + '</span>' +
+              '</button>' +
+              (ST.busy ? '<button type="button" class="tr-rem-btn danger" onclick="trRemCancelGenerate_()">생성 중단</button>' : '') +
+            '</div>' +
+            '<button type="button" class="tr-rem-btn" onclick="trRemCopyPrompt_()" title="AI 브릿지가 꺼져 있을 때 프롬프트를 복사해 수동 실행할 수 있습니다">' +
+              trRemIc_("copy", 13) + '<span>프롬프트 복사 (수동)</span>' +
+            '</button>' +
+          '</div>';
+          html += '</div>';
+
+          // 3) 진행 / 오류 상태 박스
+          if (ST.busy || ST.statusMsg) {
+            html += '<div class="tr-rem-status-box' + (ST.isError ? ' is-err' : '') + '">' +
+              '<span id="trRemStatusText">' + escR_(ST.statusMsg) + '</span>' +
+              (ST.busy ? '<span style="font-size:11px;opacity:0.85;">자동 검산 포함 · 약 15~25초 소요</span>' : '') +
+            '</div>';
+          }
+
+          // 4) 수동 JSON 붙여넣기 영역 (프롬프트 복사 클릭 시 열림)
+          if (ST.manualOpen && !ST.busy) {
+            html += '<div class="tr-rem-panel">' +
+              '<div class="tr-rem-sec-lbl"><span>수동 AI 응답 붙여넣기</span><span class="tr-rem-sec-hint">복사한 프롬프트의 Gemini 응답을 그대로 붙여넣으세요</span></div>' +
+              '<textarea id="trRemManualTa" class="tr-rem-ta" placeholder="Gemini가 출력한 JSON 응답을 여기에 붙여넣으세요..."></textarea>' +
+              '<div style="display:flex;justify-content:flex-end;gap:6px;">' +
+                '<button type="button" class="tr-rem-btn pri" onclick="trRemApplyManualPaste_()">학습지로 적용</button>' +
+              '</div>' +
+            '</div>';
+          }
+
+          // 5) 생성된 학습지 실시간 미리보기 + 문항 개별 편집
+          if (ST.worksheet && Array.isArray(ST.worksheet.problems) && ST.worksheet.problems.length) {
+            const ws = ST.worksheet;
+            html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+              '<div><strong style="font-size:14px;">' + escR_(ws.title) + '</strong>' +
+                (ws.targetSummary ? '<span style="margin-left:8px;font-size:11.5px;color:#64748b;">' + escR_(ws.targetSummary) + '</span>' : '') +
+              '</div>' +
+              '<button type="button" class="tr-rem-btn" onclick="trRemToggleSol_()">' + (ST.showSolutions ? '정답·해설 숨기기' : '정답·해설 미리보기') + '</button>' +
+            '</div>';
+
+            if (ws.conceptSummary) {
+              html += '<div class="tr-rem-concept-box">' +
+                '<div class="tr-rem-concept-title">풀기 전 1분 핵심 개념 정리</div>' +
+                '<div>' + renderReportMathHtml_(ws.conceptSummary, false) + '</div>' +
+              '</div>';
+            }
+
+            ws.problems.forEach(function(p, pIdx) {
+              const isEditing = ST.editIdx === pIdx;
+              const cleanSvg = (typeof trNsnSanitizeSvg_ === "function" && p.svg) ? trNsnSanitizeSvg_(p.svg) : "";
+              html += '<div class="tr-rem-qcard">' +
+                '<div class="tr-rem-qhead">' +
+                  '<div class="tr-rem-qnum">' +
+                    '<span>' + (pIdx + 1) + '번</span>' +
+                    '<span class="tr-rem-qtag">' + escR_(p.type) + '</span>' +
+                    '<span class="tr-rem-qtag">예상 ' + (p.minutes || 5) + '분 · ' + escR_(p.difficulty || "기초") + '</span>' +
+                  '</div>' +
+                  '<button type="button" class="tr-rem-btn" style="padding:4px 9px;font-size:11px;" onclick="trRemToggleEdit_(' + pIdx + ')">' + trRemIc_("edit", 12) + '<span>' + (isEditing ? '편집 닫기' : '문항 수정') + '</span></button>' +
+                '</div>';
+
+              if (isEditing) {
+                html += '<div class="tr-rem-edit-grid">' +
+                  '<label style="font-size:11px;font-weight:700;">문항 내용 (수식 $...$)</label>' +
+                  '<textarea id="trRemEdStem_' + pIdx + '" class="tr-rem-ta">' + escR_(p.stem) + '</textarea>' +
+                  '<label style="font-size:11px;font-weight:700;">1줄 힌트</label>' +
+                  '<input type="text" id="trRemEdHint_' + pIdx + '" class="tr-rem-inp" value="' + escR_(p.hint) + '">' +
+                  '<label style="font-size:11px;font-weight:700;">정답</label>' +
+                  '<input type="text" id="trRemEdAns_' + pIdx + '" class="tr-rem-inp" value="' + escR_(p.answer) + '">' +
+                  '<label style="font-size:11px;font-weight:700;">단계별 해설</label>' +
+                  '<textarea id="trRemEdSol_' + pIdx + '" class="tr-rem-ta">' + escR_(p.solution) + '</textarea>' +
+                  '<div style="display:flex;justify-content:flex-end;gap:6px;">' +
+                    '<button type="button" class="tr-rem-btn" onclick="trRemToggleEdit_(-1)">취소</button>' +
+                    '<button type="button" class="tr-rem-btn pri" onclick="trRemSaveEdit_(' + pIdx + ')">수정 반영</button>' +
+                  '</div>' +
+                '</div>';
+              } else {
+                html += '<div class="tr-rem-qstem">' + renderReportMathHtml_(p.stem, false) + '</div>' +
+                  (cleanSvg ? ('<div class="tr-rem-qsvg">' + cleanSvg + '</div>') : '') +
+                  (p.hint ? ('<div class="tr-rem-qhint"><strong>힌트</strong> ' + renderReportMathHtml_(p.hint, false) + '</div>') : '') +
+                  (ST.showSolutions ? (
+                    '<div class="tr-rem-qsol">' +
+                      '<div style="font-weight:700;color:#1d4ed8;margin-bottom:4px;">정답: ' + renderReportMathHtml_(p.answer || "-", false) + '</div>' +
+                      '<div>' + renderReportMathHtml_(p.solution || "", false) + '</div>' +
+                      (p.teachTip ? ('<div style="margin-top:5px;font-size:11px;color:#64748b;"><strong>지도 포인트:</strong> ' + escR_(p.teachTip) + '</div>') : '') +
+                    '</div>'
+                  ) : '');
+              }
+              html += '</div>';
+            });
+          } else if (!ST.busy) {
+            html += '<div style="padding:26px 16px;text-align:center;color:#64748b;font-size:12.5px;border:1px dashed #cbd5e1;border-radius:12px;">' +
+              '위에서 취약 유형을 확인한 뒤 <strong>[AI 브릿지로 15분 3문항 생성]</strong>을 누르면 A4 1쪽짜리 기초 복습 학습지와 교사용 해설지가 자동 생성됩니다.' +
+            '</div>';
+          }
+
+          bodyEl.innerHTML = html;
+
+          const hasWs = Boolean(ST.worksheet && Array.isArray(ST.worksheet.problems) && ST.worksheet.problems.length);
+          footEl.innerHTML =
+            '<span style="font-size:11.5px;color:#64748b;">' +
+              (hasWs ? '학생용 A4 1쪽에 1분 개념 정리 + 3문항 풀이 칸이 딱 맞게 배치됩니다.' : '생성된 학습지는 브라우저에 자동 보관되어 다시 바로 출력할 수 있습니다.') +
+            '</span>' +
+            '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">' +
+              '<button type="button" class="tr-rem-btn" onclick="closeTrRemedialModal_()">닫기</button>' +
+              '<button type="button" class="tr-rem-btn dark" onclick="trRemPrintWorksheet_(false)" ' + (hasWs ? '' : 'disabled') + '>' + trRemIc_("printer", 14) + '<span>학생용 1쪽 출력</span></button>' +
+              '<button type="button" class="tr-rem-btn pri" onclick="trRemPrintWorksheet_(true)" ' + (hasWs ? '' : 'disabled') + '>' + trRemIc_("printer", 14) + '<span>학생용 + 해설지 (2쪽) 출력</span></button>' +
+            '</div>';
+        }
+
+        window.openTrRemedialModal_ = function(idx) {
+          ST.open = true;
+          ST.manualOpen = false;
+          selectSubjectContext_(Number(idx) || 0);
+          renderModal_();
+          const bd = document.getElementById("trRemModalBackdrop");
+          if (bd) bd.classList.add("open");
+          pingBridge_();
+        };
+
+        window.closeTrRemedialModal_ = function() {
+          ST.open = false;
+          const bd = document.getElementById("trRemModalBackdrop");
+          if (bd) bd.classList.remove("open");
+        };
+
+        // 테스트·진단용 헬퍼 노출
+        window.__TR_REM_TEST_API__ = {
+          parseJson: parseAiWorksheetJson_,
+          buildPrompt: buildRemedialPrompt_,
+          buildPrintHtml: buildRemedialPrintHtml_,
+          getState: function() { return ST; }
+        };
+      })();
+    </script>
+
     <!-- =========================================================================
      ★ 반별 채점·첨삭 시험지 일괄 출력 모달 & 인쇄 엔진 (TeacherReport · TeacherPivot 공용)
      ========================================================================= -->

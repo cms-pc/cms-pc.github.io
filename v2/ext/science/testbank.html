@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261210134117" data-ext-app="science"></script>
+  <script src="../cms-ext-shim.js?v=20261210142753" data-ext-app="science"></script>
   <title>CMS 과학 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -15931,7 +15931,30 @@
               tbApplyCustomBankItems_(customRes.items || [], "");
             }
             if (customRes && typeof tbRefreshQrRoster_ === "function") tbRefreshQrRoster_();
-            switchBankStudioTab(activeBankStudioTab);
+            let consumedWeakDrillNow = false;
+            if (!window.__tbWeakDrillConsumed) {
+              try {
+                const sp = new URLSearchParams(window.location.search || "");
+                if (sp.get("weakDrill") === "1") {
+                  const rawHandoff = localStorage.getItem("sci_weakness_drill_handoff_v1");
+                  if (rawHandoff) {
+                    const h = JSON.parse(rawHandoff);
+                    if (h && (!h.ts || (Date.now() - Number(h.ts)) < 30 * 60 * 1000)) {
+                      window.__tbWeakDrillConsumed = true;
+                      consumedWeakDrillNow = true;
+                      activeBankStudioTab = "wtauto";
+                      switchBankStudioTab("wtauto");
+                      if (typeof window.wtAutoApplyWeaknessDrill_ === "function") {
+                        window.wtAutoApplyWeaknessDrill_(h);
+                      }
+                    }
+                  }
+                }
+              } catch (_) {}
+            }
+            if (!consumedWeakDrillNow) {
+              switchBankStudioTab(activeBankStudioTab);
+            }
             syncLibBridgePill_();
             if (customRes) hideHud(true);
           } else if (customRes) {
