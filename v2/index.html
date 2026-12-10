@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261210044123"></script>
+  <script src="./cms-gas-shim.js?v=20261210044714"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -15602,13 +15602,23 @@
         ? ("v" + (CMS_BRIDGE_RELAY.localExtVersion || "?") + (cmsIsLocalExtLatest_() ? " (최신)" : " (업데이트 권장)"))
         : "미설치";
 
+      const baseSlot = Number(CMS_BRIDGE_RELAY.localMaxConcurrency || CMS_BRIDGE_RELAY.remoteMaxConcurrency || 4);
+      const effSlot = Number(CMS_BRIDGE_RELAY.localEffectiveConcurrency || baseSlot);
+      const burstCeil = Number(CMS_BRIDGE_RELAY.localBurstMaxConcurrency || 6);
+      const autoScaleTxt = CMS_BRIDGE_RELAY.localAutoScaleBurst === false
+        ? (baseSlot + "슬롯 고정")
+        : (effSlot > baseSlot
+            ? ("기본 " + baseSlot + " ➔ 현재 " + effSlot + " 확장중 (최대 " + burstCeil + ")")
+            : ("기본 " + baseSlot + " ➔ 피크 최대 " + burstCeil + " 자동확장"));
+
       let html = '<div class="cms-br-head">' +
         '<div class="cms-br-title"><span>AI 브릿지 서버</span></div>' +
         badgeHtml +
       '</div>' +
       '<div class="cms-br-desc">' + descHtml + '</div>' +
       '<div class="cms-br-kv"><span>현재 실행 경로</span><strong>' + esc(routeLabelMap[m] || "-") + '</strong></div>' +
-      '<div class="cms-br-kv"><span>이 PC 크롬 확장</span><strong>' + esc(extVerLabel) + '</strong></div>';
+      '<div class="cms-br-kv"><span>이 PC 크롬 확장</span><strong>' + esc(extVerLabel) + '</strong></div>' +
+      '<div class="cms-br-kv"><span>동시 병렬 처리</span><strong>' + esc(autoScaleTxt) + '</strong></div>';
 
       const prefM = window.cmsGetPreferredAiModelTier_();
       const prefT = window.cmsGetPreferredAiThinkingLevel_();
@@ -16192,6 +16202,10 @@
             if (typeof d.lastPollOk === "boolean") CMS_BRIDGE_RELAY.localLastPollOk = d.lastPollOk;
             if (typeof d.lastPollErr === "string") CMS_BRIDGE_RELAY.localLastPollErr = d.lastPollErr;
             if (typeof d.hasKey === "boolean") CMS_BRIDGE_RELAY.localHasKey = d.hasKey;
+            if (typeof d.maxConcurrency === "number") CMS_BRIDGE_RELAY.localMaxConcurrency = d.maxConcurrency;
+            if (typeof d.effectiveConcurrency === "number") CMS_BRIDGE_RELAY.localEffectiveConcurrency = d.effectiveConcurrency;
+            if (typeof d.burstMaxConcurrency === "number") CMS_BRIDGE_RELAY.localBurstMaxConcurrency = d.burstMaxConcurrency;
+            if (typeof d.autoScaleBurst === "boolean") CMS_BRIDGE_RELAY.localAutoScaleBurst = d.autoScaleBurst;
             cmsRecomputeBridgeRoute_(false);
           } else if (d.type === "CMS_BRIDGE_HOST_STATE") {
             CMS_BRIDGE_RELAY.localExtConnected = true;
@@ -16203,6 +16217,10 @@
             if (typeof d.lastPollOk === "boolean") CMS_BRIDGE_RELAY.localLastPollOk = d.lastPollOk;
             if (typeof d.lastPollErr === "string") CMS_BRIDGE_RELAY.localLastPollErr = d.lastPollErr;
             if (typeof d.hasKey === "boolean") CMS_BRIDGE_RELAY.localHasKey = d.hasKey;
+            if (typeof d.maxConcurrency === "number") CMS_BRIDGE_RELAY.localMaxConcurrency = d.maxConcurrency;
+            if (typeof d.effectiveConcurrency === "number") CMS_BRIDGE_RELAY.localEffectiveConcurrency = d.effectiveConcurrency;
+            if (typeof d.burstMaxConcurrency === "number") CMS_BRIDGE_RELAY.localBurstMaxConcurrency = d.burstMaxConcurrency;
+            if (typeof d.autoScaleBurst === "boolean") CMS_BRIDGE_RELAY.localAutoScaleBurst = d.autoScaleBurst;
             cmsRecomputeBridgeRoute_(false);
           } else if (d.type === "CMS_BRIDGE_DIAG_PONG") {
             if (d.diagNonce && CMS_BRIDGE_RELAY._seenDiagNonce === d.diagNonce) return;
