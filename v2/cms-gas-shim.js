@@ -12,8 +12,8 @@
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   var AUTH_KEY = "CMS_PORTAL_AUTH_V1";
-  var PARTIAL_VERS = {"WeeklyTestView":"20261210_236","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V8","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261210_V9","MAttendanceView":"MA_20261210_V10","StudentTimetableView":"ST_20261210_V7","PortalAdminView":"PA_20261210_V2","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261210_V1","AdmissionBoardView":"ADM_20261210_V9","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4","LectureNoteView":"MLN_20261210_V5"};
-  var BUILD_TAG = "20261210131631";
+  var PARTIAL_VERS = {"WeeklyTestView":"20261210_236","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V8","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261210_V10","MAttendanceView":"MA_20261210_V11","StudentTimetableView":"ST_20261210_V7","PortalAdminView":"PA_20261210_V2","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261210_V1","AdmissionBoardView":"ADM_20261210_V9","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4","LectureNoteView":"MLN_20261210_V5"};
+  var BUILD_TAG = "20261210133633";
   var INDEX_HASH = "c31db2452584";
 
   window.__CMS_STANDALONE_V2__ = true;
@@ -101,14 +101,18 @@
       });
     }, function (err) {
       if (tm) clearTimeout(tm);
+      if (err && (err.name === "AbortError" || /aborted/i.test(String(err.message || "")))) {
+        throw new Error("서버 응답 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.");
+      }
       throw err;
     });
   }
 
   function postGas(payload) {
     var isReadOrAuth = !payload || payload.action !== "v2_rpc" || Object.prototype.hasOwnProperty.call(PORTAL_READ_FORCE_IDX, payload.method) || payload.method === "getAdmissionPredictionBoard" || payload.method === "getAdmissionDocsBootstrap" || payload.method === "listAdmissionPredictionSnapshots" || payload.method === "getKmoPredictionBoard";
+    var isChunkUpload = Boolean(payload && payload.action === "v2_rpc" && (payload.method === "uploadGAttHandoutFileChunk" || payload.method === "uploadMAttHandoutFileChunk" || payload.method === "uploadTeamChatFileChunk"));
     if (EDGE_API_URL) {
-      return postSingleUrl(EDGE_API_URL, payload, isReadOrAuth ? 30000 : 45000).catch(function (edgeErr) {
+      return postSingleUrl(EDGE_API_URL, payload, isChunkUpload ? 60000 : (isReadOrAuth ? 30000 : 45000)).catch(function (edgeErr) {
         // ★ 비멱등 쓰기(저장·삭제)는 엣지에서 이미 실행됐을 수 있으므로 자동 중복 재전송 차단 (읽기·인증만 GAS 폴백)
         if (!isReadOrAuth) throw edgeErr;
         console.warn("[V2] Edge API fallback -> GAS:", edgeErr && edgeErr.message ? edgeErr.message : edgeErr);
