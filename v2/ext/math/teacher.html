@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261210150007" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261210150338" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8226,12 +8226,97 @@
           return [clean[0], clean[0], clean[0]];
         }
 
+        // ★ CMS 평촌 영재·과학고 입시관 과목별 출제 교육과정 가드레일
+        //   - G반(1~4STEP)·M반의 [대수·기하·조합·정수·해석·창수]는 고교 교과 과목이 아니라
+        //     100% 영재학교 입시 · KMO 경시 수학 범위로 엄격히 고정한다.
+        function resolveCmsSubjectCurriculumGuide_(ctx) {
+          const rawSubj = String((ctx && ctx.subject) || "").trim();
+          const baseSubj = normRemSubj_(rawSubj);
+          const gye = String((ctx && ctx.gyeyeol) || "").trim();
+          const book = String((ctx && ctx.book) || "").trim();
+          const isStrategyTrack = /^(전략|대수기본|대수심화|미적)/.test(gye) || /^(대수기본|대수심화|미적)/.test(book) || /^(대수기본|대수심화|미적)/.test(baseSubj);
+
+          if (!isStrategyTrack && /^대수/.test(baseSubj)) {
+            return {
+              badge: "경시·영재입시 대수 (교과 지수·로그·삼각함수 제외)",
+              rules: [
+                "★ 중요: 이 과목 [대수]는 2022 개정 고교 교과 '대수(지수·로그·삼각함수·수열)'가 절대 아닙니다!",
+                "반드시 **영재학교 입시 · KMO 경시 수학의 [대수(Algebra)]** 범위에서 출제하세요.",
+                "- 허용 핵심 범위: 정수론(약수·배수·나머지·부정방정식·소인수분해), 다항식과 인수분해, 항등식·대칭식·식 조작, 이차/고차 방정식과 근과 계수·판별식, 가우스 기호·간단한 함수방정식, 절대부등식(완전제곱·산술기하·코시-슈바르츠 기초), 대수+기하(도형을 식으로 해석).",
+                "- 절대 출제 금지: 지수함수·로그함수·상용로그·삼각함수(sin/cos/tan)·등차/등비수열 시그마 공식·행렬·미적분."
+              ].join("\n")
+            };
+          }
+          if (!isStrategyTrack && /^기하/.test(baseSubj)) {
+            return {
+              badge: "경시·영재입시 평면기하 (교과 이차곡선·벡터 제외)",
+              rules: [
+                "★ 중요: 이 과목 [기하]는 고교 교과 '기하(이차곡선·공간벡터)'가 아니라 **영재학교 입시 · KMO 경시 평면기하(Geometry)** 입니다.",
+                "- 허용 핵심 범위: 합동·닮음·피타고라스·원의 성질(원주각·접현각·방멱·내접사각형)·삼각형 오심·넓이비·회전/대칭/평행이동·대수+기하·메넬라우스/체바 기초.",
+                "- 절대 출제 금지: 포물선·타원·쌍곡선, 벡터 내적, 공간좌표/정사영, 삼각함수 공식."
+              ].join("\n")
+            };
+          }
+          if (!isStrategyTrack && /^조합/.test(baseSubj)) {
+            return {
+              badge: "경시·영재입시 이산·조합 (사고력·구조 중심)",
+              rules: [
+                "★ 중요: 이 과목 [조합]은 단순 교과 확률통계 공식 대입이 아니라 **영재학교 입시 · KMO 경시 이산·조합(Combinatorics)** 입니다.",
+                "- 허용 핵심 범위: 경우의 수·분류 세기·일대일 대응/변환·포함배제·비둘기집 원리·점화식·불변량/채색·격자/도형 세기·확률 기초·대수+조합·기하+조합.",
+                "- 절대 출제 금지: 이항분포·정규분포·통계적 추정·조건부확률 복잡한 교과 공식."
+              ].join("\n")
+            };
+          }
+          if (/^정수/.test(baseSubj)) {
+            return {
+              badge: "경시 정수론 (약수·나머지·부정방정식·합동식 기초)",
+              rules: "이 과목 [정수]는 **KMO·영재입시 경시 정수론(Number Theory)** 입니다. 약수·배수·최대공약수·유클리드 호제법·나머지·소인수분해·부정방정식·합동식 기초 범위에서 출제하세요."
+            };
+          }
+          if (/^해석/.test(baseSubj)) {
+            return {
+              badge: "경시 대수·해석 (방정식·부등식·함수 / 미적분 제외)",
+              rules: "이 과목 [해석]은 **KMO·영재입시 경시 대수·해석** 입니다. 다항식·방정식·절대부등식(산술기하·코시-슈바르츠)·함수·점화식 범위에서 출제하며 미분·적분은 사용하지 마세요."
+            };
+          }
+          if (/^(공통심화|공심|공통수학)/.test(baseSubj)) {
+            return {
+              badge: "고등 공통수학1·2 심화",
+              rules: "이 과목 [공통심화]는 **고등 공통수학1·2 심화** 범위(다항식 연산·나머지정리·인수분해·복소수·이차방정식과 이차함수·여러가지 방정식과 부등식·경우의 수·행렬·도형의 방정식·집합과 명제·함수)에서 출제하세요."
+            };
+          }
+          if (/^(창수|창의)/.test(baseSubj)) {
+            return {
+              badge: "영재학교 창의적 문제해결력·융합사고",
+              rules: "이 과목 [창의/창수]는 **영재학교 2단계 창의적 문제해결력** 범위입니다. 중등 수학 지식만으로 풀 수 있는 규칙 발견·수리 논리 추론·도형/공간 탐색·게임/불변량 기초 문항으로 출제하세요."
+            };
+          }
+          if (isStrategyTrack && /^대수/.test(baseSubj)) {
+            return {
+              badge: "고교 교과 대수 심화 (전략수학)",
+              rules: "이 과목은 전략수학 트랙의 **고교 교과 대수**(지수·로그·삼각함수·수열) 기초~기본 복습 범위에서 출제하세요."
+            };
+          }
+          if (/^미적/.test(baseSubj)) {
+            return {
+              badge: "고교 교과 미적분 심화 (전략수학)",
+              rules: "이 과목은 전략수학 트랙의 **고교 교과 미적분**(" + baseSubj + ") 기초~기본 복습 범위에서 출제하세요."
+            };
+          }
+          return {
+            badge: "영재·과학고 입시 수학 (" + (baseSubj || "수학") + ")",
+            rules: "CMS 평촌 영재·과학고 입시관 [" + (baseSubj || "수학") + "] 커리큘럼 및 지정된 세부 유형 범위에 정확히 맞춰 중등~입시 허용 범위 내에서 출제하세요."
+          };
+        }
+
         function buildRemedialPrompt_(ctx) {
           const plan = computeSubjectTypePlan_(ctx);
           const picked = ST.selectedTypes.length
             ? ST.selectedTypes.slice(0, 3)
             : plan.top3.map(function(t) { return t.name; });
-          const slots = assignThreeSlots_(picked, ctx.subject);
+          const baseSubj = normRemSubj_(ctx.subject) || ctx.subject || "수학";
+          const currGuide = resolveCmsSubjectCurriculumGuide_(ctx);
+          const slots = assignThreeSlots_(picked, baseSubj);
           const masteredNames = plan.mastered.map(function(m) { return m.name; });
 
           const slotSpecLines = slots.map(function(tName, idx) {
@@ -8264,12 +8349,15 @@
             "",
             "[학생 · 성적표 약점 진단]",
             "- 학생: " + (ctx.stuName || "학생") + " (" + (ctx.ban || "-") + ", " + (ctx.gyeyeol || "G") + " 계열)",
-            "- 과목 · 교재 · 회차: " + ctx.subject + " / " + (ctx.book || "-") + " / " + (ctx.pureRound ? (ctx.pureRound + "회차") : "-"),
+            "- 과목 · 교재 · 회차: " + baseSubj + " (" + currGuide.badge + ") / " + (ctx.book || "-") + " / " + (ctx.pureRound ? (ctx.pureRound + "회차") : "-"),
             "- 현재 성취도: " + scoreSummary,
             masteredNames.length ? ("- 이미 극복 완료되어 제외된 유형(출제 금지): " + masteredNames.join(", ")) : "",
             "- 이번 학습지 3문항 배정 (순서와 유형명 문자열을 정확히 그대로 유지할 것):",
             slotSpecLines.join("\n"),
             ST.teacherNote ? ("- 담당 선생님 추가 요청: " + ST.teacherNote) : "",
+            "",
+            "[과목 교육과정 · 출제 범위 절대 규칙]",
+            currGuide.rules,
             "",
             "[출제 절대 원칙 — 자가극복 & 자동채점 최적화]",
             "1. 문항별 1:1 유형 고정: 1번·2번·3번 각 문항의 `type` 필드는 위에서 지정한 유형명 문자열을 **토씨 하나 바꾸지 말고 그대로** 적으세요.",
@@ -8281,7 +8369,7 @@
             "[출력 형식 — 반드시 아래 JSON 객체 하나만 출력]",
             "```json",
             "{",
-            '  "title": "약점 유형 자가극복 학습지 제목 (예: 대수 핵심 취약 3유형 기초·기본 극복)",',
+            '  "title": "약점 유형 자가극복 학습지 제목 (예: ' + baseSubj.replace(/"/g, '\\"') + ' 핵심 취약 3유형 기초·기본 극복)",',
             '  "targetSummary": "출제 3유형 요약 (1줄)",',
             '  "encourageNote": "학생이 스스로 해결하고 극복감을 느끼도록 격려하는 1문장 (이모지 금지)",',
             '  "conceptSummary": "풀기 전 1분 핵심 개념 정리 (2~3줄, 수식은 $...$ 사용)",',
@@ -9300,7 +9388,8 @@
 
         function renderBuildTabHtml_(ctx, plan) {
           let html = "";
-          // 마스터리 진척도 바
+          // 마스터리 진척도 바 + 출제 교육과정 배지
+          const currGuide = resolveCmsSubjectCurriculumGuide_(ctx);
           const tot = Math.max(1, plan.totalCount);
           const doneCnt = plan.mastered.length;
           const pct = plan.totalCount > 0 ? Math.round((doneCnt / tot) * 100) : 0;
@@ -9308,6 +9397,7 @@
             '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
               trRemIc_("check", 15) +
               '<span><strong>' + escR_(ctx.subject) + ' 유형 극복 진척도</strong></span>' +
+              '<span class="tr-rem-qtag" style="background:#dbeafe;color:#1d4ed8;">' + escR_(currGuide.badge) + '</span>' +
               '<span style="font-variant-numeric:tabular-nums;">극복 완료 <strong>' + doneCnt + '</strong> / ' + plan.totalCount + '유형 (' + pct + '%)</span>' +
               (plan.waiting.length > 0 ? '<span style="color:#475569;font-size:11.5px;">· 다음 대기 ' + plan.waiting.length + '유형</span>' : '') +
             '</div>' +
