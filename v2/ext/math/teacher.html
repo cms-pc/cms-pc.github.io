@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261210145002" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261210150007" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1799,8 +1799,8 @@
       }
       #trRemModalBackdrop.open { display: flex; }
       .tr-rem-modal {
-        width: min(940px, 96vw);
-        max-height: 92vh;
+        width: min(940px, calc(100% - 28px));
+        max-height: calc(100% - 28px);
         background: #ffffff;
         color: #0f172a;
         border-radius: 18px;
@@ -7883,9 +7883,19 @@
           } catch (_) {}
         }
 
+        function normRemSubj_(subj) {
+          const s = String(subj || "").trim();
+          if (!s) return "";
+          if (typeof normalizeBaseSubject === "function") return String(normalizeBaseSubject(s) || s).trim();
+          return s.replace(/\s*\([^)]*\)\s*$/g, "").trim();
+        }
+
         function getMasteryEntry_(subject, typeName) {
-          const k = String(subject || "").trim() + "|" + String(typeName || "").trim();
-          return (ST.masteryMap && ST.masteryMap[k]) ? ST.masteryMap[k] : null;
+          const rawS = String(subject || "").trim();
+          const baseS = normRemSubj_(rawS);
+          const t = String(typeName || "").trim();
+          if (!ST.masteryMap) return null;
+          return ST.masteryMap[baseS + "|" + t] || ST.masteryMap[rawS + "|" + t] || null;
         }
 
         // ★ 성적표의 모든 취약 유형 중 극복 완료 유형을 자동 제외하고 개선 최우선 TOP 3 + 다음 대기열 계산
@@ -7951,7 +7961,7 @@
                 return t.name + (t.myPct !== null ? ("(" + t.myPct + "%)") : "") + (t.masteryStatus === "retry" ? "·재도전" : "");
               }).join(" · ");
               const doneBit = plan.mastered.length > 0 ? (" · 극복 " + plan.mastered.length + "개 제외됨") : "";
-              const subjWsCount = (ST.worksheets || []).filter(function(w) { return w.subject === ctx.subject; }).length;
+              const subjWsCount = (ST.worksheets || []).filter(function(w) { return normRemSubj_(w.subject) === normRemSubj_(ctx.subject); }).length;
               strip.className = "tr-rem-strip annot-no-print";
               strip.innerHTML =
                 '<div class="tr-rem-strip-left">' +
@@ -8046,7 +8056,7 @@
                   const ctx = getCtx_(ST.activeIdx);
                   if (ctx && !ST.busy) {
                     if (!ST.worksheet) {
-                      const latestSubjWs = ST.worksheets.find(function(w) { return w.subject === ctx.subject; }) || null;
+                      const latestSubjWs = ST.worksheets.find(function(w) { return normRemSubj_(w.subject) === normRemSubj_(ctx.subject); }) || null;
                       if (latestSubjWs) ST.worksheet = latestSubjWs;
                     }
                     const plan = computeSubjectTypePlan_(ctx);
@@ -8444,7 +8454,7 @@
             year: ctx.year,
             book: ctx.book,
             pureRound: ctx.pureRound,
-            subject: ctx.subject,
+            subject: normRemSubj_(ctx.subject),
             level: ST.level,
             pickedTypes: wsObj.problems.map(function(p) { return p.type; }),
             title: wsObj.title,
@@ -8514,7 +8524,7 @@
             gyeyeol: ctx.gyeyeol,
             book: ctx.book,
             pureRound: ctx.pureRound,
-            subject: ctx.subject,
+            subject: normRemSubj_(ctx.subject),
             level: ST.level,
             pickedTypes: slots.slice()
           } : {};
@@ -8858,7 +8868,7 @@
           callMathServer_("updateRemedialTypeMastery", [{
             erpId: ctx.erpId,
             stuName: ctx.stuName,
-            subject: ctx.subject,
+            subject: normRemSubj_(ctx.subject),
             typeName: tName,
             status: nextStatus,
             wsId: optWsId || (ST.worksheet && ST.worksheet.wsId) || "",
@@ -8923,7 +8933,7 @@
             if (res && res.success) {
               ST.worksheets = (ST.worksheets || []).filter(function(w) { return w.wsId !== wsId; });
               if (ST.worksheet && ST.worksheet.wsId === wsId) {
-                ST.worksheet = ST.worksheets.find(function(w) { return ctx && w.subject === ctx.subject; }) || null;
+                ST.worksheet = ST.worksheets.find(function(w) { return ctx && normRemSubj_(w.subject) === normRemSubj_(ctx.subject); }) || null;
               }
               if (ctx) writeLocalStateCache_(ctx.erpId, ST.masteryMap, ST.worksheets);
               refreshReportDomBadges_();
@@ -9112,7 +9122,7 @@
           }).join("");
 
           const solPageHtml = withSolutions ? (
-            '<div class="rw-pb"></div>' +
+            '<div class="rw-pb"></div><div class="rw-sol-page">' +
             '<div class="rw-head">' +
               '<div><div class="rw-eyebrow">CMS PYEONGCHON · TEACHER ANSWER & MASTERY KEY</div><div class="rw-title">' + escR_(ws.title) + ' — 정답 및 친절 해설</div></div>' +
               '<div class="rw-meta">' + escR_(stuNm) + (clsTxt ? (' (' + escR_(clsTxt) + ')') : '') + '<br>' + escR_(subjTxt) + ' · ' + roundLabel + ' · ' + dateStr + '</div>' +
@@ -9130,7 +9140,7 @@
                   (p.teachTip ? ('<div class="rw-sol-tip"><strong>코칭 포인트</strong> ' + escR_(p.teachTip) + '</div>') : '') +
                 '</div>';
               }).join("") +
-            '</div>'
+            '</div></div>'
           ) : "";
 
           const printBridgeScript =
@@ -9200,7 +9210,7 @@
               '.rw-ansbox{display:inline-flex;align-items:center;gap:6px;border:1.8px solid #0f172a;border-radius:6px;padding:3px 10px;min-width:128px;height:27px;font-size:10.3px;font-weight:800;color:#0f172a;background:#ffffff;}' +
               '.rw-ansline{flex:1;}' +
               '.rw-footer{margin-top:7px;padding:5.5px 10px;border-radius:7px;background:#f8fafc;border:1px solid #cbd5e1;display:flex;justify-content:space-between;align-items:center;font-size:9.8px;font-weight:600;color:#475569;}' +
-              '.rw-pb{page-break-before:always;break-before:page;}' +
+              '.rw-pb{page-break-before:always;break-before:page;}.rw-sol-page{padding:4mm 5mm;}' +
               '.rw-ans-tbl{width:100%;border-collapse:collapse;margin:10px 0 12px;font-size:11.5px;text-align:center;}' +
               '.rw-ans-tbl th,.rw-ans-tbl td{border:1px solid #94a3b8;padding:6px 8px;}' +
               '.rw-ans-tbl th{background:#f1f5f9;font-weight:700;color:#334155;}' +
@@ -9279,7 +9289,7 @@
           if (ctx) {
             const plan = computeSubjectTypePlan_(ctx);
             ST.selectedTypes = plan.top3.map(function(t) { return t.name; });
-            const latestWs = (ST.worksheets || []).find(function(w) { return w.subject === ctx.subject; }) || null;
+            const latestWs = (ST.worksheets || []).find(function(w) { return normRemSubj_(w.subject) === normRemSubj_(ctx.subject); }) || null;
             ST.worksheet = latestWs;
             ST.level = (latestWs && latestWs.level) ? latestWs.level : "ladder";
           } else {
@@ -9578,7 +9588,7 @@
         }
 
         function renderHistoryTabHtml_(ctx) {
-          const subjWs = (ST.worksheets || []).filter(function(w) { return w.subject === ctx.subject; });
+          const subjWs = (ST.worksheets || []).filter(function(w) { return normRemSubj_(w.subject) === normRemSubj_(ctx.subject); });
           if (!subjWs.length) {
             return '<div style="padding:28px 16px;text-align:center;color:#64748b;font-size:12.5px;border:1px dashed #cbd5e1;border-radius:12px;">' +
               '아직 <strong>' + escR_(ctx.subject) + '</strong> 과목에 저장된 약점 극복 학습지 이력이 없습니다.' +
@@ -9623,7 +9633,7 @@
           if (!ctx) return;
 
           const plan = computeSubjectTypePlan_(ctx);
-          const subjWsCnt = (ST.worksheets || []).filter(function(w) { return w.subject === ctx.subject; }).length;
+          const subjWsCnt = (ST.worksheets || []).filter(function(w) { return normRemSubj_(w.subject) === normRemSubj_(ctx.subject); }).length;
 
           if (titleEl) {
             titleEl.innerHTML = trRemIc_("sheet", 17) + '<span>약점 유형 자가극복 학습지 · QR 자동채점 스튜디오</span>';
