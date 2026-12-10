@@ -7,7 +7,7 @@
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261210083535"></script>
+  <script src="./cms-gas-shim.js?v=20261210084058"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -142,6 +142,9 @@
       overflow-x: clip;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x pan-y;
+    }
+    .tt-scroll, .ga-table-wrap, .ma-table-wrap, .adm-table-wrap, .ab-table-wrap, .ns-table-wrap, .wt-table-wrap {
+      overscroll-behavior-x: contain;
     }
     /* 최신 타이포그래피 연구(Wallace CHI 2022 · Korean Keep-All · APCA) 전역 가독성 레이어 */
     h1, h2, h3, .hero-title, .sc-title, .bento-title {
@@ -7407,7 +7410,7 @@
       return '<svg class="cms-ic' + (cls ? (' ' + cls) : '') + '" style="width:' + s + 'px;height:' + s + 'px;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
     };
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261210_232","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V8","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261210_V6","MAttendanceView":"MA_20261210_V7","StudentTimetableView":"ST_20261210_V5","PortalAdminView":"PA_20261205_V1","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261210_V1","AdmissionBoardView":"ADM_20261210_V9","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4","LectureNoteView":"MLN_20261210_V3"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261210_232","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V8","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261210_V6","MAttendanceView":"MA_20261210_V7","StudentTimetableView":"ST_20261210_V5","PortalAdminView":"PA_20261210_V2","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261210_V1","AdmissionBoardView":"ADM_20261210_V9","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4","LectureNoteView":"MLN_20261210_V3"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -7827,9 +7830,14 @@
       const finishAll_ = function(ok) {
         __WT_VIEW_LOADING__ = false;
         const wrap = document.getElementById("weeklyTestWorkspaceWrap");
-        if (ok && wrap && STATE.workspace === "weeklytest") {
-          wrap.classList.add("active");
-          wrap.style.display = "";
+        if (ok && wrap) {
+          if (STATE.workspace === "weeklytest") {
+            wrap.classList.add("active");
+            wrap.style.display = "";
+          } else {
+            wrap.classList.remove("active");
+            wrap.style.display = "";
+          }
         }
         const cbs = __WT_VIEW_WAITERS__.slice();
         __WT_VIEW_WAITERS__ = [];
@@ -7870,21 +7878,28 @@
       });
     };
 
-    window.openWeeklyTestEntry = function(kind, examId, clsKey) {
+    window.openWeeklyTestEntry = function(kind, examId, clsKey, opt) {
       closeAllQlDropdowns();
       const targetSec = kind === "bank" ? "bank" : "exam";
+      const spaSub = kind === "mscan" ? "mscan" : targetSec;
       const alreadyInWt = (STATE.workspace === "weeklytest");
       const alreadySameSub = alreadyInWt && typeof WT_STATE !== "undefined" && (
         (kind === "mscan" && Boolean(WT_STATE.mobileScanMode)) ||
         (kind !== "mscan" && !WT_STATE.mobileScanMode && WT_STATE.section === targetSec)
       );
       if (!alreadyInWt || alreadySameSub) {
-        switchGlobalWorkspace("weeklytest");
+        switchGlobalWorkspace("weeklytest", Object.assign({ spaSub: spaSub }, opt || {}));
+      } else if (!(opt && opt.fromHistory) && typeof cmsRecordSpaHistory_ === "function") {
+        cmsRecordSpaHistory_(opt && opt.replaceHistory ? "replace" : "push", { ws: "weeklytest", sub: spaSub });
       }
       window.ensureWeeklyTestModuleMounted_(function() {
+        if (STATE.workspace !== "weeklytest") return;
         if (kind === "mscan") {
           if (typeof openWeeklyTestMobileScan === "function") openWeeklyTestMobileScan(examId || "", clsKey || "");
         } else {
+          if (typeof exitWtMobilePocketMode_ === "function" && typeof WT_STATE !== "undefined" && WT_STATE.mobileScanMode) {
+            exitWtMobilePocketMode_(true);
+          }
           if (typeof openWeeklyTestSection === "function") openWeeklyTestSection(targetSec);
         }
         if (typeof ensureWeeklyTestLoaded === "function") ensureWeeklyTestLoaded("qlBtn_weeklytest");
@@ -7909,7 +7924,10 @@
       const done_ = function(ok) {
         __NP_LD__ = false;
         const w = document.getElementById("naesinPrepWorkspaceWrap");
-        if (ok && w && STATE.workspace === "naesinprep") { w.classList.add("active"); w.style.display = ""; }
+        if (ok && w) {
+          if (STATE.workspace === "naesinprep") { w.classList.add("active"); w.style.display = ""; }
+          else { w.classList.remove("active"); w.style.display = "none"; }
+        }
         __NP_W__.splice(0).forEach(function(fn) { if (ok) try { fn(); } catch (e) {} });
       };
       const npVer = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.NaesinPrepView) || "NP_20261130_V20";
@@ -7950,7 +7968,10 @@
         clearTimeout(noHudTimer_);
         __NO_LD__ = false;
         const w = document.getElementById("naesinOmrWorkspaceWrap");
-        if (ok && w && STATE.workspace === "naesinomr") { w.classList.add("active"); w.style.display = ""; }
+        if (ok && w) {
+          if (STATE.workspace === "naesinomr" || STATE.workspace === "naesin_today") { w.classList.add("active"); w.style.display = ""; }
+          else { w.classList.remove("active"); w.style.display = "none"; }
+        }
         __NO_W__.splice(0).forEach(function(fn) { if (ok) try { fn(); } catch (e) {} });
       };
       const noVer = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.NaesinOmrView) || "NO_20261201_V43";
@@ -8133,46 +8154,49 @@
       }
       cmsEnsureHudTicker_();
       cmsInitMobileExperience_();
+      if (typeof cmsRecordSpaHistory_ === "function") cmsRecordSpaHistory_("init");
 
       window.applyInitialPortalMode_ = function() {
         if (!INITIAL_PORTAL_MODE) return;
+        const initOpt = { replaceHistory: true };
         if (INITIAL_PORTAL_MODE === "naesin" || INITIAL_PORTAL_MODE === "naesin_admin") {
-          switchGlobalWorkspace("naesin");
+          switchGlobalWorkspace("naesin", initOpt);
           if (INITIAL_PORTAL_MODE === "naesin_admin" && typeof requestNaesinAdminMode === "function") {
             setTimeout(function() { requestNaesinAdminMode(true); }, 60);
           }
         } else if (INITIAL_PORTAL_MODE === "gatt") {
-          switchGlobalWorkspace("gatt");
+          switchGlobalWorkspace("gatt", initOpt);
         } else if (INITIAL_PORTAL_MODE === "matt") {
-          switchGlobalWorkspace("matt");
+          switchGlobalWorkspace("matt", initOpt);
         } else if (INITIAL_PORTAL_MODE === "absence_board" || INITIAL_PORTAL_MODE === "absence") {
-          switchGlobalWorkspace("absence_board");
+          switchGlobalWorkspace("absence_board", initOpt);
         } else if (INITIAL_PORTAL_MODE === "admission_board" || INITIAL_PORTAL_MODE === "admission_pred") {
-          switchGlobalWorkspace("admission_board");
+          switchGlobalWorkspace("admission_board", initOpt);
         } else if (INITIAL_PORTAL_MODE === "admission_docs" || INITIAL_PORTAL_MODE === "admission_essay") {
-          switchGlobalWorkspace("admission_docs");
+          switchGlobalWorkspace("admission_docs", initOpt);
         } else if (INITIAL_PORTAL_MODE === "mmock") {
-          switchGlobalWorkspace("mmock");
+          switchGlobalWorkspace("mmock", initOpt);
         } else if (INITIAL_PORTAL_MODE === "schoolvac" || INITIAL_PORTAL_MODE === "vacation") {
-          switchGlobalWorkspace("schoolvac");
+          switchGlobalWorkspace("schoolvac", initOpt);
         } else if (INITIAL_PORTAL_MODE === "naesin_today" || INITIAL_PORTAL_MODE === "naesin_att") {
-          openNaesinOmrEntry("today");
+          openNaesinOmrEntry("today", "", initOpt);
         } else if (INITIAL_PORTAL_MODE === "naesinprep") {
-          switchGlobalWorkspace("naesinprep");
+          switchGlobalWorkspace("naesinprep", initOpt);
         } else if (INITIAL_PORTAL_MODE === "naesinomr") {
-          openNaesinOmrEntry("omr");
+          openNaesinOmrEntry("omr", "", initOpt);
         } else if (INITIAL_PORTAL_MODE === "stutt") {
-          switchGlobalWorkspace("stutt");
+          switchGlobalWorkspace("stutt", initOpt);
         } else if (INITIAL_PORTAL_MODE === "weeklytest" || INITIAL_PORTAL_MODE === "wt_exam") {
-          openWeeklyTestEntry("exam");
+          openWeeklyTestEntry("exam", "", "", initOpt);
         } else if (INITIAL_PORTAL_MODE === "wt_bank") {
-          openWeeklyTestEntry("bank");
+          openWeeklyTestEntry("bank", "", "", initOpt);
         } else if (INITIAL_PORTAL_MODE === "mscan") {
-          openWeeklyTestEntry("mscan", INITIAL_WT_EXAM_ID, INITIAL_WT_CLASS_KEY);
+          openWeeklyTestEntry("mscan", INITIAL_WT_EXAM_ID, INITIAL_WT_CLASS_KEY, initOpt);
         } else if (INITIAL_PORTAL_MODE === "parenthub" || INITIAL_PORTAL_MODE === "parent_hub") {
-          switchGlobalWorkspace("parenthub");
+          switchGlobalWorkspace("parenthub", initOpt);
         } else if (INITIAL_PORTAL_MODE === "admin") {
           setTimeout(function() {
+            if (typeof CMS_SPA_HIST !== "undefined") CMS_SPA_HIST.forceReplaceOnce = true;
             if (typeof openInAppPortalAdmin === "function") openInAppPortalAdmin(true);
           }, 60);
         }
@@ -8193,6 +8217,7 @@
           window.applyInitialPortalMode_();
         }
         syncUrlParameters();
+        if (typeof cmsRecordSpaHistory_ === "function") cmsRecordSpaHistory_("replace");
         cmsScheduleSmartIdlePrefetch_();
         setTimeout(function() { hidePortalLoader_(true); }, 8000);
       };
@@ -8357,35 +8382,36 @@
           if (urlName && typeof ST_STATE !== "undefined") {
             ST_STATE.urlLockedName = urlName;
           }
+          const urlOpt = { replaceHistory: true };
           if ((urlMode === "naesin" || urlMode === "naesin_admin") && STATE.workspace !== "naesin") {
-            switchGlobalWorkspace("naesin");
+            switchGlobalWorkspace("naesin", urlOpt);
           }
           if ((urlMode === "gatt" || urlMode === "g_attendance") && STATE.workspace !== "gatt") {
-            switchGlobalWorkspace("gatt");
+            switchGlobalWorkspace("gatt", urlOpt);
           }
           if ((urlMode === "matt" || urlMode === "m_attendance") && STATE.workspace !== "matt") {
-            switchGlobalWorkspace("matt");
+            switchGlobalWorkspace("matt", urlOpt);
           }
           if ((urlMode === "absence_board" || urlMode === "absence") && STATE.workspace !== "absence_board") {
-            switchGlobalWorkspace("absence_board");
+            switchGlobalWorkspace("absence_board", urlOpt);
           }
           if ((urlMode === "admission_board" || urlMode === "admission_pred") && STATE.workspace !== "admission_board") {
-            switchGlobalWorkspace("admission_board");
+            switchGlobalWorkspace("admission_board", urlOpt);
           }
           if ((urlMode === "admission_docs" || urlMode === "admission_essay") && STATE.workspace !== "admission_docs") {
-            switchGlobalWorkspace("admission_docs");
+            switchGlobalWorkspace("admission_docs", urlOpt);
           }
           if (urlMode === "mmock" && STATE.workspace !== "mmock") {
-            switchGlobalWorkspace("mmock");
+            switchGlobalWorkspace("mmock", urlOpt);
           }
           if ((urlMode === "parenthub" || urlMode === "parent_hub") && STATE.workspace !== "parenthub") {
-            switchGlobalWorkspace("parenthub");
+            switchGlobalWorkspace("parenthub", urlOpt);
           }
           if ((urlMode === "weeklytest" || urlMode === "wt") && STATE.workspace !== "weeklytest") {
-            switchGlobalWorkspace("weeklytest");
+            switchGlobalWorkspace("weeklytest", urlOpt);
           }
           if ((urlMode === "stutt" || urlMode === "stu_tt" || urlMode === "student_tt" || urlErp) && STATE.workspace !== "stutt") {
-            switchGlobalWorkspace("stutt");
+            switchGlobalWorkspace("stutt", urlOpt);
           } else if (STATE.workspace === "stutt" && typeof renderStudentTimetableWorkspace === "function") {
             renderStudentTimetableWorkspace();
           }
@@ -8393,6 +8419,7 @@
             requestNaesinAdminMode(true);
           }
           if ((urlMode === "admin" || urlMode === "manage") && STATE.workspace !== "portal_admin") {
+            if (typeof CMS_SPA_HIST !== "undefined") CMS_SPA_HIST.forceReplaceOnce = true;
             if (typeof openInAppPortalAdmin === "function") openInAppPortalAdmin(true);
           }
           const urlTch = String(loc.parameter.teacher || "").trim();
@@ -9520,12 +9547,12 @@
           STATE.calMonth = Number(st.calMonth);
         }
         if (st.view && st.view !== STATE.view && typeof switchView === "function") {
-          switchView(st.view);
+          switchView(st.view, { replaceHistory: true });
         } else if (typeof render === "function") {
           render();
         }
         if (st.workspace && st.workspace !== "portal" && typeof switchGlobalWorkspace === "function") {
-          setTimeout(function() { switchGlobalWorkspace(st.workspace); }, 40);
+          setTimeout(function() { switchGlobalWorkspace(st.workspace, { replaceHistory: true }); }, 40);
         }
         if (typeof toast === "function") {
           setTimeout(function() { toast("✅ 최신 버전이 자동 적용되었습니다"); }, 350);
@@ -10004,7 +10031,7 @@
       if (STATE.workspace === "portal_admin" && typeof exitInAppPortalAdmin === "function") {
         exitInAppPortalAdmin(false);
       } else if (STATE.workspace !== "portal") {
-        switchGlobalWorkspace("portal");
+        switchGlobalWorkspace("portal", { spaView: viewKey || STATE.view || "daily" });
       }
       if (viewKey && typeof switchView === "function") {
         switchView(viewKey);
@@ -10014,6 +10041,7 @@
 
     function jumpQlGattSub(gaTabKey) {
       closeAllQlDropdowns();
+      const targetTab = gaTabKey || "class";
       const applyGaTab_ = function() {
         if (typeof window.gaResetToTodayAndRefresh_ === "function") {
           window.gaResetToTodayAndRefresh_(false);
@@ -10030,7 +10058,7 @@
         if (typeof window.gaResetToTodayAndRefresh_ === "function") {
           window.gaResetToTodayAndRefresh_(false);
         }
-        switchGlobalWorkspace("gatt");
+        switchGlobalWorkspace("gatt", { spaSub: targetTab });
         if (typeof setGaMainTab === "function") {
           applyGaTab_();
         } else if (typeof ensurePortalLazyPartial_ === "function") {
@@ -10039,6 +10067,7 @@
           });
         }
       } else {
+        if (typeof cmsRecordSpaHistory_ === "function") cmsRecordSpaHistory_("push", { ws: "gatt", sub: targetTab });
         if (typeof setGaMainTab === "function") applyGaTab_();
         else if (typeof ensurePortalLazyPartial_ === "function") {
           ensurePortalLazyPartial_("GAttendanceView", function(ok) {
@@ -10051,6 +10080,7 @@
 
     function jumpQlMattSub(maViewKey) {
       closeAllQlDropdowns();
+      const targetView = maViewKey || "class";
       const applyMaView_ = function() {
         if (typeof window.maResetToTodayAndRefresh_ === "function") {
           window.maResetToTodayAndRefresh_(false);
@@ -10063,7 +10093,7 @@
         if (typeof window.maResetToTodayAndRefresh_ === "function") {
           window.maResetToTodayAndRefresh_(false);
         }
-        switchGlobalWorkspace("matt");
+        switchGlobalWorkspace("matt", { spaSub: targetView });
         if (typeof maSetView_ === "function") applyMaView_();
         else if (typeof ensurePortalLazyPartial_ === "function") {
           ensurePortalLazyPartial_("MAttendanceView", function(ok) {
@@ -10071,6 +10101,7 @@
           });
         }
       } else {
+        if (typeof cmsRecordSpaHistory_ === "function") cmsRecordSpaHistory_("push", { ws: "matt", sub: targetView });
         if (typeof maSetView_ === "function") applyMaView_();
         else if (typeof ensurePortalLazyPartial_ === "function") {
           ensurePortalLazyPartial_("MAttendanceView", function(ok) {
@@ -10134,7 +10165,7 @@
       }
     };
 
-    window.openNaesinOmrEntry = function(mode, optTab) {
+    window.openNaesinOmrEntry = function(mode, optTab, opt) {
       closeAllQlDropdowns();
       const m = (mode === "today") ? "today" : "omr";
       const targetWs = (m === "today") ? "naesin_today" : "naesinomr";
@@ -10145,7 +10176,7 @@
         syncQuickLaunchActiveUI();
         return;
       }
-      switchGlobalWorkspace(targetWs);
+      switchGlobalWorkspace(targetWs, opt);
       if (typeof noApplyWorkspaceMode_ === "function") {
         noApplyWorkspaceMode_(m, optTab || "");
       }
@@ -10197,7 +10228,7 @@
         if (nsTabKey && typeof NS_STATE !== "undefined") {
           NS_STATE.tab = nsTabKey;
         }
-        switchGlobalWorkspace("naesin");
+        switchGlobalWorkspace("naesin", { spaSub: nsTabKey || "timeline" });
         if (typeof switchNaesinTab === "function") {
           applyNsTab_();
         } else if (nsTabKey && typeof ensurePortalLazyPartial_ === "function") {
@@ -10206,8 +10237,10 @@
           });
         }
       } else if (typeof switchNaesinTab === "function") {
+        if (typeof cmsRecordSpaHistory_ === "function") cmsRecordSpaHistory_("push", { ws: "naesin", sub: nsTabKey || "timeline" });
         applyNsTab_();
       } else if (nsTabKey && typeof ensurePortalLazyPartial_ === "function") {
+        if (typeof cmsRecordSpaHistory_ === "function") cmsRecordSpaHistory_("push", { ws: "naesin", sub: nsTabKey || "timeline" });
         ensurePortalLazyPartial_("NaesinView", function(ok) {
           if (ok && STATE.workspace === "naesin") applyNsTab_();
         });
@@ -11254,6 +11287,32 @@
       }
     }
 
+    function cmsIsExtFrameBlank_(frame) {
+      if (!frame) return true;
+      try {
+        if (!frame.getAttribute("src")) return true;
+        const cw = frame.contentWindow;
+        if (cw && cw.location) {
+          const href = String(cw.location.href || "");
+          if (!href || href === "about:blank") return true;
+        }
+      } catch (_) {
+        // Cross-origin frame: loaded external origin (not about:blank)
+        return false;
+      }
+      return false;
+    }
+
+    function cmsHealExtFrameIfBlank_(frame, meta, wsOrIdx) {
+      if (!frame || !meta || !cmsIsExtFrameBlank_(frame)) return frame;
+      try {
+        if (frame.parentNode) frame.parentNode.removeChild(frame);
+      } catch (_) {}
+      STATE.frameLoaded[meta.key] = false;
+      const keyArg = wsOrIdx !== undefined ? wsOrIdx : (meta.key === "parenthub" ? "parenthub" : ("ext_" + meta.key));
+      return ensureExtFrame(keyArg, true);
+    }
+
     function ensureExtFrame(wsOrIdx, makeActive) {
       const meta = getExtLinkMeta_(wsOrIdx);
       const extWrap = document.getElementById("extWorkspaceWrap");
@@ -11267,18 +11326,19 @@
       }
       if (!frame) {
         STATE.frameLoaded[meta.key] = false;
+        const targetUrl = meta.embedUrl || meta.url;
         frame = document.createElement("iframe");
         frame.id = meta.frameId;
         frame.className = "ext-iframe" + (makeActive ? " active" : "");
         frame.setAttribute("allow", "accelerometer; autoplay; clipboard-read; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen");
         frame.setAttribute("allowfullscreen", "true");
-        extWrap.appendChild(frame);
-        void frame.offsetWidth;
-
-        const targetUrl = meta.embedUrl || meta.url;
         frame._cmsAnchorBtnId = meta.btnId || "";
         frame._cmsExtMeta = meta;
         frame.onload = function() {
+          if (cmsIsExtFrameBlank_(frame)) {
+            STATE.frameLoaded[meta.key] = false;
+            return;
+          }
           markExtFrameReady_(frame, meta);
           if (isGoogleSheetsUrl(meta.url)) {
             nudgeIframeLayout(frame);
@@ -11298,14 +11358,13 @@
             }
           }
         };
-        if (window.__CMS_STANDALONE_V2__ && String(targetUrl).indexOf("./ext/") === 0) {
-          frame.src = targetUrl;
-        } else {
-          requestAnimationFrame(function() {
-            frame.src = targetUrl;
-          });
-        }
+        // ★ 핵심: 반드시 DOM 삽입(appendChild) 전에 src를 지정해 about:blank -> targetUrl 브라우저 뒤로가기 히스토리 오염 원천 차단
+        frame.src = targetUrl;
+        extWrap.appendChild(frame);
       } else if (makeActive) {
+        if (cmsIsExtFrameBlank_(frame)) {
+          return cmsHealExtFrameIfBlank_(frame, meta, wsOrIdx);
+        }
         if (!STATE.frameLoaded[meta.key]) {
           frame._cmsAnchorBtnId = meta.btnId || "";
         }
@@ -11759,8 +11818,188 @@
       }
     });
 
-    function switchGlobalWorkspace(targetKey) {
+    // =========================================================================
+    // SPA 브라우저 뒤로가기/앞으로가기(popstate · bfcache) 무결성 엔진
+    // =========================================================================
+    const CMS_SPA_HIST = {
+      inited: false,
+      inPopstate: false,
+      forceReplaceOnce: false,
+      seq: 0,
+      lastSig: "",
+      lastPushMs: 0
+    };
+
+    function cmsCaptureSpaState_(overrides) {
+      const ov = overrides || {};
+      const ws = ov.ws || STATE.workspace || "portal";
+      const view = ov.view || STATE.view || "daily";
+      let sub = "";
+      if (ov.sub !== undefined && ov.sub !== null) {
+        sub = String(ov.sub);
+      } else if (ws === "gatt") {
+        sub = (typeof GA_STATE !== "undefined" && GA_STATE && GA_STATE.mainTab) ? String(GA_STATE.mainTab) : "class";
+      } else if (ws === "matt") {
+        sub = (typeof MA_STATE !== "undefined" && MA_STATE && MA_STATE.view) ? String(MA_STATE.view) : "class";
+      } else if (ws === "naesin") {
+        sub = (typeof NS_STATE !== "undefined" && NS_STATE && NS_STATE.tab) ? String(NS_STATE.tab) : "timeline";
+      } else if (ws === "weeklytest") {
+        if (typeof WT_STATE !== "undefined" && WT_STATE) {
+          sub = WT_STATE.mobileScanMode ? "mscan" : (WT_STATE.section === "bank" ? "bank" : "exam");
+        } else {
+          sub = "exam";
+        }
+      }
+      const sig = ws + "|" + (ws === "portal" ? view : sub);
+      return { __cmsSpa: 1, ws: ws, view: view, sub: sub, sig: sig, seq: CMS_SPA_HIST.seq, ts: Date.now() };
+    }
+
+    function cmsRecordSpaHistory_(mode, overrides) {
+      if (INITIAL_STUDENT_READONLY || CMS_SPA_HIST.inPopstate) return;
+      if (typeof window === "undefined" || !window.history || typeof window.history.replaceState !== "function") return;
+      try {
+        const snap = cmsCaptureSpaState_(overrides);
+        const cleanUrl = window.location.pathname + window.location.search;
+        if (mode === "init" || !CMS_SPA_HIST.inited) {
+          CMS_SPA_HIST.inited = true;
+          CMS_SPA_HIST.lastSig = snap.sig;
+          snap.seq = CMS_SPA_HIST.seq;
+          window.history.replaceState(snap, "", cleanUrl);
+          return;
+        }
+        const forceRep = CMS_SPA_HIST.forceReplaceOnce;
+        CMS_SPA_HIST.forceReplaceOnce = false;
+        if (mode === "replace" || forceRep) {
+          CMS_SPA_HIST.lastSig = snap.sig;
+          snap.seq = CMS_SPA_HIST.seq;
+          window.history.replaceState(snap, "", cleanUrl);
+          return;
+        }
+        if (snap.sig === CMS_SPA_HIST.lastSig) return;
+        const now = Date.now();
+        // 1클릭 연쇄 호출(예: portal 전환 + weekly 뷰 전환)은 1개의 뒤로가기 스텝으로 합침
+        if (CMS_SPA_HIST.lastPushMs > 0 && (now - CMS_SPA_HIST.lastPushMs) < 120) {
+          CMS_SPA_HIST.lastSig = snap.sig;
+          snap.seq = CMS_SPA_HIST.seq;
+          window.history.replaceState(snap, "", cleanUrl);
+          return;
+        }
+        CMS_SPA_HIST.seq += 1;
+        CMS_SPA_HIST.lastSig = snap.sig;
+        CMS_SPA_HIST.lastPushMs = now;
+        snap.seq = CMS_SPA_HIST.seq;
+        window.history.pushState(snap, "", cleanUrl);
+      } catch (_) {}
+    }
+    window.cmsRecordSpaHistory_ = cmsRecordSpaHistory_;
+
+    function cmsCloseTransientOverlaysOnNav_() {
+      try { closeAllQlDropdowns(); } catch (_) {}
+      try { closeCmsCmdPalette(); } catch (_) {}
+      try { closeCmsMobileToolsSheet(); } catch (_) {}
+      try { closeQrAccessModal(); } catch (_) {}
+      ["linksPopover", "cmsTextScalePop", "gaMoreMenu"].forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el && el.classList) el.classList.remove("open");
+      });
+      if (typeof closePortalAccountMenu_ === "function") try { closePortalAccountMenu_(); } catch (_) {}
+      if (typeof window.closeTeamChatDrawer === "function") try { window.closeTeamChatDrawer(); } catch (_) {}
+      if (typeof closeAiChatDrawer === "function") try { closeAiChatDrawer(); } catch (_) {}
+      if (typeof closeNaesinDrawer === "function") try { closeNaesinDrawer(); } catch (_) {}
+      if (typeof closeNaesinAdminPinModal === "function") try { closeNaesinAdminPinModal(); } catch (_) {}
+      if (typeof paCloseSmartPicker === "function") try { paCloseSmartPicker(); } catch (_) {}
+      if (typeof closeGaSmsModal === "function") try { closeGaSmsModal(); } catch (_) {}
+      if (typeof closeGaAddDateModal === "function") try { closeGaAddDateModal(); } catch (_) {}
+      if (typeof closeGaAdminDrawer === "function") try { closeGaAdminDrawer(); } catch (_) {}
+      if (typeof closeGaHandoutModal === "function") try { closeGaHandoutModal(); } catch (_) {}
+      if (typeof closeWtMutateModal === "function") try { closeWtMutateModal(); } catch (_) {}
+      if (typeof closeStSuggestMenu === "function") try { closeStSuggestMenu(); } catch (_) {}
+      if (typeof closeStMoreMenu === "function") try { closeStMoreMenu(); } catch (_) {}
+      if (typeof closeStPublishedLectureNote_ === "function") try { closeStPublishedLectureNote_(); } catch (_) {}
+      if (typeof window.closeAbsenceBoardWallboardIfActive_ === "function") try { window.closeAbsenceBoardWallboardIfActive_(); } catch (_) {}
+      if (typeof window.closeAdmissionBoardWallboardIfActive_ === "function") try { window.closeAdmissionBoardWallboardIfActive_(); } catch (_) {}
+      if (typeof window.mmCloseCameraModal === "function") try { window.mmCloseCameraModal(); } catch (_) {}
+      if (typeof closeNaesinOmrCameraIfActive === "function") try { closeNaesinOmrCameraIfActive(); } catch (_) {}
+    }
+
+    function cmsApplySpaStateFromHistory_(st) {
+      if (INITIAL_STUDENT_READONLY) return;
+      const targetWs = (st && st.ws) ? String(st.ws) : (STATE.workspace || "portal");
+      const targetView = (st && st.view) ? String(st.view) : (STATE.view || "daily");
+      const targetSub = (st && st.sub) ? String(st.sub) : "";
+
+      CMS_SPA_HIST.inPopstate = true;
+      try {
+        cmsCloseTransientOverlaysOnNav_();
+        if (targetWs === "gatt" && targetSub && targetSub !== "promote" && typeof GA_STATE !== "undefined") {
+          GA_STATE.mainTab = targetSub;
+        } else if (targetWs === "matt" && targetSub && typeof MA_STATE !== "undefined") {
+          MA_STATE.view = targetSub;
+        } else if (targetWs === "naesin" && targetSub && typeof NS_STATE !== "undefined") {
+          NS_STATE.tab = targetSub;
+        }
+
+        switchGlobalWorkspace(targetWs, { fromHistory: true, spaView: targetView, spaSub: targetSub });
+
+        if (targetWs === "portal") {
+          switchView(targetView, { fromHistory: true });
+        } else if (targetWs === "gatt" && targetSub) {
+          if (typeof setGaMainTab === "function") setGaMainTab(targetSub);
+        } else if (targetWs === "matt" && targetSub) {
+          if (typeof maSetView_ === "function") maSetView_(targetSub);
+        } else if (targetWs === "naesin" && targetSub) {
+          if (typeof switchNaesinTab === "function") switchNaesinTab(targetSub);
+        } else if (targetWs === "weeklytest" && targetSub) {
+          if (targetSub === "mscan") {
+            if (typeof openWeeklyTestMobileScan === "function") openWeeklyTestMobileScan("", "");
+          } else {
+            if (typeof exitWtMobilePocketMode_ === "function" && typeof WT_STATE !== "undefined" && WT_STATE.mobileScanMode) {
+              exitWtMobilePocketMode_(true);
+            }
+            if (typeof openWeeklyTestSection === "function") openWeeklyTestSection(targetSub);
+          }
+        } else if (targetWs === "parenthub" || String(targetWs).indexOf("ext_") === 0) {
+          const meta = getExtLinkMeta_(targetWs);
+          const fr = meta ? document.getElementById(meta.frameId) : null;
+          if (fr && meta) cmsHealExtFrameIfBlank_(fr, meta, targetWs);
+        }
+
+        CMS_SPA_HIST.lastSig = cmsCaptureSpaState_({ ws: targetWs, view: targetView, sub: targetSub }).sig;
+        syncQuickLaunchActiveUI();
+        syncExtWorkspaceBounds();
+        updateExtLoadingOverlay();
+        if (typeof cmsSyncTopNavDensity_ === "function") cmsSyncTopNavDensity_();
+      } finally {
+        CMS_SPA_HIST.inPopstate = false;
+      }
+    }
+
+    window.addEventListener("popstate", function(ev) {
+      if (INITIAL_STUDENT_READONLY) return;
+      const st = ev && ev.state;
+      if (st && st.__cmsSpa === 1) {
+        cmsApplySpaStateFromHistory_(st);
+      } else {
+        // 기존/외부 히스토리 엔트리로 이동된 경우에도 현재 화면 무결성 및 빈 iframe 자가 복구
+        cmsApplySpaStateFromHistory_(cmsCaptureSpaState_());
+        cmsRecordSpaHistory_("replace");
+      }
+    });
+
+    window.addEventListener("pageshow", function(ev) {
+      if (INITIAL_STUDENT_READONLY) return;
+      if (ev && ev.persisted) {
+        try { hidePortalLoader_(true); } catch (_) {}
+        try { cmsTopProgressHide(); } catch (_) {}
+        cmsApplySpaStateFromHistory_(cmsCaptureSpaState_());
+        if (typeof applyTextScale === "function") applyTextScale(STATE.textScale, true);
+      }
+    });
+
+    function switchGlobalWorkspace(targetKey, opt) {
       const nextKey = targetKey || "portal";
+      const fromHistory = Boolean(opt && opt.fromHistory);
+      const replaceHistory = Boolean(opt && opt.replaceHistory);
       // 학생별 시간표조회에서 다른 탭으로 전환 시 재생 중인 인라인 보강영상이 있으면 자동 정지
       if ((STATE.workspace === "stutt" || STATE.workspace === "parenthub_stutt") && nextKey !== "stutt" && nextKey !== "parenthub_stutt" && typeof closeStInlineVideo === "function") {
         closeStInlineVideo(true);
@@ -11772,8 +12011,8 @@
       if (STATE.workspace === "matt" && nextKey !== "matt" && typeof maFlushPatchesNow === "function") {
         maFlushPatchesNow();
       }
-      // 이미 열려 있는 외부/내신/출석부/학생시간표 탭 버튼을 한 번 더 누르면 즉시 새로고침
-      if (nextKey !== "portal" && nextKey !== "portal_admin" && STATE.workspace === nextKey) {
+      // 이미 열려 있는 외부/내신/출석부/학생시간표 탭 버튼을 한 번 더 누르면 즉시 새로고침 (히스토리 복원 시에는 새로고침 건너뜀)
+      if (!fromHistory && nextKey !== "portal" && nextKey !== "portal_admin" && STATE.workspace === nextKey) {
         if (nextKey === "naesin_today" || nextKey === "naesinomr") {
           if (typeof ensureNaesinOmrLoaded === "function") ensureNaesinOmrLoaded(true);
           return;
@@ -11832,9 +12071,7 @@
       const hideLazyWrap_ = function(w) {
         if (!w) return;
         w.classList.remove("active");
-        if (w.getAttribute && w.getAttribute("data-lazy-placeholder") === "1") {
-          w.style.display = "none";
-        }
+        w.style.display = (w.getAttribute && w.getAttribute("data-lazy-placeholder") === "1") ? "none" : "";
       };
       if (naesinWrap && STATE.workspace !== "naesin") hideLazyWrap_(naesinWrap);
       if (naesinGradeWrap && STATE.workspace !== "naesingrade") hideLazyWrap_(naesinGradeWrap);
@@ -11864,6 +12101,7 @@
       }
       if (wtWrap && STATE.workspace !== "weeklytest") {
         wtWrap.classList.remove("active");
+        wtWrap.style.display = (typeof openWeeklyTestSection === "function") ? "" : "none";
         if (document.body && document.body.classList) document.body.classList.remove("wt-pocket-scan-active");
       }
       if (STATE.workspace !== "weeklytest" && typeof closeWtCameraScanner === "function" && typeof WT_CAM_STREAM !== "undefined" && WT_CAM_STREAM) {
@@ -11910,7 +12148,7 @@
         hideMainWrap_();
         if (wtWrap) {
           wtWrap.classList.add("active");
-          if (typeof openWeeklyTestSection !== "function") wtWrap.style.display = "block";
+          wtWrap.style.display = (typeof openWeeklyTestSection !== "function") ? "block" : "";
         }
         if (typeof syncWtPostureChrome_ === "function") syncWtPostureChrome_();
         if (document.body && document.body.style) document.body.style.overflow = "";
@@ -12258,6 +12496,13 @@
       if (typeof paSyncFloatingSaveBarVisibility === "function") paSyncFloatingSaveBarVisibility();
       syncStudioAtmosphereUI();
       syncAdminModeButtonsUI();
+      if (!fromHistory) {
+        cmsRecordSpaHistory_(replaceHistory ? "replace" : "push", {
+          ws: STATE.workspace,
+          view: (opt && opt.spaView) ? opt.spaView : undefined,
+          sub: (opt && opt.spaSub !== undefined) ? opt.spaSub : undefined
+        });
+      }
     }
 
     function openNaesinFromBrief(dateStr, targetTab, subMode) {
@@ -12313,7 +12558,9 @@
     // =========================================================================
     // 상태 변경 핸들러
     // =========================================================================
-    function switchView(v) {
+    function switchView(v, opt) {
+      const fromHistory = Boolean(opt && opt.fromHistory);
+      const replaceHistory = Boolean(opt && opt.replaceHistory);
       STATE.view = v;
       document.querySelectorAll("#primaryViewDock .view-tab[data-view], .segmented .seg-btn[data-view]").forEach(function(b) {
         b.classList.toggle("active", b.getAttribute("data-view") === v);
@@ -12323,6 +12570,9 @@
       });
       syncQuickLaunchActiveUI();
       render();
+      if (!fromHistory && STATE.workspace === "portal" && typeof cmsRecordSpaHistory_ === "function") {
+        cmsRecordSpaHistory_(replaceHistory ? "replace" : "push", { ws: "portal", view: v });
+      }
     }
 
     function onTeacherChange(val) {
