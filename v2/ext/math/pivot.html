@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211121429" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211122202" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6665,6 +6665,20 @@
             });
           });
         }
+        function notifyParentDistUpdatedP_(items, distributed, distAt, distBy, method) {
+          try {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({
+                type: "CMS_REMEDIAL_DIST_UPDATED",
+                items: items,
+                distributed: Boolean(distributed),
+                distributedAt: distAt || "",
+                distributedBy: distBy || "",
+                method: method || "manual"
+              }, "*");
+            }
+          } catch (_) {}
+        }
         function markDistServerP_(items, distributed, method) {
           const clean = (Array.isArray(items) ? items : []).filter(function(x) { return x && x.wsId; });
           if (!clean.length) return Promise.resolve(null);
@@ -6673,6 +6687,7 @@
           const set = {};
           clean.forEach(function(x) { set[x.wsId] = true; });
           applyDistLocalP_(set, Boolean(distributed), nowKst, actor, method || "manual");
+          notifyParentDistUpdatedP_(clean, Boolean(distributed), nowKst, actor, method || "manual");
           renderPvRemModal_();
           return callMathRpcP_("markRemedialWorkbooksDistributed", [{
             items: clean,
@@ -6682,6 +6697,7 @@
           }]).then(function(res) {
             if (res && res.success && res.distributed) {
               applyDistLocalP_(set, true, res.distributedAt || nowKst, res.distributedBy || actor, method || "manual");
+              notifyParentDistUpdatedP_(clean, true, res.distributedAt || nowKst, res.distributedBy || actor, method || "manual");
               renderPvRemModal_();
             }
             return res;
@@ -8344,6 +8360,17 @@
           w.document.open();
           w.document.write(html);
           w.document.close();
+          try {
+            let markedSinglePdf = false;
+            const onPrinted = function() {
+              if (markedSinglePdf) return;
+              markedSinglePdf = true;
+              const distItems = (wsList || []).map(function(it) { return { wsId: it.wsId, erpId: stu.erpId }; }).filter(function(x) { return x.wsId; });
+              if (distItems.length) markDistServerP_(distItems, true, "pdf");
+            };
+            w.addEventListener("afterprint", onPrinted);
+            w.onafterprint = onPrinted;
+          } catch (_) {}
         };
 
         window.pvRemPrintSingleStaple_ = async function(erpId) {
@@ -8396,6 +8423,15 @@
           w.document.open();
           w.document.write(html);
           w.document.close();
+          const batchDistItems = [];
+          packets.forEach(function(pk) {
+            (pk.wsList || []).forEach(function(ws) {
+              if (ws && ws.wsId) batchDistItems.push({ wsId: ws.wsId, erpId: pk.stu.erpId });
+            });
+          });
+          if (batchDistItems.length) {
+            markDistServerP_(batchDistItems, true, "pdf");
+          }
         };
 
         async function sendStapleBatchPacketsP_(packets) {
