@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211095451" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211100250" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6830,14 +6830,31 @@
         function normRoundKeyP_(raw) {
           const s = String(raw || "").trim();
           if (!s) return "";
+          if (s.toUpperCase() === "PREV_LAST") return "PREV_LAST";
           if (s.indexOf("총괄") !== -1) return "총괄";
           const m = s.match(/\d+/);
           return m ? String(parseInt(m[0], 10)) : s;
         }
 
-        function formatRoundClassLblP_(r) {
+        function inferPrevBookP_(curBook) {
+          const s = String(curBook || "").trim();
+          if (!s) return "";
+          const sm = s.match(/(\d+)\s*STEP/i);
+          if (sm && Number(sm[1]) > 1) return s.replace(/(\d+)\s*STEP/i, (Number(sm[1]) - 1) + "STEP");
+          const cm = s.match(/(창의수학\s*\(\s*)(\d+)(\s*과정\s*\))/);
+          if (cm && Number(cm[2]) > 1) return cm[1] + (Number(cm[2]) - 1) + cm[3];
+          const gm = s.match(/(\d+)\s*과정/);
+          if (gm && Number(gm[1]) > 1) return s.replace(/(\d+)\s*과정/, (Number(gm[1]) - 1) + "과정");
+          return "";
+        }
+
+        function formatRoundClassLblP_(r, curBook) {
           const k = normRoundKeyP_(r);
           if (!k) return "자동 (최근 오답)";
+          if (k === "PREV_LAST") {
+            const pb = (PVS.meta && PVS.meta.prevBook) || inferPrevBookP_(curBook || (PVS.meta && PVS.meta.book) || "");
+            return pb ? ("직전 과정(" + pb + ") 마지막 회차 오답 (1회차 수업용)") : "직전 과정 마지막 회차 오답 (1회차 수업용)";
+          }
           if (k === "총괄") return "총괄평가 오답";
           const n = parseInt(k, 10);
           return (isFinite(n) && n > 0) ? (n + "회차 오답 (" + (n + 1) + "회 수업용)") : (k + "회차 오답");
@@ -7270,15 +7287,25 @@
         function getFilteredWsForStuP_(stu) {
           const list = Array.isArray(stu.worksheets) ? stu.worksheets : [];
           const wantRnd = normRoundKeyP_(PVS.targetRound || "");
+          const curBookNorm = String((PVS.meta && PVS.meta.book) || "").replace(/\s+/g, "").toUpperCase();
+          const prevBookStr = (PVS.meta && PVS.meta.prevBook) || inferPrevBookP_((PVS.meta && PVS.meta.book) || "");
+          const prevBookNorm = String(prevBookStr || "").replace(/\s+/g, "").toUpperCase();
           const bySubj = {};
           list.forEach(function(w) {
             const sb = normSubjP_(w.subject);
             if (!sb) return;
             if (PVS.onlyCourseSubjs && PVS.courseSubjects.length && !matchesCourseSubjectP_(sb, PVS.courseSubjects)) return;
             if (PVS.subjFilter && sb !== PVS.subjFilter) return;
-            if (wantRnd) {
+            const wBookNorm = String((w.sourceExamRef && w.sourceExamRef.book) || (w.meta && w.meta.sourceExamBook) || w.book || "").replace(/\s+/g, "").toUpperCase();
+            if (wantRnd === "PREV_LAST") {
+              const isTrans = Boolean((w.sourceExamRef && w.sourceExamRef.isPrevBookTransition) || (w.meta && w.meta.isPrevBookTransition));
+              const matchesPrevBook = Boolean(prevBookNorm && wBookNorm === prevBookNorm);
+              const isOlderOtherBook = Boolean(!prevBookNorm && curBookNorm && wBookNorm && wBookNorm !== curBookNorm);
+              if (!isTrans && !matchesPrevBook && !isOlderOtherBook) return;
+            } else if (wantRnd) {
               const wr = normRoundKeyP_((w.meta && w.meta.sourceExamRound) || (w.sourceExamRef && w.sourceExamRef.round) || w.pureRound || "");
               if (wr !== wantRnd) return;
+              if (prevBookNorm && curBookNorm && wBookNorm === prevBookNorm) return;
             }
             if (!bySubj[sb]) bySubj[sb] = w;
             else if (bySubj[sb].status === "graded" && w.status !== "graded") bySubj[sb] = w;
@@ -7510,10 +7537,11 @@
               '</select>' +
             '</div>' +
             '<div class="pv-rem-opt-grp"><span class="pv-rem-opt-lbl">오답 회차</span>' +
-              '<select class="pv-rem-sel" onchange="pvRemSetOpt_(\'targetRound\', this.value)" title="예: 3회차 수업 준비 시 [2회차 오답]을 선택하면 2회차 시험 오답노트 + 개념보강 워크북을 회차별로 생성·출력합니다">' +
+              '<select class="pv-rem-sel" onchange="pvRemSetOpt_(\'targetRound\', this.value)" title="1회차 수업 시작 시 직전 과정(예: 3STEP) 마지막 회차 오답을, 2회차 이후에는 직전 회차 시험 오답을 자동 연계합니다">' +
                 '<option value=""' + (!PVS.targetRound ? ' selected' : '') + '>자동 (가장 최근 오답)</option>' +
+                '<option value="PREV_LAST"' + (PVS.targetRound === "PREV_LAST" ? ' selected' : '') + '>' + escP_(formatRoundClassLblP_("PREV_LAST", m.book)) + '</option>' +
                 (PVS.availRounds || []).map(function(rk) {
-                  return '<option value="' + escP_(rk) + '"' + (PVS.targetRound === rk ? ' selected' : '') + '>' + escP_(formatRoundClassLblP_(rk)) + '</option>';
+                  return '<option value="' + escP_(rk) + '"' + (PVS.targetRound === rk ? ' selected' : '') + '>' + escP_(formatRoundClassLblP_(rk, m.book)) + '</option>';
                 }).join("") +
               '</select>' +
             '</div>' +
@@ -7683,7 +7711,12 @@
                           const imp = w.meta && Number(w.meta.improvedCount || 0) > 0 ? (' · 개선#' + w.meta.improvedCount) : '';
                           const tTag = (w.meta && w.meta.tierShort) ? ('[' + w.meta.tierShort + '] ') : '';
                           const rKey = normRoundKeyP_((w.meta && w.meta.sourceExamRound) || (w.sourceExamRef && w.sourceExamRef.round) || w.pureRound || "");
-                          const rTag = rKey ? (rKey === "총괄" ? "총괄오답 · " : (rKey + "회오답 · ")) : "";
+                          const wBookStr = String((w.sourceExamRef && w.sourceExamRef.book) || (w.meta && w.meta.sourceExamBook) || w.book || "").trim();
+                          const isPrevTr = Boolean((w.sourceExamRef && w.sourceExamRef.isPrevBookTransition) || (w.meta && w.meta.isPrevBookTransition));
+                          const curBkN = String((PVS.meta && PVS.meta.book) || "").replace(/\s+/g, "").toUpperCase();
+                          const wBkN = wBookStr.replace(/\s+/g, "").toUpperCase();
+                          const bkPrefix = (wBookStr && (isPrevTr || (curBkN && wBkN && wBkN !== curBkN))) ? (wBookStr + " ") : "";
+                          const rTag = rKey ? (bkPrefix + (rKey === "총괄" ? "총괄오답" : (rKey + "회오답")) + (isPrevTr ? "(1회수업)" : "") + " · ") : "";
                           const wCnt = Array.isArray(w.examWrongItems) ? w.examWrongItems.length : 0;
                           const pCnt = (w.problems && w.problems.length) || 0;
                           const cntTxt = wCnt > 0 ? ('개념 ' + pCnt + ' · 시험오답 ' + wCnt) : (pCnt + '문항');
@@ -7899,11 +7932,15 @@
           PVS.courseSubjects = courseSubjs;
           PVS.onlyCourseSubjs = courseSubjs.length > 0;
           PVS.availRounds = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "총괄"];
+          const todayClsRnd = normRoundKeyP_(p.todayClassRound || "");
           PVS.targetRound = "";
+          const curBookInit = String(p.book || (track === "M" ? "M반" : "4STEP"));
           PVS.meta = {
             year: String(p.year || (track === "M" ? "2026" : "2027")),
             gyeyeol: track === "M" ? "M" : "G",
-            book: String(p.book || (track === "M" ? "M반" : "4STEP")),
+            book: curBookInit,
+            prevBook: String(p.prevBook || inferPrevBookP_(curBookInit) || ""),
+            todayClassRound: todayClsRnd,
             ban: String(p.banLabel || "출석부"),
             isAll: Boolean(p.isAll)
           };
@@ -7927,6 +7964,14 @@
             PVS.loading = false;
             indexAnnotManifestP_(arr[2]);
             applyWsListResultP_(arr[0], false);
+            // ★ 출석부가 [1회차 수업]이면 직전 과정(예: 3STEP) 마지막 회차 오답 자동 연동!
+            if (todayClsRnd === "1" && PVS.meta.prevBook) {
+              PVS.targetRound = "PREV_LAST";
+              const prevReady = PVS.students.filter(function(s) { return matchesAttModeP_(s, PVS.attMode) && getFilteredWsForStuP_(s).length > 0; }).length;
+              PVS.infoMsg = prevReady > 0
+                ? ("오늘 " + curBookInit + " 1회차 수업 — 직전 과정(" + PVS.meta.prevBook + ") 마지막 회차 오답 " + prevReady + "명 자동 연동됨")
+                : ("오늘 " + curBookInit + " 1회차 수업 — 직전 과정(" + PVS.meta.prevBook + ") 마지막 회차 오답 모드로 자동 설정됨 (생성 요청 시 " + PVS.meta.prevBook + " 마지막 회차 오답·첨삭지 자동 제작)");
+            }
             syncSelectedWsByAttModeP_();
             const attReadyCnt = PVS.students.filter(function(s) { return matchesAttModeP_(s, PVS.attMode) && getFilteredWsForStuP_(s).length > 0; }).length;
             PVS.filterMode = attReadyCnt > 0 ? "ready" : "all";

@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211095451" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211100250" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9041,12 +9041,26 @@
           return m ? String(parseInt(m[0], 10)) : s;
         }
 
+        function inferPrevBookR_(curBook) {
+          const s = String(curBook || "").trim();
+          if (!s) return "";
+          const sm = s.match(/(\d+)\s*STEP/i);
+          if (sm && Number(sm[1]) > 1) return s.replace(/(\d+)\s*STEP/i, (Number(sm[1]) - 1) + "STEP");
+          const cm = s.match(/(창의수학\s*\(\s*)(\d+)(\s*과정\s*\))/);
+          if (cm && Number(cm[2]) > 1) return cm[1] + (Number(cm[2]) - 1) + cm[3];
+          const gm = s.match(/(\d+)\s*과정/);
+          if (gm && Number(gm[1]) > 1) return s.replace(/(\d+)\s*과정/, (Number(gm[1]) - 1) + "과정");
+          return "";
+        }
+
         function extractRoundWrongItemsR_(ctx) {
           const exams = getSelectedExamsForSubject_(ctx);
           if (!exams.length) return { sourceExamRef: null, items: [] };
           const wantR = normRoundKeyR_(ctx && ctx.pureRound);
-          const wantB = String((ctx && ctx.book) || "").replace(/\s+/g, "").toUpperCase();
+          const cleanBook = String((ctx && ctx.book) || "").trim();
+          const wantB = cleanBook.replace(/\s+/g, "").toUpperCase();
           const normB = function(b) { return String(b || "").replace(/\s+/g, "").toUpperCase(); };
+          const prevBookNorm = normB(inferPrevBookR_(cleanBook));
           const getMissed = function(ex) {
             return (Array.isArray(ex.questions) ? ex.questions : []).filter(function(q) {
               const mp = Math.max(1, Number(q.maxPts) || 15);
@@ -9054,20 +9068,36 @@
             });
           };
           let picked = null;
+          let isPrevBookTransition = false;
           if (wantR) {
             const byR = exams.filter(function(ex) { return normRoundKeyR_(ex.round) === wantR; });
-            const exact = wantB ? (byR.find(function(ex) { return normB(ex.book) === wantB; }) || byR[0]) : byR[0];
+            const exact = wantB ? (byR.find(function(ex) { return normB(ex.book) === wantB; }) || null) : byR[0];
             if (exact && getMissed(exact).length > 0) picked = exact;
           }
           if (!picked) {
-            picked = exams.find(function(ex) { return getMissed(ex).some(function(q) { return q.stem; }); })
-              || exams.find(function(ex) { return getMissed(ex).length > 0; })
-              || exams[0];
+            const curPool = wantB ? exams.filter(function(ex) { return normB(ex.book) === wantB; }) : exams;
+            if (curPool.length) {
+              picked = curPool.find(function(ex) { return getMissed(ex).some(function(q) { return q.stem; }); })
+                || curPool.find(function(ex) { return getMissed(ex).length > 0; })
+                || curPool[0];
+            } else {
+              // ★ 새 과정(예: 4STEP) 1회차 시작 전이면 직전 과정(3STEP) 마지막 회차 자동 연동!
+              const prevPool = prevBookNorm ? exams.filter(function(ex) { return normB(ex.book) === prevBookNorm; }) : exams;
+              const activePool = prevPool.length ? prevPool : exams;
+              picked = activePool.find(function(ex) { return getMissed(ex).some(function(q) { return q.stem; }); })
+                || activePool.find(function(ex) { return getMissed(ex).length > 0; })
+                || activePool[0];
+              if (picked && wantB && normB(picked.book) && normB(picked.book) !== wantB) {
+                isPrevBookTransition = true;
+              }
+            }
           }
           if (!picked) return { sourceExamRef: null, items: [] };
           const rNorm = normRoundKeyR_(picked.round);
           const rNum = parseInt(rNorm, 10);
-          const nextCls = rNorm === "총괄" ? "총괄평가 오답 점검용" : ((isFinite(rNum) && rNum > 0) ? ((rNum + 1) + "회차 수업 점검 · " + rNum + "회차 시험 오답") : (rNorm ? (rNorm + "회차 시험 오답") : ""));
+          const nextCls = (isPrevBookTransition && cleanBook)
+            ? (cleanBook + " 1회차 수업 점검 · " + (picked.book ? (picked.book + " ") : "") + (rNorm === "총괄" ? "총괄" : ("마지막(" + rNorm + "회)")) + " 시험 오답")
+            : (rNorm === "총괄" ? "총괄평가 오답 점검용" : ((isFinite(rNum) && rNum > 0) ? ((rNum + 1) + "회차 수업 점검 · " + rNum + "회차 시험 오답") : (rNorm ? (rNorm + "회차 시험 오답") : "")));
           const items = getMissed(picked).slice(0, 6).map(function(q) {
             const deds = Array.isArray(q.deductions) ? q.deductions.filter(function(d) { return d && d.reason; }).slice(0, 4) : [];
             const dedTxt = deds.map(function(d) { return (d.mark === "good" ? "[잘함]" : (d.mark === "tip" ? "[보완]" : "[감점]")) + " " + d.reason; }).join(" / ");
@@ -9089,9 +9119,12 @@
               hasStem: Boolean(String(q.stem || "").trim())
             };
           });
+          const pickedBookNorm = normB(picked.book);
           const annotCand = (picked.source === "annotated" && picked.sheetName && picked.matchKey)
             ? picked
-            : (exams.find(function(ex) { return ex && ex.source === "annotated" && ex.sheetName && ex.matchKey; }) || null);
+            : (exams.find(function(ex) { return ex && ex.source === "annotated" && ex.sheetName && ex.matchKey && pickedBookNorm && normB(ex.book) === pickedBookNorm; })
+              || exams.find(function(ex) { return ex && ex.source === "annotated" && ex.sheetName && ex.matchKey; })
+              || null);
           const annotExact = Boolean(annotCand && picked && annotCand.matchKey === picked.matchKey);
           return {
             sourceExamRef: {
@@ -9106,6 +9139,9 @@
               maxTotalScore: picked.maxTotalScore != null ? Number(picked.maxTotalScore) : null,
               convertedScore: picked.convertedScore != null ? Number(picked.convertedScore) : null,
               nextClassLabel: nextCls,
+              isPrevBookTransition: isPrevBookTransition,
+              targetClassBook: isPrevBookTransition ? cleanBook : String(picked.book || ""),
+              targetClassRound: isPrevBookTransition ? "1" : "",
               wrongCount: items.length,
               hasAnnotatedSheet: Boolean(annotCand),
               annotSheetName: annotCand ? String(annotCand.sheetName || "") : "",
