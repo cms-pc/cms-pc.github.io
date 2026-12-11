@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211071011" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211073740" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6423,6 +6423,9 @@
           open: false,
           loading: false,
           meta: null,
+          track: "G",
+          courseSubjects: [],
+          onlyCourseSubjs: true,
           students: [],
           selectedWsIds: {},
           filterMode: "ready",
@@ -6448,6 +6451,50 @@
 
         function normSubjP_(s) {
           return String(s || "").replace(/\s*\([^)]*\)\s*$/g, "").replace(/\s+/g, "").trim();
+        }
+
+        function detectPivotTrackP_(gyeyeol, book, ban) {
+          const g = String(gyeyeol || "").trim();
+          const bk = String(book || "").trim();
+          const b = String(ban || "").trim();
+          const trSel = document.getElementById("selTrack");
+          const trVal = trSel ? String(trSel.value || "").trim() : "";
+          if (trVal === "M" || /^M($|[\d\s(\-반]|승급|테마|경시)/i.test(g) || /^M\d/i.test(b) || /^M반/i.test(b) || /M승급|M반|KMO/i.test(bk)) {
+            return "M";
+          }
+          return "G";
+        }
+
+        function classifyPivotTierP_(track, avgScore) {
+          const sc = (avgScore !== null && avgScore !== undefined && isFinite(Number(avgScore))) ? Number(avgScore) : null;
+          if (track === "M") {
+            if (sc !== null && sc < 65) return { key: "low", code: "M1_FOUNDATION", short: "M1 KMO 기초", bg: "#fef2f2", fg: "#b91c1c" };
+            if (sc === null || sc < 85) return { key: "mid", code: "M2_KMO1_HIGH", short: "M2 KMO 1차", bg: "#eff6ff", fg: "#1d4ed8" };
+            return { key: "high", code: "M3_KMO2_AWARD", short: "M3 KMO 2차", bg: "#ecfdf5", fg: "#047857" };
+          }
+          if (sc !== null && sc < 68) return { key: "low", code: "G1_CONCEPT", short: "G1 개념보강", bg: "#fef2f2", fg: "#b91c1c" };
+          if (sc === null || sc < 85) return { key: "mid", code: "G2_PRACTICE", short: "G2 영재실전", bg: "#eff6ff", fg: "#1d4ed8" };
+          return { key: "high", code: "G3_GIFTED_ADV", short: "G3 영재변형", bg: "#ecfdf5", fg: "#047857" };
+        }
+
+        function matchesCourseSubjectP_(wsSubj, courseSubjs) {
+          if (!Array.isArray(courseSubjs) || !courseSubjs.length) return true;
+          const ns = normSubjP_(wsSubj);
+          if (!ns) return false;
+          const isCreative = /^(창의|창수)/.test(ns);
+          const courseHasCreative = courseSubjs.some(function(c) { return /^(창의|창수)/.test(c); });
+          if (isCreative && !courseHasCreative) return false;
+          if (!isCreative && courseHasCreative && courseSubjs.every(function(c) { return /^(창의|창수)/.test(c); })) return false;
+          return courseSubjs.some(function(c) {
+            if (c === ns) return true;
+            if (/^대수/.test(c) && /^대수/.test(ns)) return true;
+            if (/^기하/.test(c) && /^기하/.test(ns)) return true;
+            if (/^조합/.test(c) && /^조합/.test(ns)) return true;
+            if (/^(공통심화|공심)/.test(c) && /^(공통심화|공심)/.test(ns)) return true;
+            if (/^정수/.test(c) && /^정수/.test(ns)) return true;
+            if (/^해석/.test(c) && /^해석/.test(ns)) return true;
+            return false;
+          });
         }
 
         function recoverLatexCtrlP_(str) {
@@ -6575,10 +6622,16 @@
           const cMods = Array.isArray(ws.conceptModules) ? ws.conceptModules : [];
           const probs = Array.isArray(ws.problems) ? ws.problems : [];
 
+          const wsMeta = (ws && ws.meta && typeof ws.meta === "object") ? ws.meta : {};
+          const tierEyebrow = wsMeta.tierLabel ? (wsMeta.tierLabel + ' · ') : '';
+          const admBoxTitle = wsMeta.admBoxTitle || (wsMeta.track === "M" ? "KMO 2차 수상 · 1차 고득점 전략 처방" : "영재·과학고 입시 분석 연계 실전 보완 결론");
+          const part1Title = (wsMeta.part1Title || "핵심 개념 혼자 익히기 & 개념 확인 연습").replace(/^PART\s*1\s*[·.]\s*/i, "");
+          const part2Title = (wsMeta.part2Title || (subjNm + " 개념 활용 기본 문제")).replace(/^PART\s*2\s*[·.]\s*/i, "");
+
           let part1 = '<div class="rw-sheet-sec' + (forcePageBreak ? ' rw-pb' : '') + '">' +
             '<div class="rw-head">' +
               '<div class="rw-head-l">' +
-                '<div class="rw-eyebrow">CMS PYEONGCHON · SELF-STUDY CONCEPT WORKBOOK (' + escP_(subjNm) + ' · ' + escP_(roundLabel) + ')</div>' +
+                '<div class="rw-eyebrow">CMS PYEONGCHON · ' + escP_(tierEyebrow) + escP_(subjNm) + ' · ' + escP_(roundLabel) + '</div>' +
                 '<div class="rw-title">' + renderMathP_(ws.title || (subjNm + " 자습 워크북")) + '</div>' +
                 '<div class="rw-meta-inline"><strong>' + escP_(stuNm) + '</strong>' + (clsTxt ? (' · ' + escP_(clsTxt)) : '') + (erpId ? (' · 학번 ' + escP_(erpId)) : '') + ' &nbsp;|&nbsp; ' + escP_(ws.book || "") + ' · ' + dateStr + '</div>' +
               '</div>' +
@@ -6586,18 +6639,18 @@
             '</div>' +
             '<div class="rw-info-strip">' +
               '<span><strong>혼자 공부 목표:</strong> ' + renderMathP_(ws.targetSummary || subjNm) + '</span>' +
-              '<span>개념 ' + cMods.length + '개 · 기본문제 ' + probs.length + '문항 · 예상 <strong>' + (ws.estimatedMinutes || 25) + '분</strong></span>' +
+              '<span>모듈 ' + cMods.length + '개 · 문제 ' + probs.length + '문항 · 예상 <strong>' + (ws.estimatedMinutes || 25) + '분</strong></span>' +
             '</div>';
 
           if (ws.admissionRiskConclusion) {
-            part1 += '<div class="rw-adm-box"><div class="rw-adm-hd">영재·과학고 입시 분석 연계 실전 보완 결론</div><div>' + renderMathP_(ws.admissionRiskConclusion) + '</div></div>';
+            part1 += '<div class="rw-adm-box"><div class="rw-adm-hd">' + escP_(admBoxTitle) + '</div><div>' + renderMathP_(ws.admissionRiskConclusion) + '</div></div>';
           }
           if (ws.examDiagnosisSummary) {
-            part1 += '<div class="rw-diag-box"><div class="rw-diag-hd">전수 시험지 분석 진단 · 오늘 잡을 핵심 개념</div><div>' + renderMathP_(ws.examDiagnosisSummary) + '</div></div>';
+            part1 += '<div class="rw-diag-box"><div class="rw-diag-hd">전수 시험지 분석 진단 · 핵심 진단</div><div>' + renderMathP_(ws.examDiagnosisSummary) + '</div></div>';
           }
 
           if (cMods.length) {
-            part1 += '<div class="rw-part-hd"><span>PART 1</span>핵심 개념 혼자 익히기 &amp; 개념 확인 연습</div>';
+            part1 += '<div class="rw-part-hd"><span>PART 1</span>' + escP_(part1Title) + '</div>';
             cMods.forEach(function(m, mi) {
               const svg = sanitizeSvgP_(m.svg);
               part1 += '<div class="rw-cmod">' +
@@ -6628,8 +6681,8 @@
             '<span class="rw-fid tl"></span><span class="rw-fid tr"></span><span class="rw-fid bl"></span><span class="rw-fid br"></span>' +
             '<div class="rw-head">' +
               '<div class="rw-head-l">' +
-                '<div class="rw-eyebrow">PART 2 · CONCEPT APPLICATION PRACTICE (스캔 자동채점 제출 페이지)</div>' +
-                '<div class="rw-title">' + escP_(subjNm) + ' 개념 활용 기본 문제 (' + probs.length + '문항)</div>' +
+                '<div class="rw-eyebrow">PART 2 · ' + escP_(tierEyebrow) + '스캔 자동채점 제출 페이지</div>' +
+                '<div class="rw-title">' + escP_(part2Title) + ' (' + probs.length + '문항)</div>' +
                 '<div class="rw-meta-inline"><strong>' + escP_(stuNm) + '</strong>' + (clsTxt ? (' · ' + escP_(clsTxt)) : '') + (erpId ? (' · 학번 ' + escP_(erpId)) : '') + ' &nbsp;|&nbsp; ' + escP_(roundLabel) + ' · ' + dateStr + '</div>' +
               '</div>' +
               '<div class="rw-qr-box"><div class="rw-qr-svg">' + qrSvg + '</div><div class="rw-qr-cap">' + escP_(wsId) + '</div></div>' +
@@ -6787,6 +6840,8 @@
           const bySubj = {};
           list.forEach(function(w) {
             const sb = normSubjP_(w.subject);
+            if (!sb) return;
+            if (PVS.onlyCourseSubjs && PVS.courseSubjects.length && !matchesCourseSubjectP_(sb, PVS.courseSubjects)) return;
             if (PVS.subjFilter && sb !== PVS.subjFilter) return;
             if (!bySubj[sb]) bySubj[sb] = w;
             else if (bySubj[sb].status === "graded" && w.status !== "graded") bySubj[sb] = w;
@@ -6827,16 +6882,26 @@
           if (!bodyEl || !footEl) return;
 
           const m = PVS.meta || {};
+          const isM = PVS.track === "M";
           const readyStus = PVS.students.filter(function(s) { return getFilteredWsForStuP_(s).length > 0; });
-          const weakStus = PVS.students.filter(function(s) { return s.isWeak; });
-          const missingWeakStus = weakStus.filter(function(s) { return !s.worksheets || !s.worksheets.length; });
+          const lowStus = PVS.students.filter(function(s) { return s.tier && s.tier.key === "low"; });
+          const midStus = PVS.students.filter(function(s) { return s.tier && s.tier.key === "mid"; });
+          const highStus = PVS.students.filter(function(s) { return s.tier && s.tier.key === "high"; });
           const allSubjs = Array.from(new Set(PVS.students.reduce(function(acc, s) {
-            (s.worksheets || []).forEach(function(w) { const k = normSubjP_(w.subject); if (k) acc.push(k); });
+            getFilteredWsForStuP_(s).forEach(function(w) { const k = normSubjP_(w.subject); if (k) acc.push(k); });
             return acc;
           }, []))).sort();
 
           if (subEl) {
-            subEl.textContent = [m.year ? (m.year + "학년도") : "", m.gyeyeol, m.book, m.isAll ? "전체 반" : m.ban, "총 " + PVS.students.length + "명 · 워크북 준비 " + readyStus.length + "명"].filter(Boolean).join(" · ");
+            const courseSubjTxt = PVS.courseSubjects.length ? ("현재 과정 과목: " + PVS.courseSubjects.join(" · ")) : "";
+            subEl.textContent = [
+              m.year ? (m.year + "학년도") : "",
+              isM ? "M반(KMO 1·2차)" : "G반(영재입시)",
+              m.book,
+              m.isAll ? "전체 반" : m.ban,
+              courseSubjTxt,
+              "총 " + PVS.students.length + "명 · 해당 과정 워크북 준비 " + readyStus.length + "명"
+            ].filter(Boolean).join(" · ");
           }
 
           if (PVS.loading) {
@@ -6851,7 +6916,19 @@
 
           let visibleStus = PVS.students;
           if (PVS.filterMode === "ready") visibleStus = readyStus;
-          else if (PVS.filterMode === "weak") visibleStus = weakStus;
+          else if (PVS.filterMode === "low") visibleStus = lowStus;
+          else if (PVS.filterMode === "mid") visibleStus = midStus;
+          else if (PVS.filterMode === "high") visibleStus = highStus;
+          const missingVisibleStus = visibleStus.filter(function(s) { return getFilteredWsForStuP_(s).length === 0; });
+          const missingAllStus = PVS.students.filter(function(s) { return getFilteredWsForStuP_(s).length === 0; });
+          const genTargetStus = (PVS.filterMode === "ready" || !missingVisibleStus.length) ? missingAllStus : missingVisibleStus;
+          const genBtnLabel = (PVS.filterMode === "low")
+            ? ((isM ? "M1 기초" : "G1 개념보강") + " 미생성 " + genTargetStus.length + "명 생성 요청")
+            : (PVS.filterMode === "mid")
+              ? ((isM ? "M2 KMO1차" : "G2 영재실전") + " 미생성 " + genTargetStus.length + "명 생성 요청")
+              : (PVS.filterMode === "high")
+                ? ((isM ? "M3 KMO2차" : "G3 영재변형") + " 미생성 " + genTargetStus.length + "명 생성 요청")
+                : ("현재 과정 미생성 " + genTargetStus.length + "명 수준별 생성 요청");
 
           let html = "";
           html += '<div class="pv-rem-opts">' +
@@ -6891,20 +6968,26 @@
                   '</select>' +
                 '</div>'
               : '') +
+            '<label class="pv-rem-opt-grp" style="cursor:pointer;font-size:11.5px;color:#475569;" title="해제하면 현재 선택한 반·교재 과목(' + escP_(PVS.courseSubjects.join(", ")) + ') 워크북만 깔끔하게 표시합니다">' +
+              '<input type="checkbox" ' + (!PVS.onlyCourseSubjs ? 'checked ' : '') + 'onchange="pvRemSetOpt_(\'onlyCourseSubjs\', !this.checked)" style="margin:0;">' +
+              '<span>타 과정 포함</span>' +
+            '</label>' +
             '<button type="button" class="pv-rem-bridge-tag' + (bridgeOn ? ' is-on' : '') + '" onclick="pvRemRetryBridge_()" style="cursor:pointer;font-family:inherit;" title="클릭하면 로컬 프린트 브릿지 연결 상태를 다시 확인합니다"><span class="pv-rem-bridge-dot"></span><span>' + (stapleOk ? '스테이플 브릿지 연결됨' : (bridgeOn ? '프린트 브릿지 연결됨' : '브릿지 오프라인 (재확인)')) + '</span></button>' +
           '</div>';
 
           html += '<div class="pv-rem-toolbar">' +
             '<div class="pv-rem-pills">' +
               '<button type="button" class="pv-rem-pill' + (PVS.filterMode === "ready" ? ' active' : '') + '" onclick="pvRemSetFilter_(\'ready\')">준비 완료 (' + readyStus.length + '명)</button>' +
-              '<button type="button" class="pv-rem-pill' + (PVS.filterMode === "weak" ? ' active' : '') + '" onclick="pvRemSetFilter_(\'weak\')">약점 75점↓ (' + weakStus.length + '명)</button>' +
-              '<button type="button" class="pv-rem-pill' + (PVS.filterMode === "all" ? ' active' : '') + '" onclick="pvRemSetFilter_(\'all\')">전체 학생 (' + PVS.students.length + '명)</button>' +
+              '<button type="button" class="pv-rem-pill' + (PVS.filterMode === "low" ? ' active' : '') + '" onclick="pvRemSetFilter_(\'low\')">' + (isM ? 'M1 기초보강' : 'G1 개념보강') + ' (' + lowStus.length + '명)</button>' +
+              '<button type="button" class="pv-rem-pill' + (PVS.filterMode === "mid" ? ' active' : '') + '" onclick="pvRemSetFilter_(\'mid\')">' + (isM ? 'M2 KMO1차' : 'G2 영재실전') + ' (' + midStus.length + '명)</button>' +
+              '<button type="button" class="pv-rem-pill' + (PVS.filterMode === "high" ? ' active' : '') + '" onclick="pvRemSetFilter_(\'high\')">' + (isM ? 'M3 KMO2차' : 'G3 영재변형') + ' (' + highStus.length + '명)</button>' +
+              '<button type="button" class="pv-rem-pill' + (PVS.filterMode === "all" ? ' active' : '') + '" onclick="pvRemSetFilter_(\'all\')">전체 (' + PVS.students.length + '명)</button>' +
             '</div>' +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
               '<button type="button" class="pv-rem-btn sm" onclick="pvRemSelectAll_(true)">준비 완료 전체 선택</button>' +
               '<button type="button" class="pv-rem-btn sm" onclick="pvRemSelectAll_(false)">선택 해제</button>' +
-              (missingWeakStus.length > 0
-                ? '<button type="button" class="pv-rem-btn sm pri" onclick="pvRemTriggerMissingWeak_()" title="사전 생성이 아직 없는 약점 학생들을 맥 서버컴 네온 3병렬 배치로 즉시 생성 요청합니다">미생성 약점 ' + missingWeakStus.length + '명 지금 생성 요청</button>'
+              (genTargetStus.length > 0
+                ? '<button type="button" class="pv-rem-btn sm pri" onclick="pvRemTriggerMissingTier_()" title="현재 선택한 과정 과목(' + escP_(PVS.courseSubjects.join(", ")) + ')으로 수준별(개념보강/실전/심화변형) 맞춤 워크북을 맥 서버컴 네온 배치에 요청합니다">' + escP_(genBtnLabel) + '</button>'
                 : '') +
             '</div>' +
           '</div>';
@@ -6937,18 +7020,22 @@
                     '<td><input type="checkbox" ' + (allOn ? 'checked ' : '') + (!hasReady || PVS.printing ? 'disabled ' : '') + 'onchange="pvRemToggleStudent_(\'' + escP_(stu.erpId) + '\', this.checked)"></td>' +
                     '<td><strong>' + escP_(stu.name) + '</strong> <span style="color:#64748b;font-size:11px;">' + escP_(stu.erpId) + '</span>' +
                       '<div style="font-size:11px;color:#64748b;">' + escP_([stu.ban, stu.school].filter(Boolean).join(" · ")) + '</div></td>' +
-                    '<td><span class="pv-rem-score-tag ' + (stu.isWeak ? 'weak' : 'ok') + '">' + escP_(avgTxt) + '</span></td>' +
+                    '<td>' +
+                      '<span class="pv-rem-score-tag ' + (stu.isWeak ? 'weak' : 'ok') + '">' + escP_(avgTxt) + '</span>' +
+                      (stu.tier ? ('<div style="margin-top:3px;"><span style="display:inline-block;padding:1.5px 6px;border-radius:999px;font-size:10px;font-weight:700;background:' + stu.tier.bg + ';color:' + stu.tier.fg + ';">' + escP_(stu.tier.short) + '</span></div>') : '') +
+                    '</td>' +
                     '<td>' +
                       (hasReady
                         ? wsList.map(function(w) {
                             const on = Boolean(PVS.selectedWsIds[w.wsId]);
                             const imp = w.meta && Number(w.meta.improvedCount || 0) > 0 ? (' · 개선#' + w.meta.improvedCount) : '';
+                            const tTag = (w.meta && w.meta.tierShort) ? ('[' + w.meta.tierShort + '] ') : '';
                             return '<label class="pv-rem-ws-chip' + (on ? ' is-on' : '') + '">' +
                               '<input type="checkbox" ' + (on ? 'checked ' : '') + (PVS.printing ? 'disabled ' : '') + 'onchange="pvRemToggleWs_(\'' + escP_(w.wsId) + '\', this.checked)" style="margin:0;">' +
-                              '<span>' + escP_(normSubjP_(w.subject)) + ' ' + (w.roundNo || 1) + '회차' + escP_(imp) + ' (' + ((w.problems && w.problems.length) || 0) + '문항)</span>' +
+                              '<span>' + escP_(tTag) + escP_(normSubjP_(w.subject)) + ' ' + (w.roundNo || 1) + '회차' + escP_(imp) + ' (' + ((w.problems && w.problems.length) || 0) + '문항)</span>' +
                             '</label>';
                           }).join("")
-                        : '<span style="color:#94a3b8;font-size:12px;">' + (stu.isWeak ? '아직 미생성 (새벽 02:00 자동 생성 예정)' : '성취도 양호 · 미생성') + '</span>') +
+                        : '<span style="color:#94a3b8;font-size:12px;">' + escP_(PVS.courseSubjects.length ? (PVS.courseSubjects.join("·") + ' 미생성') : '미생성') + ' · ' + escP_(stu.tier ? (stu.tier.short + ' 자동 배정') : '대기') + '</span>') +
                     '</td>' +
                     '<td style="text-align:right;white-space:nowrap;">' +
                       (hasReady
@@ -6992,22 +7079,32 @@
           }
 
           const scoreMap = {};
+          const courseSubjSet = {};
           targetRows.forEach(function(r) {
-            if (!r || !r.erp || r.isAbsent || r.score == null || !isFinite(Number(r.score))) return;
+            if (!r) return;
+            const ns = normSubjP_(r.subject);
+            if (ns) courseSubjSet[ns] = true;
+            if (!r.erp || r.isAbsent || r.score == null || !isFinite(Number(r.score))) return;
             if (!scoreMap[r.erp]) scoreMap[r.erp] = { sum: 0, cnt: 0 };
             scoreMap[r.erp].sum += Number(r.score);
             scoreMap[r.erp].cnt++;
           });
+          const track = detectPivotTrackP_(g, book, isAll ? "" : ban);
+          const courseSubjects = Object.keys(courseSubjSet).sort();
 
           PVS.open = true;
           PVS.loading = true;
           PVS.infoMsg = "";
           PVS.printing = false;
           PVS.subjFilter = "";
+          PVS.track = track;
+          PVS.courseSubjects = courseSubjects;
+          PVS.onlyCourseSubjs = true;
           PVS.meta = { year: y, gyeyeol: g, book: book, ban: isAll ? "__ALL__" : ban, isAll: isAll };
           PVS.students = sortedStus.map(function(s) {
             const sc = scoreMap[s.erp];
             const avg = sc && sc.cnt > 0 ? (sc.sum / sc.cnt) : null;
+            const tier = classifyPivotTierP_(track, avg);
             return {
               erpId: String(s.erp || "").trim(),
               name: String(s.name || "").trim(),
@@ -7015,6 +7112,7 @@
               ban: s.ban && s.ban !== "-" ? s.ban : "",
               avgScore: avg,
               isWeak: avg !== null && avg <= 75,
+              tier: tier,
               worksheets: []
             };
           });
@@ -7045,9 +7143,9 @@
                 });
               }
             });
-            PVS.filterMode = readyCount > 0 ? "ready" : "weak";
+            PVS.filterMode = readyCount > 0 ? "ready" : "low";
             const btnLbl = document.getElementById("lblPivotRemPrintBtn");
-            if (btnLbl) btnLbl.textContent = readyCount > 0 ? ("약점 자습 워크북 · " + readyCount + "명 준비") : "약점 자습 워크북 출력";
+            if (btnLbl) btnLbl.textContent = readyCount > 0 ? ("자습 워크북 · " + readyCount + "명 준비") : "약점 자습 워크북 출력";
             renderPvRemModal_();
           });
         };
@@ -7084,6 +7182,7 @@
 
         window.pvRemSetOpt_ = function(key, val) {
           PVS[key] = val;
+          if (key === "onlyCourseSubjs") PVS.subjFilter = "";
           renderPvRemModal_();
         };
 
@@ -7260,11 +7359,13 @@
           callMathRpcP_("requestRemedialBatchRun", [{
             scope: "erp_list",
             erpIds: erpIds,
+            allowedSubjects: PVS.courseSubjects.slice(),
+            trackHint: PVS.track,
             maxSubjects: 2,
             forceUpgrade: false,
             requestedBy: teacher
           }]).then(function(res) {
-            PVS.infoMsg = (res && res.msg) ? (res.msg + " (" + label + " · 완료 후 다시 열면 즉시 인쇄 가능합니다)") : (label + " 생성 요청이 접수되었습니다.");
+            PVS.infoMsg = (res && res.msg) ? (res.msg + " (" + label + (PVS.courseSubjects.length ? (" · 지정과목: " + PVS.courseSubjects.join(", ")) : "") + " · 완료 후 다시 열면 즉시 인쇄 가능합니다)") : (label + " 생성 요청이 접수되었습니다.");
             renderPvRemModal_();
           }).catch(function(err) {
             PVS.infoMsg = "생성 요청 오류: " + (err && err.message ? err.message : String(err));
@@ -7272,10 +7373,16 @@
           });
         }
 
-        window.pvRemTriggerMissingWeak_ = function() {
-          const erps = PVS.students.filter(function(s) { return s.isWeak && (!s.worksheets || !s.worksheets.length); }).map(function(s) { return s.erpId; });
-          requestBatchForErpsP_(erps, "미생성 약점 " + erps.length + "명");
+        window.pvRemTriggerMissingTier_ = function() {
+          let pool = PVS.students;
+          if (PVS.filterMode === "low" || PVS.filterMode === "mid" || PVS.filterMode === "high") {
+            pool = PVS.students.filter(function(s) { return s.tier && s.tier.key === PVS.filterMode; });
+          }
+          const erps = pool.filter(function(s) { return getFilteredWsForStuP_(s).length === 0; }).map(function(s) { return s.erpId; });
+          requestBatchForErpsP_(erps, (PVS.track === "M" ? "M반 " : "G반 ") + erps.length + "명");
         };
+
+        window.pvRemTriggerMissingWeak_ = window.pvRemTriggerMissingTier_;
 
         window.pvRemTriggerSingleStu_ = function(erpId) {
           const stu = PVS.students.find(function(s) { return s.erpId === erpId; });

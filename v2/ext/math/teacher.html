@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211071011" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211073740" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -5467,17 +5467,27 @@
           const weakTypePreviewTxt = (weakTypesOnly.length ? weakTypesOnly : rankedTypes).slice(0, 3).map(function(t) {
             return `${t.name}${t.myPct !== null ? `(${t.myPct}%)` : ""}`;
           }).join(" · ");
+          const isMTrackSubj = /^M($|[\d\s(\-반]|승급|테마|경시)/i.test(String(row[5] || (document.getElementById("selGyeyeol") || {}).value || "")) || /^M\d/i.test(String((document.getElementById("rClass") || {}).innerText || (document.getElementById("selBan") || {}).value || ""));
+          const effAvgForTier = (curScoreNum !== null && overallAvgNum !== null)
+            ? (curScoreNum * 0.6 + overallAvgNum * 0.4)
+            : (curScoreNum !== null ? curScoreNum : (overallAvgNum !== null ? overallAvgNum : 75));
+          const cardTierBadge = isMTrackSubj
+            ? (effAvgForTier < 65 ? "M1 KMO 기초보강" : (effAvgForTier < 85 ? "M2 KMO 1차고득점" : "M3 KMO 2차도약"))
+            : (effAvgForTier < 68 ? "G1 개념보강" : (effAvgForTier < 85 ? "G2 영재실전" : "G3 영재심화변형"));
+          const cardBtnTxt = isMTrackSubj
+            ? (effAvgForTier < 65 ? "KMO 기초 워크북" : (effAvgForTier < 85 ? "KMO 1차 오답노트" : "KMO 2차 도약 워크북"))
+            : (effAvgForTier < 68 ? "개념 보강 워크북" : (effAvgForTier < 85 ? "영재 실전 워크북" : "영재 심화변형 워크북"));
           const remTriggerStripHtml = needsRemedial
             ? `<div class="tr-rem-strip annot-no-print" id="trRemStrip_${idx}" data-rem-idx="${idx}">
                 <div class="tr-rem-strip-left">
-                  <span class="tr-rem-pill">${typeof trRemIc_ === "function" ? trRemIc_("alert", 12) : ""}약점 집중</span>
+                  <span class="tr-rem-pill">${typeof trRemIc_ === "function" ? trRemIc_("alert", 12) : ""}${escHtml_(cardTierBadge)}</span>
                   <span class="tr-rem-strip-txt">
-                    <strong>${escHtml_(subject)}</strong> ${escHtml_(reasons.slice(0, 2).join(" · "))}${weakTypePreviewTxt ? ` — 우선 개선 TOP 3: <strong>${escHtml_(weakTypePreviewTxt)}</strong>` : ""}
+                    <strong>${escHtml_(subject)}</strong> ${escHtml_(reasons.slice(0, 2).join(" · "))}${weakTypePreviewTxt ? ` — 우선 처방 TOP 3: <strong>${escHtml_(weakTypePreviewTxt)}</strong>` : ""}
                   </span>
                 </div>
                 <button type="button" class="tr-rem-cta-btn" onclick="openTrRemedialModal_(${idx})">
                   ${typeof trRemIc_ === "function" ? trRemIc_("sheet", 14) : ""}
-                  <span>시험지 분석 · 20~30분 자습 워크북</span>
+                  <span>${escHtml_(cardBtnTxt)}</span>
                 </button>
               </div>`
             : `<div id="trRemStrip_${idx}" data-rem-idx="${idx}"></div>`;
@@ -5491,7 +5501,7 @@
                 <span class="subj-round-caption">${escHtml_(roundCaptionTxt)}</span>
                 ${totalSubjPillHtml}
                 ${renderSignalBadgeHtml_(subjSig)}
-                <button type="button" class="tr-rem-inline-btn annot-no-print${needsRemedial ? " is-alert" : ""}" onclick="openTrRemedialModal_(${idx})" title="자동채점 시험지를 분석해 학생이 혼자 20~30분 개념 공부·연습·기본 문제까지 끝내는 자습 워크북을 생성합니다">${typeof trRemIc_ === "function" ? trRemIc_("sheet", 12) : ""}<span>개념 자습 워크북</span></button>
+                <button type="button" class="tr-rem-inline-btn annot-no-print${needsRemedial ? " is-alert" : ""}" onclick="openTrRemedialModal_(${idx})" title="${escHtml_(cardTierBadge)} — 전수 시험지 분석 기반 학생 수준별 맞춤 자습 워크북을 생성합니다">${typeof trRemIc_ === "function" ? trRemIc_("sheet", 12) : ""}<span>${escHtml_(cardBtnTxt)}</span></button>
               </span>
             </div>
             <div class="table-card desktop-score-wrap">
@@ -7973,6 +7983,7 @@
           selectedTypes: [],
           studyTarget: "25m", // "15m" | "25m" (20~30분 기본) | "35m"
           level: "ladder", // "ladder" (기초→기본 기본값) | "very_easy" | "basic"
+          adaptiveTierOverride: "auto", // "auto" | "M1_FOUNDATION" | "M2_KMO1_HIGH" | "M3_KMO2_AWARD" | "G1_CONCEPT" | "G2_PRACTICE" | "G3_GIFTED_ADV"
           aiEngine: "fast", // "fast" (hydrogen/medium) | "deep" (neon/high)
           teacherNote: "",
           busy: false,
@@ -8903,11 +8914,132 @@
           ].filter(Boolean).join("\n");
         }
 
-        // ★ 통합(또는 2단계): 전수 시험지 검사 + 영재학교 입시 분석 연계 + 20~30분 독학 완성형 자습 워크북 프롬프트
+        // ★ M반(KMO 2차 수상·1차 고득점) vs G반(영재학교 입시) 트랙 × 3단계 수준별 유동 처방 엔진
+        function detectTrackForCtx_(ctx) {
+          const gye = String((ctx && ctx.gyeyeol) || "").trim();
+          const ban = String((ctx && ctx.ban) || "").trim();
+          const book = String((ctx && ctx.book) || "").trim();
+          if (/^M($|[\d\s(\-반]|승급|테마|경시|고등)/i.test(gye) || /^M\d/i.test(ban) || /^M반/i.test(ban) || /M승급|M반|KMO/i.test(book)) {
+            return "M";
+          }
+          return "G";
+        }
+
+        function getAdaptiveTierCatalog_(track) {
+          if (track === "M") {
+            return [
+              {
+                track: "M", tierCode: "M1_FOUNDATION", tierShort: "M1 KMO 기초",
+                tierLabel: "M반 · KMO 기초 개념 보강 (1차 기본 4점 확보)",
+                tierGoal: "KMO 1차 1~10번(4점 기본 문항) 무실점 득점을 위한 경시 핵심 개념·원리 복구",
+                part1Title: "PART 1 · KMO 핵심 기초 개념 혼자 익히기 & 원리 확인 연습",
+                part2Title: "PART 2 · KMO 1차 기본 4점(000~999 단답형) 개념 적용 문제",
+                admBoxTitle: "KMO 2차 수상 로드맵 · 1차 기본기 보완 진단",
+                designRules: [
+                  "- [트랙·수준: M반 M1 기초 개념 보강] 경시 기본 개념과 원리 정착이 우선입니다.",
+                  "- PART 1 (`conceptModules`, 비중 65%, 2~3개 모듈): 경시 필수 개념을 친절하게 독학 설명 + 1분 모범 예제 + 초단문 확인 연습 2~3개.",
+                  "- PART 2 (`problems`, 비중 35%, 4~5문항): KMO 1차 1~8번(4점) 수준 기초→기본 단답형, **정답은 반드시 000~999 음이 아닌 정수**로 검산."
+                ].join("\n")
+              },
+              {
+                track: "M", tierCode: "M2_KMO1_HIGH", tierShort: "M2 KMO 1차고득점",
+                tierLabel: "M반 · KMO 1차 고득점 오답정복 (중핵 5점 돌파)",
+                tierGoal: "KMO 1차 고득점(70~80점+ 은상·금상권) ➔ KMO 2차 진입 안정화를 위한 오답 쌍둥이·함정 격파",
+                part1Title: "PART 1 · KMO 1차 반복 오답 함정 진단 & 핵심 보조정리 압축",
+                part2Title: "PART 2 · KMO 1차 고득점(중핵 5점 · 000~999) 오답 변형 돌파",
+                admBoxTitle: "KMO 2차 수상 로드맵 · 1차 고득점 취약 유형 처방",
+                designRules: [
+                  "- [트랙·수준: M반 M2 KMO 1차 고득점 오답정복] 기본 개념은 알지만 KMO 1차 중핵(11~17번, 5점)에서 함정·조건 누락으로 감점되는 수준입니다.",
+                  "- PART 1 (`conceptModules`, 비중 35%, 1~2개 압축 모듈): 기초 설명 대신 **반복 오답 유발 함정·핵심 보조정리·케이스 체크리스트** 압축 + 실전 예제 1개 + 함정 드릴 2개.",
+                  "- PART 2 (`problems`, 비중 65%, 4~5문항): 전수 오답 유형을 KMO 1차 5점 중핵급으로 정밀 변형(정답은 **000~999 정수** 규격). `teachTip`에 **KMO 1차 30초 단축 검산·경시 별해** 필수 수록."
+                ].join("\n")
+              },
+              {
+                track: "M", tierCode: "M3_KMO2_AWARD", tierShort: "M3 KMO 2차도약",
+                tierLabel: "M반 · KMO 1차 킬러(6점) · KMO 2차 수상 도약",
+                tierGoal: "KMO 1차 6점 킬러 완파 및 KMO 2차 서술·증명 수상(은상·금상)으로 직결되는 심화 오답·증명 확장",
+                part1Title: "PART 1 · KMO 1차 킬러 → 2차 증명 핵심 전략 프레임",
+                part2Title: "PART 2 · KMO 1차 6점 킬러 & KMO 2차 서술·증명 브릿지 문항",
+                admBoxTitle: "KMO 2차 수상 전략 · 최상위 킬러·서술 확장 처방",
+                designRules: [
+                  "- [트랙·수준: M반 M3 KMO 1차 킬러 · 2차 수상 도약] M반 상위권 학생입니다. 쉬운 개념 반복을 금지하고 KMO 1차 6점 킬러와 2차 서술 수상을 직접 겨냥하세요.",
+                  "- PART 1 (`conceptModules`, 비중 25%, 1개 심화 프레임): 극단원리·불변량·점화/생성·보조선·합동/위수·부등식 전략 프레임 압축 + 심화 예제 1개 + 착안 드릴 2개.",
+                  "- PART 2 (`problems`, 비중 75%, 3~4문항): 문항 1~2는 **KMO 1차 6점 킬러 단답형(000~999)**, 문항 3~4는 **KMO 2차 서술·증명 단계형 브릿지**(`(1) 보조정리/사례 → (2) 일반화·최적값/증명`, 최종 수치 답 병기). `teachTip`에 **★ KMO 2차 감점 포인트 & 경시 초고속 별해** 필수 수록."
+                ].join("\n")
+              }
+            ];
+          }
+          return [
+            {
+              track: "G", tierCode: "G1_CONCEPT", tierShort: "G1 개념보강",
+              tierLabel: "G반 · 교재 기초 개념 보강 (수업 따라잡기 우선)",
+              tierGoal: "현재 STEP 교재를 혼자 따라갈 수 있도록 전수 시험지에서 드러난 미습득 핵심 개념 완전 복구",
+              part1Title: "PART 1 · 미습득 핵심 개념 혼자 익히기 & 바로 확인 연습",
+              part2Title: "PART 2 · 개념 활용 기초·기본 대표 문제 (수업 따라잡기)",
+              admBoxTitle: "영재·과학고 입시 분석 연계 · 기초 개념 보완 결론",
+              designRules: [
+                "- [트랙·수준: G반 G1 교재 기초 개념 보강] 현재 교재 난도를 따라가기 버거운 상태이므로 무리한 고난도 변형 대신 **미습득 개념 이해와 기초 적용 성공 경험**이 최우선입니다.",
+                "- PART 1 (`conceptModules`, 비중 65%, 2~3개 모듈): 친절한 독학 개념 설명 + 따라 풀기 1분 모범 예제 + 아주 쉬운 초단문 개념 연습 2~3개.",
+                "- PART 2 (`problems`, 비중 35%, 4~6문항): 방금 익힌 개념을 직접 활용해 막히지 않고 풀 수 있는 **기초 → 기본 대표 문제** (중등+입시 기초 범위 완결)."
+              ].join("\n")
+            },
+            {
+              track: "G", tierCode: "G2_PRACTICE", tierShort: "G2 영재실전",
+              tierLabel: "G반 · 영재 2단계 실전 돌파 (중위·경계선 합격 전환)",
+              tierGoal: "영재학교 2단계 지필(통합형 5개교·경기·대전·한과영) 실전 감점 유발 약점 유형의 변형 돌파 및 서술 완성",
+              part1Title: "PART 1 · 실전 감점 함정 진단 & 핵심 원리 압축 점검",
+              part2Title: "PART 2 · 영재학교 2단계 실전 변형 문제 (케이스·서술 돌파)",
+              admBoxTitle: "영재·과학고 입시 분석 연계 · 2단계 실전 돌파 결론",
+              designRules: [
+                "- [트랙·수준: G반 G2 영재 2단계 실전 돌파] 기본 개념은 소화하지만 영재 2단계 변별 문항에서 조건 누락·케이스 실수·서술 감점이 잦은 **영재 합격 경계선 핵심 학생**입니다.",
+                "- PART 1 (`conceptModules`, 비중 35%, 1~2개 압축 모듈): 오답 핵심 원리와 **실전 2단계 감점 함정(경계값·등호 조건·자명해 배제)** 체크리스트 + 영재 실전 예제 1개 + 1분 드릴 2개.",
+                "- PART 2 (`problems`, 비중 65%, 4~5문항): **기본 → 영재 2단계 실전 중상 변형**. 최소 2문항 이상 `(1) 작은 사례 → (2) 조건 변형/최적값` 소문항 사다리 적용, 정해는 중등+입시 허용 범위 엄수."
+              ].join("\n")
+            },
+            {
+              track: "G", tierCode: "G3_GIFTED_ADV", tierShort: "G3 영재심화변형",
+              tierLabel: "G반 · 영재학교 2·3단계 심화 변형 (상위권 돌파)",
+              tierGoal: "서울·경기·대전·한과영 등 목표 영재학교 2단계 킬러 및 3단계 캠프 변별력을 압도하는 추가 영재학교 변형 문제",
+              part1Title: "PART 1 · 영재 2단계 킬러·캠프 핵심 전략 프레임 압축",
+              part2Title: "PART 2 · 목표 영재학교 기출 DNA 심화 변형 문제 (스캐폴딩 서술)",
+              admBoxTitle: "영재학교 최종합격 전략 · 상위권 심화 변형 처방",
+              designRules: [
+                "- [트랙·수준: G반 G3 영재학교 심화 변형 (상위권)] 교재를 충분히 소화하는 상위권 학생입니다. **쉬운 기초 개념 반복 금지**! 목표 영재학교 2단계 킬러·3단계 캠프 스타일의 **추가 영재학교 심화 변형 문제**로 출제하세요.",
+                "- PART 1 (`conceptModules`, 비중 20%, 1개 핵심 전략 프레임): 불변량·단조량·역추적·의사코드/게임·기하 보조구조·이종영역 융합 프레임 1모듈 압축 + 상위권 예제 1개 + 발상 전환 체크 2개.",
+                "- PART 2 (`problems`, 비중 80%, 3~4문항): **영재학교 입학 5대 황금 구조** 적용 — `(1) 작은 값/예시 탐색 → (2) 핵심 불변량/필요조건 → (3) 일반화 또는 최댓값+달성 구성/불가능성 증명` 스캐폴딩 사다리 + 목표교(서울·경기·한과영·통합형) 성향 반영.",
+                "- **정해 안전선(Mode A) 엄수**: `solution`은 미적분·행렬·대학정리 없이 중등+입시 허용 논리로 완결하고, `teachTip`에 **「★ 경시·고등 초고속 별해 및 2·3단계 채점 감점 방지 포인트」**를 반드시 수록하세요."
+              ].join("\n")
+            }
+          ];
+        }
+
+        function resolveAdaptiveTier_(ctx, optOverride) {
+          const track = detectTrackForCtx_(ctx);
+          const cat = getAdaptiveTierCatalog_(track);
+          const ov = String(optOverride || ST.adaptiveTierOverride || "auto");
+          const cur = (ctx && ctx.curScore !== null && isFinite(Number(ctx.curScore))) ? Number(ctx.curScore) : null;
+          const avg = (ctx && ctx.overallAvg !== null && isFinite(Number(ctx.overallAvg))) ? Number(ctx.overallAvg) : null;
+          const eff = (cur !== null && avg !== null) ? (cur * 0.6 + avg * 0.4) : (cur !== null ? cur : (avg !== null ? avg : 75));
+          let autoCode = track === "M"
+            ? (eff < 65 ? "M1_FOUNDATION" : (eff < 85 ? "M2_KMO1_HIGH" : "M3_KMO2_AWARD"))
+            : (eff < 68 ? "G1_CONCEPT" : (eff < 85 ? "G2_PRACTICE" : "G3_GIFTED_ADV"));
+          const chosenCode = (ov && ov !== "auto" && cat.some(function(c) { return c.tierCode === ov; })) ? ov : autoCode;
+          const found = cat.find(function(c) { return c.tierCode === chosenCode; }) || cat[0];
+          return Object.assign({}, found, { autoTierCode: autoCode, isOverridden: chosenCode !== autoCode, catalog: cat });
+        }
+
+        window.trRemSetTierOverride_ = function(code) {
+          ST.adaptiveTierOverride = code || "auto";
+          renderModal_();
+        };
+
+        // ★ 통합(또는 2단계): M반(KMO 2차 수상·1차 고득점) / G반(영재학교 입시) 트랙 × 3단계 수준별 유동 자습 워크북 프롬프트
         function buildRemedialPrompt_(ctx) {
           const plan = computeSubjectTypePlan_(ctx);
           const baseSubj = normRemSubj_(ctx.subject) || ctx.subject || "수학";
           const currGuide = resolveCmsSubjectCurriculumGuide_(ctx);
+          const tier = resolveAdaptiveTier_(ctx);
+          const isM = tier.track === "M";
           const admCtx = getAdmissionContextForPrompt_(ctx);
           const examBlock = formatExamEvidenceForPrompt_(ctx);
           const pickedCnt = getSelectedExamsForSubject_(ctx).length;
@@ -8925,7 +9057,7 @@
             const m = getMasteryEntry_(ctx.subject, tName);
             const pctPart = hit && hit.myPct !== null
               ? ("성취도 " + hit.myPct + "%" + (hit.banAvgPct !== null ? (" · 반평균 " + hit.banAvgPct + "%") : ""))
-              : "약점 유형";
+              : "처방 유형";
             const retryPart = (m && m.status === "retry")
               ? (" [재도전 — 이전 미극복 사유: " + (m.note || "개념 적용 미흡") + " ➔ 새 변형으로 보완]")
               : "";
@@ -8933,9 +9065,9 @@
           });
 
           const targetMinMap = {
-            "15m": { label: "15~20분 핵심 압축 독학", est: 18, guide: "핵심 개념 모듈 2개(각 개념 연습 2문항) + 개념 활용 기본 문제 3~4문항으로 총 15~20분 분량" },
-            "25m": { label: "20~30분 혼자 완벽 독학 (권장)", est: 25, guide: "미습득 개념 모듈 2~3개(각각 쉬운 독학 설명 + 따라하기 모범예제 1개 + 바로 확인 개념 연습 2~3개) + 개념 활용 아주 기본적인 대표 문제 4~6문항으로, 학생이 혼자 공부해서 총 20~30분 안에 수업을 따라갈 기반을 완전히 잡는 분량" },
-            "35m": { label: "30~40분 충분 연습 독학", est: 35, guide: "미습득 개념 모듈 3개(각 개념 연습 3문항) + 개념 활용 기본 문제 5~7문항으로 총 30~40분 분량" }
+            "15m": { label: "15~20분 핵심 압축 독학", est: 18 },
+            "25m": { label: "20~30분 혼자 완벽 독학 (권장)", est: 25 },
+            "35m": { label: "30~40분 충분 심화·연습", est: 35 }
           };
           const tSpec = targetMinMap[ST.studyTarget] || targetMinMap["25m"];
 
@@ -8946,14 +9078,22 @@
             ctx.sig && ctx.sig.label ? ("진단: " + ctx.sig.label) : ""
           ].filter(Boolean).join(" / ");
 
+          const trackGoalBlock = isM
+            ? "[M반 KMO 2차 수상 · KMO 1차 고득점 전략 관점]\n- 최우선 목표: KMO 2차 최종 수상(은상·금상) ➔ 선결 과제인 **KMO 1차 고득점 돌파용 수준별 오답노트·자습 워크북** 작성\n- 현재 처방 수준: " + tier.tierLabel + "\n- 핵심 처방 목표: " + tier.tierGoal
+            : (admCtx.hasAdm ? admCtx.promptBlock : "[영재·과학고 입시 대비 관점]\n- CMS 평촌 G반 영재학교 최종합격 최우선 기준 — 현재 처방 수준(" + tier.tierLabel + ")에 맞춰 실전 득점을 확보하는 학습지를 작성하세요.");
+
           return [
-            "당신은 CMS 평촌 영재·과학고 입시관의 최고 베테랑 입시 전략 및 수학 선생님입니다.",
-            "아래 학생의 **영재·과학고 입시 적합도 분석 결과**와 **전 학년도·전 STEP·전 회차 시험지 전수 검사 데이터(총 " + pickedCnt + "장)**를 모두 교차 분석하여,",
-            "1) 영재학교·과학고 입시 분석상 어떤 부분이 약점이라 실전 시험에서 득점을 놓칠 수 있으므로 본 자습 학습지로 어떻게 보완하겠다는 명확한 처방 결론(`admissionRiskConclusion`)을 제시하고,",
-            "2) 단 한 장의 시험지가 아니라 전수 시험지에서 반복 확인된 미습득 개념을 정확히 짚어낸 뒤, 선생님 없이 **학생 혼자 20~30분 동안 개념 공부 ➔ 개념 연습 ➔ 아주 기본적인 활용 문제 풀이까지 완결**하여 수업과 입시 대비를 철저히 따라갈 수 있게 만드는 **「자습 개념극복 워크북」**을 제작해 주세요.",
+            isM
+              ? "당신은 CMS 평촌 M반(KMO 1차 고득점 · KMO 2차 수상 전담반)의 최고 베테랑 경시수학 선생님입니다."
+              : "당신은 CMS 평촌 영재·과학고 입시관(G반)의 최고 베테랑 입시 전략 및 수학 선생님입니다.",
+            isM
+              ? "아래 M반 학생의 **전 학년도·전 회차 시험지 전수 검사 데이터(총 " + pickedCnt + "장)**를 교차 분석하여, **KMO 2차 수상을 최우선 목표로 KMO 1차 고득점을 달성하기 위한 학생 수준별 맞춤 오답노트·자습 워크북(" + tier.tierLabel + ")**을 제작해 주세요."
+              : "아래 G반 학생의 **영재·과학고 입시 적합도 분석 결과**와 **전 학년도·전 STEP·전 회차 시험지 전수 검사 데이터(총 " + pickedCnt + "장)**를 교차 분석하여, **영재학교 최종합격을 최우선 목표로 학생 수준에 맞춘 유동 자습 워크북(" + tier.tierLabel + ")**을 제작해 주세요.",
             "",
-            "[학생 · 성적표 정보]",
-            "- 학생: " + (ctx.stuName || "학생") + " (" + (ctx.ban || "-") + ", " + (ctx.gyeyeol || "G") + " 계열)",
+            "[학생 · 트랙 · 수준 배정 정보]",
+            "- 학생: " + (ctx.stuName || "학생") + " (" + (ctx.ban || "-") + ", " + (isM ? "M반 · KMO 트랙" : ("G반 · 영재입시 트랙 (" + (ctx.gyeyeol || "G") + ")")) + ")",
+            "- 적용 처방 수준(Tier): **" + tier.tierLabel + "**",
+            "- 수준별 핵심 목표: " + tier.tierGoal,
             "- 과목 · 교재 · 회차: " + baseSubj + " (" + currGuide.badge + ") / " + (ctx.book || "-") + " / " + (ctx.pureRound ? (ctx.pureRound + "회차") : "-"),
             "- 현재 성취도: " + scoreSummary,
             masteredNames.length ? ("- 이미 극복 완료되어 제외할 유형(반복 출제 금지): " + masteredNames.join(", ")) : "",
@@ -8962,71 +9102,34 @@
             "[과목 교육과정 · 출제 범위 절대 규칙]",
             currGuide.rules,
             "",
-            admCtx.hasAdm ? admCtx.promptBlock : "[영재·과학고 입시 대비 관점]\n- CMS 평촌 영재·과학고 입시 커리큘럼 기준으로, 2단계 지필고사 실전에서 득점을 잃기 쉬운 핵심 약점 개념을 명확히 진단하고 학습지 보완 결론을 작성하세요.",
+            trackGoalBlock,
             "",
-            examBlock ? ("[1단계 근거 — 전 학년도·전 STEP·전 회차 시험지 전수 검사 데이터]\n" + examBlock) : "[참고] 시험지 기록이 없어 아래 성적표 세부 유형 성취도를 근거로 미습득 개념을 추정합니다.",
+            examBlock ? ("[1단계 근거 — 전 학년도·전 회차 시험지 전수 검사 데이터]\n" + examBlock) : "[참고] 시험지 기록이 없어 아래 성적표 세부 유형 성취도를 근거로 핵심 개념·오답 유형을 선정합니다.",
             "",
             checkedConcepts.length
-              ? ("[선생님이 체크한 집중 학습 대상 미습득 개념 목록]\n" + checkedConcepts.map(function(c, i) {
+              ? ("[선생님이 체크한 집중 학습 대상 개념 목록]\n" + checkedConcepts.map(function(c, i) {
                   return (i + 1) + ". " + c.conceptName + " (연결 유형: " + (c.linkedType || baseSubj) + (c.evidenceFromExam ? (" · 근거: " + c.evidenceFromExam) : "") + ")";
                 }).join("\n"))
-              : ("[현재 성적표 집중 취약 유형]\n" + (typeLines.length ? typeLines.join("\n") : ("- " + baseSubj + " 핵심 기초 개념"))),
+              : ("[현재 성적표 집중 처방 유형]\n" + (typeLines.length ? typeLines.join("\n") : ("- " + baseSubj + " 핵심 유형"))),
             "",
-            "[자습 워크북 설계 절대 원칙 — 개수 제한 없음 · 독학 완결형 · 입시 실전 보완]",
-            "1. 입시 연계 처방 결론(`admissionRiskConclusion`): 반드시 2~3문장으로 영재·과고 입시 분석 결과(목표교·영역 약점·실전 2단계 출제 경향)와 전수 시험지 반복 오답을 연결하여, '이 부분이 약점이라 실전 영재·과고 입시에서 득점을 놓칠 수 있으므로 본 자습 워크북으로 보완한다'는 명확한 입시 대비 결론을 작성하세요.",
-            "2. 목표 학습량(" + tSpec.label + "): " + tSpec.guide + ". 문항 수를 억지로 3개로 제한하지 말고, 개념을 진짜 자기 것으로 만드는 데 필요한 최적의 개념 모듈 수와 기본 문제 수로 자연스럽게 구성하세요.",
-            "3. 완전 혼자 공부 가능한 구조(Self-Study Ready):",
-            "   - **PART 1 (`conceptModules`)**: 각 미습득 개념마다 (a) 핵심 원리 1줄 요약(`summaryRule`), (b) 학생에게 옆에서 설명해 주듯 친절하고 명확한 독학 개념 설명(`explanation`), (c) 눈으로 따라 풀면 원리가 바로 잡히는 1분 모범 예제(`workedExample`: 문제 + 생각의 출발점 + 단계별 풀이 + 정답), (d) 방금 배운 개념을 손으로 바로 확인하는 아주 쉬운 초단문 개념 연습 2~3개(`drills`: 질문 + 힌트 + 간단한 정답)를 모두 포함하세요.",
-            "   - **PART 2 (`problems`)**: PART 1에서 익힌 개념을 실제로 활용해 보는 **아주 기본적이고 명쾌한 대표 문제들**(보통 4~6문항, 기초 → 기본 순서)을 제시하세요. 학생이 막히지 않고 '아, 나도 이 개념을 써서 풀 수 있구나!' 하는 극복감을 얻도록 설계합니다.",
-            "4. 자동채점·유형극복 연동: PART 2 각 문제의 `type` 필드는 위 성적표 세부 유형명(또는 핵심 유형명)으로 명확히 표기하고, 답은 깔끔한 정수·기약분수·간단한 수식 1개로 떨어지게 설계하세요. 모든 예제·개념연습·기본문제의 정답은 반드시 대입·역산 검산해 오류가 0건이어야 합니다.",
-            "5. 수식 및 도형: 모든 수식은 KaTeX 표준 인라인 `$ ... $`로 감싸고(예: `$x^2 - 5x + 6 = 0$`, `$\\frac{3}{4}$`), 기하·함수 개념이나 문제에서 그림이 이해에 도움이 되면 깔끔한 흑백 `<svg viewBox=\"0 0 240 160\" ...>...</svg>`를 `svg` 필드에 넣고, 불필요하면 `\"\"`로 비우세요. 이모지는 절대 사용하지 마세요.",
+            "[★ 트랙 · 학생 수준별 맞춤 워크북 설계 절대 원칙 — 목표 분량: " + tSpec.label + "]",
+            tier.designRules,
+            "1. 전략 처방 결론(`admissionRiskConclusion`): 반드시 2~3문장으로 " + (isM ? "KMO 1차 고득점·2차 수상 관점에서 현재 수준(" + tier.tierShort + ")과 전수 오답 패턴을 어떻게 돌파할지" : "영재·과고 입시 분석(목표교·영역 약점·실전 2단계 성향)과 현재 수준(" + tier.tierShort + ")을 연결해 어떻게 실전 득점을 확보할지") + " 명확히 작성하세요.",
+            "2. 자동채점·유형극복 연동: PART 2 각 문제의 `type` 필드는 위 성적표 세부 유형명(또는 핵심 유형명)으로 정확히 표기하고, 모든 예제·개념연습·문항의 정답은 반드시 대입·역산 검산해 오류가 0건이어야 합니다.",
+            "3. 수식 및 도형: 모든 수식은 KaTeX 표준 인라인 `$ ... $`로 감싸고(예: `$x^2 - 5x + 6 = 0$`, `$\\frac{3}{4}$`), 기하·함수에 그림이 도움이 되면 흑백 `<svg viewBox=\"0 0 240 160\" ...>...</svg>`를 `svg` 필드에 넣고 불필요하면 `\"\"`로 비우세요. OS 이모지 절대 금지.",
             "",
             "[출력 형식 — 반드시 아래 JSON 객체 하나만 출력 (인사말·설명 금지)]",
             "```json",
             "{",
-            '  "title": "' + baseSubj.replace(/"/g, '\\"') + ' 전수 시험지·입시약점 자습 워크북",',
+            '  "title": "' + baseSubj.replace(/"/g, '\\"') + ' ' + tier.tierShort + (isM ? ' KMO 오답·자습 워크북' : ' 영재입시 자습 워크북') + '",',
             '  "estimatedMinutes": ' + tSpec.est + ',',
-            '  "targetSummary": "핵심 보완 개념 1줄 요약",',
-            '  "encourageNote": "학생이 혼자 공부해 수업과 입시 대비를 따라갈 수 있도록 격려하는 따뜻한 1문장 (이모지 금지)",',
-            '  "admissionRiskConclusion": "영재·과고 입시 분석(목표교·약점 영역·실전 출제 경향)과 전수 ' + pickedCnt + '장 시험지 분석을 연결해, 어떤 약점 때문에 실전에서 득점을 놓칠 위험이 있으며 본 자습 학습지로 어떻게 보완한다는 명확한 입시 처방 결론 (2~3문장)",',
-            '  "examDiagnosisSummary": "전수 ' + pickedCnt + '장 시험지(전 학년도·전 STEP·전 회차)에서 확인된 학생의 반복 오답 패턴·풀이 습관 및 핵심 개념 결손 정밀 요약 (2~3문장)",',
-            '  "missingConcepts": [',
-            '    { "conceptName": "미습득 개념명", "linkedType": "성적표 세부유형명", "evidenceFromExam": "전수 검사에서 어느 STEP·회차들에서 몇 회 반복 확인되었는지 구체 근거", "priority": "최우선" }',
-            '  ],',
-            '  "conceptModules": [',
-            "    {",
-            '      "conceptName": "미습득 개념명",',
-            '      "linkedType": "성적표 세부유형명",',
-            '      "summaryRule": "반드시 기억할 핵심 원리·공식 1~2줄 (수식은 $...$)",',
-            '      "explanation": "학생 혼자 읽고 바로 이해하는 친절한 개념 설명 (언제 이 개념을 떠올리는지 포함, 줄바꿈은 \\n)",',
-            '      "svg": "",',
-            '      "workedExample": {',
-            '        "problem": "개념을 바로 적용해 보는 아주 쉬운 1분 모범 예제 문제",',
-            '        "thinkingStart": "문제를 보자마자 떠올릴 생각의 출발점 1줄",',
-            '        "steps": "1단계: ...\\n2단계: ...\\n따라서 정답은 ...입니다.",',
-            '        "answer": "$정답$"',
-            "      },",
-            '      "drills": [',
-            '        { "no": 1, "question": "개념을 바로 손으로 확인하는 초단문 연습 1 (1~2분)", "hint": "짧은 힌트", "answer": "$정답$" },',
-            '        { "no": 2, "question": "개념을 바로 손으로 확인하는 초단문 연습 2 (1~2분)", "hint": "짧은 힌트", "answer": "$정답$" }',
-            "      ]",
-            "    }",
-            "  ],",
-            '  "problems": [',
-            "    {",
-            '      "no": 1,',
-            '      "conceptName": "활용하는 핵심 개념명",',
-            '      "type": "성적표 세부유형명",',
-            '      "difficulty": "기초",',
-            '      "minutes": 4,',
-            '      "stem": "개념을 직접 활용해 푸는 아주 기본적인 대표 문제 본문 (수식은 $...$)",',
-            '      "svg": "",',
-            '      "hint": "막힐 때 보는 1줄 힌트 (정답 직접 노출 금지)",',
-            '      "answer": "최종 정답 (예: $12$)",',
-            '      "solution": "학생이 혼자 보고 완벽히 이해하는 친절한 단계별 풀이",',
-            '      "teachTip": "이 문제를 스스로 풀면 극복되는 핵심 포인트 1줄"',
-            "    }",
-            "  ]",
+            '  "targetSummary": "핵심 보완 목표 1줄 요약",',
+            '  "encourageNote": "학생 수준에 맞춘 따뜻한 격려 1문장 (이모지 금지)",',
+            '  "admissionRiskConclusion": "' + (isM ? 'KMO 1차 고득점·2차 수상' : '영재학교 최종합격') + ' 관점 + 수준(' + tier.tierShort + ') + 전수 ' + pickedCnt + '장 분석을 연결한 명확한 처방 결론 (2~3문장)",',
+            '  "examDiagnosisSummary": "전수 ' + pickedCnt + '장 시험지에서 확인된 반복 오답 패턴·풀이 습관 및 핵심 진단 요약 (2~3문장)",',
+            '  "missingConcepts": [{ "conceptName": "핵심 개념/전략명", "linkedType": "세부유형명", "evidenceFromExam": "구체 근거", "priority": "최우선" }],',
+            '  "conceptModules": [{ "conceptName": "핵심 개념/전략명", "linkedType": "세부유형명", "summaryRule": "핵심 원리·함정 규칙 1~2줄", "explanation": "수준 맞춤 독학 설명", "svg": "", "workedExample": { "problem": "모범 예제", "thinkingStart": "생각의 출발점", "steps": "1단계: ...\\n2단계: ...", "answer": "$정답$" }, "drills": [{ "no": 1, "question": "연습 1", "hint": "힌트", "answer": "$정답$" }, { "no": 2, "question": "연습 2", "hint": "힌트", "answer": "$정답$" }] }],',
+            '  "problems": [{ "no": 1, "conceptName": "핵심 개념/전략명", "type": "세부유형명", "difficulty": "기초|기본|실전|심화", "minutes": 5, "stem": "문제 본문", "svg": "", "hint": "힌트", "answer": "$정답$", "solution": "단계별 무결점 정해", "teachTip": "극복 포인트 / 별해·감점 주의" }]',
             "}",
             "```"
           ].filter(Boolean).join("\n");
@@ -9243,6 +9346,7 @@
           const analyzedExams = pickedAll.slice(0, 40).map(function(ex) {
             return { matchKey: ex.matchKey, title: ex.title, book: ex.book, round: ex.round, source: ex.source || "erp_score", totalScore: ex.totalScore, maxTotalScore: ex.maxTotalScore, missedCount: ex.missedCount || 0 };
           });
+          const tierMeta = resolveAdaptiveTier_(ctx);
           const payload = {
             wsId: wsObj.wsId || "",
             erpId: ctx.erpId,
@@ -9252,7 +9356,7 @@
             book: ctx.book,
             pureRound: ctx.pureRound,
             subject: normRemSubj_(ctx.subject),
-            level: ST.level,
+            level: tierMeta.tierCode,
             workbookType: wsObj.workbookType || "self_study_workbook",
             estimatedMinutes: wsObj.estimatedMinutes || 25,
             pickedTypes: (wsObj.problems || []).map(function(p) { return p.type; }),
@@ -9266,7 +9370,18 @@
             missingConcepts: wsObj.missingConcepts || [],
             conceptModules: wsObj.conceptModules || [],
             problems: wsObj.problems,
-            meta: Object.assign({}, wsObj.meta || {}, { analyzedExamTotalCount: pickedAll.length })
+            meta: Object.assign({}, wsObj.meta || {}, {
+              analyzedExamTotalCount: pickedAll.length,
+              track: tierMeta.track,
+              tierCode: tierMeta.tierCode,
+              tierShort: tierMeta.tierShort,
+              tierLabel: tierMeta.tierLabel,
+              tierGoal: tierMeta.tierGoal,
+              part1Title: tierMeta.part1Title,
+              part2Title: tierMeta.part2Title,
+              admBoxTitle: tierMeta.admBoxTitle,
+              adaptiveVersion: "v2_track_tier"
+            })
           };
           return callMathServer_("saveRemedialWorksheet", [payload])
             .then(function(res) {
@@ -10025,33 +10140,39 @@
           const cMods = Array.isArray(ws.conceptModules) ? ws.conceptModules : [];
           const probs = Array.isArray(ws.problems) ? ws.problems : [];
 
+          const wsMeta = (ws && ws.meta && typeof ws.meta === "object") ? ws.meta : {};
+          const tierEyebrow = wsMeta.tierLabel ? (wsMeta.tierLabel + ' · ') : '';
+          const admBoxTitleP = wsMeta.admBoxTitle || (wsMeta.track === "M" ? "KMO 2차 수상 · 1차 고득점 전략 처방" : "영재·과학고 입시 분석 연계 실전 보완 결론");
+          const part1TitleP = wsMeta.part1Title || "핵심 개념 혼자 익히기 & 개념 확인 연습";
+          const part2TitleP = wsMeta.part2Title || (subjNm + " 개념 활용 기본 문제");
+
           // PART 1: 시험지 진단 + 개념 독학 + 따라하기 예제 + 바로 확인 개념 연습
           let part1Html = '<div class="rw-sheet-sec' + (isBundle ? ' rw-pb' : '') + '">' +
             '<div class="rw-head">' +
               '<div class="rw-head-l">' +
-                '<div class="rw-eyebrow">CMS PYEONGCHON · SELF-STUDY CONCEPT WORKBOOK (' + escR_(subjNm) + ' · ' + escR_(roundLabel) + ')</div>' +
-                '<div class="rw-title">' + escR_(ws.title) + '</div>' +
+                '<div class="rw-eyebrow">CMS PYEONGCHON · ' + escR_(tierEyebrow) + escR_(subjNm) + ' · ' + escR_(roundLabel) + '</div>' +
+                '<div class="rw-title">' + renderReportMathHtml_(ws.title, false) + '</div>' +
                 '<div class="rw-meta-inline"><strong>' + escR_(stuNm) + '</strong>' + (clsTxt ? (' · ' + escR_(clsTxt)) : '') + (erpId ? (' · 학번 ' + escR_(erpId)) : '') + ' &nbsp;|&nbsp; ' + escR_(subjTxt) + ' · ' + dateStr + '</div>' +
               '</div>' +
               '<div class="rw-qr-box"><div class="rw-qr-svg">' + qrSvgHtml + '</div><div class="rw-qr-cap">' + escR_(wsId) + '</div></div>' +
             '</div>' +
             '<div class="rw-info-strip">' +
               '<span><strong>혼자 공부 목표:</strong> ' + renderReportMathHtml_(ws.targetSummary || subjNm, false) + '</span>' +
-              '<span>개념 ' + cMods.length + '개 · 기본문제 ' + probs.length + '문항 · 예상 <strong>' + estMin + '분</strong></span>' +
+              '<span>모듈 ' + cMods.length + '개 · 문제 ' + probs.length + '문항 · 예상 <strong>' + estMin + '분</strong></span>' +
             '</div>';
 
           if (ws.admissionRiskConclusion) {
-            part1Html += '<div class="rw-adm-box"><div class="rw-adm-hd">영재·과학고 입시 분석 연계 실전 보완 결론</div><div>' + renderReportMathHtml_(ws.admissionRiskConclusion, false) + '</div></div>';
+            part1Html += '<div class="rw-adm-box"><div class="rw-adm-hd">' + escR_(admBoxTitleP) + '</div><div>' + renderReportMathHtml_(ws.admissionRiskConclusion, false) + '</div></div>';
           }
           if (ws.examDiagnosisSummary) {
             const totalExCnt = (ws.meta && ws.meta.analyzedExamTotalCount) || (ws.analyzedExams && ws.analyzedExams.length) || 0;
-            part1Html += '<div class="rw-diag-box"><div class="rw-diag-hd">전수 시험지 분석 진단' + (totalExCnt > 0 ? (' (총 ' + totalExCnt + '장 검사)') : '') + ' · 오늘 잡을 핵심 개념</div><div>' + renderReportMathHtml_(ws.examDiagnosisSummary, false) + '</div></div>';
+            part1Html += '<div class="rw-diag-box"><div class="rw-diag-hd">전수 시험지 분석 진단' + (totalExCnt > 0 ? (' (총 ' + totalExCnt + '장 검사)') : '') + ' · 핵심 진단</div><div>' + renderReportMathHtml_(ws.examDiagnosisSummary, false) + '</div></div>';
           } else if (ws.conceptSummary) {
             part1Html += '<div class="rw-diag-box"><div class="rw-diag-hd">핵심 개념 요약</div><div>' + renderReportMathHtml_(ws.conceptSummary, false) + '</div></div>';
           }
 
           if (cMods.length) {
-            part1Html += '<div class="rw-part-hd"><span>PART 1</span>핵심 개념 혼자 익히기 &amp; 개념 확인 연습</div>';
+            part1Html += '<div class="rw-part-hd"><span>PART 1</span>' + escR_(part1TitleP.replace(/^PART\s*1\s*[·.]\s*/i, "")) + '</div>';
             cMods.forEach(function(m, mi) {
               const cleanSvg = (typeof trNsnSanitizeSvg_ === "function" && m.svg) ? trNsnSanitizeSvg_(m.svg) : "";
               part1Html += '<div class="rw-cmod">' +
@@ -10089,8 +10210,8 @@
             '<span class="rw-fid tl"></span><span class="rw-fid tr"></span><span class="rw-fid bl"></span><span class="rw-fid br"></span>' +
             '<div class="rw-head">' +
               '<div class="rw-head-l">' +
-                '<div class="rw-eyebrow">PART 2 · CONCEPT APPLICATION PRACTICE (스캔 자동채점 제출 페이지)</div>' +
-                '<div class="rw-title">' + escR_(subjNm) + ' 개념 활용 기본 문제 (' + probs.length + '문항)</div>' +
+                '<div class="rw-eyebrow">PART 2 · ' + escR_(tierEyebrow) + '스캔 자동채점 제출 페이지</div>' +
+                '<div class="rw-title">' + escR_(part2TitleP.replace(/^PART\s*2\s*[·.]\s*/i, "")) + ' (' + probs.length + '문항)</div>' +
                 '<div class="rw-meta-inline"><strong>' + escR_(stuNm) + '</strong>' + (clsTxt ? (' · ' + escR_(clsTxt)) : '') + (erpId ? (' · 학번 ' + escR_(erpId)) : '') + ' &nbsp;|&nbsp; ' + escR_(roundLabel) + ' · ' + dateStr + '</div>' +
               '</div>' +
               '<div class="rw-qr-box"><div class="rw-qr-svg">' + qrSvgHtml + '</div><div class="rw-qr-cap">' + escR_(wsId) + '</div></div>' +
@@ -10372,6 +10493,7 @@
         function selectSubjectContext_(idx) {
           const ctx = getCtx_(idx);
           ST.activeIdx = ctx ? ctx.idx : 0;
+          ST.adaptiveTierOverride = "auto";
           ST.editIdx = -1;
           ST.showAllExams = false;
           ST.isError = false;
@@ -10406,15 +10528,35 @@
           const doneCnt = plan.mastered.length;
           const pct = plan.totalCount > 0 ? Math.round((doneCnt / tot) * 100) : 0;
 
-          // 마스터리 진척도 + 교육과정 배지
+          const activeTier = resolveAdaptiveTier_(ctx);
+          // 마스터리 진척도 + 트랙·수준별 유동 처방 선택 바
           html += '<div class="tr-rem-mastery-bar">' +
             '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
               trRemIc_("check", 15) +
               '<span><strong>' + escR_(ctx.subject) + '</strong></span>' +
               '<span class="tr-rem-qtag" style="background:#dbeafe;color:#1d4ed8;">' + escR_(currGuide.badge) + '</span>' +
+              '<span class="tr-rem-qtag" style="background:#ecfdf5;color:#047857;">' + escR_(activeTier.tierShort) + '</span>' +
               '<span style="font-variant-numeric:tabular-nums;font-size:11.5px;">극복 완료 <strong>' + doneCnt + '</strong> / ' + plan.totalCount + '유형 (' + pct + '%)</span>' +
             '</div>' +
             '<div class="tr-rem-mastery-track"><div class="tr-rem-mastery-fill" style="width:' + pct + '%;"></div></div>' +
+          '</div>';
+
+          html += '<div class="tr-rem-panel" style="padding:10px 13px;background:#f8fafc;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+              '<div style="font-size:12px;font-weight:700;color:#0f172a;">' + (activeTier.track === "M" ? 'M반 KMO 2차 수상 · 1차 고득점 수준별 유동 처방' : 'G반 영재학교 최종합격 수준별 유동 처방') + '</div>' +
+              '<div class="tr-rem-seg" style="width:auto;">' +
+                activeTier.catalog.map(function(tc) {
+                  const isAct = tc.tierCode === activeTier.tierCode;
+                  const isAuto = tc.tierCode === activeTier.autoTierCode;
+                  return '<button type="button" class="tr-rem-seg-btn' + (isAct ? ' active' : '') + '" onclick="trRemSetTierOverride_(\'' + escR_(tc.tierCode) + '\')" title="' + escR_(tc.tierGoal) + '">' +
+                    escR_(tc.tierShort) + (isAuto ? ' (자동)' : '') +
+                  '</button>';
+                }).join("") +
+              '</div>' +
+            '</div>' +
+            '<div style="font-size:11.5px;color:#475569;margin-top:4px;line-height:1.48;">' +
+              '<strong>' + escR_(activeTier.tierLabel) + ':</strong> ' + escR_(activeTier.tierGoal) +
+            '</div>' +
           '</div>';
 
           // 0) 영재·과학고 입시 적합도 분석 연계 배너
