@@ -1,5 +1,5 @@
-/* CMS 평촌 V2 초고속 정적 캐시 서비스 워커 (Build 20261211061931) */
-const CACHE_NAME = "cms-v2-sw-20261211061931";
+/* CMS 평촌 V2 초고속 정적 캐시 서비스 워커 (Build 20261211062446) */
+const CACHE_NAME = "cms-v2-sw-20261211062446";
 const CACHE_PREFIX = "cms-v2-sw-";
 
 self.addEventListener("install", (event) => {
@@ -84,5 +84,75 @@ self.addEventListener("fetch", (event) => {
         return netPromise.then((resp) => resp || new Response("Offline", { status: 503 }));
       })
     )
+  );
+});
+
+/* ===== 로그인 교사 전용 Web Push 알림 수신 · 클릭 이동 ===== */
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (_) {
+    try { data = { body: event.data ? event.data.text() : "" }; } catch (__) { data = {}; }
+  }
+  const title = String(data.title || "CMS 평촌 교사 포털 알림");
+  const body = String(data.body || "새로운 교사 알림이 도착했습니다.");
+  const tag = String(data.tag || "cms-portal-push");
+  const url = String(data.url || "/v2/#open=push_notice");
+  const options = {
+    body,
+    icon: "/icon-192.png",
+    badge: "/icon-192.png",
+    tag,
+    renotify: true,
+    requireInteraction: Boolean(data.urgent),
+    data: {
+      url,
+      open: String(data.open || "push_notice"),
+      roomId: String(data.roomId || ""),
+      noticeId: String(data.noticeId || ""),
+      type: String(data.type || "notice")
+    }
+  };
+  event.waitUntil(
+    Promise.all([
+      self.registration.showNotification(title, options),
+      self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+        clients.forEach((c) => {
+          try { c.postMessage({ type: "CMS_PUSH_RECEIVED", payload: data }); } catch (_) {}
+        });
+      }).catch(() => {})
+    ])
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const nd = (event.notification && event.notification.data) || {};
+  const targetUrl = new URL(String(nd.url || "/v2/#open=push_notice"), self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const c of clients) {
+        try {
+          const u = new URL(c.url);
+          if (u.origin === self.location.origin && u.pathname.startsWith("/v2/")) {
+            if (typeof c.focus === "function") c.focus();
+            c.postMessage({ type: "CMS_PUSH_OPEN", payload: nd });
+            return;
+          }
+        } catch (_) {}
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+    })
+  );
+});
+
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      clients.forEach((c) => {
+        try { c.postMessage({ type: "CMS_PUSH_SUB_CHANGED" }); } catch (_) {}
+      });
+    }).catch(() => {})
   );
 });

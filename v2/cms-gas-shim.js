@@ -12,12 +12,54 @@
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   var AUTH_KEY = "CMS_PORTAL_AUTH_V1";
-  var PARTIAL_VERS = {"WeeklyTestView":"20261211_238","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V8","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261210_V11","MAttendanceView":"MA_20261210_V11","StudentTimetableView":"ST_20261210_V8","PortalAdminView":"PA_20261210_V2","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261210_V1","AdmissionBoardView":"ADM_20261210_V9","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4","LectureNoteView":"MLN_20261210_V5"};
-  var BUILD_TAG = "20261211061931";
+  var PARTIAL_VERS = {"WeeklyTestView":"20261211_238","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V8","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261211_V12","MAttendanceView":"MA_20261210_V11","StudentTimetableView":"ST_20261210_V8","PortalAdminView":"PA_20261210_V2","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261210_V1","AdmissionBoardView":"ADM_20261210_V9","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4","LectureNoteView":"MLN_20261210_V5"};
+  var BUILD_TAG = "20261211062446";
   var INDEX_HASH = "c7846541cca5";
 
   window.__CMS_STANDALONE_V2__ = true;
   window.__CMS_V2_BUILD__ = BUILD_TAG;
+  window.__CMS_EDGE_API_URL__ = EDGE_API_URL;
+
+  // ★ 로그아웃·세션 만료 시 브라우저 푸시 구독 즉시 해지 + 서버 D1 구독 삭제 (비로그인 기기 푸시 0건 보장)
+  window.__CMS_PUSH_LOGOUT_CLEANUP__ = function (oldToken) {
+    var tok = String(oldToken || "").trim();
+    if (!tok) {
+      try { tok = localStorage.getItem(TOKEN_KEY) || ""; } catch (_) {}
+    }
+    var sendLogoutBeacon = function (ep) {
+      try {
+        if (!EDGE_API_URL) return;
+        fetch(EDGE_API_URL, {
+          method: "POST",
+          mode: "cors",
+          keepalive: true,
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify({ action: "v2_push_logout", endpoint: String(ep || ""), token: tok })
+        }).catch(function () {});
+      } catch (_) {}
+    };
+    try {
+      if ("serviceWorker" in navigator && "PushManager" in window) {
+        return navigator.serviceWorker.getRegistration("./").then(function (reg) {
+          if (!reg || !reg.pushManager) {
+            if (tok) sendLogoutBeacon("");
+            return;
+          }
+          return reg.pushManager.getSubscription().then(function (sub) {
+            var ep = sub && sub.endpoint ? String(sub.endpoint) : "";
+            if (ep || tok) sendLogoutBeacon(ep);
+            if (sub && typeof sub.unsubscribe === "function") {
+              return sub.unsubscribe().catch(function () {});
+            }
+          });
+        }).catch(function () {
+          if (tok) sendLogoutBeacon("");
+        });
+      }
+    } catch (_) {}
+    if (tok) sendLogoutBeacon("");
+    return Promise.resolve();
+  };
 
   // 자동 업데이트용 캐시버스터 파라미터(?_v=...) 주소창에서 즉시 정리
   (function stripReloadBusterParam() {
@@ -108,13 +150,23 @@
     });
   }
 
+  var TEACHER_PUSH_EDGE_METHODS = {
+    getTeacherPushCenter: 1, getTeacherPushUnreadCount: 1,
+    registerTeacherPushSub: 1, unregisterTeacherPushSub: 1,
+    saveTeacherPushPrefs: 1, sendMyTestPush: 1,
+    publishTeacherPushNotice: 1, markTeacherNoticeRead: 1,
+    remindUnreadTeacherNotice: 1, deleteTeacherPushNotice: 1,
+    adminToggleTeacherPush: 1
+  };
+
   function postGas(payload) {
+    var isPushEdgeOnly = Boolean(payload && payload.action === "v2_rpc" && TEACHER_PUSH_EDGE_METHODS[payload.method]);
     var isReadOrAuth = !payload || payload.action !== "v2_rpc" || payload.method === "getTeamChatBundle" || Object.prototype.hasOwnProperty.call(PORTAL_READ_FORCE_IDX, payload.method);
     var isChunkUpload = Boolean(payload && payload.action === "v2_rpc" && (payload.method === "uploadGAttHandoutFileChunk" || payload.method === "uploadMAttHandoutFileChunk" || payload.method === "uploadTeamChatFileChunk"));
     if (EDGE_API_URL) {
       return postSingleUrl(EDGE_API_URL, payload, isChunkUpload ? 60000 : (isReadOrAuth ? 30000 : 45000)).catch(function (edgeErr) {
-        // ★ 비멱등 쓰기(저장·삭제)는 엣지에서 이미 실행됐을 수 있으므로 자동 중복 재전송 차단 (읽기·인증만 GAS 폴백)
-        if (!isReadOrAuth) throw edgeErr;
+        // ★ 비멱등 쓰기(저장·삭제) 및 Edge 전용 푸시 RPC는 GAS 자동 재전송 차단
+        if (!isReadOrAuth || isPushEdgeOnly) throw edgeErr;
         console.warn("[V2] Edge API fallback -> GAS:", edgeErr && edgeErr.message ? edgeErr.message : edgeErr);
         return postSingleUrl(GAS_API_URL, payload, 40000);
       });
@@ -123,6 +175,8 @@
   }
 
   function handleAuthExpired() {
+    var prevTok = getToken();
+    try { if (typeof window.__CMS_PUSH_LOGOUT_CLEANUP__ === "function") window.__CMS_PUSH_LOGOUT_CLEANUP__(prevTok); } catch (_) {}
     setToken("");
     clearPortalRpcMem();
     portalIdbClearAll();
@@ -170,7 +224,8 @@
     listMathLectureNotes: 0, getMathLectureNoteDetail: -1,
     getPublishedMathLectureNotesIndex: 0, getPublishedMathLectureNoteForStudent: -1,
     searchMathLectureBankProblems: -1, fetchMathVideoTranscript: -1,
-    getRemedialWorksheetById: -1
+    getRemedialWorksheetById: -1,
+    getTeacherPushCenter: -1, getTeacherPushUnreadCount: -1
   };
 
   // 브라우저 IndexedDB 영구 SWR 대상 (실시간 폴링·채팅·대용량 블롭 제외 -> 안전하게 0.01초 즉시 부팅!)
