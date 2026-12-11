@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211122925" data-ext-app="science"></script>
+  <script src="../cms-ext-shim.js?v=20261211131223" data-ext-app="science"></script>
   <title>CMS 과학 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1380,7 +1380,7 @@
 
   async function tbFetchAndMergeRemotePacks_(packList) {
     const results = await Promise.all(packList.map(function(pk) {
-      return fetch(pk.url + "?v=20261209_os1", { cache: "default" })
+      return fetch(pk.url + "?v=20261211_svg2", { cache: "default" })
         .then(function(r) { return r.ok ? r.json() : null; })
         .then(function(d) { return { pk: pk, data: d }; })
         .catch(function() { return { pk: pk, data: null }; });
@@ -20138,7 +20138,7 @@
             else if (!optSilentHud) alert(errMsg);
             if (typeof onReady === "function") onReady(false, errMsg);
           })
-          .getScienceBuiltinBanks(teacherPwSession, canGz, isEdgeHost, "cp90");
+          .getScienceBuiltinBanks(teacherPwSession, canGz, isEdgeHost, "cp90_svg2");
       }
 
       function doTeacherLogout() {
