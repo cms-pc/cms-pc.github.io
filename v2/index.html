@@ -6,9 +6,14 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <title>CMS 평촌 교사 포털 (초고속 직결)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
-  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="CMS 포털">
+  <meta name="theme-color" content="#0f172a">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261211063146"></script>
+  <script src="./cms-gas-shim.js?v=20261211063425"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -7424,7 +7429,7 @@
       return '<svg class="cms-ic' + (cls ? (' ' + cls) : '') + '" style="width:' + s + 'px;height:' + s + 'px;" viewBox="0 0 24 24" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
     };
 
-    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261211_239","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261211_V9","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261211_V12","MAttendanceView":"MA_20261210_V11","StudentTimetableView":"ST_20261210_V8","PortalAdminView":"PA_20261210_V2","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261210_V1","AdmissionBoardView":"ADM_20261210_V9","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4","LectureNoteView":"MLN_20261210_V5"};
+    const PORTAL_PARTIAL_VERS = {"WeeklyTestView":"20261211_239","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261211_V9","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261211_V12","MAttendanceView":"MA_20261210_V11","StudentTimetableView":"ST_20261210_V8","PortalAdminView":"PA_20261210_V2","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261210_V1","AdmissionBoardView":"ADM_20261211_V10","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4","LectureNoteView":"MLN_20261210_V5"};
     const WT_VIEW_ASSET_VER = (PORTAL_PARTIAL_VERS && PORTAL_PARTIAL_VERS.WeeklyTestView) || (document.body && document.body.getAttribute ? document.body.getAttribute("data-wt-view-ver") : "") || "1";
 
     // =========================================================================
@@ -20386,12 +20391,16 @@
     (function () {
       "use strict";
 
+      const DEFAULT_VAPID_PUBLIC_KEY_ = "BFW5slvaX6yTRVpCLxfcM20TKXUTOtAVohVmQkTFlYDc4MJH16Hqjam--eEY1ndCyA0Spe7bDJn9z9J5zcM1tHY";
+
       const PS = {
         open: false,
         loading: false,
         busy: false,
         tab: "inbox", // 'inbox' | 'compose' | 'admin'
-        vapidPublicKey: "",
+        vapidPublicKey: DEFAULT_VAPID_PUBLIC_KEY_,
+        swReg: null,
+        lastErr: "",
         me: { teacherName: "", role: "teacher" },
         prefs: { enabled: true, prefNotice: true, prefTeamchat: true, prefMention: true },
         myDevices: [],
@@ -20413,6 +20422,74 @@
         },
         initedForKey: "",
         pollTimer: null
+      };
+
+      function psIsIos_() {
+        try {
+          const ua = navigator.userAgent || "";
+          return /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function psIsStandalone_() {
+        try {
+          return Boolean(
+            (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+            window.navigator.standalone === true
+          );
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function psIsIosNonSafari_() {
+        try {
+          if (!psIsIos_()) return false;
+          const ua = navigator.userAgent || "";
+          return /CriOS|FxiOS|EdgiOS|KAKAOTALK|NAVER|Line\/|Instagram|FBAN|FBAV/i.test(ua);
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function psEnsureSwReg_() {
+        if (PS.swReg && PS.swReg.pushManager) return PS.swReg;
+        if (!("serviceWorker" in navigator)) return null;
+        try {
+          let reg = await navigator.serviceWorker.getRegistration("/v2/");
+          if (!reg) reg = await navigator.serviceWorker.getRegistration();
+          if (!reg) reg = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
+          if (reg && !reg.active) {
+            try {
+              const readyReg = await Promise.race([
+                navigator.serviceWorker.ready,
+                new Promise(function (res) { setTimeout(function () { res(reg); }, 2500); })
+              ]);
+              if (readyReg) reg = readyReg;
+            } catch (_) {}
+          }
+          if (reg) PS.swReg = reg;
+          return reg;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      window.cmsCopyPortalUrlForIos_ = function () {
+        const u = "https://cms-pc.github.io/v2/";
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(u).then(function () {
+              if (typeof toast === "function") toast("포털 주소가 복사되었습니다. Safari 주소창에 붙여넣어 열어주세요.");
+            }).catch(function () {
+              prompt("아래 주소를 복사해 Safari에서 열어주세요.", u);
+            });
+            return;
+          }
+        } catch (_) {}
+        prompt("아래 주소를 복사해 Safari에서 열어주세요.", u);
       };
 
       function psEsc_(s) {
@@ -20442,14 +20519,7 @@
       }
 
       function psIsIosSafariNotStandalone_() {
-        try {
-          const ua = navigator.userAgent || "";
-          const isIos = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-          const standalone = Boolean((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone);
-          return isIos && !standalone;
-        } catch (_) {
-          return false;
-        }
+        return psIsIos_() && !psIsStandalone_();
       }
 
       function psDetectDeviceLabel_() {
@@ -20495,7 +20565,7 @@
       async function psGetCurrentSub_() {
         if (!psIsPushSupported_()) return null;
         try {
-          const reg = await navigator.serviceWorker.getRegistration("./") || await navigator.serviceWorker.ready;
+          const reg = await psEnsureSwReg_();
           if (!reg || !reg.pushManager) return null;
           const sub = await reg.pushManager.getSubscription();
           PS.currentEndpoint = sub && sub.endpoint ? String(sub.endpoint) : "";
@@ -20568,17 +20638,25 @@
         let statusText = "꺼짐 · 스위치를 켜면 로그인된 이 기기로 실시간 앱 푸시가 도착합니다.";
         if (!window.__CMS_STANDALONE_V2__) {
           statusText = "앱 푸시 알림은 초고속 직결 포털(cms-pc.github.io/v2/)에서 사용할 수 있습니다.";
+        } else if (psIsIosNonSafari_()) {
+          statusText = "아이폰 Chrome·카톡 내 브라우저에서는 앱 푸시가 제한됩니다. Safari로 열어 '홈 화면에 추가' 후 켜주세요.";
         } else if (psIsIosSafariNotStandalone_()) {
-          statusText = "아이폰은 Safari 하단 공유 버튼 → '홈 화면에 추가' 후 열어야 앱 푸시를 켤 수 있습니다.";
+          statusText = "아이폰은 Safari 하단 공유 버튼 → '홈 화면에 추가' 후 홈 화면 아이콘으로 열어야 알림을 켤 수 있습니다.";
         } else if (!supported) {
-          statusText = "현재 브라우저는 웹 푸시 알림을 지원하지 않습니다. (Chrome · Edge · Safari 권장)";
+          statusText = psIsIos_()
+            ? "아이폰 iOS 16.4 이상 · 홈 화면 앱에서만 웹 푸시를 지원합니다. (홈 화면 아이콘 삭제 후 다시 추가해 보세요)"
+            : "현재 브라우저는 웹 푸시 알림을 지원하지 않습니다. (Chrome · Edge · Safari 권장)";
         } else if (perm === "denied") {
-          statusText = "브라우저에서 알림이 차단되어 있습니다. 주소창 자물쇠 아이콘 → 알림 '허용' 후 다시 켜주세요.";
+          statusText = psIsIos_()
+            ? "아이폰 설정 → 알림 → 'CMS 포털'에서 알림 허용을 켜신 뒤 다시 시도해 주세요."
+            : "브라우저에서 알림이 차단되어 있습니다. 주소창 자물쇠 아이콘 → 알림 '허용' 후 다시 켜주세요.";
         } else if (isOn) {
           statusText = "켜짐 · " + name + " 선생님 명의로 공지·팀소통 앱 알림 수신 중 (로그아웃 시 자동 해제)";
         } else if (PS.currentDevice && PS.currentDevice.subscribed && !PS.currentDevice.enabled) {
           statusText = "일시 중지됨 · 스위치를 켜면 즉시 알림 수신이 재개됩니다.";
         }
+
+        const envDiag = psDetectDeviceLabel_() + (psIsIos_() ? (psIsStandalone_() ? " (홈화면 앱)" : " (일반 브라우저)") : "");
 
         host.innerHTML =
           '<div class="cms-push-master">' +
@@ -20589,9 +20667,11 @@
                 '<span class="cms-push-pill ' + (isOn ? "ok" : "") + '">' + (isOn ? "ON" : "OFF") + '</span>' +
               '</div>' +
               '<div class="cms-push-master-desc">' + psEsc_(statusText) + '</div>' +
+              '<div style="font-size:10.5px; color:var(--text-4, #94a3b8); margin-top:3px;">현재 환경: ' + psEsc_(envDiag) + '</div>' +
+              (PS.lastErr ? '<div style="font-size:11px; color:#dc2626; font-weight:600; margin-top:4px;">' + psEsc_(PS.lastErr) + '</div>' : '') +
             '</div>' +
             '<button type="button" id="cmsPushMasterToggleBtn" class="cms-push-switch ' + (isOn ? "on" : "") + '" ' +
-              (PS.busy || !supported ? "disabled " : "") +
+              (PS.busy ? "disabled " : "") +
               'role="switch" aria-checked="' + (isOn ? "true" : "false") + '" aria-label="이 기기 앱 푸시 켜기 또는 끄기" ' +
               'onclick="cmsToggleMyDevicePush_()">' +
               '<span class="cms-push-switch-knob"></span>' +
@@ -20633,10 +20713,16 @@
         }
 
         if (psIsIosSafariNotStandalone_()) {
+          const isNonSafari = psIsIosNonSafari_();
           parts.push(
             '<div class="cms-push-banner warn">' +
-              '<strong>아이폰(iOS) 앱 알림 안내</strong><br>' +
-              'Safari 하단 공유 버튼 → <strong>홈 화면에 추가</strong>로 아이콘을 만든 뒤 그 아이콘으로 로그인하면 잠금화면 앱 알림을 받을 수 있습니다.' +
+              '<strong>아이폰(iOS) 앱 알림 켜는 방법 (30초 · 1회만 설정)</strong><br>' +
+              (isNonSafari
+                ? '현재 <strong>Safari가 아닌 앱(Chrome · 카톡 등)</strong>으로 열려 있습니다.<br>1) 아래 버튼으로 포털 주소를 복사해 <strong>Safari</strong>에서 열기<br>2) Safari 하단 <strong>공유 버튼(□↑) → 홈 화면에 추가</strong><br>3) 홈 화면에 생긴 <strong>CMS 포털</strong> 아이콘을 눌러 로그인 후 알림 스위치 ON'
+                : 'Apple iOS 정책상 일반 Safari 탭에서는 웹 푸시가 비활성화되어 있습니다.<br>1) Safari 하단 <strong>공유 버튼(□↑)</strong> 누르기<br>2) 아래로 내려 <strong>홈 화면에 추가</strong> 선택<br>3) 홈 화면에 생긴 <strong>CMS 포털</strong> 아이콘으로 열어서 알림 스위치 ON') +
+              '<div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">' +
+                '<button type="button" class="cms-push-btn sm" onclick="cmsCopyPortalUrlForIos_()">포털 주소 복사 (Safari용)</button>' +
+              '</div>' +
             '</div>'
           );
         }
@@ -20998,16 +21084,68 @@
 
       window.cmsToggleMyDevicePush_ = async function () {
         const auth = psAuth_();
+        PS.lastErr = "";
         if (!auth.loggedIn) {
           if (typeof toast === "function") toast("로그인 후 이용해 주세요.", "warn");
           return;
         }
-        if (!psIsPushSupported_()) {
-          if (typeof toast === "function") toast("이 환경에서는 웹 푸시 알림을 지원하지 않습니다.", "warn");
+        if (!window.__CMS_STANDALONE_V2__) {
+          if (typeof toast === "function") toast("초고속 직결 포털(cms-pc.github.io/v2/)에서 알림을 켤 수 있습니다.", "warn");
           return;
         }
+        if (psIsIosNonSafari_()) {
+          PS.lastErr = "아이폰 Chrome·카톡 등에서는 웹 푸시가 차단됩니다. 아래 '포털 주소 복사'로 Safari에서 연 뒤 '홈 화면에 추가'해 주세요.";
+          psRenderMasterBar_();
+          if (typeof toast === "function") toast("Safari에서 열어 '홈 화면에 추가' 후 켜주세요.", "warn");
+          return;
+        }
+        if (psIsIosSafariNotStandalone_()) {
+          PS.lastErr = "Safari 일반 창에서는 아이폰 알림이 켜지지 않습니다. Safari 하단 공유(□↑) → '홈 화면에 추가' → 홈화면 아이콘으로 열어서 켜주세요.";
+          psRenderMasterBar_();
+          if (typeof toast === "function") toast("Safari 하단 공유(□↑) → '홈 화면에 추가' 후 홈화면 아이콘에서 켜주세요.", "warn");
+          return;
+        }
+        if (!psIsPushSupported_()) {
+          PS.lastErr = psIsIos_()
+            ? "iOS 16.4 이상 홈 화면 앱에서만 지원됩니다. 기존 홈화면 아이콘을 지우고 Safari에서 다시 '홈 화면에 추가'해 주세요."
+            : "현재 브라우저는 웹 푸시(PushManager)를 지원하지 않습니다.";
+          psRenderMasterBar_();
+          if (typeof toast === "function") toast(PS.lastErr, "warn");
+          return;
+        }
+
         const perm = Notification.permission;
         const currentlyOn = Boolean(PS.currentDevice && PS.currentDevice.subscribed && PS.currentDevice.enabled && perm === "granted");
+
+        // ★ iOS Safari 핵심: DOM을 다시 그리기 전에 클릭 제스처 동기 스택에서 Notification.requestPermission()을 가장 먼저 호출!
+        let nextPerm = perm;
+        if (!currentlyOn) {
+          if (perm === "denied") {
+            PS.lastErr = psIsIos_()
+              ? "아이폰 설정 → 알림 → 'CMS 포털'에서 알림을 허용해 주세요."
+              : "브라우저 주소창 자물쇠 아이콘에서 알림을 '허용'으로 변경해 주세요.";
+            psRenderMasterBar_();
+            if (typeof toast === "function") toast(PS.lastErr, "warn");
+            return;
+          }
+          if (perm !== "granted") {
+            try {
+              nextPerm = await Promise.resolve(Notification.requestPermission());
+            } catch (permErr) {
+              PS.lastErr = "알림 권한 요청 오류: " + (permErr && permErr.message ? permErr.message : String(permErr));
+              psRenderMasterBar_();
+              if (typeof toast === "function") toast(PS.lastErr, "warn");
+              return;
+            }
+            if (nextPerm !== "granted") {
+              PS.lastErr = "알림 권한이 허용되지 않았습니다. (상태: " + nextPerm + ")";
+              psRenderMasterBar_();
+              if (typeof toast === "function") toast("알림 권한을 허용해야 앱 푸시를 켤 수 있습니다.", "warn");
+              return;
+            }
+          }
+        }
+
         PS.busy = true;
         psRenderMasterBar_();
         try {
@@ -21023,35 +21161,23 @@
               if (typeof toast === "function") toast("이 기기의 앱 푸시 알림을 껐습니다.");
             }
           } else {
-            if (perm === "denied") {
-              if (typeof toast === "function") toast("브라우저 알림 권한이 차단되어 있습니다. 주소창 자물쇠 아이콘에서 알림을 허용해 주세요.", "warn");
-              return;
+            const vapidKey = PS.vapidPublicKey || DEFAULT_VAPID_PUBLIC_KEY_;
+            const targetReg = await psEnsureSwReg_();
+            if (!targetReg || !targetReg.pushManager) {
+              throw new Error("서비스 워커가 아직 준비되지 않았습니다. 앱을 한 번 닫았다가 다시 열어주세요.");
             }
-            const nextPerm = perm === "granted" ? "granted" : await Notification.requestPermission();
-            if (nextPerm !== "granted") {
-              if (typeof toast === "function") toast("알림 권한이 허용되지 않아 앱 푸시를 켤 수 없습니다.", "warn");
-              return;
-            }
-            if (!PS.vapidPublicKey) {
-              const st = await psRpc_("getTeacherPushUnreadCount", {});
-              if (st && st.vapidPublicKey) PS.vapidPublicKey = st.vapidPublicKey;
-            }
-            if (!PS.vapidPublicKey) {
-              if (typeof toast === "function") toast("서버 푸시 공개키를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.", "warn");
-              return;
-            }
-            const reg = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
-            const readyReg = await navigator.serviceWorker.ready;
-            const targetReg = (readyReg && readyReg.pushManager) ? readyReg : reg;
             let sub = await targetReg.pushManager.getSubscription();
             if (!sub) {
               sub = await targetReg.pushManager.subscribe({
                 userVisibleOnly: true,
-                applicationServerKey: psUrlB64ToUint8_(PS.vapidPublicKey)
+                applicationServerKey: psUrlB64ToUint8_(vapidKey)
               });
             }
             const p256dh = psArrayBufToB64u_(sub.getKey("p256dh"));
             const authKey = psArrayBufToB64u_(sub.getKey("auth"));
+            if (!p256dh || !authKey) {
+              throw new Error("기기 암호화 키 생성에 실패했습니다. 다시 시도해 주세요.");
+            }
             const regRes = await psRpc_("registerTeacherPushSub", {
               endpoint: sub.endpoint,
               p256dh: p256dh,
@@ -21063,14 +21189,17 @@
               PS.currentEndpoint = sub.endpoint;
               PS.currentDevice = { subscribed: true, enabled: true, deviceLabel: psDetectDeviceLabel_() };
               PS.prefs.enabled = true;
+              PS.lastErr = "";
               if (typeof toast === "function") toast(regRes.message || "이 기기의 앱 푸시 알림이 켜졌습니다.");
             } else {
-              if (typeof toast === "function") toast((regRes && regRes.message) || "푸시 등록에 실패했습니다.", "warn");
+              PS.lastErr = (regRes && regRes.message) || "푸시 등록에 실패했습니다.";
+              if (typeof toast === "function") toast(PS.lastErr, "warn");
             }
           }
           await window.cmsReloadPushCenter_(false);
         } catch (err) {
-          if (typeof toast === "function") toast("알림 설정 오류: " + (err && err.message ? err.message : String(err)), "warn");
+          PS.lastErr = "알림 설정 오류: " + (err && err.message ? err.message : String(err));
+          if (typeof toast === "function") toast(PS.lastErr, "warn");
         } finally {
           PS.busy = false;
           psRenderAll_();
@@ -21348,7 +21477,9 @@
         const key = (auth.role || "") + ":" + (auth.teacher || "");
         if (PS.initedForKey === key) return;
         PS.initedForKey = key;
-        psSyncExistingBrowserSubOnLogin_().then(function () {
+        psEnsureSwReg_().then(function () {
+          return psSyncExistingBrowserSubOnLogin_();
+        }).then(function () {
           psPollUnreadLight_();
           psCheckUrlHashOpen_();
         });
