@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211043700" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211045552" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7791,22 +7791,25 @@
         const list = Array.isArray(window.TR_REM_CONTEXTS) ? window.TR_REM_CONTEXTS : [];
         if (!list.length) return;
         const adm = window.getTeacherAdmSnapForErp_(teacherAdmCurrentErp_);
-        let pickIdx = 0;
+        let pickIdx = -1;
         if (adm && adm.student && Array.isArray(adm.student.domainProfile) && adm.student.domainProfile.length) {
-          const weakestDom = adm.student.domainProfile.slice().sort(function(a, b) { return Number(a.avgZ || 0) - Number(b.avgZ || 0); })[0];
-          if (weakestDom && weakestDom.label) {
-            const keyLbl = String(weakestDom.label).replace(/심$/, "").trim();
+          const sortedDoms = adm.student.domainProfile.slice().sort(function(a, b) { return Number(a.avgZ || 0) - Number(b.avgZ || 0); });
+          for (let di = 0; di < sortedDoms.length; di++) {
+            const dom = sortedDoms[di];
+            if (!dom || !dom.label) continue;
+            const keyLbl = String(dom.label).replace(/심$/, "").trim();
             const hit = list.find(function(c) {
               const s = String(c.subject || "");
               if (keyLbl === "공") return s.indexOf("공통") !== -1 || s.indexOf("공심") !== -1;
               if (keyLbl === "창의") return s.indexOf("창") !== -1;
               return s.indexOf(keyLbl) !== -1;
             });
-            if (hit) pickIdx = hit.idx;
+            if (hit) { pickIdx = hit.idx; break; }
           }
-        } else {
+        }
+        if (pickIdx < 0) {
           const w = list.slice().sort(function(a, b) { return a.sortScore - b.sortScore; })[0];
-          if (w) pickIdx = w.idx;
+          pickIdx = w ? w.idx : 0;
         }
         if (typeof window.openTrRemedialModal_ === "function") window.openTrRemedialModal_(pickIdx, "build");
       };

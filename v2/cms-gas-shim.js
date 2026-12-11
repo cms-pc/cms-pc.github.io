@@ -13,7 +13,7 @@
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   var AUTH_KEY = "CMS_PORTAL_AUTH_V1";
   var PARTIAL_VERS = {"WeeklyTestView":"20261211_238","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V8","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261210_V11","MAttendanceView":"MA_20261210_V11","StudentTimetableView":"ST_20261210_V8","PortalAdminView":"PA_20261210_V2","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261210_V1","AdmissionBoardView":"ADM_20261210_V9","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4","LectureNoteView":"MLN_20261210_V5"};
-  var BUILD_TAG = "20261211043700";
+  var BUILD_TAG = "20261211045552";
   var INDEX_HASH = "c7846541cca5";
 
   window.__CMS_STANDALONE_V2__ = true;
@@ -109,7 +109,7 @@
   }
 
   function postGas(payload) {
-    var isReadOrAuth = !payload || payload.action !== "v2_rpc" || Object.prototype.hasOwnProperty.call(PORTAL_READ_FORCE_IDX, payload.method) || payload.method === "getAdmissionPredictionBoard" || payload.method === "getAdmissionDocsBootstrap" || payload.method === "listAdmissionPredictionSnapshots" || payload.method === "getKmoPredictionBoard";
+    var isReadOrAuth = !payload || payload.action !== "v2_rpc" || Object.prototype.hasOwnProperty.call(PORTAL_READ_FORCE_IDX, payload.method);
     var isChunkUpload = Boolean(payload && payload.action === "v2_rpc" && (payload.method === "uploadGAttHandoutFileChunk" || payload.method === "uploadMAttHandoutFileChunk" || payload.method === "uploadTeamChatFileChunk"));
     if (EDGE_API_URL) {
       return postSingleUrl(EDGE_API_URL, payload, isChunkUpload ? 60000 : (isReadOrAuth ? 30000 : 45000)).catch(function (edgeErr) {
@@ -125,6 +125,7 @@
   function handleAuthExpired() {
     setToken("");
     clearPortalRpcMem();
+    portalIdbClearAll();
     try { localStorage.removeItem(AUTH_KEY); } catch (_) {}
     try { sessionStorage.removeItem("CMS_CTC_MAP_SS_V1"); } catch (_) {}
     try { if (typeof window.__CMS_CLEAR_CONTACTS_CACHE__ === "function") window.__CMS_CLEAR_CONTACTS_CACHE__(); } catch (_) {}
@@ -142,42 +143,117 @@
   var rpcInflight = {};
   var rpcMemCache = {};
   var PORTAL_MEM_TTL_MS = 20000;
+  var PORTAL_IDB_NAME = "CMS_V2_PORTAL_SWR_V1";
+  var PORTAL_IDB_STORE = "kv";
+  var PORTAL_IDB_TTL_MS = 10 * 60 * 1000;
+  var PORTAL_IDB_REVALIDATE_MS = 18000;
+  var PORTAL_WRITE_SHIELD_KEY = "CMS_V2_PORTAL_WRITE_TS";
+  var portalIdbProm = null;
+
   var PORTAL_READ_FORCE_IDX = {
     getPortalData: 0, getNaesinOmrBootData: 0, getNaesinData: 1, getNaesinGradeBootstrap: 1,
     getSchoolVacationData: 0, getGAttendanceBootData: 0, getGAttendanceData: 1,
-    getGAttendanceExtraData: 0, getMAttendanceData: 0, getMMockBootstrap: 0, getWeeklyTestBootstrap: 0, getNaesinPrepBootData: 0,
+    getGAttendanceExtraData: 0, getGAttTaskMeta: 0, getGAttTaskChecks: -1,
+    getMAttendanceData: 0, getMMockBootstrap: 0, getWeeklyTestBootstrap: 0, getNaesinPrepBootData: 0,
     getStudentTimetableMeta: 0, getStudentContactsBundle: 0, getBridgeRelayStatus: 0,
     getNaesinPrepStudentsLite: 0, getNaesinPrepBoosterStudents: -1, getNaesinClinicBankLight: 0,
+    getNaesinBoosterBriefingSummary: 1,
     getWeeklyTestDomainBank: 1, getNaesinOmrSubjQueue: 1, webAdminBootstrap: 1,
     checkGAttendanceRev: -1, checkMAttendanceRev: -1, getTeamGithubCollaborators: -1,
     getNaesinOmrPrepExamById: -1, getNaesinOmrWrongSetById: -1,
-    getNaesinOmrWrongImages: -1, getWeeklyTestImages: -1, getGAttHandoutFile: -1,
+    getNaesinOmrWrongImages: -1, getWeeklyTestImages: -1,
+    getGAttHandoutFile: -1, getMAttHandoutFile: -1, getTeamChatFile: -1,
+    getAbsenceBoardData: 0, getAdmissionPredictionBoard: 0, getAdmissionDocsBootstrap: 0,
+    listAdmissionPredictionSnapshots: -1, getKmoPredictionBoard: 0, getTeamChatBundle: 0,
     listMathLectureNotes: 0, getMathLectureNoteDetail: -1,
     getPublishedMathLectureNotesIndex: 0, getPublishedMathLectureNoteForStudent: -1,
-    searchMathLectureBankProblems: -1, fetchMathVideoTranscript: -1
+    searchMathLectureBankProblems: -1, fetchMathVideoTranscript: -1,
+    getRemedialWorksheetById: -1
   };
+
+  // 브라우저 IndexedDB 영구 SWR 대상 (실시간 폴링·채팅·대용량 블롭 제외 -> 안전하게 0.01초 즉시 부팅!)
+  var PORTAL_IDB_SWR_METHODS = {
+    getPortalData: 1, getNaesinOmrBootData: 1, getNaesinData: 1, getNaesinGradeBootstrap: 1,
+    getSchoolVacationData: 1, getGAttendanceBootData: 1, getGAttendanceExtraData: 1, getGAttTaskMeta: 1,
+    getMAttendanceData: 1, getMMockBootstrap: 1, getNaesinPrepBootData: 1,
+    getStudentTimetableMeta: 1, getStudentContactsBundle: 1,
+    getNaesinPrepStudentsLite: 1, getNaesinPrepBoosterStudents: 1, getNaesinClinicBankLight: 1,
+    getNaesinBoosterBriefingSummary: 1, webAdminBootstrap: 1,
+    getAbsenceBoardData: 1, getAdmissionPredictionBoard: 1, getAdmissionDocsBootstrap: 1,
+    listAdmissionPredictionSnapshots: 1, getKmoPredictionBoard: 1,
+    listMathLectureNotes: 1, getPublishedMathLectureNotesIndex: 1
+  };
+
+  function openPortalIdb() {
+    if (portalIdbProm) return portalIdbProm;
+    if (typeof indexedDB === "undefined") return Promise.resolve(null);
+    portalIdbProm = new Promise(function (resolve) {
+      try {
+        var req = indexedDB.open(PORTAL_IDB_NAME, 1);
+        req.onupgradeneeded = function () {
+          try { if (!req.result.objectStoreNames.contains(PORTAL_IDB_STORE)) req.result.createObjectStore(PORTAL_IDB_STORE); } catch (_) {}
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { resolve(null); };
+      } catch (_) { resolve(null); }
+    });
+    return portalIdbProm;
+  }
+
+  function portalIdbGet(key) {
+    return openPortalIdb().then(function (db) {
+      if (!db) return null;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(PORTAL_IDB_STORE, "readonly");
+          var r = tx.objectStore(PORTAL_IDB_STORE).get(key);
+          r.onsuccess = function () { resolve(r.result || null); };
+          r.onerror = function () { resolve(null); };
+        } catch (_) { resolve(null); }
+      });
+    });
+  }
+
+  function portalIdbSet(key, res) {
+    return openPortalIdb().then(function (db) {
+      if (!db) return;
+      try {
+        var tx = db.transaction(PORTAL_IDB_STORE, "readwrite");
+        tx.objectStore(PORTAL_IDB_STORE).put({ ts: Date.now(), res: res }, key);
+      } catch (_) {}
+    });
+  }
+
+  function portalIdbClearAll() {
+    return openPortalIdb().then(function (db) {
+      if (!db) return;
+      try {
+        var tx = db.transaction(PORTAL_IDB_STORE, "readwrite");
+        tx.objectStore(PORTAL_IDB_STORE).clear();
+      } catch (_) {}
+    });
+  }
+
+  function hasRecentPortalWrite() {
+    try {
+      var ts = Number(localStorage.getItem(PORTAL_WRITE_SHIELD_KEY) || 0);
+      return ts > 0 && (Date.now() - ts) < 15000;
+    } catch (_) { return false; }
+  }
+
+  function markPortalWriteNow() {
+    try { localStorage.setItem(PORTAL_WRITE_SHIELD_KEY, String(Date.now())); } catch (_) {}
+  }
 
   function clearPortalRpcMem() {
     rpcMemCache = {};
   }
-  window.__CMS_CLEAR_PORTAL_RPC_MEM__ = clearPortalRpcMem;
+  window.__CMS_CLEAR_PORTAL_RPC_MEM__ = function () {
+    clearPortalRpcMem();
+    portalIdbClearAll();
+  };
 
-  function runPortalRpcPromise(tok, method, args) {
-    var hasReadRule = Object.prototype.hasOwnProperty.call(PORTAL_READ_FORCE_IDX, method);
-    var forceIdx = hasReadRule ? PORTAL_READ_FORCE_IDX[method] : -1;
-    var isForce = hasReadRule && forceIdx >= 0 && Boolean(args && args[forceIdx]);
-    var cacheKey = hasReadRule ? (method + "|" + JSON.stringify(args || [])) : "";
-
-    if (hasReadRule && !isForce) {
-      var mem = rpcMemCache[cacheKey];
-      if (mem && Date.now() - mem.ts < PORTAL_MEM_TTL_MS) {
-        return Promise.resolve(mem.res);
-      }
-      if (rpcInflight[cacheKey]) {
-        return rpcInflight[cacheKey];
-      }
-    }
-
+  function fetchPortalRpcNetwork(tok, method, args, hasReadRule, forceIdx, cacheKey) {
     var p = postGas({
       action: "v2_rpc",
       token: tok,
@@ -188,9 +264,15 @@
       if (hasReadRule && res && res.success && res.result && res.result.success !== false) {
         var normArgs = (args || []).slice();
         if (forceIdx >= 0) normArgs[forceIdx] = false;
-        rpcMemCache[method + "|" + JSON.stringify(normArgs)] = { ts: Date.now(), res: res };
-      } else if (!hasReadRule && res && res.success && method !== "revalidatePortalDataIfChanged" && method !== "v2Me" && method !== "issueParentHubPreviewTicket" && method !== "getTeamChatBundle" && method !== "getTeamChatFile" && method !== "getTeamTicketPrediction" && method !== "getAdmissionPredictionBoard" && method !== "getAdmissionDocsBootstrap" && method !== "scanAdmissionSchoolGuideline" && method !== "listAdmissionPredictionSnapshots" && method !== "getKmoPredictionBoard") {
+        var normKey = method + "|" + JSON.stringify(normArgs);
+        rpcMemCache[normKey] = { ts: Date.now(), res: res };
+        if (PORTAL_IDB_SWR_METHODS[method]) {
+          portalIdbSet("v2|" + normKey, res);
+        }
+      } else if (!hasReadRule && res && res.success && method !== "revalidatePortalDataIfChanged" && method !== "v2Me" && method !== "issueParentHubPreviewTicket" && method !== "issueExtTeacherSessionToken" && method !== "getTeamTicketPrediction" && method !== "scanAdmissionSchoolGuideline" && method !== "pollBridgeRelayJob" && method !== "pollCreverseAttendanceJob" && method !== "submitBridgeRelayJob" && method !== "cancelBridgeRelayJob") {
         clearPortalRpcMem();
+        portalIdbClearAll();
+        markPortalWriteNow();
       }
       return res;
     }, function (err) {
@@ -198,10 +280,46 @@
       throw err;
     });
 
-    if (hasReadRule && !isForce) {
+    if (hasReadRule && cacheKey) {
       rpcInflight[cacheKey] = p;
     }
     return p;
+  }
+
+  function runPortalRpcPromise(tok, method, args) {
+    var hasReadRule = Object.prototype.hasOwnProperty.call(PORTAL_READ_FORCE_IDX, method);
+    var forceIdx = hasReadRule ? PORTAL_READ_FORCE_IDX[method] : -1;
+    var isForce = hasReadRule && forceIdx >= 0 && Boolean(args && args[forceIdx]);
+    var normArgs = (args || []).slice();
+    if (hasReadRule && forceIdx >= 0) normArgs[forceIdx] = false;
+    var cacheKey = hasReadRule ? (method + "|" + JSON.stringify(normArgs)) : "";
+    var recentWrite = hasRecentPortalWrite();
+
+    if (hasReadRule && !isForce && !recentWrite) {
+      var mem = rpcMemCache[cacheKey];
+      if (mem && Date.now() - mem.ts < PORTAL_MEM_TTL_MS) {
+        return Promise.resolve(mem.res);
+      }
+      if (rpcInflight[cacheKey]) {
+        return rpcInflight[cacheKey];
+      }
+      if (PORTAL_IDB_SWR_METHODS[method]) {
+        return portalIdbGet("v2|" + cacheKey).then(function (rec) {
+          if (rec && rec.res && rec.res.success && Date.now() - (rec.ts || 0) < PORTAL_IDB_TTL_MS) {
+            rpcMemCache[cacheKey] = { ts: Date.now(), res: rec.res };
+            if (Date.now() - (rec.ts || 0) > PORTAL_IDB_REVALIDATE_MS && !rpcInflight[cacheKey]) {
+              fetchPortalRpcNetwork(tok, method, args, hasReadRule, forceIdx, cacheKey).catch(function () {});
+            }
+            return rec.res;
+          }
+          return fetchPortalRpcNetwork(tok, method, args, hasReadRule, forceIdx, cacheKey);
+        }, function () {
+          return fetchPortalRpcNetwork(tok, method, args, hasReadRule, forceIdx, cacheKey);
+        });
+      }
+    }
+
+    return fetchPortalRpcNetwork(tok, method, args, hasReadRule, forceIdx, isForce ? "" : cacheKey);
   }
 
   // 2) HTML 파싱 시작 직후(<head> 4번째 줄) getPortalData 선제 예열 발사 (파싱과 네트워크 완전 병렬!)
@@ -524,9 +642,9 @@
         var sec = 3;
         var renderCd = function () {
           el.innerHTML =
-            '<span>✨ 새 업데이트 감지 · <strong>' + sec + '초</strong> 후 자동 반영</span>' +
-            '<button type="button" id="cmsUpdNowBtn" style="border:none;background:#3b82f6;color:#fff;font-weight:800;font-size:11.5px;padding:4px 9px;border-radius:7px;cursor:pointer;">지금 반영</button>' +
-            '<button type="button" id="cmsUpdLaterBtn" style="border:1px solid rgba(255,255,255,0.25);background:transparent;color:#cbd5e1;font-weight:700;font-size:11.5px;padding:4px 8px;border-radius:7px;cursor:pointer;">보류</button>';
+            '<span>새 업데이트 감지 · <strong>' + sec + '초</strong> 후 자동 반영</span>' +
+            '<button type="button" id="cmsUpdNowBtn" style="border:none;background:#3b82f6;color:#fff;font-weight:700;font-size:11.5px;padding:4px 9px;border-radius:7px;cursor:pointer;">지금 반영</button>' +
+            '<button type="button" id="cmsUpdLaterBtn" style="border:1px solid rgba(255,255,255,0.25);background:transparent;color:#cbd5e1;font-weight:600;font-size:11.5px;padding:4px 8px;border-radius:7px;cursor:pointer;">보류</button>';
           var nowB = document.getElementById("cmsUpdNowBtn");
           var latB = document.getElementById("cmsUpdLaterBtn");
           if (nowB) nowB.onclick = function () { purgeSwCachesAndReload(newTag); };
@@ -555,8 +673,8 @@
         }, 1000);
       } else {
         el.innerHTML =
-          '<span>✨ 새 업데이트 대기 중</span>' +
-          '<button type="button" id="cmsUpdNowBtn" style="border:none;background:#3b82f6;color:#fff;font-weight:800;font-size:11.5px;padding:4px 10px;border-radius:7px;cursor:pointer;">지금 반영</button>';
+          '<span>새 업데이트 대기 중</span>' +
+          '<button type="button" id="cmsUpdNowBtn" style="border:none;background:#3b82f6;color:#fff;font-weight:700;font-size:11.5px;padding:4px 10px;border-radius:7px;cursor:pointer;">지금 반영</button>';
         var nowB = document.getElementById("cmsUpdNowBtn");
         if (nowB) nowB.onclick = function () { purgeSwCachesAndReload(newTag); };
       }
@@ -606,7 +724,7 @@
 
           if (fromVisReturn && !userDeferred && !isUserBusyNow()) {
             var el = ensureUpdateBannerEl();
-            el.innerHTML = "<span>✨ 최신 버전 자동 반영 중...</span>";
+            el.innerHTML = "<span>최신 버전 자동 반영 중...</span>";
             setTimeout(function () { purgeSwCachesAndReload(pendingBuildTag); }, 350);
           } else {
             showUpdatePrompt(pendingBuildTag, !userDeferred && !isUserBusyNow());
