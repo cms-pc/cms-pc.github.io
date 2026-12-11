@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211120506" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211121429" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7243,9 +7243,10 @@
 
         function wrapWorkbookPrintDocP_(docTitle, barLabel, bodyHtml, hideBar) {
           const annotCss = (typeof window.CMS_ANNOT_PRINT_CSS_ === "string") ? window.CMS_ANNOT_PRINT_CSS_ : "";
+          const needsHwFont = /Nanum Pen Script|Gaegu|ca-annot|cms-annot-/i.test(String(bodyHtml || ""));
           return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>' + escP_(docTitle) + '</title>' +
             '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />' +
-            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap" />' +
+            (needsHwFont ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap" />' : '') +
             '<style>' +
               '@page{size:A4 portrait;margin:9mm 10mm;}' +
               '*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}' +
@@ -8430,51 +8431,74 @@
             annotMap = await ensureAnnotDetailsForPacketsP_(packets);
           }
 
-          for (let i = 0; i < packets.length; i++) {
-            if (PVS.cancelPrint) break;
-            const pk = packets[i];
-            PVS.progText = "[" + (i + 1) + "/" + packets.length + "] " + pk.stu.name + " (" + pk.wsList.map(function(w) { return normSubjP_(w.subject); }).join(", ") + ") " + (stapleMap[PVS.stapleMode] || "") + " 전송 중...";
-            renderPvRemModal_();
+          const tStart = Date.now();
+          const batchId = "STB_" + tStart.toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+          const conc = Math.min(4, packets.length);
+          const distToMark = [];
+          let nextIdx = 0;
+          let doneCnt = 0;
 
-            try {
-              const docHtml = buildStudentPacketHtmlP_(pk.stu, pk.wsList, PVS.withSolutions, true, annotMap);
-              const resp = await fetch(PRINT_BRIDGE_BASE + "/print/student-job", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  html: docHtml,
-                  title: "[" + (i + 1) + "/" + packets.length + "] " + pk.stu.name + "_자습워크북",
-                  studentName: pk.stu.name,
-                  printer: PVS.printerId || "",
-                  duplex: Boolean(PVS.duplex),
-                  landscape: false,
-                  staple: PVS.stapleMode || "TopLeft",
-                  copies: 1
-                })
-              });
-              const j = await resp.json();
-              if (j && j.ok) {
-                okCnt++;
-                const distItems = (pk.wsList || []).map(function(w) { return { wsId: w.wsId, erpId: pk.stu.erpId }; });
-                markDistServerP_(distItems, true, "staple");
-                PVS.progText = "[" + (i + 1) + "/" + packets.length + "] " + pk.stu.name + " 전송·배부완료 (" + (j.pageCount || "?") + "쪽 · " + (j.stapleApplied || PVS.stapleMode) + ")";
-              } else {
+          PVS.progText = "[0/" + packets.length + "] " + (packets.length > 1 ? (conc + "명 병렬 고속 렌더링 · ") : "") + (stapleMap[PVS.stapleMode] || "스테이플") + " 전송 시작...";
+          renderPvRemModal_();
+
+          const runOneWorker = async function() {
+            while (nextIdx < packets.length) {
+              if (PVS.cancelPrint) break;
+              const idx = nextIdx++;
+              const pk = packets[idx];
+              try {
+                const docHtml = buildStudentPacketHtmlP_(pk.stu, pk.wsList, PVS.withSolutions, true, annotMap);
+                const resp = await fetch(PRINT_BRIDGE_BASE + "/print/student-job", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    html: docHtml,
+                    title: "[" + (idx + 1) + "/" + packets.length + "] " + pk.stu.name + "_자습워크북",
+                    studentName: pk.stu.name,
+                    printer: PVS.printerId || "",
+                    duplex: Boolean(PVS.duplex),
+                    landscape: false,
+                    staple: PVS.stapleMode || "TopLeft",
+                    copies: 1,
+                    batchId: packets.length > 1 ? batchId : "",
+                    seqIndex: packets.length > 1 ? idx : -1,
+                    batchTotal: packets.length
+                  })
+                });
+                const j = await resp.json();
+                if (j && j.ok) {
+                  okCnt++;
+                  (pk.wsList || []).forEach(function(w) {
+                    if (w && w.wsId) distToMark.push({ wsId: w.wsId, erpId: pk.stu.erpId });
+                  });
+                  doneCnt++;
+                  PVS.progDone = doneCnt;
+                  PVS.progText = "[" + doneCnt + "/" + packets.length + "] " + pk.stu.name + " 전송 완료 (" + (j.pageCount || "?") + "쪽 · " + (j.stapleApplied || PVS.stapleMode) + ")";
+                } else {
+                  failCnt++;
+                  doneCnt++;
+                  PVS.progDone = doneCnt;
+                  PVS.progText = "[" + doneCnt + "/" + packets.length + "] " + pk.stu.name + " 출력 오류: " + ((j && j.error) || "실패");
+                }
+              } catch (err) {
                 failCnt++;
-                PVS.progText = "[" + (i + 1) + "/" + packets.length + "] " + pk.stu.name + " 출력 오류: " + ((j && j.error) || "실패");
+                doneCnt++;
+                PVS.progDone = doneCnt;
+                PVS.progText = "[" + doneCnt + "/" + packets.length + "] " + pk.stu.name + " 브릿지 통신 오류: " + (err && err.message ? err.message : String(err));
               }
-            } catch (err) {
-              failCnt++;
-              PVS.progText = "[" + (i + 1) + "/" + packets.length + "] " + pk.stu.name + " 브릿지 통신 오류: " + (err && err.message ? err.message : String(err));
+              renderPvRemModal_();
             }
-            PVS.progDone = i + 1;
-            renderPvRemModal_();
-            if (i + 1 < packets.length && !PVS.cancelPrint) {
-              await new Promise(function(r) { setTimeout(r, 350); });
-            }
+          };
+
+          await Promise.all(Array.from({ length: conc }, runOneWorker));
+
+          if (distToMark.length) {
+            await markDistServerP_(distToMark, true, "staple");
           }
 
+          const elapsedSec = Math.max(0.1, (Date.now() - tStart) / 1000).toFixed(1);
           PVS.printing = false;
-          PVS.infoMsg = (PVS.cancelPrint ? "출력 중단됨 — " : "학생별 스테이플 일괄 출력 완료 — ") + "성공 " + okCnt + "명" + (failCnt > 0 ? (" · 실패 " + failCnt + "명") : "") + " (" + (stapleMap[PVS.stapleMode] || PVS.stapleMode) + ")";
+          PVS.infoMsg = (PVS.cancelPrint ? "출력 중단됨 — " : "학생별 스테이플 일괄 출력 완료 — ") + "성공 " + okCnt + "명" + (failCnt > 0 ? (" · 실패 " + failCnt + "명") : "") + " (" + (stapleMap[PVS.stapleMode] || PVS.stapleMode) + " · " + elapsedSec + "초)";
           renderPvRemModal_();
         }
 
