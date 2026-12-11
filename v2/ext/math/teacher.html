@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211051204" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211054126" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -2316,6 +2316,10 @@
           <button type="button" class="btn-stu-step" id="btnToggleMMockReport" style="display:none; border-color:#38bdf8; color:#0369a1; background:#f0f9ff; font-weight:800;" onclick="toggleTeacherMMockMode_()" title="수능·모의·학평 및 전국 기준 환산 성적표를 확인합니다">📝 수능·모의·학평</button>
           <button type="button" class="btn-stu-step" id="btnOpenParentHubPreview" style="display:none; border-color:#a5b4fc; color:#312e81; background:#f5f3ff; font-weight:800;" onclick="openParentHubPreviewFromTeacher_()" title="선택한 학생의 학부모·학생 포털 화면을 선생님 권한으로 그대로 확인합니다">👁️ 학부모 포털 보기</button>
           <button type="button" class="btn-print-class-annot" id="btnOpenClassAnnotPrint" onclick="openClassAnnotPrintFromReport_()" title="선택한 반 학생들의 채점·첨삭 시험지를 한 번에 인쇄하거나 PDF로 저장합니다">🖨 반별 시험지 출력</button>
+          <button type="button" class="btn-stu-step" id="btnOpenRemedialBatchMgr" onclick="openTrRemBatchModal_()" style="border-color:#0f766e; color:#0f766e; background:#f0fdfa; font-weight:700; display:inline-flex; align-items:center; gap:5px;" title="매일 새벽 02:00 전 학생 자습 워크북 자동 사전생성 · 새 시험지 자동 개선 · D1 보관함 관리">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 4.5-9 4.5-9-4.5z" fill="currentColor" fill-opacity="0.16"/><path d="M3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/></svg>
+            <span id="trRemBatchBtnLbl">자습 일괄생성</span>
+          </button>
           <button type="button" class="btn-print-top" onclick="window.print()">인쇄</button>
         </div>
       </div>
@@ -7857,6 +7861,89 @@
       </div>
     </div>
 
+    <style>
+      #trRemBatchBackdrop {
+        position: fixed; inset: 0; z-index: 9998; background: rgba(15, 23, 42, 0.52);
+        backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px;
+      }
+      #trRemBatchBackdrop.open { display: flex; }
+      .tr-rem-batch-modal {
+        width: min(920px, 100%); max-height: 90vh; background: #fff; border-radius: 16px;
+        box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28); display: flex; flex-direction: column; overflow: hidden;
+        font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+        word-break: keep-all;
+      }
+      .tr-rb-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 16px 20px; border-bottom: 1px solid #e2e8f0; background: #f8fafc;
+      }
+      .tr-rb-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: #0f172a; }
+      .tr-rb-sub { font-size: 12px; color: #475569; margin-top: 3px; }
+      .tr-rb-body { padding: 16px 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+      .tr-rb-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+      .tr-rb-kpi {
+        border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; background: #ffffff;
+      }
+      .tr-rb-kpi-lbl { font-size: 11.5px; font-weight: 600; color: #64748b; }
+      .tr-rb-kpi-val { font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 3px; font-variant-numeric: tabular-nums lining-nums; }
+      .tr-rb-kpi-val.is-teal { color: #0f766e; }
+      .tr-rb-kpi-val.is-blue { color: #1d4ed8; }
+      .tr-rb-arch {
+        border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 10px;
+        padding: 10px 14px; background: #f0fdfa; font-size: 12.5px; color: #134e4a; line-height: 1.55;
+      }
+      .tr-rb-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .tr-rb-prog {
+        border: 1px solid #bfdbfe; background: #eff6ff; border-radius: 10px; padding: 11px 14px; font-size: 12.5px; color: #1e3a8a;
+      }
+      .tr-rb-bar-track { height: 7px; background: #dbeafe; border-radius: 99px; overflow: hidden; margin-top: 7px; }
+      .tr-rb-bar-fill { height: 100%; background: #2563eb; border-radius: 99px; transition: width 0.35s ease; }
+      .tr-rb-logs {
+        background: #0f172a; color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11.5px; border-radius: 8px; padding: 9px 12px; max-height: 120px; overflow-y: auto; line-height: 1.5;
+      }
+      .tr-rb-tbl-wrap { border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; }
+      .tr-rb-tbl-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 9px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+      }
+      .tr-rb-search {
+        padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12.5px; width: 240px; outline: none;
+      }
+      .tr-rb-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+      .tr-rb-tbl th, .tr-rb-tbl td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; text-align: left; }
+      .tr-rb-tbl th { font-size: 11.5px; font-weight: 600; color: #64748b; background: #ffffff; position: sticky; top: 0; }
+      .tr-rb-pill {
+        display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px;
+        font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
+      }
+      .tr-rb-pill.ready { background: #dcfce7; color: #166534; }
+      .tr-rb-pill.upgraded { background: #dbeafe; color: #1e40af; }
+      .tr-rb-pill.graded { background: #f1f5f9; color: #475569; }
+      .tr-rem-pill.is-ready-d1 { background: #dcfce7; color: #166534; border-color: #86efac; }
+      @media (max-width: 720px) { .tr-rb-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    </style>
+
+    <div id="trRemBatchBackdrop" class="annot-no-print" onclick="if(event.target===this) closeTrRemBatchModal_()">
+      <div class="tr-rem-batch-modal" onclick="event.stopPropagation()">
+        <div class="tr-rb-head">
+          <div>
+            <div class="tr-rb-title">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 4.5-9 4.5-9-4.5z" fill="#0f766e" fill-opacity="0.16"/><path d="M3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/></svg>
+              <span>자습 워크북 새벽·수동 일괄 사전생성 &amp; D1 보관함</span>
+            </div>
+            <div class="tr-rb-sub">매일 새벽 02:00 자동 점검 · 네온(Neon) 3병렬 · 새 채점 시험지 감지 시 기존 워크북 자동 개선 · APAC D1 즉시 저장</div>
+          </div>
+          <button type="button" class="tr-rem-mclose" onclick="closeTrRemBatchModal_()" aria-label="닫기">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="tr-rb-body" id="trRemBatchBody">
+          <div style="padding:28px;text-align:center;color:#64748b;font-size:13px;">D1 보관함 상태를 불러오는 중입니다...</div>
+        </div>
+      </div>
+    </div>
+
     <script>
       // =========================================================================
       // ★ 시험지 정밀 분석 기반 · 4과목 20~30분 자습 개념극복 워크북 & QR 자동채점 스튜디오
@@ -8277,13 +8364,20 @@
               }).join(" · ");
               const examBit = subjExams.length > 0 ? (" · 전수 시험지 " + subjExams.length + "장 확보") : "";
               const doneBit = plan.mastered.length > 0 ? (" · 극복 " + plan.mastered.length + "개 제외") : "";
-              const subjWsCount = (ST.worksheets || []).filter(function(w) { return normRemSubj_(w.subject) === normRemSubj_(ctx.subject); }).length;
+              const subjWsList = (ST.worksheets || []).filter(function(w) { return normRemSubj_(w.subject) === normRemSubj_(ctx.subject); });
+              const subjWsCount = subjWsList.length;
+              const readyPreWs = subjWsList.find(function(w) { return w && w.status !== "graded" && Array.isArray(w.problems) && w.problems.length > 0; }) || null;
+              const improvedCnt = readyPreWs && readyPreWs.meta ? Number(readyPreWs.meta.improvedCount || 0) : 0;
               strip.className = "tr-rem-strip annot-no-print";
               strip.innerHTML =
                 '<div class="tr-rem-strip-left">' +
-                  '<span class="tr-rem-pill' + (allCleared ? ' is-done' : '') + '">' +
-                    trRemIc_(allCleared ? "check" : "alert", 12) +
-                    (allCleared ? '유형 전부 극복' : (subjExams.length > 0 ? ('전수 시험지 ' + subjExams.length + '장 분석') : '약점 자습')) +
+                  '<span class="tr-rem-pill' + (allCleared ? ' is-done' : (readyPreWs ? ' is-ready-d1' : '')) + '">' +
+                    trRemIc_(allCleared || readyPreWs ? "check" : "alert", 12) +
+                    (allCleared
+                      ? '유형 전부 극복'
+                      : (readyPreWs
+                        ? ('사전 생성 완료 · ' + readyPreWs.roundNo + '회차' + (improvedCnt > 0 ? (' · 자동개선 ' + improvedCnt + '회') : ''))
+                        : (subjExams.length > 0 ? ('전수 시험지 ' + subjExams.length + '장 분석') : '약점 자습'))) +
                   '</span>' +
                   '<span class="tr-rem-strip-txt">' +
                     '<strong>' + escR_(ctx.subject) + '</strong> ' +
@@ -8294,12 +8388,15 @@
                   '</span>' +
                 '</div>' +
                 '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                  (readyPreWs
+                    ? '<button type="button" class="tr-rem-btn pri" style="padding:6px 11px;font-size:11.5px;" onclick="trRemInstantPrintSubject_(' + ctx.idx + ')" title="사전 생성된 워크북을 대기 없이 0.1초 만에 바로 인쇄합니다">' + trRemIc_("printer", 13) + '<span>즉시 인쇄</span></button>'
+                    : '') +
                   (subjWsCount > 0
                     ? '<button type="button" class="tr-rem-btn" style="padding:6px 10px;font-size:11.5px;" onclick="openTrRemedialModal_(' + ctx.idx + ', \'grade\')">' + trRemIc_("scan", 13) + '<span>자동채점</span></button>'
                     : '') +
                   '<button type="button" class="tr-rem-cta-btn" onclick="openTrRemedialModal_(' + ctx.idx + ', \'build\')">' +
                     trRemIc_("book", 14) +
-                    '<span>전수 시험지 · 입시약점 자습 워크북</span>' +
+                    '<span>' + (readyPreWs ? '워크북 보기 · 수정' : '전수 시험지 · 입시약점 자습 워크북') + '</span>' +
                   '</button>' +
                 '</div>';
             }
@@ -10911,6 +11008,315 @@
           const bd = document.getElementById("trRemModalBackdrop");
           if (bd) bd.classList.remove("open");
         };
+
+        // ★ 사전 생성된 D1 워크북 0.1초 즉시 인쇄
+        window.trRemInstantPrintSubject_ = function(idx) {
+          const ctx = getCtx_(Number(idx) || 0);
+          if (!ctx) return;
+          const ws = (ST.worksheets || []).find(function(w) {
+            return w && normRemSubj_(w.subject) === normRemSubj_(ctx.subject) && w.status !== "graded" && Array.isArray(w.problems) && w.problems.length > 0;
+          }) || getLatestWsForSubject_(ctx);
+          if (!ws) {
+            window.openTrRemedialModal_(idx, "build");
+            return;
+          }
+          ST.activeIdx = Number(idx) || 0;
+          ST.worksheet = ws;
+          if (typeof window.trRemPrintWorksheet_ === "function") {
+            window.trRemPrintWorksheet_(true);
+          } else {
+            window.openTrRemedialModal_(idx, "build");
+          }
+        };
+
+        // =========================================================================
+        // ★ 새벽·수동 일괄 사전생성 & APAC D1 보관함 컨트롤러
+        // =========================================================================
+        const RB = {
+          open: false,
+          statusRes: null,
+          readyList: [],
+          query: "",
+          pollTimer: null,
+          busyMsg: ""
+        };
+
+        function updateBatchHeaderPill_(stRes) {
+          const lbl = document.getElementById("trRemBatchBtnLbl");
+          if (!lbl || !stRes || !stRes.success) return;
+          const st = stRes.state || {};
+          const stats = stRes.stats || {};
+          if (stRes.running) {
+            lbl.textContent = "자습 생성 중 · " + (st.doneTasks || 0) + "/" + (st.totalTasks || "?");
+          } else if (stRes.pendingTrigger) {
+            lbl.textContent = "자습 배치 대기 중";
+          } else if (Number(stats.readyWs || 0) > 0) {
+            lbl.textContent = "자습 일괄생성 · " + stats.readyWs + "부 준비";
+          } else {
+            lbl.textContent = "자습 일괄생성 · 02:00";
+          }
+        }
+
+        function fetchBatchStatusAndMap_(includeMap) {
+          const reqs = [callMathServer_("getRemedialBatchStatus", []).catch(function() { return null; })];
+          if (includeMap) reqs.push(callMathServer_("listAllRemedialReadyMap", []).catch(function() { return null; }));
+          return Promise.all(reqs).then(function(arr) {
+            if (arr[0] && arr[0].success) {
+              RB.statusRes = arr[0];
+              updateBatchHeaderPill_(arr[0]);
+            }
+            if (includeMap && arr[1] && arr[1].success) {
+              const flat = [];
+              const byErp = arr[1].byErp || {};
+              Object.keys(byErp).forEach(function(erp) {
+                (byErp[erp] || []).forEach(function(item) {
+                  flat.push(Object.assign({ erpId: erp }, item));
+                });
+              });
+              flat.sort(function(a, b) { return String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")); });
+              RB.readyList = flat;
+            }
+            if (RB.open) renderBatchModal_();
+            return arr[0];
+          });
+        }
+
+        function renderBatchModal_() {
+          const body = document.getElementById("trRemBatchBody");
+          if (!body) return;
+          const res = RB.statusRes || {};
+          const st = res.state || {};
+          const stats = res.stats || {};
+          const isRunning = Boolean(res.running);
+          const hasTrig = Boolean(res.pendingTrigger);
+          const banSel = document.getElementById("selBan");
+          const stuSel = document.getElementById("selStudent");
+          const curBan = banSel ? String(banSel.value || "").trim() : "";
+          const curErp = stuSel ? String(stuSel.value || "").trim() : "";
+          const curStuName = (stuSel && stuSel.selectedIndex >= 0 && stuSel.options[stuSel.selectedIndex])
+            ? String(stuSel.options[stuSel.selectedIndex].text || "").replace(/\s*\([^)]*\)\s*$/, "")
+            : "";
+
+          const q = String(RB.query || "").trim().toLowerCase();
+          const filtered = RB.readyList.filter(function(it) {
+            if (!q) return true;
+            return (String(it.stuName || "") + " " + String(it.ban || "") + " " + String(it.subject || "") + " " + String(it.erpId || "")).toLowerCase().indexOf(q) !== -1;
+          });
+
+          const totalT = Math.max(1, Number(st.totalTasks || 0));
+          const doneT = Number(st.doneTasks || 0);
+          const pct = isRunning ? Math.min(100, Math.round((doneT / totalT) * 100)) : 0;
+
+          let html = "";
+          html += '<div class="tr-rb-kpis">' +
+            '<div class="tr-rb-kpi"><div class="tr-rb-kpi-lbl">즉시 인쇄 가능 (사전 생성)</div><div class="tr-rb-kpi-val is-teal">' + Number(stats.readyWs || 0) + '부</div></div>' +
+            '<div class="tr-rb-kpi"><div class="tr-rb-kpi-lbl">사전 준비 완료 학생</div><div class="tr-rb-kpi-val is-blue">' + Number(stats.readyStudents || 0) + '명</div></div>' +
+            '<div class="tr-rb-kpi"><div class="tr-rb-kpi-lbl">채점·극복 완료 누적</div><div class="tr-rb-kpi-val">' + Number(stats.gradedWs || 0) + '부</div></div>' +
+            '<div class="tr-rb-kpi"><div class="tr-rb-kpi-lbl">배치 엔진 상태</div><div class="tr-rb-kpi-val" style="font-size:15px;padding-top:4px;">' + (isRunning ? '실행 중 (네온 3병렬)' : (hasTrig ? '시작 대기 (15초 내)' : '대기 · 02:00 자동')) + '</div></div>' +
+          '</div>';
+
+          html += '<div class="tr-rb-arch">' +
+            '<strong>초고속 3중 안전 보관 구조 (구글 시트 락·지연 0ms):</strong> ' +
+            '① <strong>APAC Cloudflare D1</strong> 즉시 저장·열람(0.03~0.15초) · ' +
+            '② <strong>OneDrive 반별·학생별 폴더</strong>에 JSON + 오프라인 인쇄용 HTML 자동 정리 · ' +
+            '③ <strong>매일 새벽 D1 전체 SQL 스냅샷 자동 백업</strong>. 새 채점 시험지가 추가되면 기존 미채점 워크북을 자동으로 최신 데이터 기준 개선합니다.' +
+          '</div>';
+
+          if (RB.busyMsg) {
+            html += '<div class="tr-rb-prog">' + escR_(RB.busyMsg) + '</div>';
+          }
+
+          if (isRunning || hasTrig || st.phase) {
+            html += '<div class="tr-rb-prog">' +
+              '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+                '<strong>' + escR_(hasTrig && !isRunning ? ('맥 서버컴 시작 대기 중 (' + (res.pendingTrigger.requestedAt || '') + ' 요청 · 최대 15초 내 시작)') : (st.phase || '대기 중')) + '</strong>' +
+                '<span style="font-size:11.5px;color:#3b82f6;">' + escR_(st.currentLabel || (st.finishedAt ? ('최근 완료: ' + st.finishedAt) : '')) + '</span>' +
+              '</div>' +
+              (isRunning ? ('<div class="tr-rb-bar-track"><div class="tr-rb-bar-fill" style="width:' + pct + '%;"></div></div>') : '') +
+              (Array.isArray(st.recentLogs) && st.recentLogs.length
+                ? ('<div class="tr-rb-logs" style="margin-top:8px;">' + st.recentLogs.slice(0, 8).map(escR_).join("<br>") + '</div>')
+                : '') +
+            '</div>';
+          }
+
+          html += '<div class="tr-rb-actions">' +
+            '<button type="button" class="tr-rem-btn pri" onclick="trRemBatchRun_(\'all_weak\')" ' + (isRunning || hasTrig ? 'disabled' : '') + '>' + trRemIc_("layers", 14) + '<span>전체 약점 학생 지금 일괄 점검·생성</span></button>' +
+            (curBan ? '<button type="button" class="tr-rem-btn dark" onclick="trRemBatchRun_(\'class\')" ' + (isRunning || hasTrig ? 'disabled' : '') + '>' + trRemIc_("spark", 14) + '<span>현재 반(' + escR_(curBan) + ')만 지금 생성</span></button>' : '') +
+            (curErp ? '<button type="button" class="tr-rem-btn" onclick="trRemBatchRun_(\'single\')" ' + (isRunning || hasTrig ? 'disabled' : '') + '>' + trRemIc_("refresh", 14) + '<span>현재 학생(' + escR_(curStuName || curErp) + ') 즉시 개선</span></button>' : '') +
+            (isRunning || hasTrig ? '<button type="button" class="tr-rem-btn" style="border-color:#dc2626;color:#dc2626;" onclick="trRemBatchCancel_()"><span>진행 중단</span></button>' : '') +
+            '<button type="button" class="tr-rem-btn" style="margin-left:auto;" onclick="trRemBatchExportJson_()">' + trRemIc_("sheet", 14) + '<span>D1 전체 JSON 백업 내려받기</span></button>' +
+          '</div>';
+
+          html += '<div class="tr-rb-tbl-wrap">' +
+            '<div class="tr-rb-tbl-head">' +
+              '<strong style="font-size:13px;color:#0f172a;">D1 사전 생성 워크북 보관함 (' + filtered.length + '건)</strong>' +
+              '<input type="search" class="tr-rb-search" placeholder="학생명 · 반 · 과목 검색..." value="' + escR_(RB.query) + '" oninput="trRemBatchFilter_(this.value)">' +
+            '</div>' +
+            '<div style="max-height:280px;overflow-y:auto;">' +
+              (filtered.length
+                ? '<table class="tr-rb-tbl"><thead><tr><th>학생 (학번)</th><th>반</th><th>과목</th><th>상태 · 회차</th><th>구성</th><th>최근 갱신</th><th style="text-align:right;">작업</th></tr></thead><tbody>' +
+                  filtered.slice(0, 120).map(function(it) {
+                    const stPill = it.status === "graded"
+                      ? '<span class="tr-rb-pill graded">채점완료 · ' + it.roundNo + '회차</span>'
+                      : (Number(it.improvedCount || 0) > 0
+                        ? '<span class="tr-rb-pill upgraded">자동개선 #' + it.improvedCount + ' · ' + it.roundNo + '회차</span>'
+                        : '<span class="tr-rb-pill ready">즉시인쇄 · ' + it.roundNo + '회차</span>');
+                    return '<tr>' +
+                      '<td><strong>' + escR_(it.stuName || it.erpId) + '</strong> <span style="color:#64748b;font-size:11px;">' + escR_(it.erpId) + '</span></td>' +
+                      '<td>' + escR_(it.ban || "-") + '</td>' +
+                      '<td><strong>' + escR_(it.subject) + '</strong></td>' +
+                      '<td>' + stPill + '</td>' +
+                      '<td style="font-variant-numeric:tabular-nums;">개념 ' + (it.conceptCount || 0) + ' · 문항 ' + (it.problemCount || 0) + '</td>' +
+                      '<td style="font-size:11.5px;color:#64748b;font-variant-numeric:tabular-nums;">' + escR_(String(it.updatedAt || it.createdAt || "").slice(0, 16)) + '</td>' +
+                      '<td style="text-align:right;white-space:nowrap;">' +
+                        '<button type="button" class="tr-rem-btn pri" style="padding:4px 9px;font-size:11.5px;margin-right:4px;" onclick="trRemBatchPrintWs_(\'' + escR_(it.wsId) + '\')">인쇄</button>' +
+                        '<button type="button" class="tr-rem-btn" style="padding:4px 8px;font-size:11.5px;color:#b91c1c;" onclick="trRemBatchDeleteWs_(\'' + escR_(it.wsId) + '\')">삭제</button>' +
+                      '</td>' +
+                    '</tr>';
+                  }).join("") +
+                  '</tbody></table>'
+                : '<div style="padding:26px;text-align:center;color:#64748b;font-size:12.5px;">아직 사전 생성된 워크북이 없습니다. 위 버튼으로 즉시 생성하거나 매일 새벽 02:00 자동 실행을 기다려 주세요.</div>') +
+            '</div>' +
+          '</div>';
+
+          body.innerHTML = html;
+        }
+
+        function stopBatchPoll_() {
+          if (RB.pollTimer) { clearInterval(RB.pollTimer); RB.pollTimer = null; }
+        }
+
+        window.openTrRemBatchModal_ = function() {
+          RB.open = true;
+          RB.busyMsg = "";
+          const bd = document.getElementById("trRemBatchBackdrop");
+          if (bd) bd.classList.add("open");
+          fetchBatchStatusAndMap_(true);
+          stopBatchPoll_();
+          RB.pollTimer = setInterval(function() {
+            if (!RB.open) { stopBatchPoll_(); return; }
+            const r = RB.statusRes;
+            if (r && (r.running || r.pendingTrigger)) {
+              fetchBatchStatusAndMap_(true);
+            }
+          }, 4000);
+        };
+
+        window.closeTrRemBatchModal_ = function() {
+          RB.open = false;
+          stopBatchPoll_();
+          const bd = document.getElementById("trRemBatchBackdrop");
+          if (bd) bd.classList.remove("open");
+        };
+
+        window.trRemBatchFilter_ = function(v) {
+          RB.query = String(v || "");
+          renderBatchModal_();
+        };
+
+        window.trRemBatchRun_ = function(scope) {
+          let erpIds = [];
+          let forceUpgrade = false;
+          if (scope === "class") {
+            const stuSel = document.getElementById("selStudent");
+            if (stuSel) {
+              for (let i = 0; i < stuSel.options.length; i++) {
+                const v = String(stuSel.options[i].value || "").trim();
+                if (v) erpIds.push(v);
+              }
+            }
+            if (!erpIds.length) { RB.busyMsg = "현재 선택된 반에 학생이 없습니다."; renderBatchModal_(); return; }
+          } else if (scope === "single") {
+            const stuSel = document.getElementById("selStudent");
+            const cur = stuSel ? String(stuSel.value || "").trim() : "";
+            if (!cur) { RB.busyMsg = "먼저 학생을 선택해 주세요."; renderBatchModal_(); return; }
+            erpIds = [cur];
+            forceUpgrade = true;
+          }
+          RB.busyMsg = "맥 서버컴에 일괄 사전생성 작업을 접수하는 중입니다...";
+          renderBatchModal_();
+          callMathServer_("requestRemedialBatchRun", [{
+            scope: scope === "class" ? "erp_list" : scope,
+            erpIds: erpIds,
+            maxSubjects: 2,
+            forceUpgrade: forceUpgrade,
+            requestedBy: getTeacherName_()
+          }]).then(function(res) {
+            RB.busyMsg = (res && res.msg) || "접수 완료 (15초 내 자동 시작)";
+            fetchBatchStatusAndMap_(false);
+          }).catch(function(err) {
+            RB.busyMsg = "요청 실패: " + (err && err.message ? err.message : String(err));
+            renderBatchModal_();
+          });
+        };
+
+        window.trRemBatchCancel_ = function() {
+          RB.busyMsg = "중단 신호를 전송하는 중입니다...";
+          renderBatchModal_();
+          callMathServer_("cancelRemedialBatchRun", []).then(function(res) {
+            RB.busyMsg = (res && res.msg) || "중단 신호를 보냈습니다.";
+            fetchBatchStatusAndMap_(false);
+          });
+        };
+
+        window.trRemBatchPrintWs_ = function(wsId) {
+          if (!wsId) return;
+          RB.busyMsg = "D1에서 학습지(" + wsId + ")를 0.1초 불러오는 중입니다...";
+          renderBatchModal_();
+          callMathServer_("getRemedialWorksheetById", [wsId]).then(function(res) {
+            RB.busyMsg = "";
+            if (res && res.success && res.worksheet) {
+              const html = buildRemedialPrintHtml_(res.worksheet, true);
+              const w = window.open("", "_blank");
+              if (w) { w.document.open(); w.document.write(html); w.document.close(); }
+              else { RB.busyMsg = "팝업이 차단되어 인쇄 창을 열지 못했습니다. 팝업을 허용해 주세요."; }
+            } else {
+              RB.busyMsg = "학습지를 불러오지 못했습니다: " + ((res && res.msg) || wsId);
+            }
+            renderBatchModal_();
+          }).catch(function(err) {
+            RB.busyMsg = "조회 오류: " + (err && err.message ? err.message : String(err));
+            renderBatchModal_();
+          });
+        };
+
+        window.trRemBatchDeleteWs_ = function(wsId) {
+          if (!wsId || !confirm("이 사전 생성 워크북(" + wsId + ")을 D1 보관함에서 삭제하시겠습니까?")) return;
+          callMathServer_("deleteRemedialWorksheet", [wsId, false]).then(function() {
+            fetchBatchStatusAndMap_(true);
+            if (ST.syncedErpId) window.trRemSyncStudentMastery_(ST.syncedErpId, true);
+          });
+        };
+
+        window.trRemBatchExportJson_ = function() {
+          RB.busyMsg = "APAC D1 전체 자습 워크북 백업 JSON을 내려받는 중입니다...";
+          renderBatchModal_();
+          callMathServer_("exportRemedialArchiveD1", []).then(function(res) {
+            RB.busyMsg = "";
+            if (res && res.success) {
+              const blob = new Blob([JSON.stringify(res, null, 2)], { type: "application/json;charset=utf-8" });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              const ymd = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, "");
+              a.href = url;
+              a.download = "CMS_자습워크북_D1전체백업_" + ymd + ".json";
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+              RB.busyMsg = "D1 전체 백업 완료 (" + (res.worksheets ? res.worksheets.length : 0) + "부 내려받기 완료)";
+            } else {
+              RB.busyMsg = "백업 내려받기 실패";
+            }
+            renderBatchModal_();
+          }).catch(function(err) {
+            RB.busyMsg = "백업 오류: " + (err && err.message ? err.message : String(err));
+            renderBatchModal_();
+          });
+        };
+
+        // 부팅 직후 상단 버튼에 D1 사전생성 준비 건수 자동 표시
+        setTimeout(function() { fetchBatchStatusAndMap_(false); }, 1200);
 
         window.__TR_REM_TEST_API__ = {
           parseJson: parseAiWorksheetJson_,
