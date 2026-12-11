@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211060144" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211061611" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -161,6 +161,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" media="print" onload="this.media='all'" />
     <noscript></noscript>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
       /* CMS Precision Design System 5.0 (OKLCH/APCA + Tabular Nums) */
@@ -2148,6 +2149,10 @@
             <span id="lblTogglePivotGraphTop">반 진단 그래프</span>
           </button>
           <button type="button" class="btn-excel btn-annot-print" onclick="openClassAnnotPrintFromPivot_()" title="선택한 반(또는 전체 반) 학생들의 채점·첨삭 시험지를 한 번에 인쇄하거나 PDF로 저장합니다">🖨 반별 시험지 출력</button>
+          <button type="button" id="btnOpenPivotRemPrint" class="btn-excel" onclick="openPivotRemedialPrintModal_()" style="background:#0f766e;color:#ffffff;border:1px solid #0f766e;display:inline-flex;align-items:center;gap:5px;" title="선택한 반 약점 학생들의 사전 생성된 자습 워크북을 학생별 스테이플로 일괄 또는 개별 출력합니다">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V4h12v5"/><rect x="4" y="9" width="16" height="8" rx="2" fill="currentColor" fill-opacity="0.16"/><path d="M7 14h10v6H7z"/></svg>
+            <span id="lblPivotRemPrintBtn">약점 자습 워크북 출력</span>
+          </button>
           <button class="btn-excel btn-excel-ban" onclick="downloadExcel(false)">해당 반 엑셀(.xlsx)</button>
           <button class="btn-excel btn-excel-all" onclick="downloadExcel(true)">전체 반 통합 엑셀(.xlsx)</button>
         </div>
@@ -6291,6 +6296,996 @@
           });
         }
       }
+    </script>
+
+    <style>
+      #pvRemBackdrop {
+        position: fixed; inset: 0; z-index: 9998; background: rgba(15, 23, 42, 0.54);
+        backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px;
+      }
+      #pvRemBackdrop.open { display: flex; }
+      .pv-rem-modal {
+        width: min(980px, 100%); max-height: 92vh; background: #ffffff; border-radius: 16px;
+        box-shadow: 0 24px 64px rgba(15, 23, 42, 0.30); display: flex; flex-direction: column; overflow: hidden;
+        font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+        color: #0f172a; word-break: keep-all;
+      }
+      .pv-rem-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 15px 20px; border-bottom: 1px solid #e2e8f0; background: #f8fafc;
+      }
+      .pv-rem-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: #0f172a; }
+      .pv-rem-sub { font-size: 12px; color: #475569; margin-top: 3px; }
+      .pv-rem-close {
+        width: 32px; height: 32px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff;
+        color: #475569; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      }
+      .pv-rem-close:hover { background: #f1f5f9; color: #0f172a; }
+      .pv-rem-body { padding: 15px 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+      .pv-rem-opts {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 11px 14px;
+        background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 12.5px;
+      }
+      .pv-rem-opt-grp { display: inline-flex; align-items: center; gap: 6px; }
+      .pv-rem-opt-lbl { font-size: 11.5px; font-weight: 600; color: #475569; }
+      .pv-rem-sel {
+        height: 30px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff;
+        color: #0f172a; font-family: inherit; font-size: 12px; font-weight: 600; padding: 0 8px;
+      }
+      .pv-rem-bridge-tag {
+        margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+        padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
+        background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;
+      }
+      .pv-rem-bridge-tag.is-on { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+      .pv-rem-bridge-dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
+      .pv-rem-bridge-tag.is-on .pv-rem-bridge-dot { background: #10b981; }
+      .pv-rem-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+      .pv-rem-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .pv-rem-pill {
+        height: 29px; padding: 0 11px; border-radius: 99px; border: 1px solid #cbd5e1; background: #fff;
+        color: #334155; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+        font-variant-numeric: tabular-nums;
+      }
+      .pv-rem-pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+      .pv-rem-btn {
+        height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff;
+        color: #1e293b; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 5px;
+      }
+      .pv-rem-btn:hover:not(:disabled) { background: #f8fafc; }
+      .pv-rem-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+      .pv-rem-btn.pri { background: #0f766e; border-color: #0f766e; color: #fff; }
+      .pv-rem-btn.pri:hover:not(:disabled) { background: #115e59; }
+      .pv-rem-btn.blue { background: #2563eb; border-color: #2563eb; color: #fff; }
+      .pv-rem-btn.blue:hover:not(:disabled) { background: #1d4ed8; }
+      .pv-rem-btn.danger { border-color: #dc2626; color: #dc2626; }
+      .pv-rem-btn.sm { height: 27px; padding: 0 9px; font-size: 11.5px; border-radius: 7px; }
+      .pv-rem-prog {
+        padding: 10px 14px; border-radius: 10px; border: 1px solid #bfdbfe; background: #eff6ff;
+        color: #1e3a8a; font-size: 12.5px;
+      }
+      .pv-rem-prog-bar { height: 6px; border-radius: 99px; background: #dbeafe; overflow: hidden; margin-top: 7px; }
+      .pv-rem-prog-fill { height: 100%; background: #2563eb; transition: width 0.25s ease; }
+      .pv-rem-tbl-wrap { border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; }
+      .pv-rem-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+      .pv-rem-tbl th, .pv-rem-tbl td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; text-align: left; vertical-align: middle; }
+      .pv-rem-tbl th { font-size: 11.5px; font-weight: 600; color: #64748b; background: #f8fafc; position: sticky; top: 0; z-index: 1; }
+      .pv-rem-ws-chip {
+        display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 8px;
+        border: 1px solid #cbd5e1; background: #fff; font-size: 11.5px; font-weight: 600;
+        color: #0f172a; margin: 2px 4px 2px 0; cursor: pointer; user-select: none;
+      }
+      .pv-rem-ws-chip.is-on { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+      .pv-rem-score-tag {
+        display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 11.5px;
+        font-weight: 700; font-variant-numeric: tabular-nums;
+      }
+      .pv-rem-score-tag.weak { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+      .pv-rem-score-tag.ok { background: #f1f5f9; color: #334155; }
+      .pv-rem-foot {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        padding: 13px 20px; border-top: 1px solid #e2e8f0; background: #f8fafc;
+      }
+    </style>
+
+    <div id="pvRemBackdrop" onclick="if(event.target===this) closePivotRemedialPrintModal_()">
+      <div class="pv-rem-modal" onclick="event.stopPropagation()">
+        <div class="pv-rem-head">
+          <div>
+            <div class="pv-rem-title">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V4h12v5"/><rect x="4" y="9" width="16" height="8" rx="2" fill="#0f766e" fill-opacity="0.16"/><path d="M7 14h10v6H7z"/></svg>
+              <span>반별 약점 자습 워크북 일괄 · 개별 스테이플 출력</span>
+            </div>
+            <div class="pv-rem-sub" id="pvRemSub">D1 보관함에서 반 학생들의 사전 생성 워크북을 불러옵니다.</div>
+          </div>
+          <button type="button" class="pv-rem-close" onclick="closePivotRemedialPrintModal_()" aria-label="닫기">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="pv-rem-body" id="pvRemBody">
+          <div style="padding:28px;text-align:center;color:#64748b;font-size:13px;">불러오는 중...</div>
+        </div>
+        <div class="pv-rem-foot" id="pvRemFoot"></div>
+      </div>
+    </div>
+
+    <script>
+      // =========================================================================
+      // ★ 반별 성적 피벗 ➔ 약점 학생 자습 워크북 일괄·개별 스테이플 출력 엔진
+      //   - APAC D1(getRemedialWorksheetsForErpList)에서 반 전체 워크북 0.06초 일괄 조회
+      //   - 학생별 개별 출력(미리보기/스테이플) 및 선택 학생 전체 학생별 독립 스테이플 일괄 전송
+      //   - 로컬 프린트 브릿지(127.0.0.1:43821) 좌상단/좌측2점/없음 스테이플·양면·프린터 선택 지원
+      // =========================================================================
+      (function initPivotRemedialPrint_() {
+        const PRINT_BRIDGE_BASE = "http://127.0.0.1:43821";
+        const PVS = {
+          open: false,
+          loading: false,
+          meta: null,
+          students: [],
+          selectedWsIds: {},
+          filterMode: "ready",
+          subjFilter: "",
+          bridge: null,
+          printerId: "",
+          stapleMode: "TopLeft",
+          duplex: false,
+          withSolutions: true,
+          printing: false,
+          cancelPrint: false,
+          progDone: 0,
+          progTotal: 0,
+          progText: "",
+          infoMsg: ""
+        };
+
+        function escP_(s) {
+          return String(s == null ? "" : s)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        }
+
+        function normSubjP_(s) {
+          return String(s || "").replace(/\s*\([^)]*\)\s*$/g, "").replace(/\s+/g, "").trim();
+        }
+
+        function recoverLatexCtrlP_(str) {
+          return String(str == null ? "" : str)
+            .replace(/\x0c(?=(?:rac|orall)\b)/g, "\\f")
+            .replace(/\t(?=(?:imes|riangle|extbf|extrm|extit|ext|heta|ilde|frac|an|herefore|o)\b)/g, "\\t")
+            .replace(/\r(?=(?:ightarrow|ight|ho|floor|ceil)\b)/g, "\\r")
+            .replace(/\x08(?=(?:eta|ullet|inom|egin|ecause|mod|ig|ar)\b)/g, "\\b")
+            .replace(/\n(?=(?:eq|otin|abla|mid)\b)/g, "\\n");
+        }
+
+        function normLatexP_(rawExpr) {
+          let e = recoverLatexCtrlP_(rawExpr).trim();
+          if (!e) return "";
+          e = e.replace(/\\\\(?=(?:times|cdot|frac|dfrac|tfrac|sqrt|binom|le|leq|ge|geq|neq|ne|pm|mp|div|left|right|mathrm|text|textbf|mathbf|alpha|beta|gamma|delta|theta|pi|infty|sum|prod|int|lim|sin|cos|tan|log|ln|mid|parallel|perp|angle|measuredangle|circ|therefore|because|ldots|cdots|dots|quad|qquad|in|notin|subset|cup|cap|overline|bar|vec|overrightarrow|hat|widehat|tilde|widetilde|triangle|sim|cong|bullet|equiv|approx|implies|Rightarrow|iff)\b)/gi, "\\");
+          e = e.replace(/\^\s*\{\s*['′]+\s*\}/g, "'").replace(/\^\s*['′]+/g, "'");
+          e = e.replace(/(\d+)\s*over\s*(\d+)/gi, "\\frac{$1}{$2}");
+          e = e.replace(/···|⋯|‧/g, "\\cdots ");
+          e = e.replace(/(?<!\\)%/g, "\\%");
+          return e;
+        }
+
+        function renderMathP_(rawText) {
+          let src = recoverLatexCtrlP_(rawText);
+          if (!src) return "";
+          src = src
+            .replace(/\\\[([\s\S]+?)\\\]/g, function(_, m) { return "$$" + m.trim() + "$$"; })
+            .replace(/\\\(([\s\S]+?)\\\)/g, function(_, m) { return "$" + m.trim() + "$"; });
+          const hasK = typeof window.katex !== "undefined" && typeof window.katex.renderToString === "function";
+          const parts = src.split(/(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\n])+?\$)/g);
+          return parts.map(function(part) {
+            if (!part) return "";
+            if (part.startsWith("$$") && part.endsWith("$$") && part.length > 4) {
+              const expr = normLatexP_(part.slice(2, -2));
+              if (hasK) {
+                try { return '<div style="margin:6px 0;overflow-x:auto;">' + window.katex.renderToString(expr, { displayMode: true, throwOnError: false, strict: false }) + '</div>'; } catch (_) {}
+              }
+              return '<code>' + escP_(expr) + '</code>';
+            }
+            if (part.startsWith("$") && part.endsWith("$") && part.length > 2) {
+              const expr = normLatexP_(part.slice(1, -1));
+              if (hasK) {
+                try { return window.katex.renderToString(expr, { displayMode: false, throwOnError: false, strict: false }); } catch (_) {}
+              }
+              return '<code>' + escP_(expr) + '</code>';
+            }
+            return escP_(part).replace(/\r?\n/g, "<br>");
+          }).join("");
+        }
+
+        function sanitizeSvgP_(raw) {
+          const s = String(raw || "").trim();
+          if (!s || s.indexOf("<svg") === -1) return "";
+          const m = s.match(/<svg[\s\S]*?<\/svg>/i);
+          if (!m) return "";
+          return m[0].replace(/<script[\s\S]*?<\/script>/gi, "").replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*')/gi, "");
+        }
+
+        function makeQrSvgP_(payload) {
+          const txt = String(payload || "").trim();
+          if (!txt) return "";
+          if (typeof window.qrcode === "function") {
+            try {
+              if (window.qrcode.stringToBytesFuncs && window.qrcode.stringToBytesFuncs["UTF-8"]) {
+                window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs["UTF-8"];
+              }
+              const qr = window.qrcode(0, "H");
+              qr.addData(txt, "Byte");
+              qr.make();
+              return qr.createSvgTag({ cellSize: 2, margin: 2, scalable: true });
+            } catch (_) {
+              try {
+                const qr2 = window.qrcode(0, "M");
+                qr2.addData(txt);
+                qr2.make();
+                return qr2.createSvgTag({ cellSize: 2, margin: 2, scalable: true });
+              } catch (_2) {}
+            }
+          }
+          return '<div style="font-size:8px;font-family:monospace;border:1px solid #0f172a;padding:3px;">' + escP_(txt) + '</div>';
+        }
+
+        function ensurePrintLibsP_() {
+          const load = function(url, testFn) {
+            if (testFn()) return Promise.resolve(true);
+            return new Promise(function(resolve) {
+              const s = document.createElement("script");
+              s.src = url;
+              s.async = true;
+              s.onload = function() { resolve(testFn()); };
+              s.onerror = function() { resolve(false); };
+              document.head.appendChild(s);
+            });
+          };
+          return Promise.all([
+            load("https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js", function() { return typeof window.katex !== "undefined" && typeof window.katex.renderToString === "function"; }),
+            load("https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js", function() { return typeof window.qrcode === "function"; })
+          ]);
+        }
+
+        function callMathRpcP_(method, args) {
+          return new Promise(function(resolve, reject) {
+            if (typeof google !== "undefined" && google.script && google.script.run) {
+              const r = google.script.run
+                .withSuccessHandler(resolve)
+                .withFailureHandler(reject);
+              if (typeof r[method] === "function") {
+                r[method].apply(r, args || []);
+                return;
+              }
+            }
+            reject(new Error("서버 RPC 호출 불가: " + method));
+          });
+        }
+
+        function buildOneWsSectionHtmlP_(stu, ws, dateStr, forcePageBreak) {
+          const stuNm = stu.name || ws.stuName || "학생";
+          const erpId = stu.erpId || ws.erpId || "";
+          const clsTxt = [stu.ban || ws.ban, stu.school || (ws.meta && ws.meta.school)].filter(Boolean).join(" · ");
+          const subjNm = normSubjP_(ws.subject) || "수학";
+          const roundLabel = (ws.roundNo || 1) + "차";
+          const wsId = ws.wsId || "RM";
+          const qrSvg = makeQrSvgP_(["CMSRM", wsId, erpId || "0"].join("|"));
+          const cMods = Array.isArray(ws.conceptModules) ? ws.conceptModules : [];
+          const probs = Array.isArray(ws.problems) ? ws.problems : [];
+
+          let part1 = '<div class="rw-sheet-sec' + (forcePageBreak ? ' rw-pb' : '') + '">' +
+            '<div class="rw-head">' +
+              '<div class="rw-head-l">' +
+                '<div class="rw-eyebrow">CMS PYEONGCHON · SELF-STUDY CONCEPT WORKBOOK (' + escP_(subjNm) + ' · ' + escP_(roundLabel) + ')</div>' +
+                '<div class="rw-title">' + renderMathP_(ws.title || (subjNm + " 자습 워크북")) + '</div>' +
+                '<div class="rw-meta-inline"><strong>' + escP_(stuNm) + '</strong>' + (clsTxt ? (' · ' + escP_(clsTxt)) : '') + (erpId ? (' · 학번 ' + escP_(erpId)) : '') + ' &nbsp;|&nbsp; ' + escP_(ws.book || "") + ' · ' + dateStr + '</div>' +
+              '</div>' +
+              '<div class="rw-qr-box"><div class="rw-qr-svg">' + qrSvg + '</div><div class="rw-qr-cap">' + escP_(wsId) + '</div></div>' +
+            '</div>' +
+            '<div class="rw-info-strip">' +
+              '<span><strong>혼자 공부 목표:</strong> ' + renderMathP_(ws.targetSummary || subjNm) + '</span>' +
+              '<span>개념 ' + cMods.length + '개 · 기본문제 ' + probs.length + '문항 · 예상 <strong>' + (ws.estimatedMinutes || 25) + '분</strong></span>' +
+            '</div>';
+
+          if (ws.admissionRiskConclusion) {
+            part1 += '<div class="rw-adm-box"><div class="rw-adm-hd">영재·과학고 입시 분석 연계 실전 보완 결론</div><div>' + renderMathP_(ws.admissionRiskConclusion) + '</div></div>';
+          }
+          if (ws.examDiagnosisSummary) {
+            part1 += '<div class="rw-diag-box"><div class="rw-diag-hd">전수 시험지 분석 진단 · 오늘 잡을 핵심 개념</div><div>' + renderMathP_(ws.examDiagnosisSummary) + '</div></div>';
+          }
+
+          if (cMods.length) {
+            part1 += '<div class="rw-part-hd"><span>PART 1</span>핵심 개념 혼자 익히기 &amp; 개념 확인 연습</div>';
+            cMods.forEach(function(m, mi) {
+              const svg = sanitizeSvgP_(m.svg);
+              part1 += '<div class="rw-cmod">' +
+                '<div class="rw-cmod-hd"><strong>개념 ' + (mi + 1) + '. ' + renderMathP_(m.conceptName) + '</strong>' + (m.linkedType ? ('<span class="rw-cmod-tag">' + escP_(m.linkedType) + '</span>') : '') + '</div>' +
+                (m.summaryRule ? ('<div class="rw-cmod-rule">' + renderMathP_(m.summaryRule) + '</div>') : '') +
+                '<div class="rw-cmod-body"><div class="rw-cmod-exp">' + renderMathP_(m.explanation || "") + '</div>' + (svg ? ('<div class="rw-qsvg">' + svg + '</div>') : '') + '</div>';
+              if (m.workedExample && m.workedExample.problem) {
+                part1 += '<div class="rw-ex-box">' +
+                  '<div class="rw-ex-hd">따라 풀며 익히는 1분 모범 예제</div>' +
+                  '<div class="rw-ex-q"><strong>예제</strong> ' + renderMathP_(m.workedExample.problem) + '</div>' +
+                  (m.workedExample.thinkingStart ? ('<div class="rw-ex-start"><strong>생각의 출발점</strong> ' + renderMathP_(m.workedExample.thinkingStart) + '</div>') : '') +
+                  '<div class="rw-ex-steps">' + renderMathP_(m.workedExample.steps || "") + '</div>' +
+                '</div>';
+              }
+              if (m.drills && m.drills.length) {
+                part1 += '<div class="rw-drill-box"><div class="rw-drill-hd">바로 확인하는 개념 연습 (1~2분)</div>' +
+                  m.drills.map(function(dr, di) {
+                    return '<div class="rw-drill-row"><div class="rw-drill-q"><strong>연습 ' + (mi + 1) + '-' + (di + 1) + '.</strong> ' + renderMathP_(dr.question) + '</div><div class="rw-drill-ans">답: <span class="rw-drill-blank"></span></div></div>';
+                  }).join("") +
+                '</div>';
+              }
+              part1 += '</div>';
+            });
+          }
+          part1 += '</div>';
+
+          const part2 = '<div class="rw-sheet-sec rw-pb rw-scan-sec">' +
+            '<span class="rw-fid tl"></span><span class="rw-fid tr"></span><span class="rw-fid bl"></span><span class="rw-fid br"></span>' +
+            '<div class="rw-head">' +
+              '<div class="rw-head-l">' +
+                '<div class="rw-eyebrow">PART 2 · CONCEPT APPLICATION PRACTICE (스캔 자동채점 제출 페이지)</div>' +
+                '<div class="rw-title">' + escP_(subjNm) + ' 개념 활용 기본 문제 (' + probs.length + '문항)</div>' +
+                '<div class="rw-meta-inline"><strong>' + escP_(stuNm) + '</strong>' + (clsTxt ? (' · ' + escP_(clsTxt)) : '') + (erpId ? (' · 학번 ' + escP_(erpId)) : '') + ' &nbsp;|&nbsp; ' + escP_(roundLabel) + ' · ' + dateStr + '</div>' +
+              '</div>' +
+              '<div class="rw-qr-box"><div class="rw-qr-svg">' + qrSvg + '</div><div class="rw-qr-cap">' + escP_(wsId) + '</div></div>' +
+            '</div>' +
+            '<div class="rw-q-wrap">' +
+              probs.map(function(p, idx) {
+                const svg = sanitizeSvgP_(p.svg);
+                return '<div class="rw-q">' +
+                  '<div class="rw-qh">' +
+                    '<div class="rw-qhl"><span class="rw-qn">(' + (idx + 1) + ')</span><span class="rw-qtype">' + escP_(p.conceptName || p.type) + '</span>' + (p.type && p.conceptName && p.type !== p.conceptName ? ('<span class="rw-qsubtag">' + escP_(p.type) + '</span>') : '') + '</div>' +
+                    '<span class="rw-qtime">' + escP_(p.difficulty || "기본") + ' · 예상 ' + (p.minutes || 4) + '분 · 10점</span>' +
+                  '</div>' +
+                  '<div class="rw-qbody"><div class="rw-qstem">' + renderMathP_(p.stem) + '</div>' + (svg ? ('<div class="rw-qsvg">' + svg + '</div>') : '') + '</div>' +
+                  '<div class="rw-work">' +
+                    '<div class="rw-work-lbl">풀이 과정 (방금 익힌 개념을 적용해 스스로 풀어 보세요)</div>' +
+                    '<div class="rw-work-foot">' +
+                      (p.hint ? ('<div class="rw-hint"><strong>막힐 때 힌트</strong> ' + renderMathP_(p.hint) + '</div>') : '<div></div>') +
+                      '<div class="rw-ansbox"><span>(' + (idx + 1) + ') 답</span><span class="rw-ansline"></span></div>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>';
+              }).join("") +
+            '</div>' +
+            '<div class="rw-footer">' +
+              '<span>' + renderMathP_(ws.encourageNote || "혼자 끝까지 풀어낸 문제가 실력이 됩니다.") + '</span>' +
+              '<span>소요 시간: ____분 &nbsp;|&nbsp; 개념 이해: □ 완료 &nbsp; □ 복습 &nbsp;|&nbsp; 우측 상단 QR 낙서 금지</span>' +
+            '</div>' +
+          '</div>';
+
+          const drillAns = [];
+          cMods.forEach(function(m, mi) {
+            (m.drills || []).forEach(function(dr, di) {
+              drillAns.push('<span><strong>연습 ' + (mi + 1) + '-' + (di + 1) + ':</strong> ' + renderMathP_(dr.answer || "-") + '</span>');
+            });
+          });
+          const solHtml = '<div class="rw-sol-page rw-pb">' +
+            '<div class="rw-head">' +
+              '<div class="rw-head-l"><div class="rw-eyebrow">CMS PYEONGCHON · SELF-STUDY ANSWER &amp; EXPLANATION KEY</div><div class="rw-title">' + escP_(subjNm) + ' 자습 정답 및 친절 해설 (' + escP_(roundLabel) + ')</div></div>' +
+              '<div class="rw-meta">' + escP_(stuNm) + (clsTxt ? (' (' + escP_(clsTxt) + ')') : '') + '<br>' + escP_(wsId) + ' · ' + dateStr + '</div>' +
+            '</div>' +
+            (drillAns.length ? ('<div class="rw-drill-ans-box"><strong>PART 1 개념 확인 연습 정답:</strong> ' + drillAns.join(' &nbsp;|&nbsp; ') + '</div>') : '') +
+            '<table class="rw-ans-tbl"><thead><tr>' +
+              probs.map(function(p, i) { return '<th>(' + (i + 1) + ') ' + escP_((p.type || p.conceptName || "").slice(0, 12)) + '</th>'; }).join("") +
+            '</tr></thead><tbody><tr>' +
+              probs.map(function(p) { return '<td>' + renderMathP_(p.answer || "-") + '</td>'; }).join("") +
+            '</tr></tbody></table>' +
+            '<div class="rw-sol-list">' +
+              probs.map(function(p, i) {
+                return '<div class="rw-sol-card">' +
+                  '<div class="rw-sol-head"><span>(' + (i + 1) + ') ' + escP_(p.conceptName || p.type) + '</span><span class="rw-sol-ans">정답: ' + renderMathP_(p.answer || "-") + '</span></div>' +
+                  '<div class="rw-sol-body">' + renderMathP_(p.solution || "") + '</div>' +
+                  (p.teachTip ? ('<div class="rw-sol-tip"><strong>핵심 체크</strong> ' + renderMathP_(p.teachTip) + '</div>') : '') +
+                '</div>';
+              }).join("") +
+            '</div>' +
+          '</div>';
+
+          return { studentHtml: part1 + part2, solHtml: solHtml };
+        }
+
+        function wrapWorkbookPrintDocP_(docTitle, barLabel, bodyHtml, hideBar) {
+          return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>' + escP_(docTitle) + '</title>' +
+            '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />' +
+            '<style>' +
+              '@page{size:A4 portrait;margin:9mm 10mm;}' +
+              '*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}' +
+              'body{font-family:"Pretendard Variable","Pretendard","Malgun Gothic",sans-serif;color:#0f172a;margin:0;padding:10px;background:#fff;font-size:11.2px;line-height:1.56;word-break:keep-all;}' +
+              '.rw-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 14px;background:#0f172a;color:#fff;border-radius:10px;margin-bottom:12px;font-size:12px;}' +
+              '.rw-bar button{border:none;background:#2563eb;color:#fff;font-family:inherit;font-size:12px;font-weight:700;padding:6px 13px;border-radius:7px;cursor:pointer;}' +
+              '.rw-sheet-sec,.rw-sol-page{position:relative;padding:4mm 5mm;}' +
+              '.rw-scan-sec{padding:5.5mm 5.5mm 4mm;}' +
+              '.rw-fid{position:absolute;width:4.5mm;height:4.5mm;background:#0f172a;}' +
+              '.rw-fid.tl{top:0;left:0;}.rw-fid.tr{top:0;right:0;}.rw-fid.bl{bottom:0;left:0;}.rw-fid.br{bottom:0;right:0;}' +
+              '.rw-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid #0f172a;padding-bottom:7px;margin-bottom:8px;}' +
+              '.rw-head-l{flex:1;min-width:0;}' +
+              '.rw-eyebrow{font-size:8.6px;font-weight:800;letter-spacing:0.06em;color:#475569;text-transform:uppercase;}' +
+              '.rw-title{font-size:16.5px;font-weight:800;color:#0f172a;margin-top:2px;letter-spacing:-0.02em;}' +
+              '.rw-meta-inline{font-size:10.8px;color:#334155;margin-top:3px;}' +
+              '.rw-meta{font-size:10.3px;color:#334155;text-align:right;line-height:1.45;}' +
+              '.rw-qr-box{width:64px;flex-shrink:0;text-align:center;border:1px solid #cbd5e1;border-radius:6px;padding:3px;background:#fff;}' +
+              '.rw-qr-svg svg{width:54px;height:54px;display:block;margin:0 auto;}' +
+              '.rw-qr-cap{font-size:7.6px;font-weight:700;color:#475569;margin-top:1px;font-family:monospace;}' +
+              '.rw-info-strip{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 10px;border-radius:7px;background:#f8fafc;border:1px solid #e2e8f0;font-size:10.4px;color:#334155;margin-bottom:8px;}' +
+              '.rw-adm-box{padding:8px 11px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;border-left:3.5px solid #1d4ed8;margin-bottom:8px;font-size:10.8px;color:#1e3a8a;}' +
+              '.rw-adm-hd{font-size:9.8px;font-weight:800;color:#1d4ed8;margin-bottom:3px;}' +
+              '.rw-diag-box{padding:8px 11px;border-radius:8px;background:#f0fdfa;border:1px solid #99f6e4;border-left:3.5px solid #0f766e;margin-bottom:8px;font-size:10.7px;color:#134e4a;}' +
+              '.rw-diag-hd{font-size:9.8px;font-weight:800;color:#0f766e;margin-bottom:3px;}' +
+              '.rw-part-hd{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:#0f172a;margin:10px 0 7px;}' +
+              '.rw-part-hd span{background:#0f172a;color:#fff;font-size:9.5px;padding:2px 7px;border-radius:99px;}' +
+              '.rw-cmod{border:1px solid #cbd5e1;border-radius:9px;padding:9px 11px;margin-bottom:9px;break-inside:avoid;}' +
+              '.rw-cmod-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.2px;margin-bottom:5px;}' +
+              '.rw-cmod-tag{font-size:9.5px;font-weight:700;padding:1.5px 7px;border-radius:99px;background:#eff6ff;color:#1d4ed8;}' +
+              '.rw-cmod-rule{background:#f1f5f9;padding:6px 9px;border-radius:6px;font-size:10.8px;font-weight:600;margin-bottom:6px;}' +
+              '.rw-cmod-body{display:flex;gap:10px;align-items:flex-start;}' +
+              '.rw-cmod-exp{flex:1;font-size:10.8px;line-height:1.58;}' +
+              '.rw-ex-box{margin-top:7px;padding:7px 9px;border-radius:7px;background:#f8fafc;border:1px dashed #94a3b8;font-size:10.6px;}' +
+              '.rw-ex-hd{font-size:10px;font-weight:800;color:#1d4ed8;margin-bottom:3px;}' +
+              '.rw-ex-start{color:#334155;margin:3px 0;}' +
+              '.rw-ex-steps{margin-top:4px;line-height:1.55;}' +
+              '.rw-drill-box{margin-top:7px;padding:7px 9px;border-radius:7px;background:#fff;border:1px solid #e2e8f0;font-size:10.5px;}' +
+              '.rw-drill-hd{font-size:10px;font-weight:800;color:#0f766e;margin-bottom:4px;}' +
+              '.rw-drill-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;border-bottom:1px dotted #e2e8f0;}' +
+              '.rw-drill-row:last-child{border-bottom:none;}' +
+              '.rw-drill-blank{display:inline-block;width:54px;border-bottom:1px solid #0f172a;}' +
+              '.rw-q{border:1px solid #cbd5e1;border-radius:9px;padding:9px 11px;margin-bottom:10px;break-inside:avoid;}' +
+              '.rw-qh{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}' +
+              '.rw-qhl{display:flex;align-items:center;gap:6px;}' +
+              '.rw-qn{font-size:12.5px;font-weight:800;}' +
+              '.rw-qtype{font-size:10.5px;font-weight:700;color:#1d4ed8;}' +
+              '.rw-qsubtag{font-size:9.5px;padding:1px 6px;border-radius:99px;background:#f1f5f9;color:#475569;font-weight:600;}' +
+              '.rw-qtime{font-size:9.5px;color:#64748b;}' +
+              '.rw-qbody{display:flex;gap:10px;align-items:flex-start;}' +
+              '.rw-qstem{flex:1;font-size:11.2px;line-height:1.58;}' +
+              '.rw-qsvg svg{max-width:190px;max-height:135px;width:auto;height:auto;display:block;}' +
+              '.rw-work{margin-top:7px;border:1px dashed #cbd5e1;border-radius:7px;padding:6px 9px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;}' +
+              '.rw-work-lbl{font-size:9.2px;color:#94a3b8;}' +
+              '.rw-work-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:44px;}' +
+              '.rw-hint{font-size:9.8px;color:#475569;flex:1;}' +
+              '.rw-ansbox{font-size:11.2px;font-weight:800;white-space:nowrap;}' +
+              '.rw-ansline{display:inline-block;width:96px;border-bottom:1.5px solid #0f172a;margin-left:5px;}' +
+              '.rw-footer{display:flex;justify-content:space-between;font-size:9.6px;color:#475569;border-top:1px solid #cbd5e1;padding-top:6px;margin-top:8px;}' +
+              '.rw-pb{page-break-before:always;break-before:page;}' +
+              '.rw-drill-ans-box{padding:7px 10px;border-radius:7px;background:#f8fafc;border:1px solid #cbd5e1;font-size:10.3px;margin-bottom:8px;}' +
+              '.rw-ans-tbl{width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:10px;text-align:center;}' +
+              '.rw-ans-tbl th,.rw-ans-tbl td{border:1px solid #94a3b8;padding:4px 5px;}' +
+              '.rw-ans-tbl th{background:#f1f5f9;font-weight:700;}' +
+              '.rw-sol-card{border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;margin-bottom:7px;break-inside:avoid;}' +
+              '.rw-sol-head{display:flex;justify-content:space-between;font-weight:700;font-size:11px;margin-bottom:4px;}' +
+              '.rw-sol-ans{color:#1d4ed8;}' +
+              '.rw-sol-body{font-size:10.5px;line-height:1.56;}' +
+              '.rw-sol-tip{margin-top:4px;font-size:10px;color:#0f766e;}' +
+              '@media print{body{padding:0;}.rw-bar{display:none!important;}}' +
+            '</style></head><body>' +
+            (hideBar ? '' : ('<div class="rw-bar"><div>' + barLabel + '</div><button type="button" onclick="window.print()">인쇄 / PDF 저장</button></div>')) +
+            bodyHtml +
+          '</body></html>';
+        }
+
+        function buildStudentPacketHtmlP_(stu, wsList, withSol, hideBar) {
+          const d = new Date();
+          const dateStr = d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0");
+          const stuParts = [];
+          const solParts = [];
+          wsList.forEach(function(ws, idx) {
+            const sec = buildOneWsSectionHtmlP_(stu, ws, dateStr, idx > 0);
+            stuParts.push(sec.studentHtml);
+            if (withSol) solParts.push(sec.solHtml);
+          });
+          const label = '<strong>' + escP_(stu.name) + '</strong> (' + escP_(stu.ban || "-") + ') · ' + wsList.map(function(w) { return normSubjP_(w.subject); }).join(", ") + ' 자습 워크북';
+          return wrapWorkbookPrintDocP_(stu.name + "_자습워크북", label, stuParts.join("") + solParts.join(""), hideBar);
+        }
+
+        function getFilteredWsForStuP_(stu) {
+          const list = Array.isArray(stu.worksheets) ? stu.worksheets : [];
+          const bySubj = {};
+          list.forEach(function(w) {
+            const sb = normSubjP_(w.subject);
+            if (PVS.subjFilter && sb !== PVS.subjFilter) return;
+            if (!bySubj[sb]) bySubj[sb] = w;
+            else if (bySubj[sb].status === "graded" && w.status !== "graded") bySubj[sb] = w;
+          });
+          return Object.values(bySubj);
+        }
+
+        function getSelectedStudentPacketsP_() {
+          const packets = [];
+          PVS.students.forEach(function(stu) {
+            const wsList = getFilteredWsForStuP_(stu).filter(function(w) { return Boolean(PVS.selectedWsIds[w.wsId]); });
+            if (wsList.length) packets.push({ stu: stu, wsList: wsList });
+          });
+          return packets;
+        }
+
+        function probePrintBridgeP_() {
+          return fetch(PRINT_BRIDGE_BASE + "/print/status")
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(info) {
+              if (info && info.ok && Array.isArray(info.printers) && info.printers.length) {
+                PVS.bridge = info;
+                if (!PVS.printerId) {
+                  const def = info.printers.find(function(p) { return p.isDefault; }) || info.printers[0];
+                  PVS.printerId = def ? String(def.id || "") : "";
+                }
+              } else {
+                PVS.bridge = null;
+              }
+            })
+            .catch(function() { PVS.bridge = null; });
+        }
+
+        function renderPvRemModal_() {
+          const subEl = document.getElementById("pvRemSub");
+          const bodyEl = document.getElementById("pvRemBody");
+          const footEl = document.getElementById("pvRemFoot");
+          if (!bodyEl || !footEl) return;
+
+          const m = PVS.meta || {};
+          const readyStus = PVS.students.filter(function(s) { return getFilteredWsForStuP_(s).length > 0; });
+          const weakStus = PVS.students.filter(function(s) { return s.isWeak; });
+          const missingWeakStus = weakStus.filter(function(s) { return !s.worksheets || !s.worksheets.length; });
+          const allSubjs = Array.from(new Set(PVS.students.reduce(function(acc, s) {
+            (s.worksheets || []).forEach(function(w) { const k = normSubjP_(w.subject); if (k) acc.push(k); });
+            return acc;
+          }, []))).sort();
+
+          if (subEl) {
+            subEl.textContent = [m.year ? (m.year + "학년도") : "", m.gyeyeol, m.book, m.isAll ? "전체 반" : m.ban, "총 " + PVS.students.length + "명 · 워크북 준비 " + readyStus.length + "명"].filter(Boolean).join(" · ");
+          }
+
+          if (PVS.loading) {
+            bodyEl.innerHTML = '<div style="padding:36px;text-align:center;color:#64748b;font-size:13px;">APAC D1 보관함에서 반 전체 사전 생성 워크북을 불러오는 중입니다...</div>';
+            footEl.innerHTML = '';
+            return;
+          }
+
+          const bridgeOn = Boolean(PVS.bridge && PVS.bridge.ok && PVS.bridge.printers && PVS.bridge.printers.length);
+          const stapleOk = Boolean(bridgeOn && PVS.bridge.stapleBatchSupported);
+          const packets = getSelectedStudentPacketsP_();
+
+          let visibleStus = PVS.students;
+          if (PVS.filterMode === "ready") visibleStus = readyStus;
+          else if (PVS.filterMode === "weak") visibleStus = weakStus;
+
+          let html = "";
+          html += '<div class="pv-rem-opts">' +
+            '<div class="pv-rem-opt-grp"><span class="pv-rem-opt-lbl">프린터</span>' +
+              '<select class="pv-rem-sel" onchange="pvRemSetOpt_(\'printerId\', this.value)" ' + (bridgeOn ? '' : 'disabled') + '>' +
+                (bridgeOn
+                  ? PVS.bridge.printers.map(function(p) {
+                      return '<option value="' + escP_(p.id) + '"' + (String(p.id) === String(PVS.printerId) ? ' selected' : '') + '>' + escP_(p.name || p.id) + '</option>';
+                    }).join("")
+                  : '<option value="">로컬 브릿지 미연결</option>') +
+              '</select>' +
+            '</div>' +
+            '<div class="pv-rem-opt-grp"><span class="pv-rem-opt-lbl">학생별 스테이플</span>' +
+              '<select class="pv-rem-sel" onchange="pvRemSetOpt_(\'stapleMode\', this.value)">' +
+                '<option value="TopLeft"' + (PVS.stapleMode === "TopLeft" ? ' selected' : '') + '>좌상단 1점 스테이플 (권장)</option>' +
+                '<option value="LeftDual"' + (PVS.stapleMode === "LeftDual" ? ' selected' : '') + '>좌측 2점 스테이플</option>' +
+                '<option value="Off"' + (PVS.stapleMode === "Off" ? ' selected' : '') + '>스테이플 없음</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="pv-rem-opt-grp"><span class="pv-rem-opt-lbl">인쇄면</span>' +
+              '<select class="pv-rem-sel" onchange="pvRemSetOpt_(\'duplex\', this.value === \'1\')">' +
+                '<option value="0"' + (!PVS.duplex ? ' selected' : '') + '>단면 (기본)</option>' +
+                '<option value="1"' + (PVS.duplex ? ' selected' : '') + '>양면 (장변)</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="pv-rem-opt-grp"><span class="pv-rem-opt-lbl">구성</span>' +
+              '<select class="pv-rem-sel" onchange="pvRemSetOpt_(\'withSolutions\', this.value === \'1\')">' +
+                '<option value="1"' + (PVS.withSolutions ? ' selected' : '') + '>개념+문제+친절해설 (전체)</option>' +
+                '<option value="0"' + (!PVS.withSolutions ? ' selected' : '') + '>개념+문제지만 (제출용)</option>' +
+              '</select>' +
+            '</div>' +
+            (allSubjs.length > 1
+              ? '<div class="pv-rem-opt-grp"><span class="pv-rem-opt-lbl">과목</span>' +
+                  '<select class="pv-rem-sel" onchange="pvRemSetOpt_(\'subjFilter\', this.value)">' +
+                    '<option value="">전체 과목</option>' +
+                    allSubjs.map(function(sb) { return '<option value="' + escP_(sb) + '"' + (PVS.subjFilter === sb ? ' selected' : '') + '>' + escP_(sb) + '</option>'; }).join("") +
+                  '</select>' +
+                '</div>'
+              : '') +
+            '<button type="button" class="pv-rem-bridge-tag' + (bridgeOn ? ' is-on' : '') + '" onclick="pvRemRetryBridge_()" style="cursor:pointer;font-family:inherit;" title="클릭하면 로컬 프린트 브릿지 연결 상태를 다시 확인합니다"><span class="pv-rem-bridge-dot"></span><span>' + (stapleOk ? '스테이플 브릿지 연결됨' : (bridgeOn ? '프린트 브릿지 연결됨' : '브릿지 오프라인 (재확인)')) + '</span></button>' +
+          '</div>';
+
+          html += '<div class="pv-rem-toolbar">' +
+            '<div class="pv-rem-pills">' +
+              '<button type="button" class="pv-rem-pill' + (PVS.filterMode === "ready" ? ' active' : '') + '" onclick="pvRemSetFilter_(\'ready\')">준비 완료 (' + readyStus.length + '명)</button>' +
+              '<button type="button" class="pv-rem-pill' + (PVS.filterMode === "weak" ? ' active' : '') + '" onclick="pvRemSetFilter_(\'weak\')">약점 75점↓ (' + weakStus.length + '명)</button>' +
+              '<button type="button" class="pv-rem-pill' + (PVS.filterMode === "all" ? ' active' : '') + '" onclick="pvRemSetFilter_(\'all\')">전체 학생 (' + PVS.students.length + '명)</button>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button type="button" class="pv-rem-btn sm" onclick="pvRemSelectAll_(true)">준비 완료 전체 선택</button>' +
+              '<button type="button" class="pv-rem-btn sm" onclick="pvRemSelectAll_(false)">선택 해제</button>' +
+              (missingWeakStus.length > 0
+                ? '<button type="button" class="pv-rem-btn sm pri" onclick="pvRemTriggerMissingWeak_()" title="사전 생성이 아직 없는 약점 학생들을 맥 서버컴 네온 3병렬 배치로 즉시 생성 요청합니다">미생성 약점 ' + missingWeakStus.length + '명 지금 생성 요청</button>'
+                : '') +
+            '</div>' +
+          '</div>';
+
+          if (PVS.infoMsg) {
+            html += '<div class="pv-rem-prog">' + escP_(PVS.infoMsg) + '</div>';
+          }
+
+          if (PVS.printing) {
+            const pct = PVS.progTotal > 0 ? Math.min(100, Math.round((PVS.progDone / PVS.progTotal) * 100)) : 0;
+            html += '<div class="pv-rem-prog">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+                '<strong>' + escP_(PVS.progText || '전송 중...') + '</strong>' +
+                '<button type="button" class="pv-rem-btn sm danger" onclick="pvRemCancelPrint_()">전송 중단</button>' +
+              '</div>' +
+              '<div class="pv-rem-prog-bar"><div class="pv-rem-prog-fill" style="width:' + pct + '%;"></div></div>' +
+            '</div>';
+          }
+
+          html += '<div class="pv-rem-tbl-wrap"><div style="max-height:360px;overflow-y:auto;">' +
+            (visibleStus.length
+              ? '<table class="pv-rem-tbl"><thead><tr><th style="width:34px;">선택</th><th>학생 (학번 · 반)</th><th style="width:82px;">교재 평균</th><th>사전 생성 자습 워크북 (과목별 선택)</th><th style="text-align:right;width:190px;">개별 출력</th></tr></thead><tbody>' +
+                visibleStus.map(function(stu) {
+                  const wsList = getFilteredWsForStuP_(stu);
+                  const selList = wsList.filter(function(w) { return Boolean(PVS.selectedWsIds[w.wsId]); });
+                  const hasReady = wsList.length > 0;
+                  const allOn = hasReady && selList.length === wsList.length;
+                  const avgTxt = stu.avgScore != null ? (stu.avgScore.toFixed(1) + "점") : "-";
+                  return '<tr>' +
+                    '<td><input type="checkbox" ' + (allOn ? 'checked ' : '') + (!hasReady || PVS.printing ? 'disabled ' : '') + 'onchange="pvRemToggleStudent_(\'' + escP_(stu.erpId) + '\', this.checked)"></td>' +
+                    '<td><strong>' + escP_(stu.name) + '</strong> <span style="color:#64748b;font-size:11px;">' + escP_(stu.erpId) + '</span>' +
+                      '<div style="font-size:11px;color:#64748b;">' + escP_([stu.ban, stu.school].filter(Boolean).join(" · ")) + '</div></td>' +
+                    '<td><span class="pv-rem-score-tag ' + (stu.isWeak ? 'weak' : 'ok') + '">' + escP_(avgTxt) + '</span></td>' +
+                    '<td>' +
+                      (hasReady
+                        ? wsList.map(function(w) {
+                            const on = Boolean(PVS.selectedWsIds[w.wsId]);
+                            const imp = w.meta && Number(w.meta.improvedCount || 0) > 0 ? (' · 개선#' + w.meta.improvedCount) : '';
+                            return '<label class="pv-rem-ws-chip' + (on ? ' is-on' : '') + '">' +
+                              '<input type="checkbox" ' + (on ? 'checked ' : '') + (PVS.printing ? 'disabled ' : '') + 'onchange="pvRemToggleWs_(\'' + escP_(w.wsId) + '\', this.checked)" style="margin:0;">' +
+                              '<span>' + escP_(normSubjP_(w.subject)) + ' ' + (w.roundNo || 1) + '회차' + escP_(imp) + ' (' + ((w.problems && w.problems.length) || 0) + '문항)</span>' +
+                            '</label>';
+                          }).join("")
+                        : '<span style="color:#94a3b8;font-size:12px;">' + (stu.isWeak ? '아직 미생성 (새벽 02:00 자동 생성 예정)' : '성취도 양호 · 미생성') + '</span>') +
+                    '</td>' +
+                    '<td style="text-align:right;white-space:nowrap;">' +
+                      (hasReady
+                        ? '<button type="button" class="pv-rem-btn sm" style="margin-right:4px;" onclick="pvRemPrintSinglePdf_(\'' + escP_(stu.erpId) + '\')" ' + (PVS.printing ? 'disabled' : '') + '>미리보기 / PDF</button>' +
+                          '<button type="button" class="pv-rem-btn sm pri" onclick="pvRemPrintSingleStaple_(\'' + escP_(stu.erpId) + '\')" ' + (!bridgeOn || PVS.printing ? 'disabled' : '') + ' title="선택한 스테이플 설정으로 이 학생만 즉시 출력합니다">' + (PVS.stapleMode === "Off" ? "개별 인쇄" : "개별 스테이플") + '</button>'
+                        : '<button type="button" class="pv-rem-btn sm" onclick="pvRemTriggerSingleStu_(\'' + escP_(stu.erpId) + '\')" ' + (PVS.printing ? 'disabled' : '') + '>생성 요청</button>') +
+                    '</td>' +
+                  '</tr>';
+                }).join("") +
+                '</tbody></table>'
+              : '<div style="padding:28px;text-align:center;color:#64748b;font-size:12.5px;">표시할 학생이 없습니다. 상단 필터를 변경하거나 [미생성 약점 생성 요청]으로 먼저 워크북을 준비해 주세요.</div>') +
+          '</div></div>';
+
+          bodyEl.innerHTML = html;
+
+          const stapleLblMap = { TopLeft: "좌상단 스테이플", LeftDual: "좌측 2점 스테이플", Off: "스테이플 없음" };
+          footEl.innerHTML =
+            '<span style="font-size:12px;color:#475569;">선택 <strong>' + packets.length + '명</strong> · 학생 1명당 독립된 인쇄 잡으로 순차 전송해 스테이플이 깔끔하게 분리됩니다.</span>' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<button type="button" class="pv-rem-btn" onclick="closePivotRemedialPrintModal_()">닫기</button>' +
+              '<button type="button" class="pv-rem-btn blue" onclick="pvRemPrintBatchPdf_()" ' + (!packets.length || PVS.printing ? 'disabled' : '') + '>선택 ' + packets.length + '명 통합 인쇄 / PDF</button>' +
+              '<button type="button" class="pv-rem-btn pri" onclick="pvRemPrintBatchStaple_()" ' + (!packets.length || !bridgeOn || PVS.printing ? 'disabled' : '') + '>선택 ' + packets.length + '명 ' + escP_(stapleLblMap[PVS.stapleMode] || '스테이플') + ' 일괄 출력</button>' +
+            '</div>';
+        }
+
+        window.openPivotRemedialPrintModal_ = function() {
+          const y = document.getElementById("selYear").value;
+          const g = document.getElementById("selGyeyeol").value;
+          const book = document.getElementById("selBook").value;
+          const ban = document.getElementById("selBan").value;
+          if (!y || !g || !book || !Array.isArray(globalData) || !globalData.length) {
+            alert("먼저 학년도 · 중분류 · 교재를 선택해 주세요.");
+            return;
+          }
+          const isAll = !ban || ban === "__ALL__";
+          const targetRows = isAll ? globalData : globalData.filter(function(r) { return r.ban === ban; });
+          const sortedStus = buildSortedStudents(targetRows);
+          if (!sortedStus.length) {
+            alert("선택한 반에 표시할 학생이 없습니다.");
+            return;
+          }
+
+          const scoreMap = {};
+          targetRows.forEach(function(r) {
+            if (!r || !r.erp || r.isAbsent || r.score == null || !isFinite(Number(r.score))) return;
+            if (!scoreMap[r.erp]) scoreMap[r.erp] = { sum: 0, cnt: 0 };
+            scoreMap[r.erp].sum += Number(r.score);
+            scoreMap[r.erp].cnt++;
+          });
+
+          PVS.open = true;
+          PVS.loading = true;
+          PVS.infoMsg = "";
+          PVS.printing = false;
+          PVS.subjFilter = "";
+          PVS.meta = { year: y, gyeyeol: g, book: book, ban: isAll ? "__ALL__" : ban, isAll: isAll };
+          PVS.students = sortedStus.map(function(s) {
+            const sc = scoreMap[s.erp];
+            const avg = sc && sc.cnt > 0 ? (sc.sum / sc.cnt) : null;
+            return {
+              erpId: String(s.erp || "").trim(),
+              name: String(s.name || "").trim(),
+              school: s.school && s.school !== "-" ? s.school : "",
+              ban: s.ban && s.ban !== "-" ? s.ban : "",
+              avgScore: avg,
+              isWeak: avg !== null && avg <= 75,
+              worksheets: []
+            };
+          });
+          PVS.selectedWsIds = {};
+
+          const bd = document.getElementById("pvRemBackdrop");
+          if (bd) bd.classList.add("open");
+          renderPvRemModal_();
+
+          const erpIds = PVS.students.map(function(s) { return s.erpId; }).filter(Boolean);
+          Promise.all([
+            callMathRpcP_("getRemedialWorksheetsForErpList", [erpIds]).catch(function() { return null; }),
+            probePrintBridgeP_(),
+            ensurePrintLibsP_()
+          ]).then(function(arr) {
+            PVS.loading = false;
+            const res = arr[0];
+            const byErp = (res && res.success && res.byErp) ? res.byErp : {};
+            let readyCount = 0;
+            PVS.students.forEach(function(stu) {
+              const list = Array.isArray(byErp[stu.erpId]) ? byErp[stu.erpId] : [];
+              stu.worksheets = list;
+              const picked = getFilteredWsForStuP_(stu);
+              if (picked.length) {
+                readyCount++;
+                picked.forEach(function(w) {
+                  if (w.status !== "graded") PVS.selectedWsIds[w.wsId] = true;
+                });
+              }
+            });
+            PVS.filterMode = readyCount > 0 ? "ready" : "weak";
+            const btnLbl = document.getElementById("lblPivotRemPrintBtn");
+            if (btnLbl) btnLbl.textContent = readyCount > 0 ? ("약점 자습 워크북 · " + readyCount + "명 준비") : "약점 자습 워크북 출력";
+            renderPvRemModal_();
+          });
+        };
+
+        window.pvRemRetryBridge_ = function() {
+          PVS.infoMsg = "로컬 프린트 브릿지 연결 상태를 다시 확인하고 있습니다...";
+          renderPvRemModal_();
+          probePrintBridgeP_().then(function() {
+            const on = Boolean(PVS.bridge && PVS.bridge.ok && PVS.bridge.printers && PVS.bridge.printers.length);
+            PVS.infoMsg = on
+              ? ("프린트 브릿지 연결 완료 (" + PVS.bridge.printers.length + "대 프린터 감지)")
+              : "로컬 프린트 브릿지(127.0.0.1:43821)가 아직 응답하지 않습니다. PDF 통합 인쇄는 바로 사용 가능합니다.";
+            renderPvRemModal_();
+          });
+        };
+
+        ["selYear", "selGyeyeol", "selBook", "selBan"].forEach(function(id) {
+          const el = document.getElementById(id);
+          if (el) {
+            el.addEventListener("change", function() {
+              const btnLbl = document.getElementById("lblPivotRemPrintBtn");
+              if (btnLbl) btnLbl.textContent = "약점 자습 워크북 출력";
+            });
+          }
+        });
+
+        window.closePivotRemedialPrintModal_ = function() {
+          if (PVS.printing && !confirm("스테이플 인쇄 전송이 진행 중입니다. 중단하고 닫으시겠습니까?")) return;
+          PVS.cancelPrint = true;
+          PVS.open = false;
+          const bd = document.getElementById("pvRemBackdrop");
+          if (bd) bd.classList.remove("open");
+        };
+
+        window.pvRemSetOpt_ = function(key, val) {
+          PVS[key] = val;
+          renderPvRemModal_();
+        };
+
+        window.pvRemSetFilter_ = function(mode) {
+          PVS.filterMode = mode;
+          renderPvRemModal_();
+        };
+
+        window.pvRemToggleWs_ = function(wsId, checked) {
+          if (!wsId) return;
+          if (checked) PVS.selectedWsIds[wsId] = true;
+          else delete PVS.selectedWsIds[wsId];
+          renderPvRemModal_();
+        };
+
+        window.pvRemToggleStudent_ = function(erpId, checked) {
+          const stu = PVS.students.find(function(s) { return s.erpId === erpId; });
+          if (!stu) return;
+          getFilteredWsForStuP_(stu).forEach(function(w) {
+            if (checked) PVS.selectedWsIds[w.wsId] = true;
+            else delete PVS.selectedWsIds[w.wsId];
+          });
+          renderPvRemModal_();
+        };
+
+        window.pvRemSelectAll_ = function(on) {
+          PVS.selectedWsIds = {};
+          if (on) {
+            PVS.students.forEach(function(stu) {
+              getFilteredWsForStuP_(stu).forEach(function(w) { PVS.selectedWsIds[w.wsId] = true; });
+            });
+          }
+          renderPvRemModal_();
+        };
+
+        window.pvRemCancelPrint_ = function() {
+          PVS.cancelPrint = true;
+          PVS.progText = "중단 요청됨 — 현재 학생 전송 완료 후 멈춥니다...";
+          renderPvRemModal_();
+        };
+
+        window.pvRemPrintSinglePdf_ = function(erpId) {
+          const stu = PVS.students.find(function(s) { return s.erpId === erpId; });
+          if (!stu) return;
+          let wsList = getFilteredWsForStuP_(stu).filter(function(w) { return Boolean(PVS.selectedWsIds[w.wsId]); });
+          if (!wsList.length) wsList = getFilteredWsForStuP_(stu);
+          if (!wsList.length) return;
+          const w = window.open("", "_blank", "width=1000,height=1120");
+          if (!w) { alert("브라우저 팝업이 차단되었습니다. 팝업 허용 후 다시 눌러 주세요."); return; }
+          const html = buildStudentPacketHtmlP_(stu, wsList, PVS.withSolutions, false);
+          w.document.open();
+          w.document.write(html);
+          w.document.close();
+        };
+
+        window.pvRemPrintSingleStaple_ = async function(erpId) {
+          const stu = PVS.students.find(function(s) { return s.erpId === erpId; });
+          if (!stu) return;
+          let wsList = getFilteredWsForStuP_(stu).filter(function(w) { return Boolean(PVS.selectedWsIds[w.wsId]); });
+          if (!wsList.length) wsList = getFilteredWsForStuP_(stu);
+          if (!wsList.length) return;
+          await sendStapleBatchPacketsP_([{ stu: stu, wsList: wsList }]);
+        };
+
+        window.pvRemPrintBatchPdf_ = function() {
+          const packets = getSelectedStudentPacketsP_();
+          if (!packets.length) { alert("출력할 학생을 1명 이상 선택해 주세요."); return; }
+          const w = window.open("", "_blank", "width=1020,height=1120");
+          if (!w) { alert("브라우저 팝업이 차단되었습니다. 팝업 허용 후 다시 눌러 주세요."); return; }
+          const d = new Date();
+          const dateStr = d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0");
+          const sections = [];
+          packets.forEach(function(pk, pIdx) {
+            const stuParts = [];
+            const solParts = [];
+            pk.wsList.forEach(function(ws, wIdx) {
+              const sec = buildOneWsSectionHtmlP_(pk.stu, ws, dateStr, pIdx > 0 || wIdx > 0);
+              stuParts.push(sec.studentHtml);
+              if (PVS.withSolutions) solParts.push(sec.solHtml);
+            });
+            sections.push(stuParts.join("") + solParts.join(""));
+          });
+          const m = PVS.meta || {};
+          const barLabel = '<strong>' + escP_(m.isAll ? "전체 반" : (m.ban || "반")) + '</strong> · 선택 ' + packets.length + '명 약점 자습 워크북 통합 출력';
+          const html = wrapWorkbookPrintDocP_((m.ban || "반") + "_약점자습워크북_" + packets.length + "명", barLabel, sections.join(""), false);
+          w.document.open();
+          w.document.write(html);
+          w.document.close();
+        };
+
+        async function sendStapleBatchPacketsP_(packets) {
+          if (!packets.length || PVS.printing) return;
+          if (!PVS.bridge || !PVS.bridge.ok) {
+            alert("학생별 스테이플 출력은 로컬 프린트 브릿지(127.0.0.1:43821)가 연결된 PC에서 지원됩니다.");
+            return;
+          }
+          const stapleMap = { TopLeft: "좌상단 스테이플", LeftDual: "좌측 2점 스테이플", Off: "스테이플 없음" };
+          if (packets.length > 1) {
+            const ok = confirm(
+              "선택한 " + packets.length + "명 학생의 자습 워크북을 학생별 독립 잡으로 출력합니다.\n\n" +
+              "- 스테이플: " + (stapleMap[PVS.stapleMode] || PVS.stapleMode) + "\n" +
+              "- 인쇄면: " + (PVS.duplex ? "양면" : "단면") + "\n" +
+              "- 해설 포함: " + (PVS.withSolutions ? "포함" : "미포함") + "\n\n" +
+              "계속 진행할까요?"
+            );
+            if (!ok) return;
+          }
+
+          PVS.printing = true;
+          PVS.cancelPrint = false;
+          PVS.progDone = 0;
+          PVS.progTotal = packets.length;
+          PVS.infoMsg = "";
+          let okCnt = 0, failCnt = 0;
+
+          for (let i = 0; i < packets.length; i++) {
+            if (PVS.cancelPrint) break;
+            const pk = packets[i];
+            PVS.progText = "[" + (i + 1) + "/" + packets.length + "] " + pk.stu.name + " (" + pk.wsList.map(function(w) { return normSubjP_(w.subject); }).join(", ") + ") " + (stapleMap[PVS.stapleMode] || "") + " 전송 중...";
+            renderPvRemModal_();
+
+            try {
+              const docHtml = buildStudentPacketHtmlP_(pk.stu, pk.wsList, PVS.withSolutions, true);
+              const resp = await fetch(PRINT_BRIDGE_BASE + "/print/student-job", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  html: docHtml,
+                  title: "[" + (i + 1) + "/" + packets.length + "] " + pk.stu.name + "_자습워크북",
+                  studentName: pk.stu.name,
+                  printer: PVS.printerId || "",
+                  duplex: Boolean(PVS.duplex),
+                  landscape: false,
+                  staple: PVS.stapleMode || "TopLeft",
+                  copies: 1
+                })
+              });
+              const j = await resp.json();
+              if (j && j.ok) {
+                okCnt++;
+                PVS.progText = "[" + (i + 1) + "/" + packets.length + "] " + pk.stu.name + " 전송 완료 (" + (j.pageCount || "?") + "쪽 · " + (j.stapleApplied || PVS.stapleMode) + ")";
+              } else {
+                failCnt++;
+                PVS.progText = "[" + (i + 1) + "/" + packets.length + "] " + pk.stu.name + " 출력 오류: " + ((j && j.error) || "실패");
+              }
+            } catch (err) {
+              failCnt++;
+              PVS.progText = "[" + (i + 1) + "/" + packets.length + "] " + pk.stu.name + " 브릿지 통신 오류: " + (err && err.message ? err.message : String(err));
+            }
+            PVS.progDone = i + 1;
+            renderPvRemModal_();
+            if (i + 1 < packets.length && !PVS.cancelPrint) {
+              await new Promise(function(r) { setTimeout(r, 350); });
+            }
+          }
+
+          PVS.printing = false;
+          PVS.infoMsg = (PVS.cancelPrint ? "출력 중단됨 — " : "학생별 스테이플 일괄 출력 완료 — ") + "성공 " + okCnt + "명" + (failCnt > 0 ? (" · 실패 " + failCnt + "명") : "") + " (" + (stapleMap[PVS.stapleMode] || PVS.stapleMode) + ")";
+          renderPvRemModal_();
+        }
+
+        window.pvRemPrintBatchStaple_ = function() {
+          const packets = getSelectedStudentPacketsP_();
+          if (!packets.length) { alert("출력할 학생을 1명 이상 선택해 주세요."); return; }
+          sendStapleBatchPacketsP_(packets);
+        };
+
+        function requestBatchForErpsP_(erpIds, label) {
+          if (!erpIds.length) return;
+          PVS.infoMsg = "맥 서버컴 네온 3병렬 배치에 " + label + " 생성 요청을 접수하는 중입니다...";
+          renderPvRemModal_();
+          let teacher = "담당 선생님";
+          try { teacher = String(localStorage.getItem("CMS_MIN_TEACHER") || "").trim() || teacher; } catch (_) {}
+          callMathRpcP_("requestRemedialBatchRun", [{
+            scope: "erp_list",
+            erpIds: erpIds,
+            maxSubjects: 2,
+            forceUpgrade: false,
+            requestedBy: teacher
+          }]).then(function(res) {
+            PVS.infoMsg = (res && res.msg) ? (res.msg + " (" + label + " · 완료 후 다시 열면 즉시 인쇄 가능합니다)") : (label + " 생성 요청이 접수되었습니다.");
+            renderPvRemModal_();
+          }).catch(function(err) {
+            PVS.infoMsg = "생성 요청 오류: " + (err && err.message ? err.message : String(err));
+            renderPvRemModal_();
+          });
+        }
+
+        window.pvRemTriggerMissingWeak_ = function() {
+          const erps = PVS.students.filter(function(s) { return s.isWeak && (!s.worksheets || !s.worksheets.length); }).map(function(s) { return s.erpId; });
+          requestBatchForErpsP_(erps, "미생성 약점 " + erps.length + "명");
+        };
+
+        window.pvRemTriggerSingleStu_ = function(erpId) {
+          const stu = PVS.students.find(function(s) { return s.erpId === erpId; });
+          requestBatchForErpsP_([erpId], (stu ? stu.name : erpId) + " 학생");
+        };
+
+        window.__PV_REM_TEST_API__ = {
+          getState: function() { return PVS; },
+          buildPacketHtml: buildStudentPacketHtmlP_
+        };
+      })();
     </script>
     <!-- =========================================================================
      ★ 반별 채점·첨삭 시험지 일괄 출력 모달 & 인쇄 엔진 (TeacherReport · TeacherPivot 공용)
