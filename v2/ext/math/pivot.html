@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211080702" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211081722" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -2748,7 +2748,14 @@
         const g = document.getElementById("selGyeyeol").value;
         const bSel = document.getElementById("selBook");
         bSel.innerHTML = '<option value="">교재 선택</option>';
-        const books = getBooksForSubGyeyeol_(y, g).sort();
+        const books = getBooksForSubGyeyeol_(y, g).sort(function(a, b) {
+          if (isVirtualMGyeyeol_(g)) {
+            const ma = String(a).match(/\((\d{2}\.\d{2})\)/);
+            const mb = String(b).match(/\((\d{2}\.\d{2})\)/);
+            if (ma && mb && ma[1] !== mb[1]) return mb[1].localeCompare(ma[1]);
+          }
+          return String(a).localeCompare(String(b), "ko");
+        });
 
         if (y && g && books.length) {
           bSel.disabled = false;
