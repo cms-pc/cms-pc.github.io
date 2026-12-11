@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211102101" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211110536" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6978,6 +6978,7 @@
                         '<span class="rw-qn is-wrong">오답 ' + (wi + 1) + '</span>' +
                         '<span class="rw-qtype" style="color:#b91c1c;">' + escP_(rndBadge) + ' ' + (w.qNum || (wi + 1)) + '번</span>' +
                         '<span class="rw-qsubtag">' + escP_(w.problemType || subjNm) + '</span>' +
+                        (w.isAutoReconstructed ? '<span class="rw-qsubtag" style="background:#fef3c7;color:#92400e;">동일유형 실전 대체</span>' : '') +
                       '</div>' +
                       '<span class="rw-qtime" style="color:#b91c1c;font-weight:700;">당시 득점 ' + (w.score != null ? w.score : 0) + ' / ' + (w.maxPts || 15) + '점</span>' +
                     '</div>' +
@@ -7790,7 +7791,7 @@
             const ns = normSubjP_(r.subject);
             if (ns) courseSubjSet[ns] = true;
             const rk = normRoundKeyP_(r.round);
-            if (rk) roundSet[rk] = true;
+            if (rk && rk !== "총괄") roundSet[rk] = true;
             if (!r.erp || r.isAbsent || r.score == null || !isFinite(Number(r.score))) return;
             if (!scoreMap[r.erp]) scoreMap[r.erp] = { sum: 0, cnt: 0 };
             scoreMap[r.erp].sum += Number(r.score);
@@ -7927,7 +7928,7 @@
           PVS.track = track;
           PVS.courseSubjects = courseSubjs;
           PVS.onlyCourseSubjs = courseSubjs.length > 0;
-          PVS.availRounds = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "총괄"];
+          PVS.availRounds = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
           const todayClsRnd = normRoundKeyP_(p.todayClassRound || "");
           PVS.targetRound = "";
           const curBookInit = String(p.book || (track === "M" ? "M반" : "4STEP"));

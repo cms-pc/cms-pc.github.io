@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211102101" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211110536" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9054,9 +9054,12 @@
         }
 
         function extractRoundWrongItemsR_(ctx) {
-          const exams = getSelectedExamsForSubject_(ctx);
-          if (!exams.length) return { sourceExamRef: null, items: [] };
+          const allExams = getSelectedExamsForSubject_(ctx);
+          if (!allExams.length) return { sourceExamRef: null, items: [] };
           const wantR = normRoundKeyR_(ctx && ctx.pureRound);
+          const isChong = function(ex) { return normRoundKeyR_(ex && ex.round) === "총괄" || String((ex && ex.subject) || "").indexOf("총괄") !== -1; };
+          const exams = wantR === "총괄" ? allExams : allExams.filter(function(ex) { return !isChong(ex); });
+          if (!exams.length) return { sourceExamRef: null, items: [] };
           const cleanBook = String((ctx && ctx.book) || "").trim();
           const wantB = cleanBook.replace(/\s+/g, "").toUpperCase();
           const normB = function(b) { return String(b || "").replace(/\s+/g, "").toUpperCase(); };
@@ -10404,6 +10407,7 @@
                         '<span class="rw-qn is-wrong">오답 ' + (wi + 1) + '</span>' +
                         '<span class="rw-qtype" style="color:#b91c1c;">' + escR_(rndBadge) + ' ' + (w.qNum || (wi + 1)) + '번</span>' +
                         '<span class="rw-qsubtag">' + escR_(w.problemType || subjNm) + '</span>' +
+                        (w.isAutoReconstructed ? '<span class="rw-qsubtag" style="background:#fef3c7;color:#92400e;">동일유형 실전 대체</span>' : '') +
                       '</div>' +
                       '<span class="rw-qtime" style="color:#b91c1c;font-weight:700;">당시 득점 ' + (w.score != null ? w.score : 0) + ' / ' + (w.maxPts || 15) + '점</span>' +
                     '</div>' +
