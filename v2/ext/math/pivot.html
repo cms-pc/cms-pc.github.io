@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211122202" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211122553" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6727,7 +6727,7 @@
           bridge: null,
           printerId: "",
           stapleMode: "TopLeft",
-          duplex: false,
+          duplex: true,
           withSolutions: true,
           includeAnnotSheet: true,
           annotManifestByErp: {},
@@ -7631,8 +7631,8 @@
             '</div>' +
             '<div class="pv-rem-opt-grp"><span class="pv-rem-opt-lbl">인쇄면</span>' +
               '<select class="pv-rem-sel" onchange="pvRemSetOpt_(\'duplex\', this.value === \'1\')">' +
-                '<option value="0"' + (!PVS.duplex ? ' selected' : '') + '>단면 (기본)</option>' +
-                '<option value="1"' + (PVS.duplex ? ' selected' : '') + '>양면 (장변)</option>' +
+                '<option value="1"' + (PVS.duplex ? ' selected' : '') + '>양면 (장변 · 기본)</option>' +
+                '<option value="0"' + (!PVS.duplex ? ' selected' : '') + '>단면</option>' +
               '</select>' +
             '</div>' +
             '<div class="pv-rem-opt-grp"><span class="pv-rem-opt-lbl">구성</span>' +

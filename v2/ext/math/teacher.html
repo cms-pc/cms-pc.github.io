@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211122202" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211122553" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10513,10 +10513,10 @@
                   '}' +
                 '}).catch(function(){});' +
                 'window.rwRunStaplePrint_=async function(){' +
-                  'var b=document.getElementById("rwStpBtn"),ps=document.getElementById("rwStpPrn"),ms=document.getElementById("rwStpMode");' +
+                  'var b=document.getElementById("rwStpBtn"),ps=document.getElementById("rwStpPrn"),ms=document.getElementById("rwStpMode"),ds=document.getElementById("rwStpDuplex");' +
                   'if(b){b.disabled=true;b.textContent="전송 중...";} ' +
                   'try{' +
-                    'var r=await fetch("http://127.0.0.1:43821/print/student-job",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({html:"<!DOCTYPE html>"+document.documentElement.outerHTML,title:TTL,studentName:STU,printer:ps?ps.value:"",duplex:false,landscape:false,staple:ms?ms.value:"TopLeft",copies:1})});' +
+                    'var r=await fetch("http://127.0.0.1:43821/print/student-job",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({html:"<!DOCTYPE html>"+document.documentElement.outerHTML,title:TTL,studentName:STU,printer:ps?ps.value:"",duplex:ds?ds.value==="1":true,landscape:false,staple:ms?ms.value:"TopLeft",copies:1})});' +
                     'var j=await r.json();' +
                     'if(j&&j.ok){if(b){b.disabled=false;b.textContent="인쇄 완료 ("+j.pageCount+"쪽)";b.style.background="#0284c7";}}' +
                     'else{if(b){b.disabled=false;b.textContent="프린터 바로 출력";}alert("인쇄 오류: "+((j&&j.error)||"오류"));}' +
@@ -10620,6 +10620,7 @@
                 '<span id="rwStpWrap" style="display:none;align-items:center;gap:5px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);padding:3px 6px;border-radius:8px;">' +
                   '<select id="rwStpPrn" style="height:26px;border-radius:5px;background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:600;padding:0 5px;"></select>' +
                   '<select id="rwStpMode" style="height:26px;border-radius:5px;background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:600;padding:0 5px;"><option value="TopLeft" selected>좌상단 스테이플</option><option value="Off">스테이플 없음</option></select>' +
+                  '<select id="rwStpDuplex" style="height:26px;border-radius:5px;background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:600;padding:0 5px;"><option value="1" selected>양면 (장변 · 기본)</option><option value="0">단면</option></select>' +
                   '<button type="button" id="rwStpBtn" style="background:#059669;" onclick="window.rwRunStaplePrint_()">프린터 바로 출력</button>' +
                 '</span>' +
                 '<button type="button" onclick="window.print()">인쇄 / PDF 저장</button>' +
