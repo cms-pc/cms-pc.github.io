@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211093333" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211095142" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6640,6 +6640,9 @@
           stapleMode: "TopLeft",
           duplex: false,
           withSolutions: true,
+          includeAnnotSheet: true,
+          annotManifestByErp: {},
+          annotDetailCache: new Map(),
           printing: false,
           cancelPrint: false,
           progDone: 0,
@@ -7049,9 +7052,113 @@
           return { studentHtml: part1 + part2, solHtml: solHtml };
         }
 
+        function indexAnnotManifestP_(res) {
+          const map = {};
+          const entries = (res && res.success && Array.isArray(res.entries)) ? res.entries : [];
+          entries.forEach(function(e) {
+            if (!e || !e.erpId || !e.sheetName || !e.matchKey) return;
+            const id = String(e.erpId).trim();
+            if (!map[id]) map[id] = [];
+            map[id].push(e);
+          });
+          Object.keys(map).forEach(function(id) {
+            map[id].sort(function(a, b) {
+              const ya = Number(a.year) || 0, yb = Number(b.year) || 0;
+              if (yb !== ya) return yb - ya;
+              const da = String(a.examDate || a.updatedAt || ""), db = String(b.examDate || b.updatedAt || "");
+              if (db !== da) return db.localeCompare(da);
+              const sa = (String(a.book || "").match(/(\d+)\s*STEP/i) || [0, 0])[1];
+              const sb = (String(b.book || "").match(/(\d+)\s*STEP/i) || [0, 0])[1];
+              if (Number(sb) !== Number(sa)) return Number(sb) - Number(sa);
+              return (Number(b.round) || 0) - (Number(a.round) || 0);
+            });
+          });
+          PVS.annotManifestByErp = map;
+        }
+
+        function resolveAnnotEntryForWsP_(stu, ws) {
+          if (!stu || !ws) return null;
+          const ref = (ws.sourceExamRef && typeof ws.sourceExamRef === "object") ? ws.sourceExamRef : {};
+          const wsSubj = normSubjP_(ws.subject);
+          const wsBook = String(ref.book || ws.book || "").replace(/\s+/g, "").toUpperCase();
+          const wsRnd = normRoundKeyP_(ref.round || (ws.meta && ws.meta.sourceExamRound) || ws.pureRound || "");
+          const list = (PVS.annotManifestByErp && PVS.annotManifestByErp[stu.erpId]) ? PVS.annotManifestByErp[stu.erpId] : [];
+          // 1) 워크북에 직접 기록된 첨삭시험지 키 최우선
+          if (ref.annotSheetName && ref.annotMatchKey) {
+            const hit = list.find(function(e) { return e.sheetName === ref.annotSheetName && e.matchKey === ref.annotMatchKey; });
+            return {
+              sheetName: ref.annotSheetName,
+              matchKey: ref.annotMatchKey,
+              rowNum: (hit && hit.rowNum) || 0,
+              book: ref.annotBook || (hit && hit.book) || ref.book || "",
+              round: ref.annotRound || (hit && hit.round) || ref.round || "",
+              exactRound: ref.annotExactRound !== false
+            };
+          }
+          if (!list.length) return null;
+          const sameSubj = list.filter(function(e) { return normSubjP_(e.subject) === wsSubj; });
+          if (!sameSubj.length) return null;
+          // 2) 동일 과목 + 동일 교재 + 동일 회차 정확 매칭
+          if (wsRnd) {
+            const exact = sameSubj.find(function(e) {
+              const eb = String(e.book || "").replace(/\s+/g, "").toUpperCase();
+              return normRoundKeyP_(e.round) === wsRnd && (!wsBook || !eb || eb === wsBook);
+            });
+            if (exact) {
+              return { sheetName: exact.sheetName, matchKey: exact.matchKey, rowNum: exact.rowNum || 0, book: exact.book || "", round: exact.round || "", exactRound: true };
+            }
+          }
+          // 3) 동일 과목 최신 채점 첨삭시험지 폴백
+          const latest = sameSubj[0];
+          return { sheetName: latest.sheetName, matchKey: latest.matchKey, rowNum: latest.rowNum || 0, book: latest.book || "", round: latest.round || "", exactRound: false };
+        }
+
+        async function ensureAnnotDetailsForPacketsP_(packets) {
+          const outMap = {};
+          if (!PVS.includeAnnotSheet) return outMap;
+          const reqMap = {};
+          const wsToKey = {};
+          (packets || []).forEach(function(pk) {
+            (pk.wsList || []).forEach(function(ws) {
+              const ent = resolveAnnotEntryForWsP_(pk.stu, ws);
+              if (!ent || !ent.sheetName || !ent.matchKey) return;
+              const dk = ent.sheetName + "|" + ent.matchKey;
+              wsToKey[ws.wsId] = dk;
+              if (!PVS.annotDetailCache.has(dk) && !reqMap[dk]) {
+                reqMap[dk] = { sheetName: ent.sheetName, matchKey: ent.matchKey, rowNum: ent.rowNum || 0 };
+              }
+            });
+          });
+          const uncached = Object.values(reqMap);
+          for (let i = 0; i < uncached.length; i += 5) {
+            const chunk = uncached.slice(i, i + 5);
+            try {
+              const res = await callMathRpcP_("getAnnotatedSheetDetailsBatch", [chunk]);
+              if (res && res.success && Array.isArray(res.items)) {
+                for (let j = 0; j < res.items.length; j++) {
+                  const det = res.items[j];
+                  if (det && det.sheetName && det.matchKey) {
+                    if (typeof window.cmsMeasureAnnotDetailSize_ === "function") {
+                      await window.cmsMeasureAnnotDetailSize_(det);
+                    }
+                    PVS.annotDetailCache.set(det.sheetName + "|" + det.matchKey, det);
+                  }
+                }
+              }
+            } catch (_) {}
+          }
+          Object.keys(wsToKey).forEach(function(wsId) {
+            const det = PVS.annotDetailCache.get(wsToKey[wsId]);
+            if (det) outMap[wsId] = det;
+          });
+          return outMap;
+        }
+
         function wrapWorkbookPrintDocP_(docTitle, barLabel, bodyHtml, hideBar) {
+          const annotCss = (typeof window.CMS_ANNOT_PRINT_CSS_ === "string") ? window.CMS_ANNOT_PRINT_CSS_ : "";
           return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>' + escP_(docTitle) + '</title>' +
             '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />' +
+            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap" />' +
             '<style>' +
               '@page{size:A4 portrait;margin:9mm 10mm;}' +
               '*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}' +
@@ -7126,6 +7233,7 @@
               '.rw-sol-ans{color:#1d4ed8;}' +
               '.rw-sol-body{font-size:10.5px;line-height:1.56;}' +
               '.rw-sol-tip{margin-top:4px;font-size:10px;color:#0f766e;}' +
+              annotCss +
               '@media print{body{padding:0;}.rw-bar{display:none!important;}}' +
             '</style></head><body>' +
             (hideBar ? '' : ('<div class="rw-bar"><div>' + barLabel + '</div><button type="button" onclick="window.print()">인쇄 / PDF 저장</button></div>')) +
@@ -7133,17 +7241,29 @@
           '</body></html>';
         }
 
-        function buildStudentPacketHtmlP_(stu, wsList, withSol, hideBar) {
+        function buildStudentPacketHtmlP_(stu, wsList, withSol, hideBar, annotMap) {
           const d = new Date();
           const dateStr = d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0");
+          const aMap = annotMap || {};
           const stuParts = [];
           const solParts = [];
-          wsList.forEach(function(ws, idx) {
-            const sec = buildOneWsSectionHtmlP_(stu, ws, dateStr, idx > 0);
+          let hasPrevSection = false;
+          wsList.forEach(function(ws) {
+            const det = PVS.includeAnnotSheet ? aMap[ws.wsId] : null;
+            const annotHtml = (det && typeof window.cmsBuildGradedAnnotPageHtml_ === "function")
+              ? window.cmsBuildGradedAnnotPageHtml_(stu, ws, det, hasPrevSection)
+              : "";
+            if (annotHtml) {
+              stuParts.push(annotHtml);
+              hasPrevSection = true;
+            }
+            // 첨삭시험지가 앞에 붙었으면 .rw-annot-page 자체가 page-break-after:always이므로 중복 빈 페이지 방지
+            const sec = buildOneWsSectionHtmlP_(stu, ws, dateStr, !annotHtml && hasPrevSection);
             stuParts.push(sec.studentHtml);
+            hasPrevSection = true;
             if (withSol) solParts.push(sec.solHtml);
           });
-          const label = '<strong>' + escP_(stu.name) + '</strong> (' + escP_(stu.ban || "-") + ') · ' + wsList.map(function(w) { return normSubjP_(w.subject); }).join(", ") + ' 자습 워크북';
+          const label = '<strong>' + escP_(stu.name) + '</strong> (' + escP_(stu.ban || "-") + ') · ' + wsList.map(function(w) { return normSubjP_(w.subject); }).join(", ") + ' 자습 워크북' + (PVS.includeAnnotSheet && Object.keys(aMap).length ? ' (채점 첨삭시험지 포함)' : '');
           return wrapWorkbookPrintDocP_(stu.name + "_자습워크북", label, stuParts.join("") + solParts.join(""), hideBar);
         }
 
@@ -7405,6 +7525,10 @@
                   '</select>' +
                 '</div>'
               : '') +
+            '<label class="pv-rem-opt-grp" style="cursor:pointer;font-size:11.5px;color:#1e3a8a;font-weight:600;" title="채점된 첨삭시험지가 있는 학생은 워크북 맨 앞 장에 빨간펜 첨삭시험지를 자동 합본해 한 번에 스테이플 출력합니다">' +
+              '<input type="checkbox" ' + (PVS.includeAnnotSheet ? 'checked ' : '') + 'onchange="pvRemSetOpt_(\'includeAnnotSheet\', this.checked)" style="margin:0;">' +
+              '<span>채점 첨삭시험지 포함</span>' +
+            '</label>' +
             '<label class="pv-rem-opt-grp" style="cursor:pointer;font-size:11.5px;color:#475569;" title="해제하면 현재 선택한 반·교재 과목(' + escP_(PVS.courseSubjects.join(", ")) + ') 워크북만 깔끔하게 표시합니다">' +
               '<input type="checkbox" ' + (!PVS.onlyCourseSubjs ? 'checked ' : '') + 'onchange="pvRemSetOpt_(\'onlyCourseSubjs\', !this.checked)" style="margin:0;">' +
               '<span>타 과정 포함</span>' +
@@ -7563,9 +7687,13 @@
                           const wCnt = Array.isArray(w.examWrongItems) ? w.examWrongItems.length : 0;
                           const pCnt = (w.problems && w.problems.length) || 0;
                           const cntTxt = wCnt > 0 ? ('개념 ' + pCnt + ' · 시험오답 ' + wCnt) : (pCnt + '문항');
+                          const annEnt = resolveAnnotEntryForWsP_(stu, w);
+                          const annTag = (annEnt && PVS.includeAnnotSheet)
+                            ? (' · 첨삭지' + (!annEnt.exactRound && annEnt.round ? ('(' + annEnt.round + '회)') : ''))
+                            : '';
                           return '<label class="pv-rem-ws-chip' + (on ? ' is-on' : '') + '">' +
                             '<input type="checkbox" ' + (on ? 'checked ' : '') + (PVS.printing ? 'disabled ' : '') + 'onchange="pvRemToggleWs_(\'' + escP_(w.wsId) + '\', this.checked)" style="margin:0;">' +
-                            '<span>' + escP_(tTag) + escP_(normSubjP_(w.subject)) + ' · ' + escP_(rTag) + escP_(cntTxt) + escP_(imp) + '</span>' +
+                            '<span>' + escP_(tTag) + escP_(normSubjP_(w.subject)) + ' · ' + escP_(rTag) + escP_(cntTxt) + escP_(annTag) + escP_(imp) + '</span>' +
                           '</label>';
                         }).join("");
                         const actList = activeByErp[stu.erpId] || [];
@@ -7701,11 +7829,13 @@
               track: track,
               ban: isAll ? "" : ban
             }]).catch(function() { return null; }),
+            erpIds.length ? callMathRpcP_("getClassAnnotatedSheetManifest", [erpIds, ""]).catch(function() { return null; }) : Promise.resolve(null),
             probePrintBridgeP_(),
             ensurePrintLibsP_()
           ]).then(function(arr) {
             PVS.loading = false;
             PVS.attLoading = false;
+            indexAnnotManifestP_(arr[3]);
             applyWsListResultP_(arr[0], false);
             applyAttMapToStudentsP_(arr[2], true);
             const attReadyCnt = PVS.students.filter(function(s) { return matchesAttModeP_(s, PVS.attMode) && getFilteredWsForStuP_(s).length > 0; }).length;
@@ -7790,10 +7920,12 @@
           Promise.all([
             erpIds.length ? callMathRpcP_("getRemedialWorksheetsForErpList", [erpIds]).catch(function() { return null; }) : Promise.resolve({ success: true, byErp: {} }),
             callMathRpcP_("getRemedialBatchStatus", []).catch(function() { return null; }),
+            erpIds.length ? callMathRpcP_("getClassAnnotatedSheetManifest", [erpIds, ""]).catch(function() { return null; }) : Promise.resolve(null),
             probePrintBridgeP_(),
             ensurePrintLibsP_()
           ]).then(function(arr) {
             PVS.loading = false;
+            indexAnnotManifestP_(arr[2]);
             applyWsListResultP_(arr[0], false);
             syncSelectedWsByAttModeP_();
             const attReadyCnt = PVS.students.filter(function(s) { return matchesAttModeP_(s, PVS.attMode) && getFilteredWsForStuP_(s).length > 0; }).length;
@@ -8018,7 +8150,7 @@
           renderPvRemModal_();
         };
 
-        window.pvRemPrintSinglePdf_ = function(erpId) {
+        window.pvRemPrintSinglePdf_ = async function(erpId) {
           const stu = PVS.students.find(function(s) { return s.erpId === erpId; });
           if (!stu) return;
           let wsList = getFilteredWsForStuP_(stu).filter(function(w) { return Boolean(PVS.selectedWsIds[w.wsId]); });
@@ -8026,7 +8158,14 @@
           if (!wsList.length) return;
           const w = window.open("", "_blank", "width=1000,height=1120");
           if (!w) { alert("브라우저 팝업이 차단되었습니다. 팝업 허용 후 다시 눌러 주세요."); return; }
-          const html = buildStudentPacketHtmlP_(stu, wsList, PVS.withSolutions, false);
+          if (PVS.includeAnnotSheet) {
+            w.document.open();
+            w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>워크북 준비 중...</title></head><body style="font-family:Pretendard,Malgun Gothic,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;color:#334155;"><div>채점 첨삭시험지와 자습 워크북을 합본하는 중입니다...</div></body></html>');
+            w.document.close();
+          }
+          const annotMap = await ensureAnnotDetailsForPacketsP_([{ stu: stu, wsList: wsList }]);
+          if (w.closed) return;
+          const html = buildStudentPacketHtmlP_(stu, wsList, PVS.withSolutions, false, annotMap);
           w.document.open();
           w.document.write(html);
           w.document.close();
@@ -8041,26 +8180,43 @@
           await sendStapleBatchPacketsP_([{ stu: stu, wsList: wsList }]);
         };
 
-        window.pvRemPrintBatchPdf_ = function() {
+        window.pvRemPrintBatchPdf_ = async function() {
           const packets = getSelectedStudentPacketsP_();
           if (!packets.length) { alert("출력할 학생을 1명 이상 선택해 주세요."); return; }
           const w = window.open("", "_blank", "width=1020,height=1120");
           if (!w) { alert("브라우저 팝업이 차단되었습니다. 팝업 허용 후 다시 눌러 주세요."); return; }
+          if (PVS.includeAnnotSheet) {
+            w.document.open();
+            w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>통합 워크북 준비 중...</title></head><body style="font-family:Pretendard,Malgun Gothic,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;color:#334155;"><div>선택한 ' + packets.length + '명의 채점 첨삭시험지와 자습 워크북을 합본하는 중입니다...</div></body></html>');
+            w.document.close();
+          }
+          const annotMap = await ensureAnnotDetailsForPacketsP_(packets);
+          if (w.closed) return;
           const d = new Date();
           const dateStr = d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0");
           const sections = [];
           packets.forEach(function(pk, pIdx) {
             const stuParts = [];
             const solParts = [];
-            pk.wsList.forEach(function(ws, wIdx) {
-              const sec = buildOneWsSectionHtmlP_(pk.stu, ws, dateStr, pIdx > 0 || wIdx > 0);
+            let hasPrev = pIdx > 0;
+            pk.wsList.forEach(function(ws) {
+              const det = PVS.includeAnnotSheet ? annotMap[ws.wsId] : null;
+              const annotHtml = (det && typeof window.cmsBuildGradedAnnotPageHtml_ === "function")
+                ? window.cmsBuildGradedAnnotPageHtml_(pk.stu, ws, det, hasPrev)
+                : "";
+              if (annotHtml) {
+                stuParts.push(annotHtml);
+                hasPrev = true;
+              }
+              const sec = buildOneWsSectionHtmlP_(pk.stu, ws, dateStr, !annotHtml && hasPrev);
               stuParts.push(sec.studentHtml);
+              hasPrev = true;
               if (PVS.withSolutions) solParts.push(sec.solHtml);
             });
             sections.push(stuParts.join("") + solParts.join(""));
           });
           const m = PVS.meta || {};
-          const barLabel = '<strong>' + escP_(m.isAll ? "전체 반" : (m.ban || "반")) + '</strong> · 선택 ' + packets.length + '명 약점 자습 워크북 통합 출력';
+          const barLabel = '<strong>' + escP_(m.isAll ? "전체 반" : (m.ban || "반")) + '</strong> · 선택 ' + packets.length + '명 약점 자습 워크북 통합 출력' + (PVS.includeAnnotSheet ? ' (채점 첨삭시험지 포함)' : '');
           const html = wrapWorkbookPrintDocP_((m.ban || "반") + "_약점자습워크북_" + packets.length + "명", barLabel, sections.join(""), false);
           w.document.open();
           w.document.write(html);
@@ -8079,6 +8235,7 @@
               "선택한 " + packets.length + "명 학생의 자습 워크북을 학생별 독립 잡으로 출력합니다.\n\n" +
               "- 스테이플: " + (stapleMap[PVS.stapleMode] || PVS.stapleMode) + "\n" +
               "- 인쇄면: " + (PVS.duplex ? "양면" : "단면") + "\n" +
+              "- 채점 첨삭시험지: " + (PVS.includeAnnotSheet ? "맨 앞 장 자동 합본" : "미포함") + "\n" +
               "- 해설 포함: " + (PVS.withSolutions ? "포함" : "미포함") + "\n\n" +
               "계속 진행할까요?"
             );
@@ -8092,6 +8249,13 @@
           PVS.infoMsg = "";
           let okCnt = 0, failCnt = 0;
 
+          let annotMap = {};
+          if (PVS.includeAnnotSheet) {
+            PVS.progText = "채점 첨삭시험지 스캔·첨삭 데이터 불러오는 중...";
+            renderPvRemModal_();
+            annotMap = await ensureAnnotDetailsForPacketsP_(packets);
+          }
+
           for (let i = 0; i < packets.length; i++) {
             if (PVS.cancelPrint) break;
             const pk = packets[i];
@@ -8099,7 +8263,7 @@
             renderPvRemModal_();
 
             try {
-              const docHtml = buildStudentPacketHtmlP_(pk.stu, pk.wsList, PVS.withSolutions, true);
+              const docHtml = buildStudentPacketHtmlP_(pk.stu, pk.wsList, PVS.withSolutions, true, annotMap);
               const resp = await fetch(PRINT_BRIDGE_BASE + "/print/student-job", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -10018,6 +10182,354 @@
       };
 
       nextChunk();
+    };
+
+    // =========================================================================
+    // ★ 공용 채점 첨삭시험지 벡터 렌더러 + 자습 워크북 통합 인쇄 페이지 빌더
+    //   (TeacherPivot · TeacherReport 양쪽에서 100% 동일 규격으로 호출)
+    // =========================================================================
+    if (typeof window.wtBuildVectorSheetHtml_ !== "function") {
+      let _capHwFontLoaded = false;
+      let _capMeasureCtx = null;
+      const _capEscV = function(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      };
+      const _capEnsureFont = function() {
+        if (_capHwFontLoaded) return;
+        _capHwFontLoaded = true;
+        try {
+          if (document.head && !document.getElementById("wtMathHwFontLink")) {
+            const lnk = document.createElement("link");
+            lnk.id = "wtMathHwFontLink";
+            lnk.rel = "stylesheet";
+            lnk.href = "https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap";
+            document.head.appendChild(lnk);
+          }
+        } catch (_) {}
+      };
+      const _capMeasurePx = function(txt, fontPx, fontFamily) {
+        const s = String(txt || "");
+        if (!_capMeasureCtx && typeof document !== "undefined") {
+          try { _capMeasureCtx = document.createElement("canvas").getContext("2d"); } catch (_) {}
+        }
+        if (_capMeasureCtx) {
+          try { _capMeasureCtx.font = "400 " + fontPx + "px " + fontFamily; return _capMeasureCtx.measureText(s).width; } catch (_) {}
+        }
+        return s.length * fontPx * 0.62;
+      };
+      const _capCleanMath = function(rawStr) {
+        let s = String(rawStr || "").replace(/\s+/g, " ").trim().replace(/\$\$/g, "").replace(/\$/g, "");
+        if (!s) return "";
+        for (let it = 0; it < 4; it++) {
+          s = s.replace(/\\sqrt\s*\{\s*([^{}]+)\s*\}/g, function(_, v) { return /^[0-9a-zA-Z]+$/.test(v) ? ("√" + v) : ("√(" + v + ")"); });
+          s = s.replace(/\\(?:d|t)?frac\s*\{\s*([^{}]+)\s*\}\s*\{\s*([^{}]+)\s*\}/g, function(_, a, b) {
+            return (/^[0-9a-zA-Z√]+$/.test(a) ? a : ("(" + a + ")")) + "/" + (/^[0-9a-zA-Z√]+$/.test(b) ? b : ("(" + b + ")"));
+          });
+        }
+        return s.replace(/\\(?:text|mathrm)\s*\{\s*([^{}]*)\s*\}/g, "$1")
+          .replace(/\\\\?times\b/g, "×").replace(/\\\\?cdot\b/g, "·").replace(/\\\\?pm\b/g, "±")
+          .replace(/\\\\?leq?\b/g, "≤").replace(/\\\\?geq?\b/g, "≥").replace(/\\\\?neq?\b/g, "≠")
+          .replace(/\\\\?pi\b/g, "π").replace(/[{}]/g, "").trim();
+      };
+      const _capOval = function(cx, cy, rx, ry, rotRad) {
+        const cosR = rotRad ? Math.cos(rotRad) : 1, sinR = rotRad ? Math.sin(rotRad) : 0;
+        let d = "";
+        for (let s = 0; s <= 26; s++) {
+          const t = s / 26, a = -0.75 + (Math.PI * 2 + 0.4) * t;
+          const wob = 1 + 0.045 * Math.sin(a * 2.3 + 0.6) - 0.03 * t;
+          const lx = Math.cos(a) * rx * wob, ly = Math.sin(a) * ry * wob + (t > 0.88 ? (t - 0.88) * ry * 0.65 : 0);
+          d += (s === 0 ? "M " : " L ") + (cx + lx * cosR - ly * sinR).toFixed(1) + " " + (cy + lx * sinR + ly * cosR).toFixed(1);
+        }
+        return d;
+      };
+      const _capWavy = function(x1, x2, yBase, amp, segs) {
+        const n = Math.max(3, segs || 5), step = (x2 - x1) / n;
+        let d = "M " + x1.toFixed(1) + " " + yBase.toFixed(1);
+        for (let i = 0; i < n; i++) {
+          const sx = x1 + i * step, ex = sx + step, mx = (sx + ex) * 0.5, dir = (i % 2 === 0) ? -1 : 1;
+          d += " Q " + mx.toFixed(1) + " " + (yBase + dir * amp).toFixed(1) + " " + ex.toFixed(1) + " " + (yBase + (i === n - 1 ? -amp * 0.25 : 0)).toFixed(1);
+        }
+        return d;
+      };
+
+      window.wtBuildVectorSheetHtml_ = function(imgUrl, vectorOverlay, opts) {
+        const cleanUrl = String(imgUrl || "").trim();
+        if (!cleanUrl || cleanUrl.indexOf("data:image/") !== 0) return "";
+        const vo = (vectorOverlay && typeof vectorOverlay === "object" && vectorOverlay.layers) ? vectorOverlay : null;
+        if (!vo) return '<img src="' + cleanUrl + '" alt="첨삭 시험지">';
+        _capEnsureFont();
+        const o = opts || {};
+        const W = Math.max(200, Number(vo.imgW) || 1200);
+        const H = Math.max(200, Number(vo.imgH) || 1600);
+        const hwFont = '"Nanum Pen Script", "Gaegu", "Pretendard Variable", "Malgun Gothic", cursive, sans-serif';
+        const svgParts = [];
+        const cropRects = vo.cropRects || {};
+
+        Object.keys(vo.layers).forEach(function(layerKey) {
+          const actions = Array.isArray(vo.layers[layerKey]) ? vo.layers[layerKey] : [];
+          if (!actions.length) return;
+          let yMapObj = null;
+          if (layerKey.indexOf("q_") === 0) {
+            const qIdx = layerKey.slice(2);
+            const cr = cropRects[qIdx] || cropRects[Number(qIdx)];
+            if (cr && typeof cr === "object") {
+              yMapObj = {
+                x0: typeof cr.x0Ratio === "number" ? cr.x0Ratio : 0,
+                x1: typeof cr.x1Ratio === "number" ? cr.x1Ratio : 1,
+                y0: Number(cr.y0Ratio || 0),
+                y1: Number(cr.y1Ratio || 1)
+              };
+            }
+          }
+          const regLeft = (yMapObj ? yMapObj.x0 : 0) * W, regRight = (yMapObj ? yMapObj.x1 : 1) * W;
+          const regTop = (yMapObj ? yMapObj.y0 : 0) * H, regBot = (yMapObj ? yMapObj.y1 : 1) * H;
+          const regW = Math.max(40, regRight - regLeft), regH = Math.max(40, regBot - regTop);
+          const mapX = function(nx) { return regLeft + nx * regW; };
+          const mapY = function(ny) { return yMapObj ? (regTop + ny * regH) : (ny * H); };
+          const scaleRef = yMapObj ? (regW * 0.95) : W;
+          const deductTotalCnt = actions.filter(function(a) { return a && a.kind === "deduct" && a.reason; }).length;
+          const placed = [];
+
+          actions.forEach(function(act) {
+            if (!act) return;
+            if (act.kind === "stroke" && Array.isArray(act.pts) && act.pts.length > 0) {
+              const col = _capEscV(act.color || "#dc2626");
+              const op = (act.alpha !== undefined && isFinite(Number(act.alpha))) ? Number(act.alpha) : 1;
+              const lw = Math.max(2, (Number(act.widthRatio || 0.0036)) * scaleRef);
+              const pts = act.pts;
+              if (pts.length === 1) {
+                svgParts.push('<circle cx="' + mapX(pts[0].nx !== undefined ? pts[0].nx : pts[0].x).toFixed(1) + '" cy="' + mapY(pts[0].ny !== undefined ? pts[0].ny : pts[0].y).toFixed(1) + '" r="' + (lw * 0.55).toFixed(1) + '" fill="' + col + '" fill-opacity="' + op + '"/>');
+              } else {
+                let d = "M " + mapX(pts[0].nx !== undefined ? pts[0].nx : pts[0].x).toFixed(1) + " " + mapY(pts[0].ny !== undefined ? pts[0].ny : pts[0].y).toFixed(1);
+                for (let i = 1; i < pts.length - 1; i++) {
+                  const ax = pts[i].nx !== undefined ? pts[i].nx : pts[i].x, ay = pts[i].ny !== undefined ? pts[i].ny : pts[i].y;
+                  const bx = pts[i + 1].nx !== undefined ? pts[i + 1].nx : pts[i + 1].x, by = pts[i + 1].ny !== undefined ? pts[i + 1].ny : pts[i + 1].y;
+                  d += " Q " + mapX(ax).toFixed(1) + " " + mapY(ay).toFixed(1) + " " + mapX((ax + bx) * 0.5).toFixed(1) + " " + ((mapY(ay) + mapY(by)) * 0.5).toFixed(1);
+                }
+                const last = pts[pts.length - 1];
+                d += " L " + mapX(last.nx !== undefined ? last.nx : last.x).toFixed(1) + " " + mapY(last.ny !== undefined ? last.ny : last.y).toFixed(1);
+                svgParts.push('<path d="' + d + '" fill="none" stroke="' + col + '" stroke-opacity="' + op + '" stroke-width="' + lw.toFixed(1) + '" stroke-linecap="round" stroke-linejoin="round"/>');
+              }
+            } else if (act.kind === "deduct" && act.reason) {
+              const cx = mapX(act.nx), cy = mapY(act.ny), dv = Number(act.delta || 0);
+              const mk = String(act.mark || (dv > 0 ? "good" : "circle")).toLowerCase();
+              const isTip = (mk === "tip" && dv === 0);
+              const isPos = !isTip && (dv > 0 || mk === "good" || mk === "plus" || mk === "praise" || mk === "star");
+              const penCol = isTip ? "#0f766e" : (isPos ? "#1d4ed8" : "#c81e1e");
+              const strokeRgba = isTip ? "rgba(15,118,110,0.88)" : (isPos ? "rgba(29,78,216,0.88)" : "rgba(200,30,30,0.90)");
+              const lineRgba = isTip ? "rgba(13,148,136,0.72)" : (isPos ? "rgba(37,99,235,0.72)" : "rgba(200,30,30,0.78)");
+              const washRgba = isTip ? "rgba(240,253,250,0.92)" : (isPos ? "rgba(239,246,255,0.91)" : "rgba(255,248,246,0.90)");
+              const lw = Math.max(2.1, scaleRef * 0.0048), rx = Math.max(14, scaleRef * 0.074), ry = Math.max(8, scaleRef * 0.036);
+              if (isTip || (isPos && mk === "underline") || mk === "underline") {
+                svgParts.push('<path d="' + _capWavy(cx - rx * 0.85, cx + rx * 0.85, cy + ry * 0.4, Math.max(2.0, ry * 0.22), 5) + '" fill="none" stroke="' + strokeRgba + '" stroke-width="' + lw.toFixed(1) + '" stroke-linecap="round"/>');
+              } else if (isPos || mk === "check" || mk === "arrow") {
+                svgParts.push('<path d="M ' + (cx - rx * 0.42).toFixed(1) + ' ' + cy.toFixed(1) + ' Q ' + (cx - rx * 0.14).toFixed(1) + ' ' + (cy + ry * 0.56).toFixed(1) + ' ' + (cx - rx * 0.06).toFixed(1) + ' ' + (cy + ry * 0.60).toFixed(1) + ' Q ' + (cx + rx * 0.20).toFixed(1) + ' ' + (cy - ry * 0.15).toFixed(1) + ' ' + (cx + rx * 0.58).toFixed(1) + ' ' + (cy - ry * 0.72).toFixed(1) + '" fill="none" stroke="' + strokeRgba + '" stroke-width="' + lw.toFixed(1) + '" stroke-linecap="round" stroke-linejoin="round"/>');
+              } else {
+                svgParts.push('<path d="' + _capOval(cx, cy, rx, ry, -0.07) + '" fill="none" stroke="' + strokeRgba + '" stroke-width="' + lw.toFixed(1) + '" stroke-linecap="round"/>');
+              }
+              const ptsTxt = dv > 0 ? ("+" + dv + "점 ") : (dv < 0 ? (dv + "점 ") : (isTip ? "[팁] " : (isPos ? "✓ " : "")));
+              const tagTxt = ptsTxt + _capCleanMath(act.reason || "");
+              const fontPx = Math.max(24, Math.round(scaleRef * 0.052 * (deductTotalCnt >= 5 ? 0.90 : 1.0)));
+              const maxTagW = regW * 0.84;
+              const tagLines = [];
+              let curLn = "";
+              for (let ci = 0; ci < tagTxt.length; ci++) {
+                const test = curLn + tagTxt[ci];
+                if (_capMeasurePx(test, fontPx, hwFont) > maxTagW && curLn.length > 0) {
+                  if (tagLines.length >= 1) { curLn += "…"; break; }
+                  tagLines.push(curLn); curLn = tagTxt[ci];
+                } else curLn = test;
+              }
+              if (curLn) tagLines.push(curLn);
+              let tw = 24;
+              tagLines.forEach(function(ln) { const w = _capMeasurePx(ln, fontPx, hwFont); if (w > tw) tw = w; });
+              const padX = Math.round(fontPx * 0.34), padY = Math.round(fontPx * 0.16), lnH = Math.round(fontPx * 1.02);
+              const boxW = tw + padX * 2, boxH = tagLines.length * lnH + padY * 2;
+              const preferRight = (cx + rx + 10 + boxW <= regRight - 4) || (cx < (regLeft + regRight) * 0.5);
+              let bx = Math.max(regLeft + 4, Math.min(regRight - boxW - 4, preferRight ? (cx + rx + 8) : (cx - rx - 8 - boxW)));
+              const minBy = regTop + Math.max(6, regH * 0.18), maxBy = Math.max(minBy, regBot - boxH - Math.max(8, regH * 0.21));
+              let by = Math.max(minBy, Math.min(maxBy, cy - boxH * 0.5));
+              for (let stTry = 0; stTry < 6; stTry++) {
+                const collide = placed.find(function(pb) { return !(bx + boxW + 2 < pb.x0 || bx - 2 > pb.x1 || by + boxH + 2 < pb.y0 || by - 2 > pb.y1); });
+                if (!collide) break;
+                if (collide.y1 + 3 <= maxBy) by = collide.y1 + 3;
+                else if (collide.y0 - boxH - 3 >= minBy) by = collide.y0 - boxH - 3;
+                else break;
+              }
+              placed.push({ x0: bx, y0: by, x1: bx + boxW, y1: by + boxH });
+              const lfX = preferRight ? Math.min(bx - 2, cx + rx * 0.85) : Math.max(bx + boxW + 2, cx - rx * 0.85);
+              const ltX = preferRight ? (bx + 2) : (bx + boxW - 2);
+              if (Math.abs(ltX - lfX) >= 4) {
+                svgParts.push('<path d="M ' + lfX.toFixed(1) + ' ' + cy.toFixed(1) + ' Q ' + ((lfX + ltX) * 0.5).toFixed(1) + ' ' + ((cy + by + boxH * 0.5) * 0.5 - 3).toFixed(1) + ' ' + ltX.toFixed(1) + ' ' + (by + boxH * 0.52).toFixed(1) + '" fill="none" stroke="' + lineRgba + '" stroke-width="' + Math.max(1.5, lw * 0.7).toFixed(1) + '" stroke-linecap="round"/>');
+              }
+              const textsSvg = tagLines.map(function(ln, li) {
+                return '<text x="' + (-boxW * 0.5 + padX).toFixed(1) + '" y="' + (-boxH * 0.5 + padY + li * lnH + fontPx * 0.82).toFixed(1) + '" font-family=\'' + hwFont + '\' font-size="' + fontPx + '" fill="' + penCol + '" paint-order="stroke" stroke="rgba(255,253,248,0.95)" stroke-width="' + Math.max(2.6, fontPx * 0.13).toFixed(1) + '" stroke-linejoin="round">' + _capEscV(ln) + '</text>';
+              }).join("");
+              svgParts.push('<g transform="translate(' + (bx + boxW * 0.5).toFixed(1) + ',' + (by + boxH * 0.5).toFixed(1) + ') rotate(-0.8)"><rect x="' + (-boxW * 0.5).toFixed(1) + '" y="' + (-boxH * 0.5).toFixed(1) + '" width="' + boxW.toFixed(1) + '" height="' + boxH.toFixed(1) + '" rx="6" fill="' + washRgba + '"/>' + textsSvg + '</g>');
+            } else if (act.kind === "text" && act.text) {
+              const cleanText = _capCleanMath(act.text);
+              const fontPx = Math.max(22, Math.round((Number(act.fontRatio || 0.028)) * scaleRef * 1.92));
+              const maxLineW = regW * 0.95, lines = [];
+              cleanText.split(/\n/).forEach(function(rl) {
+                let cur = "";
+                for (let ci = 0; ci < rl.length; ci++) {
+                  const test = cur + rl[ci];
+                  if (_capMeasurePx(test, fontPx, hwFont) > maxLineW && cur.length > 0) { lines.push(cur); cur = rl[ci]; }
+                  else cur = test;
+                }
+                lines.push(cur || " ");
+              });
+              let maxW = 44;
+              lines.forEach(function(ln) { const w = _capMeasurePx(ln, fontPx, hwFont); if (w > maxW) maxW = w; });
+              const padX = Math.round(fontPx * 0.42), padY = Math.round(fontPx * 0.22), lineH = Math.round(fontPx * 1.04);
+              const boxW = maxW + padX * 2, boxH = lines.length * lineH + padY * 2;
+              const cx = Math.max(regLeft + boxW * 0.5 + 4, Math.min(regRight - boxW * 0.5 - 4, mapX(act.nx)));
+              const cy = Math.max(regTop + boxH * 0.5 + 4, Math.min(regBot - boxH * 0.5 - 4, mapY(act.ny)));
+              const col = _capEscV((act.color || "#c81e1e") === "#dc2626" ? "#c81e1e" : (act.color || "#c81e1e"));
+              const textsSvg = lines.map(function(ln, lIdx) {
+                return '<text x="' + (-boxW * 0.5 + padX).toFixed(1) + '" y="' + (-boxH * 0.5 + padY + lIdx * lineH + fontPx * 0.82).toFixed(1) + '" font-family=\'' + hwFont + '\' font-size="' + fontPx + '" fill="' + col + '" paint-order="stroke" stroke="rgba(255,253,246,0.95)" stroke-width="' + Math.max(2.6, fontPx * 0.13).toFixed(1) + '" stroke-linejoin="round">' + _capEscV(ln) + '</text>';
+              }).join("");
+              svgParts.push('<g transform="translate(' + cx.toFixed(1) + ',' + cy.toFixed(1) + ') rotate(-0.8)"><rect x="' + (-boxW * 0.5).toFixed(1) + '" y="' + (-boxH * 0.5).toFixed(1) + '" width="' + boxW.toFixed(1) + '" height="' + boxH.toFixed(1) + '" rx="8" fill="rgba(255,253,246,0.92)"/>' + textsSvg + '</g>');
+            } else if (act.kind === "stamp") {
+              const cx = mapX(act.nx), cy = mapY(act.ny), r = Math.max(16, (Number(act.sizeRatio || 0.068)) * scaleRef);
+              if (act.sub === "score") {
+                const fontPx = Math.max(28, Math.round(r * 1.02)), txt = String(act.label || "점수 확인");
+                const tw = _capMeasurePx(txt, fontPx, hwFont), bw = tw + fontPx * 0.8, bh = fontPx * 1.25;
+                const bx = Math.max(regLeft + 4, Math.min(regRight - bw - 4, cx - bw * 0.5));
+                const by = Math.max(4, Math.min(H - bh - 4, cy - bh * 0.5));
+                svgParts.push('<g transform="translate(' + (bx + bw * 0.5).toFixed(1) + ',' + (by + bh * 0.5).toFixed(1) + ') rotate(-1.8)"><rect x="' + (-bw * 0.5).toFixed(1) + '" y="' + (-bh * 0.5).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="8" fill="rgba(255,253,246,0.84)"/><text x="0" y="-2" text-anchor="middle" dominant-baseline="central" font-family=\'' + hwFont + '\' font-size="' + fontPx + '" fill="#c81e1e" paint-order="stroke" stroke="rgba(255,253,246,0.96)" stroke-width="' + Math.max(3.5, fontPx * 0.16).toFixed(1) + '" stroke-linejoin="round">' + _capEscV(txt) + '</text></g>');
+              } else if (act.sub === "o") {
+                svgParts.push('<path d="' + _capOval(cx, cy, r * 1.04, r * 0.94, -0.14) + '" fill="none" stroke="rgba(210,26,56,0.88)" stroke-width="' + Math.max(3.4, r * 0.145).toFixed(1) + '" stroke-linecap="round" stroke-linejoin="round"/>');
+              } else if (act.sub === "tri") {
+                svgParts.push('<path d="M ' + (cx - r * 0.04).toFixed(1) + ' ' + (cy - r * 0.96).toFixed(1) + ' Q ' + (cx + r * 0.52).toFixed(1) + ' ' + (cy - r * 0.04).toFixed(1) + ' ' + (cx + r * 0.96).toFixed(1) + ' ' + (cy + r * 0.80).toFixed(1) + ' Q ' + cx.toFixed(1) + ' ' + (cy + r * 0.88).toFixed(1) + ' ' + (cx - r * 0.96).toFixed(1) + ' ' + (cy + r * 0.78).toFixed(1) + ' Q ' + (cx - r * 0.48).toFixed(1) + ' ' + (cy - r * 0.08).toFixed(1) + ' ' + (cx + r * 0.06).toFixed(1) + ' ' + (cy - r * 0.90).toFixed(1) + '" fill="none" stroke="rgba(37,99,235,0.88)" stroke-width="' + Math.max(3.4, r * 0.145).toFixed(1) + '" stroke-linecap="round" stroke-linejoin="round"/>');
+              } else if (act.sub === "x") {
+                const d = r * 0.82;
+                svgParts.push('<path d="M ' + (cx - d).toFixed(1) + ' ' + (cy - d * 0.92).toFixed(1) + ' L ' + (cx + d * 0.96).toFixed(1) + ' ' + (cy + d).toFixed(1) + ' M ' + (cx + d * 0.94).toFixed(1) + ' ' + (cy - d).toFixed(1) + ' L ' + (cx - d * 0.98).toFixed(1) + ' ' + (cy + d * 0.94).toFixed(1) + '" fill="none" stroke="rgba(210,26,56,0.90)" stroke-width="' + Math.max(3.6, r * 0.155).toFixed(1) + '" stroke-linecap="round"/>');
+              }
+            }
+          });
+        });
+
+        let wrapStyle = "", clsExtra = "";
+        if (o.fitBoxRatio) {
+          clsExtra = " is-fit";
+          const sizeRule = (W / H) >= Number(o.fitBoxRatio) ? "width:100%;height:auto;" : "height:100%;width:auto;";
+          wrapStyle = ' style="aspect-ratio:' + W + '/' + H + ';' + sizeRule + 'max-width:100%;max-height:100%;"';
+        }
+        return '<div class="wt-vec-sheet' + clsExtra + (o.hideOverlay ? " hide-overlay" : "") + '"' + wrapStyle + '>' +
+          '<img src="' + cleanUrl + '" alt="첨삭 시험지">' +
+          '<svg class="wt-vec-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + svgParts.join("") + '</svg>' +
+        '</div>';
+      };
+    }
+
+    window.CMS_ANNOT_PRINT_CSS_ =
+      '.rw-annot-page{width:100%;display:flex;flex-direction:column;gap:5px;page-break-after:always;break-after:page;}' +
+      '.rw-annot-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1.8px solid #0f172a;padding-bottom:5px;}' +
+      '.rw-annot-hdr-l,.rw-annot-hdr-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}' +
+      '.rw-annot-badge{display:inline-block;padding:2px 8px;border-radius:99px;background:#1e3a8a;color:#ffffff;font-size:10px;font-weight:700;letter-spacing:0.02em;}' +
+      '.rw-annot-title{font-size:13px;font-weight:700;color:#0f172a;}' +
+      '.rw-annot-meta{font-size:10.5px;color:#475569;font-weight:500;}' +
+      '.rw-annot-score{display:inline-block;padding:2px 8px;border-radius:6px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;}' +
+      '.rw-annot-note{padding:5px 9px;border-radius:6px;background:#f8fafc;border-left:3px solid #1e3a8a;font-size:10.5px;line-height:1.48;color:#1e293b;}' +
+      '.rw-annot-stage{position:relative;width:100%;height:240mm;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;}' +
+      '.rw-annot-stage.is-portrait .rw-annot-inner{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:2mm;}' +
+      '.rw-annot-stage.is-landscape .rw-annot-inner{width:238mm;height:182mm;flex:none;display:flex;align-items:center;justify-content:center;transform:rotate(90deg);transform-origin:center center;}' +
+      '.rw-annot-inner > img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;display:block;}' +
+      '.wt-vec-sheet.is-fit{position:relative;display:block;flex-shrink:0;overflow:hidden;background:#ffffff;}' +
+      '.wt-vec-sheet.is-fit > img{width:100%;height:100%;object-fit:fill;display:block;}' +
+      '.wt-vec-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}' +
+      '.rw-annot-rot-hint{font-size:9.5px;color:#64748b;text-align:right;}' +
+      '.rw-annot-fallback{padding:10px 12px;width:100%;font-size:11px;line-height:1.55;color:#1e293b;}' +
+      '.rw-annot-fb-item{border:1px solid #e2e8f0;border-radius:7px;padding:7px 10px;margin-bottom:7px;break-inside:avoid;}';
+
+    window.cmsMeasureAnnotDetailSize_ = function(det) {
+      return new Promise(function(resolve) {
+        if (!det) { resolve(det); return; }
+        const vo = det.meta && det.meta.vectorOverlay;
+        if (vo && Number(vo.imgW) > 0 && Number(vo.imgH) > 0) {
+          det._imgW = Number(vo.imgW);
+          det._imgH = Number(vo.imgH);
+          resolve(det);
+          return;
+        }
+        if (det._imgW > 0 && det._imgH > 0) { resolve(det); return; }
+        if (!det.annotatedImgDataUrl || typeof Image === "undefined") { resolve(det); return; }
+        let settled = false;
+        const done = function(w, h) {
+          if (settled) return;
+          settled = true;
+          if (w > 0 && h > 0) { det._imgW = w; det._imgH = h; }
+          resolve(det);
+        };
+        try {
+          const im = new Image();
+          im.onload = function() { done(im.naturalWidth || 0, im.naturalHeight || 0); };
+          im.onerror = function() { done(0, 0); };
+          im.src = det.annotatedImgDataUrl;
+          setTimeout(function() { done(0, 0); }, 450);
+        } catch (_) { done(0, 0); }
+      });
+    };
+
+    window.cmsBuildGradedAnnotPageHtml_ = function(stu, ws, det, addPageBreakBefore) {
+      if (!det || (!det.annotatedImgDataUrl && !(det.meta && Array.isArray(det.meta.questions) && det.meta.questions.length))) {
+        return "";
+      }
+      const meta = (det.meta && typeof det.meta === "object") ? det.meta : {};
+      const stuName = (stu && stu.name) || (ws && ws.stuName) || det.name || "학생";
+      const stuBan = (stu && stu.ban) || (ws && ws.ban) || "";
+      const book = det.book || (ws && ws.sourceExamRef && ws.sourceExamRef.annotBook) || (ws && ws.book) || "";
+      const rndRaw = String(det.round || (ws && ws.sourceExamRef && ws.sourceExamRef.annotRound) || "").trim();
+      const rndLbl = rndRaw ? (rndRaw === "총괄" ? "총괄평가" : (rndRaw.replace(/회$/g, "") + "회차")) : "";
+      const subj = det.subject || (ws && ws.subject) || "";
+      const examDt = det.examDate || (ws && ws.sourceExamRef && ws.sourceExamRef.annotDate) || "";
+      let scoreTxt = "";
+      if (meta.totalScore !== undefined && meta.totalScore !== null && meta.totalScore !== "") {
+        scoreTxt = meta.totalScore + (meta.maxTotalScore ? (" / " + meta.maxTotalScore) : "") + "점";
+      }
+      const vo = (meta.vectorOverlay && meta.vectorOverlay.layers) ? meta.vectorOverlay : null;
+      const w = Number(det._imgW || (vo && vo.imgW) || 0);
+      const h = Number(det._imgH || (vo && vo.imgH) || 0);
+      const isLandscape = (w > 0 && h > 0) ? (w > h * 1.15) : false;
+
+      let stageInner = "";
+      if (det.annotatedImgDataUrl) {
+        const fitRatio = isLandscape ? (238 / 182) : (184 / 238);
+        const sheetMarkup = (typeof window.wtBuildVectorSheetHtml_ === "function")
+          ? window.wtBuildVectorSheetHtml_(det.annotatedImgDataUrl, vo, { fitBoxRatio: fitRatio })
+          : ('<img src="' + det.annotatedImgDataUrl + '" alt="채점 첨삭시험지">');
+        stageInner = '<div class="rw-annot-stage ' + (isLandscape ? 'is-landscape' : 'is-portrait') + '">' +
+          '<div class="rw-annot-inner">' + sheetMarkup + '</div>' +
+        '</div>' +
+        (isLandscape ? '<div class="rw-annot-rot-hint">가로형 채점 시험지 — 스테이플 A4 세로 규격에 맞춰 100% 원배율로 회전 배치되었습니다.</div>' : '');
+      } else {
+        const qs = Array.isArray(meta.questions) ? meta.questions : [];
+        stageInner = '<div class="rw-annot-fallback">' +
+          qs.map(function(q, qi) {
+            const sc = (q.score !== null && q.score !== undefined) ? (q.score + "/" + (q.maxPts || 15) + "점") : "-";
+            return '<div class="rw-annot-fb-item"><strong>(' + capEsc_(q.qNum || (qi + 1)) + ') ' + capEsc_(q.problemType || subj) + ' · ' + capEsc_(sc) + '</strong>' +
+              (q.feedback ? ('<div style="margin-top:3px;color:#9a3412;">첨삭: ' + capEsc_(q.feedback) + '</div>') : '') + '</div>';
+          }).join("") +
+        '</div>';
+      }
+
+      const teacherNote = String(meta.teacherFullNote || "").trim();
+      return '<section class="rw-annot-page' + (addPageBreakBefore ? ' rw-pb' : '') + '">' +
+        '<div class="rw-annot-hdr">' +
+          '<div class="rw-annot-hdr-l">' +
+            '<span class="rw-annot-badge">채점 · 첨삭 시험지</span>' +
+            '<span class="rw-annot-title">' + capEsc_(stuName) + (stuBan ? (' (' + capEsc_(stuBan) + ')') : '') + '</span>' +
+            '<span class="rw-annot-meta">' + capEsc_([book, rndLbl, subj].filter(Boolean).join(" · ")) + '</span>' +
+          '</div>' +
+          '<div class="rw-annot-hdr-r">' +
+            (scoreTxt ? '<span class="rw-annot-score">득점 ' + capEsc_(scoreTxt) + '</span>' : '') +
+            (examDt ? '<span class="rw-annot-meta">' + capEsc_(examDt) + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        (teacherNote ? '<div class="rw-annot-note"><strong>담당 선생님 총평:</strong> ' + capEsc_(teacherNote) + '</div>' : '') +
+        stageInner +
+      '</section>';
     };
   })();
 </script>
