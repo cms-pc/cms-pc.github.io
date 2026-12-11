@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211073740" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211080045" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -2563,9 +2563,61 @@
         return track || "";
       }
 
+      // ★ M반 가상 중분류 분리 (G반의 G1·G2·G3·전략처럼 직관적 분류 — 백엔드 API는 기존 "M" 그대로 유지)
+      const M_VIRTUAL_SUBS_ = [
+        { code: "__M_M1__",    label: "M1 (경시)",               weight: 11, test: (b) => /^M1\b/i.test(b) && !isMTotalBook_(b) },
+        { code: "__M_M2__",    label: "M2 (경시)",               weight: 12, test: (b) => /^M2/i.test(b) && !isMTotalBook_(b) },
+        { code: "__M_M3__",    label: "M3 (경시)",               weight: 13, test: (b) => /^M3/i.test(b) && !isMTotalBook_(b) },
+        { code: "__M_M4__",    label: "M4 (경시)",               weight: 14, test: (b) => /^M4/i.test(b) && !isMTotalBook_(b) },
+        { code: "__M_TOTAL__", label: "M반 총괄평가",            weight: 15, test: (b) => isMTotalBook_(b) },
+        { code: "__M_HIGH__",  label: "M반 고등 (확통·미적·대수)", weight: 16, test: (b) => /^고등/.test(b) },
+        { code: "__M_THEME__", label: "M반 테마 · 특강",         weight: 17, test: (b) => /테마|특강|모의/.test(b) },
+        { code: "__M_ETC__",   label: "M반 기타 과정",           weight: 18, test: () => true }
+      ];
+      function isMTotalBook_(bookName) {
+        const s = String(bookName || "").trim();
+        return /총괄|\(26\.10\)|\(25\.10\)|\(27\.10\)/.test(s);
+      }
+      function isVirtualMGyeyeol_(g) {
+        return /^__M_[A-Z0-9]+__$/.test(String(g || "").trim());
+      }
+      function resolveApiGyeyeol_(g) {
+        const s = String(g || "").trim();
+        return isVirtualMGyeyeol_(s) ? "M" : s;
+      }
+      function expandMSubGyeyeols_(year) {
+        const rawList = (globalOptions && globalOptions[year] && Array.isArray(globalOptions[year]["M"]))
+          ? globalOptions[year]["M"]
+          : [];
+        if (!rawList.length) return [];
+        const buckets = {};
+        rawList.forEach((bk) => {
+          const b = String(bk || "").trim();
+          if (!b) return;
+          const hit = M_VIRTUAL_SUBS_.find((spec) => spec.test(b)) || M_VIRTUAL_SUBS_[M_VIRTUAL_SUBS_.length - 1];
+          if (!buckets[hit.code]) buckets[hit.code] = [];
+          buckets[hit.code].push(b);
+        });
+        return M_VIRTUAL_SUBS_.filter((spec) => buckets[spec.code] && buckets[spec.code].length > 0).map((spec) => spec.code);
+      }
+      function getBooksForSubGyeyeol_(year, subG) {
+        if (!year || !subG || !globalOptions || !globalOptions[year]) return [];
+        if (!isVirtualMGyeyeol_(subG)) {
+          return Array.isArray(globalOptions[year][subG]) ? globalOptions[year][subG].slice() : [];
+        }
+        const rawList = Array.isArray(globalOptions[year]["M"]) ? globalOptions[year]["M"] : [];
+        return rawList.filter((bk) => {
+          const b = String(bk || "").trim();
+          const hit = M_VIRTUAL_SUBS_.find((spec) => spec.test(b)) || M_VIRTUAL_SUBS_[M_VIRTUAL_SUBS_.length - 1];
+          return hit.code === subG;
+        });
+      }
+
       function formatSubGyeyeolLabel_(gyeyeol) {
         const g = String(gyeyeol || "").trim();
         if (!g) return "";
+        const mSpec = M_VIRTUAL_SUBS_.find((x) => x.code === g);
+        if (mSpec) return mSpec.label;
         if (g === "M") return "M반 (경시·고등)";
         if (g === "G") return "G1";
         if (g === "G(2차)") return "G(2차) · KMO";
@@ -2577,6 +2629,8 @@
 
       function subGyeyeolSortWeight_(gyeyeol) {
         const g = String(gyeyeol || "").trim();
+        const mSpec = M_VIRTUAL_SUBS_.find((x) => x.code === g);
+        if (mSpec) return mSpec.weight;
         if (g === "G") return 10;
         const gm = g.match(/^G(\d+)$/i);
         if (gm) return 10 + (parseInt(gm[1], 10) || 0);
@@ -2638,13 +2692,22 @@
           return;
         }
 
-        let subGyeyeols = (y && globalOptions[y])
-          ? sortSubGyeyeolList_(Object.keys(globalOptions[y]).filter(g => classifyTrackClient_(g) === curT))
-          : [];
+        function getSubGyeyeolsForTrack_(yr, tr) {
+          if (!yr || !globalOptions || !globalOptions[yr]) return [];
+          const raw = Object.keys(globalOptions[yr]).filter((g) => classifyTrackClient_(g) === tr);
+          if (tr === "M" && raw.includes("M")) {
+            const expanded = expandMSubGyeyeols_(yr);
+            const others = raw.filter((g) => g !== "M");
+            return sortSubGyeyeolList_(expanded.concat(others));
+          }
+          return sortSubGyeyeolList_(raw);
+        }
+
+        let subGyeyeols = getSubGyeyeolsForTrack_(y, curT);
         if (!subGyeyeols.length) {
           const yrKeys = Object.keys(globalOptions).sort((a, b) => Number(b) - Number(a));
           for (let i = 0; i < yrKeys.length; i++) {
-            const cand = sortSubGyeyeolList_(Object.keys(globalOptions[yrKeys[i]] || {}).filter(g => classifyTrackClient_(g) === curT));
+            const cand = getSubGyeyeolsForTrack_(yrKeys[i], curT);
             if (cand.length > 0) {
               y = yrKeys[i];
               document.getElementById("selYear").value = y;
@@ -2685,10 +2748,11 @@
         const g = document.getElementById("selGyeyeol").value;
         const bSel = document.getElementById("selBook");
         bSel.innerHTML = '<option value="">교재 선택</option>';
-        
-        if(y && g && globalOptions[y][g]) {
+        const books = getBooksForSubGyeyeol_(y, g).sort();
+
+        if (y && g && books.length) {
           bSel.disabled = false;
-          globalOptions[y][g].sort().forEach(b => {
+          books.forEach(b => {
             bSel.innerHTML += `<option value="${b}">${b}</option>`;
           });
         } else {
@@ -2703,6 +2767,12 @@
         syncPivotGraphLayoutVisibility(false);
         globalData = [];
         loadedPivotKey = "";
+
+        // ★ M반 단일 교재 중분류(예: M1 (경시) -> M1 (26.11))는 즉시 자동 선택·조회
+        if (books.length === 1 && isVirtualMGyeyeol_(g)) {
+          bSel.value = books[0];
+          fetchData();
+        }
       }
 
       function resetDropdowns() {
@@ -2721,18 +2791,20 @@
 
       const pivotPrefetchInFlight_ = new Set();
       function prefetchSiblingPivotBooks_(y, g, skipBook) {
-        if (!y || !g || !globalOptions[y] || !Array.isArray(globalOptions[y][g])) return;
-        const siblings = globalOptions[y][g].filter(function(bk) {
+        const apiG = resolveApiGyeyeol_(g);
+        const list = getBooksForSubGyeyeol_(y, g);
+        if (!y || !apiG || !list.length) return;
+        const siblings = list.filter(function(bk) {
           if (!bk || bk === skipBook) return false;
-          const mk = `${y}__${g}__${bk}`;
+          const mk = `${y}__${apiG}__${bk}`;
           return !pivotDataMemCache.has(mk) && !pivotPrefetchInFlight_.has(mk);
         });
         const maxCount = window.__CMS_STANDALONE_V2__ ? 8 : 4;
         const targets = siblings.slice(0, maxCount);
         if (!targets.length) return;
-        const keys = targets.map(function(bk) { return `${y}__${g}__${bk}`; });
+        const keys = targets.map(function(bk) { return `${y}__${apiG}__${bk}`; });
         keys.forEach(function(mk) { pivotPrefetchInFlight_.add(mk); });
-        const batchArgs = targets.map(function(bk) { return [y, g, bk]; });
+        const batchArgs = targets.map(function(bk) { return [y, apiG, bk]; });
         setTimeout(function() {
           google.script.run
             .withSuccessHandler(function(res) {
@@ -2757,6 +2829,7 @@
         const reqSeq = ++pivotFetchReqSeq_;
         const y = document.getElementById("selYear").value;
         const g = document.getElementById("selGyeyeol").value;
+        const apiG = resolveApiGyeyeol_(g);
         const b = document.getElementById("selBook").value;
         globalData = [];
         loadedPivotKey = "";
@@ -2765,7 +2838,7 @@
           return;
         }
 
-        const memKey = `${y}__${g}__${b}`;
+        const memKey = `${y}__${apiG}__${b}`;
         if (pivotDataMemCache.has(memKey)) {
           globalData = pivotDataMemCache.get(memKey);
           loadedPivotKey = memKey;
@@ -2821,7 +2894,7 @@
             hideProgress(false);
             setTimeout(() => alert("서버 연결 오류: " + (err && err.message ? err.message : err)), 50);
           })
-          .getTeacherPivotData(y, g, b);
+          .getTeacherPivotData(y, apiG, b);
       }
 
       function populateBanDropdown() {
@@ -4496,7 +4569,8 @@
 
       function openPlacementModal() {
         const y = document.getElementById("selYear").value;
-        const g = document.getElementById("selGyeyeol").value;
+        const rawG = document.getElementById("selGyeyeol").value;
+        const g = resolveApiGyeyeol_(rawG);
         const b = document.getElementById("selBook").value;
 
         if (!y || !g || !b) {
@@ -4504,7 +4578,7 @@
           return;
         }
 
-        document.getElementById("plTargetChip").textContent = `[${y}] ${g} · ${b}`;
+        document.getElementById("plTargetChip").textContent = `[${y}] ${formatSubGyeyeolLabel_(rawG)} · ${b}`;
         document.getElementById("plSaveStatus").className = "pl-save-status";
         document.getElementById("plSaveStatus").textContent = "데이터 불러오는 중...";
         const mrgBarEl = document.getElementById("plMergeSeriesBar");
@@ -4535,7 +4609,7 @@
               alert("서버 통신 오류: " + (err.message || err));
               document.getElementById("placementModal").style.display = "none";
             })
-            .getTeacherPivotData(y, g, b);
+            .getTeacherPivotData(y, apiG, b);
         }
       }
 
@@ -6261,7 +6335,7 @@
 
       function openClassAnnotPrintFromPivot_() {
         const y = document.getElementById("selYear").value;
-        const g = document.getElementById("selGyeyeol").value;
+        const g = resolveApiGyeyeol_(document.getElementById("selGyeyeol").value);
         const book = document.getElementById("selBook").value;
         const ban = document.getElementById("selBan").value;
         if (!y || !g || !book || !Array.isArray(globalData) || !globalData.length) {
@@ -6367,6 +6441,44 @@
       }
       .pv-rem-prog-bar { height: 6px; border-radius: 99px; background: #dbeafe; overflow: hidden; margin-top: 7px; }
       .pv-rem-prog-fill { height: 100%; background: #2563eb; transition: width 0.25s ease; }
+      @keyframes pvRemPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.82); } }
+      .pv-rem-live {
+        padding: 11px 14px; border-radius: 11px; border: 1px solid #99f6e4; background: #f0fdfa;
+        color: #134e4a; font-size: 12px; display: flex; flex-direction: column; gap: 7px;
+      }
+      .pv-rem-live.is-pending { border-color: #bfdbfe; background: #eff6ff; color: #1e3a8a; }
+      .pv-rem-live.is-warn { border-color: #fde68a; background: #fffbeb; color: #92400e; }
+      .pv-rem-live.is-done { border-color: #a7f3d0; background: #ecfdf5; color: #065f46; }
+      .pv-rem-live-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+      .pv-rem-live-title { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 12.5px; }
+      .pv-rem-live-dot {
+        width: 8px; height: 8px; border-radius: 50%; background: #0d9488; flex-shrink: 0;
+        animation: pvRemPulse 1.25s ease-in-out infinite;
+      }
+      .pv-rem-live.is-pending .pv-rem-live-dot { background: #2563eb; }
+      .pv-rem-live.is-warn .pv-rem-live-dot { background: #d97706; }
+      .pv-rem-live.is-done .pv-rem-live-dot { background: #10b981; animation: none; }
+      .pv-rem-live-meta { font-size: 11px; opacity: 0.85; font-variant-numeric: tabular-nums; }
+      .pv-rem-live-bar { height: 6px; border-radius: 99px; background: rgba(15, 118, 110, 0.14); overflow: hidden; }
+      .pv-rem-live-fill { height: 100%; background: #0f766e; transition: width 0.35s ease; }
+      .pv-rem-live.is-pending .pv-rem-live-bar { background: rgba(37, 99, 235, 0.14); }
+      .pv-rem-live.is-pending .pv-rem-live-fill { background: #2563eb; }
+      .pv-rem-live-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+      .pv-rem-live-chip {
+        display: inline-flex; align-items: center; gap: 5px; padding: 2.5px 8px; border-radius: 99px;
+        background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(15, 118, 110, 0.25);
+        font-size: 11px; font-weight: 600; color: #0f766e; font-variant-numeric: tabular-nums;
+      }
+      .pv-rem-live-logs {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; line-height: 1.5;
+        background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(15, 23, 42, 0.08);
+        border-radius: 8px; padding: 6px 9px; color: #334155; max-height: 84px; overflow-y: auto;
+      }
+      .pv-rem-working-chip {
+        display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px;
+        background: #ecfeff; border: 1px solid #67e8f9; color: #0e7490; font-size: 11px; font-weight: 700;
+      }
+      .pv-rem-working-chip.is-queued { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
       .pv-rem-tbl-wrap { border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; }
       .pv-rem-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
       .pv-rem-tbl th, .pv-rem-tbl td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; text-align: left; vertical-align: middle; }
@@ -6440,7 +6552,15 @@
           progDone: 0,
           progTotal: 0,
           progText: "",
-          infoMsg: ""
+          infoMsg: "",
+          batchStatus: null,
+          batchPollTimer: null,
+          lastBatchDoneTasks: -1,
+          lastBatchRunning: false,
+          lastFinishedStamp: "",
+          showBatchLogs: false,
+          justRequestedErps: [],
+          justRequestedAt: 0
         };
 
         function escP_(s) {
@@ -6992,8 +7112,90 @@
             '</div>' +
           '</div>';
 
-          if (PVS.infoMsg) {
-            html += '<div class="pv-rem-prog">' + escP_(PVS.infoMsg) + '</div>';
+          // ★ 실시간 맥 서버컴 자습 워크북 배치 작동 모니터
+          const bs = PVS.batchStatus;
+          const bState = (bs && bs.state) ? bs.state : null;
+          const bPend = (bs && bs.pendingTrigger) ? bs.pendingTrigger : null;
+          const bRun = Boolean(bs && bs.running);
+          const activeItems = (bRun && bState && Array.isArray(bState.activeItems)) ? bState.activeItems : [];
+          const activeByErp = {};
+          activeItems.forEach(function(it) {
+            if (!it || !it.erpId) return;
+            if (!activeByErp[it.erpId]) activeByErp[it.erpId] = [];
+            activeByErp[it.erpId].push(it);
+          });
+          const queuedErpSet = {};
+          if (bPend && Array.isArray(bPend.erpIds)) {
+            bPend.erpIds.forEach(function(id) { queuedErpSet[String(id)] = true; });
+          }
+          if (bRun && bState && Array.isArray(bState.targetErpIds)) {
+            bState.targetErpIds.forEach(function(id) { if (!activeByErp[id]) queuedErpSet[String(id)] = true; });
+          }
+          if (PVS.justRequestedAt && (Date.now() - PVS.justRequestedAt) < 25000) {
+            (PVS.justRequestedErps || []).forEach(function(id) { queuedErpSet[String(id)] = true; });
+          }
+
+          if (bRun || bPend) {
+            const nowMs = Date.now();
+            const fmtElapsed = function(ms) {
+              const s = Math.max(0, Math.round((nowMs - Number(ms || nowMs)) / 1000));
+              return s >= 60 ? (Math.floor(s / 60) + "분 " + (s % 60) + "초") : (s + "초");
+            };
+            const pendSec = bPend && bPend.requestedMs ? Math.max(0, Math.round((nowMs - Number(bPend.requestedMs)) / 1000)) : 0;
+            const isStallWarn = Boolean((!bRun && bPend && pendSec > 35) || (bRun && bState && Number(bState.hbAgeSec || 0) > 90));
+            const liveCls = isStallWarn ? " is-warn" : (bRun ? "" : " is-pending");
+            const totT = Number((bState && bState.totalTasks) || 0);
+            const doneT = Number((bState && bState.doneTasks) || 0);
+            const barPct = bRun
+              ? (totT > 0 ? Math.max(8, Math.min(100, Math.round((doneT / totT) * 100))) : 14)
+              : Math.min(25, Math.max(6, Math.round((pendSec / 15) * 20)));
+            const titleTxt = bRun
+              ? (isStallWarn
+                  ? ("맥 서버컴 응답 지연 감지 (" + (bState.hbAgeSec || 0) + "초째 응답 없음)")
+                  : ("맥 서버컴 네온 워크북 생성 중 · " + (bState.phase || "진행 중")))
+              : (isStallWarn
+                  ? ("대기열 접수 후 " + pendSec + "초 경과 — 맥 서버컴 데몬 연결을 확인해 주세요")
+                  : ("맥 서버컴 대기열 접수됨 (" + pendSec + "초 경과 · 최대 15초 내 자동 시작)"));
+            const metaParts = [];
+            if (bRun && bState) {
+              if (bState.startedMs) metaParts.push("경과 " + fmtElapsed(bState.startedMs));
+              if (totT > 0) metaParts.push("완료 " + doneT + "/" + totT + "건 (신규 " + (bState.created || 0) + (bState.failed ? (" · 실패 " + bState.failed) : "") + ")");
+              if (bState.hbAgeSec != null && bState.hbAgeSec < 9999) metaParts.push("서버 신호 " + bState.hbAgeSec + "초 전");
+            } else if (bPend) {
+              metaParts.push("요청자 " + (bPend.requestedBy || "교사"));
+              metaParts.push("대상 " + (Array.isArray(bPend.erpIds) && bPend.erpIds.length ? (bPend.erpIds.length + "명") : "전체"));
+            }
+            const logs = (bState && Array.isArray(bState.recentLogs)) ? bState.recentLogs.slice(0, PVS.showBatchLogs ? 10 : 3) : [];
+            html += '<div class="pv-rem-live' + liveCls + '">' +
+              '<div class="pv-rem-live-hd">' +
+                '<div class="pv-rem-live-title"><span class="pv-rem-live-dot"></span><span>' + escP_(titleTxt) + '</span></div>' +
+                '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                  '<span class="pv-rem-live-meta">' + escP_(metaParts.join(" · ")) + '</span>' +
+                  '<button type="button" class="pv-rem-btn sm" onclick="pvRemPollBatchNow_(true)">새로고침</button>' +
+                  '<button type="button" class="pv-rem-btn sm" onclick="pvRemToggleBatchLogs_()">' + (PVS.showBatchLogs ? '로그 접기' : '상세 로그') + '</button>' +
+                  '<button type="button" class="pv-rem-btn sm danger" onclick="pvRemCancelBatchRun_()">작업 중단</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="pv-rem-live-bar"><div class="pv-rem-live-fill" style="width:' + barPct + '%;"></div></div>' +
+              (activeItems.length
+                ? '<div class="pv-rem-live-chips">' + activeItems.map(function(it) {
+                    return '<span class="pv-rem-live-chip"><span class="pv-rem-live-dot" style="width:6px;height:6px;"></span><span>' + escP_(it.stuName) + ' · ' + escP_(it.subject) + ' 생성 중 (' + escP_(fmtElapsed(it.startedMs)) + ')</span></span>';
+                  }).join("") + '</div>'
+                : (bRun && bState && bState.currentLabel
+                    ? '<div class="pv-rem-live-chips"><span class="pv-rem-live-chip">' + escP_(bState.currentLabel) + '</span></div>'
+                    : '')) +
+              (logs.length
+                ? '<div class="pv-rem-live-logs">' + logs.map(function(ln) { return '<div>' + escP_(ln) + '</div>'; }).join("") + '</div>'
+                : '') +
+            '</div>';
+          } else if (PVS.infoMsg) {
+            const isDoneMsg = PVS.infoMsg.indexOf("완료") !== -1;
+            html += '<div class="pv-rem-live' + (isDoneMsg ? ' is-done' : ' is-pending') + '">' +
+              '<div class="pv-rem-live-hd">' +
+                '<div class="pv-rem-live-title"><span class="pv-rem-live-dot"></span><span>' + escP_(PVS.infoMsg) + '</span></div>' +
+                '<button type="button" class="pv-rem-btn sm" onclick="pvRemPollBatchNow_(true)">목록 새로고침</button>' +
+              '</div>' +
+            '</div>';
           }
 
           if (PVS.printing) {
@@ -7025,23 +7227,37 @@
                       (stu.tier ? ('<div style="margin-top:3px;"><span style="display:inline-block;padding:1.5px 6px;border-radius:999px;font-size:10px;font-weight:700;background:' + stu.tier.bg + ';color:' + stu.tier.fg + ';">' + escP_(stu.tier.short) + '</span></div>') : '') +
                     '</td>' +
                     '<td>' +
-                      (hasReady
-                        ? wsList.map(function(w) {
-                            const on = Boolean(PVS.selectedWsIds[w.wsId]);
-                            const imp = w.meta && Number(w.meta.improvedCount || 0) > 0 ? (' · 개선#' + w.meta.improvedCount) : '';
-                            const tTag = (w.meta && w.meta.tierShort) ? ('[' + w.meta.tierShort + '] ') : '';
-                            return '<label class="pv-rem-ws-chip' + (on ? ' is-on' : '') + '">' +
-                              '<input type="checkbox" ' + (on ? 'checked ' : '') + (PVS.printing ? 'disabled ' : '') + 'onchange="pvRemToggleWs_(\'' + escP_(w.wsId) + '\', this.checked)" style="margin:0;">' +
-                              '<span>' + escP_(tTag) + escP_(normSubjP_(w.subject)) + ' ' + (w.roundNo || 1) + '회차' + escP_(imp) + ' (' + ((w.problems && w.problems.length) || 0) + '문항)</span>' +
-                            '</label>';
-                          }).join("")
-                        : '<span style="color:#94a3b8;font-size:12px;">' + escP_(PVS.courseSubjects.length ? (PVS.courseSubjects.join("·") + ' 미생성') : '미생성') + ' · ' + escP_(stu.tier ? (stu.tier.short + ' 자동 배정') : '대기') + '</span>') +
+                      (function() {
+                        const chips = wsList.map(function(w) {
+                          const on = Boolean(PVS.selectedWsIds[w.wsId]);
+                          const imp = w.meta && Number(w.meta.improvedCount || 0) > 0 ? (' · 개선#' + w.meta.improvedCount) : '';
+                          const tTag = (w.meta && w.meta.tierShort) ? ('[' + w.meta.tierShort + '] ') : '';
+                          return '<label class="pv-rem-ws-chip' + (on ? ' is-on' : '') + '">' +
+                            '<input type="checkbox" ' + (on ? 'checked ' : '') + (PVS.printing ? 'disabled ' : '') + 'onchange="pvRemToggleWs_(\'' + escP_(w.wsId) + '\', this.checked)" style="margin:0;">' +
+                            '<span>' + escP_(tTag) + escP_(normSubjP_(w.subject)) + ' ' + (w.roundNo || 1) + '회차' + escP_(imp) + ' (' + ((w.problems && w.problems.length) || 0) + '문항)</span>' +
+                          '</label>';
+                        }).join("");
+                        const actList = activeByErp[stu.erpId] || [];
+                        const actHtml = actList.length
+                          ? actList.map(function(it) {
+                              return '<span class="pv-rem-working-chip"><span class="pv-rem-live-dot" style="width:6px;height:6px;"></span><span>' + escP_(it.subject) + ' 생성 중</span></span>';
+                            }).join(" ")
+                          : (queuedErpSet[stu.erpId] && !hasReady
+                              ? '<span class="pv-rem-working-chip is-queued"><span class="pv-rem-live-dot" style="width:6px;height:6px;background:#2563eb;"></span><span>대기열 등록됨 · 곧 시작</span></span>'
+                              : '');
+                        if (chips || actHtml) return chips + (chips && actHtml ? ' ' : '') + actHtml;
+                        return '<span style="color:#94a3b8;font-size:12px;">' + escP_(PVS.courseSubjects.length ? (PVS.courseSubjects.join("·") + ' 미생성') : '미생성') + ' · ' + escP_(stu.tier ? (stu.tier.short + ' 자동 배정') : '대기') + '</span>';
+                      })() +
                     '</td>' +
                     '<td style="text-align:right;white-space:nowrap;">' +
                       (hasReady
                         ? '<button type="button" class="pv-rem-btn sm" style="margin-right:4px;" onclick="pvRemPrintSinglePdf_(\'' + escP_(stu.erpId) + '\')" ' + (PVS.printing ? 'disabled' : '') + '>미리보기 / PDF</button>' +
                           '<button type="button" class="pv-rem-btn sm pri" onclick="pvRemPrintSingleStaple_(\'' + escP_(stu.erpId) + '\')" ' + (!bridgeOn || PVS.printing ? 'disabled' : '') + ' title="선택한 스테이플 설정으로 이 학생만 즉시 출력합니다">' + (PVS.stapleMode === "Off" ? "개별 인쇄" : "개별 스테이플") + '</button>'
-                        : '<button type="button" class="pv-rem-btn sm" onclick="pvRemTriggerSingleStu_(\'' + escP_(stu.erpId) + '\')" ' + (PVS.printing ? 'disabled' : '') + '>생성 요청</button>') +
+                        : ((activeByErp[stu.erpId] && activeByErp[stu.erpId].length)
+                            ? '<button type="button" class="pv-rem-btn sm" disabled>생성 중...</button>'
+                            : (queuedErpSet[stu.erpId]
+                                ? '<button type="button" class="pv-rem-btn sm" disabled>대기 중...</button>'
+                                : '<button type="button" class="pv-rem-btn sm" onclick="pvRemTriggerSingleStu_(\'' + escP_(stu.erpId) + '\')" ' + (PVS.printing ? 'disabled' : '') + '>생성 요청</button>'))) +
                     '</td>' +
                   '</tr>';
                 }).join("") +
@@ -7063,7 +7279,7 @@
 
         window.openPivotRemedialPrintModal_ = function() {
           const y = document.getElementById("selYear").value;
-          const g = document.getElementById("selGyeyeol").value;
+          const g = resolveApiGyeyeol_(document.getElementById("selGyeyeol").value);
           const book = document.getElementById("selBook").value;
           const ban = document.getElementById("selBan").value;
           if (!y || !g || !book || !Array.isArray(globalData) || !globalData.length) {
@@ -7123,29 +7339,134 @@
           renderPvRemModal_();
 
           const erpIds = PVS.students.map(function(s) { return s.erpId; }).filter(Boolean);
+          PVS.lastBatchDoneTasks = -1;
+          PVS.lastBatchRunning = false;
           Promise.all([
             callMathRpcP_("getRemedialWorksheetsForErpList", [erpIds]).catch(function() { return null; }),
+            callMathRpcP_("getRemedialBatchStatus", []).catch(function() { return null; }),
             probePrintBridgeP_(),
             ensurePrintLibsP_()
           ]).then(function(arr) {
             PVS.loading = false;
-            const res = arr[0];
-            const byErp = (res && res.success && res.byErp) ? res.byErp : {};
-            let readyCount = 0;
-            PVS.students.forEach(function(stu) {
-              const list = Array.isArray(byErp[stu.erpId]) ? byErp[stu.erpId] : [];
-              stu.worksheets = list;
-              const picked = getFilteredWsForStuP_(stu);
-              if (picked.length) {
-                readyCount++;
-                picked.forEach(function(w) {
-                  if (w.status !== "graded") PVS.selectedWsIds[w.wsId] = true;
-                });
-              }
-            });
+            applyWsListResultP_(arr[0], true);
+            if (arr[1] && arr[1].success) {
+              PVS.batchStatus = arr[1];
+              PVS.lastBatchRunning = Boolean(arr[1].running);
+              PVS.lastBatchDoneTasks = Number((arr[1].state && arr[1].state.doneTasks) || 0);
+              if (arr[1].running || arr[1].pendingTrigger) startBatchPollLoopP_();
+            }
+            renderPvRemModal_();
+          });
+        };
+
+        function applyWsListResultP_(res, autoFilter) {
+          const byErp = (res && res.success && res.byErp) ? res.byErp : {};
+          let readyCount = 0;
+          PVS.students.forEach(function(stu) {
+            const list = Array.isArray(byErp[stu.erpId]) ? byErp[stu.erpId] : [];
+            stu.worksheets = list;
+            const picked = getFilteredWsForStuP_(stu);
+            if (picked.length) {
+              readyCount++;
+              picked.forEach(function(w) {
+                if (w.status !== "graded") PVS.selectedWsIds[w.wsId] = true;
+              });
+            }
+          });
+          if (autoFilter) {
             PVS.filterMode = readyCount > 0 ? "ready" : "low";
-            const btnLbl = document.getElementById("lblPivotRemPrintBtn");
-            if (btnLbl) btnLbl.textContent = readyCount > 0 ? ("자습 워크북 · " + readyCount + "명 준비") : "약점 자습 워크북 출력";
+          }
+          const btnLbl = document.getElementById("lblPivotRemPrintBtn");
+          if (btnLbl) btnLbl.textContent = readyCount > 0 ? ("자습 워크북 · " + readyCount + "명 준비") : "약점 자습 워크북 출력";
+          return readyCount;
+        }
+
+        function refreshPivotWsOnlyP_() {
+          const erpIds = PVS.students.map(function(s) { return s.erpId; }).filter(Boolean);
+          if (!erpIds.length || !PVS.open) return Promise.resolve(0);
+          return callMathRpcP_("getRemedialWorksheetsForErpList", [erpIds])
+            .then(function(res) {
+              if (!PVS.open) return 0;
+              const cnt = applyWsListResultP_(res, false);
+              renderPvRemModal_();
+              return cnt;
+            })
+            .catch(function() { return 0; });
+        }
+
+        function stopBatchPollLoopP_() {
+          if (PVS.batchPollTimer) {
+            clearTimeout(PVS.batchPollTimer);
+            PVS.batchPollTimer = null;
+          }
+        }
+
+        function pollBatchStatusOnceP_(forceWsRefresh) {
+          if (!PVS.open) { stopBatchPollLoopP_(); return; }
+          callMathRpcP_("getRemedialBatchStatus", []).then(function(st) {
+            if (!PVS.open) { stopBatchPollLoopP_(); return; }
+            if (st && st.success) {
+              const prevRun = PVS.lastBatchRunning;
+              const prevDone = PVS.lastBatchDoneTasks;
+              const curRun = Boolean(st.running);
+              const curPend = Boolean(st.pendingTrigger);
+              const curDone = Number((st.state && st.state.doneTasks) || 0);
+              const finAt = String((st.state && st.state.finishedAt) || "");
+              PVS.batchStatus = st;
+              PVS.lastBatchRunning = curRun;
+              PVS.lastBatchDoneTasks = curDone;
+
+              const doneAdvanced = (prevDone >= 0 && curDone > prevDone);
+              const justFinished = Boolean((prevRun && !curRun) || (!curRun && !curPend && PVS.justRequestedAt > 0 && finAt && finAt !== PVS.lastFinishedStamp && (Date.now() - PVS.justRequestedAt) > 3000));
+              if (justFinished) {
+                PVS.lastFinishedStamp = finAt;
+                PVS.justRequestedErps = [];
+                PVS.justRequestedAt = 0;
+                PVS.infoMsg = "자습 워크북 생성 완료 — " + ((st.state && st.state.phase) || "즉시 인쇄 가능합니다.");
+              }
+              renderPvRemModal_();
+              if (forceWsRefresh || doneAdvanced || justFinished) {
+                refreshPivotWsOnlyP_();
+              }
+              const withinGrace = PVS.justRequestedAt > 0 && (Date.now() - PVS.justRequestedAt) < 25000;
+              if (curRun || curPend || withinGrace) {
+                stopBatchPollLoopP_();
+                PVS.batchPollTimer = setTimeout(function() { pollBatchStatusOnceP_(false); }, 3500);
+              } else {
+                stopBatchPollLoopP_();
+              }
+            }
+          }).catch(function() {
+            if (PVS.open && PVS.batchPollTimer) {
+              PVS.batchPollTimer = setTimeout(function() { pollBatchStatusOnceP_(false); }, 5000);
+            }
+          });
+        }
+
+        function startBatchPollLoopP_() {
+          stopBatchPollLoopP_();
+          if (!PVS.open) return;
+          PVS.batchPollTimer = setTimeout(function() { pollBatchStatusOnceP_(false); }, 2500);
+        }
+
+        window.pvRemPollBatchNow_ = function(withWs) {
+          pollBatchStatusOnceP_(Boolean(withWs));
+        };
+
+        window.pvRemToggleBatchLogs_ = function() {
+          PVS.showBatchLogs = !PVS.showBatchLogs;
+          renderPvRemModal_();
+        };
+
+        window.pvRemCancelBatchRun_ = function() {
+          if (!confirm("진행 중이거나 대기 중인 맥 서버컴 자습 워크북 생성 작업을 중단할까요?")) return;
+          callMathRpcP_("cancelRemedialBatchRun", []).then(function(res) {
+            PVS.infoMsg = (res && res.msg) || "중단 신호를 보냈습니다.";
+            PVS.justRequestedErps = [];
+            PVS.justRequestedAt = 0;
+            pollBatchStatusOnceP_(true);
+          }).catch(function(err) {
+            PVS.infoMsg = "중단 요청 오류: " + (err && err.message ? err.message : String(err));
             renderPvRemModal_();
           });
         };
@@ -7176,6 +7497,7 @@
           if (PVS.printing && !confirm("스테이플 인쇄 전송이 진행 중입니다. 중단하고 닫으시겠습니까?")) return;
           PVS.cancelPrint = true;
           PVS.open = false;
+          stopBatchPollLoopP_();
           const bd = document.getElementById("pvRemBackdrop");
           if (bd) bd.classList.remove("open");
         };
@@ -7352,7 +7674,9 @@
 
         function requestBatchForErpsP_(erpIds, label) {
           if (!erpIds.length) return;
-          PVS.infoMsg = "맥 서버컴 네온 3병렬 배치에 " + label + " 생성 요청을 접수하는 중입니다...";
+          PVS.justRequestedErps = erpIds.slice();
+          PVS.justRequestedAt = Date.now();
+          PVS.infoMsg = "맥 서버컴 네온 2병렬 배치에 " + label + " 생성 요청을 접수하는 중입니다...";
           renderPvRemModal_();
           let teacher = "담당 선생님";
           try { teacher = String(localStorage.getItem("CMS_MIN_TEACHER") || "").trim() || teacher; } catch (_) {}
@@ -7365,9 +7689,12 @@
             forceUpgrade: false,
             requestedBy: teacher
           }]).then(function(res) {
-            PVS.infoMsg = (res && res.msg) ? (res.msg + " (" + label + (PVS.courseSubjects.length ? (" · 지정과목: " + PVS.courseSubjects.join(", ")) : "") + " · 완료 후 다시 열면 즉시 인쇄 가능합니다)") : (label + " 생성 요청이 접수되었습니다.");
+            PVS.infoMsg = (res && res.msg) ? (res.msg + " (" + label + (PVS.courseSubjects.length ? (" · 지정과목: " + PVS.courseSubjects.join(", ")) : "") + " · 실시간 진행 상황이 자동 갱신됩니다)") : (label + " 생성 요청이 접수되었습니다.");
             renderPvRemModal_();
+            pollBatchStatusOnceP_(false);
           }).catch(function(err) {
+            PVS.justRequestedErps = [];
+            PVS.justRequestedAt = 0;
             PVS.infoMsg = "생성 요청 오류: " + (err && err.message ? err.message : String(err));
             renderPvRemModal_();
           });
