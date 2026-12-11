@@ -13,7 +13,7 @@
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   var AUTH_KEY = "CMS_PORTAL_AUTH_V1";
   var PARTIAL_VERS = {"WeeklyTestView":"20261211_238","NaesinPrepView":"NP_20261209_V32","NaesinOmrView":"NO_20261209_V8","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261210_V11","MAttendanceView":"MA_20261210_V11","StudentTimetableView":"ST_20261210_V8","PortalAdminView":"PA_20261210_V2","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261210_V1","AdmissionBoardView":"ADM_20261210_V9","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4","LectureNoteView":"MLN_20261210_V5"};
-  var BUILD_TAG = "20261211050728";
+  var BUILD_TAG = "20261211051204";
   var INDEX_HASH = "c7846541cca5";
 
   window.__CMS_STANDALONE_V2__ = true;
@@ -109,7 +109,7 @@
   }
 
   function postGas(payload) {
-    var isReadOrAuth = !payload || payload.action !== "v2_rpc" || Object.prototype.hasOwnProperty.call(PORTAL_READ_FORCE_IDX, payload.method);
+    var isReadOrAuth = !payload || payload.action !== "v2_rpc" || payload.method === "getTeamChatBundle" || Object.prototype.hasOwnProperty.call(PORTAL_READ_FORCE_IDX, payload.method);
     var isChunkUpload = Boolean(payload && payload.action === "v2_rpc" && (payload.method === "uploadGAttHandoutFileChunk" || payload.method === "uploadMAttHandoutFileChunk" || payload.method === "uploadTeamChatFileChunk"));
     if (EDGE_API_URL) {
       return postSingleUrl(EDGE_API_URL, payload, isChunkUpload ? 60000 : (isReadOrAuth ? 30000 : 45000)).catch(function (edgeErr) {
@@ -166,7 +166,7 @@
     getNaesinOmrWrongImages: -1, getWeeklyTestImages: -1,
     getGAttHandoutFile: -1, getMAttHandoutFile: -1, getTeamChatFile: -1,
     getAbsenceBoardData: 0, getAdmissionPredictionBoard: 0, getAdmissionDocsBootstrap: 0,
-    listAdmissionPredictionSnapshots: -1, getKmoPredictionBoard: 0, getTeamChatBundle: 0,
+    listAdmissionPredictionSnapshots: -1, getKmoPredictionBoard: 0,
     listMathLectureNotes: 0, getMathLectureNoteDetail: -1,
     getPublishedMathLectureNotesIndex: 0, getPublishedMathLectureNoteForStudent: -1,
     searchMathLectureBankProblems: -1, fetchMathVideoTranscript: -1,
@@ -359,6 +359,32 @@
     portalIdbClearAll();
   };
 
+  function isPortalForceArg(val) {
+    if (val === true) return true;
+    if (val && typeof val === "object") return Boolean(val.forceRefresh || val.force);
+    return false;
+  }
+
+  function buildPortalCacheKey(method, args, forceIdx) {
+    var normArgs = (args || []).slice();
+    if (forceIdx >= 0) {
+      var v = normArgs[forceIdx];
+      if (method === "getAbsenceBoardData") {
+        var o = (v && typeof v === "object") ? v : {};
+        normArgs[forceIdx] = { date: String(o.date || ""), rangeMode: String(o.rangeMode || "day"), forceRefresh: false };
+      } else if (method === "getAdmissionPredictionBoard") {
+        normArgs[forceIdx] = false;
+      } else if (v && typeof v === "object") {
+        var cp = {};
+        Object.keys(v).sort().forEach(function (k) { cp[k] = (k === "forceRefresh" || k === "force") ? false : v[k]; });
+        normArgs[forceIdx] = cp;
+      } else {
+        normArgs[forceIdx] = false;
+      }
+    }
+    return method + "|" + JSON.stringify(normArgs);
+  }
+
   function fetchPortalRpcNetwork(tok, method, args, hasReadRule, forceIdx, cacheKey) {
     var p = postGas({
       action: "v2_rpc",
@@ -368,14 +394,12 @@
     }).then(function (res) {
       if (cacheKey) delete rpcInflight[cacheKey];
       if (hasReadRule && res && res.success && res.result && res.result.success !== false) {
-        var normArgs = (args || []).slice();
-        if (forceIdx >= 0) normArgs[forceIdx] = false;
-        var normKey = method + "|" + JSON.stringify(normArgs);
+        var normKey = buildPortalCacheKey(method, args, forceIdx);
         rpcMemCache[normKey] = { ts: Date.now(), res: res };
         if (PORTAL_IDB_SWR_METHODS[method]) {
           portalIdbSet("v2|" + normKey, res);
         }
-      } else if (!hasReadRule && res && res.success && method !== "revalidatePortalDataIfChanged" && method !== "v2Me" && method !== "issueParentHubPreviewTicket" && method !== "issueExtTeacherSessionToken" && method !== "getTeamTicketPrediction" && method !== "scanAdmissionSchoolGuideline" && method !== "pollBridgeRelayJob" && method !== "pollCreverseAttendanceJob" && method !== "submitBridgeRelayJob" && method !== "cancelBridgeRelayJob") {
+      } else if (!hasReadRule && res && res.success && method !== "getTeamChatBundle" && method !== "revalidatePortalDataIfChanged" && method !== "v2Me" && method !== "issueParentHubPreviewTicket" && method !== "issueExtTeacherSessionToken" && method !== "getTeamTicketPrediction" && method !== "scanAdmissionSchoolGuideline" && method !== "pollBridgeRelayJob" && method !== "pollCreverseAttendanceJob" && method !== "submitBridgeRelayJob" && method !== "cancelBridgeRelayJob") {
         var invGroups = getWriteInvalidationGroups(method);
         clearPortalRpcMem(invGroups);
         portalIdbDeleteGroups(invGroups);
@@ -396,10 +420,8 @@
   function runPortalRpcPromise(tok, method, args) {
     var hasReadRule = Object.prototype.hasOwnProperty.call(PORTAL_READ_FORCE_IDX, method);
     var forceIdx = hasReadRule ? PORTAL_READ_FORCE_IDX[method] : -1;
-    var isForce = hasReadRule && forceIdx >= 0 && Boolean(args && args[forceIdx]);
-    var normArgs = (args || []).slice();
-    if (hasReadRule && forceIdx >= 0) normArgs[forceIdx] = false;
-    var cacheKey = hasReadRule ? (method + "|" + JSON.stringify(normArgs)) : "";
+    var isForce = hasReadRule && forceIdx >= 0 && isPortalForceArg(args && args[forceIdx]);
+    var cacheKey = hasReadRule ? buildPortalCacheKey(method, args, forceIdx) : "";
     var recentWrite = hasRecentPortalWrite(method);
 
     if (hasReadRule && !isForce && !recentWrite) {
@@ -446,8 +468,8 @@
           "TeamChatView", "WeeklyTestView", "LectureNoteView"
         ].filter(function (n) { return Object.prototype.hasOwnProperty.call(PARTIAL_VERS, n); });
         var hotRpcs = [
-          { m: "getAbsenceBoardData", a: [false] },
-          { m: "getAdmissionPredictionBoard", a: [false] },
+          { m: "getAbsenceBoardData", a: [{ date: "", rangeMode: "day", forceRefresh: false }] },
+          { m: "getAdmissionPredictionBoard", a: [{ forceRefresh: false }] },
           { m: "getAdmissionDocsBootstrap", a: [false] },
           { m: "getKmoPredictionBoard", a: [false] },
           { m: "getGAttendanceBootData", a: [false] },
@@ -472,7 +494,7 @@
             if (!curTok) return Promise.resolve();
             var job = hotRpcs[rIdx++];
             var fIdx = PORTAL_READ_FORCE_IDX[job.m];
-            var cKey = job.m + "|" + JSON.stringify(job.a);
+            var cKey = buildPortalCacheKey(job.m, job.a, fIdx);
             if (rpcMemCache[cKey] && Date.now() - rpcMemCache[cKey].ts < 120000) return nextRpc();
             if (hasRecentPortalWrite(job.m)) return nextRpc();
             return portalIdbGet("v2|" + cKey).then(function (rec) {
