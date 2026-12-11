@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211101139" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211102101" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8353,7 +8353,7 @@
           if (!erpIds.length) return;
           PVS.justRequestedErps = erpIds.slice();
           PVS.justRequestedAt = Date.now();
-          PVS.infoMsg = "맥 서버컴 네온 2병렬 배치에 " + label + " 생성 요청을 접수하는 중입니다...";
+          PVS.infoMsg = "마스터 모듈 뱅크(방법 A)로 " + label + " 전 과목 맞춤 조립을 요청하는 중입니다...";
           renderPvRemModal_();
           let teacher = "담당 선생님";
           try { teacher = String(localStorage.getItem("CMS_MIN_TEACHER") || "").trim() || teacher; } catch (_) {}
@@ -8364,7 +8364,7 @@
             trackHint: PVS.track,
             targetRound: PVS.targetRound || "",
             targetBook: (PVS.meta && PVS.meta.book) || "",
-            maxSubjects: 2,
+            maxSubjects: Math.max(4, PVS.courseSubjects.length || 0),
             forceUpgrade: false,
             requestedBy: teacher
           }]).then(function(res) {
