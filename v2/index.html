@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="CMS 포털">
   <meta name="theme-color" content="#0f172a">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script src="./cms-gas-shim.js?v=20261211085619"></script>
+  <script src="./cms-gas-shim.js?v=20261211092601"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
@@ -21518,6 +21518,99 @@
 
       document.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape" && PS.open) window.closeCmsPushCenter();
+      });
+    })();
+  </script>
+
+  <!-- ★ 출석부(G반·합반·M반) 직결 자습 워크북 일괄·개별 스테이플 출력 오버레이 -->
+  <style>
+    #cmsAttRemOverlay {
+      position: fixed; inset: 0; z-index: 9996;
+      background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    #cmsAttRemOverlay.open { display: flex; }
+    #cmsAttRemFrameWrap {
+      width: min(1040px, 100%); height: min(92vh, 880px);
+      border-radius: 16px; overflow: hidden; background: #ffffff;
+      box-shadow: 0 28px 72px rgba(15, 23, 42, 0.34);
+      position: relative;
+    }
+    #cmsAttRemFrame { width: 100%; height: 100%; border: 0; display: block; background: #ffffff; }
+  </style>
+  <div id="cmsAttRemOverlay" onclick="if(event.target===this) closePortalAttRemedialModal_()">
+    <div id="cmsAttRemFrameWrap" onclick="event.stopPropagation()"></div>
+  </div>
+  <script>
+    (function initPortalAttRemedialBridge_() {
+      let frameEl = null;
+      let frameReady = false;
+      let pendingPayload = null;
+
+      function resolvePivotRemUrl_() {
+        const gasUrl = "https://script.google.com/macros/s/AKfycbwAl0BI3gBhr85Na-zaixCsEBhP2Xyb_rQNeVMMNls-0zTc-4mMQjRTI5Lm--I4rdd0/exec?mode=pivot&remOnly=1";
+        if (window.__CMS_STANDALONE_V2__) {
+          const vTag = (window.__CMS_V2_BUILD__ || Date.now());
+          return "./ext/math/pivot.html?remOnly=1&v=" + encodeURIComponent(String(vTag));
+        }
+        return gasUrl;
+      }
+
+      function dispatchPayloadToFrame_(payload) {
+        if (!frameEl || !frameEl.contentWindow) return;
+        try {
+          frameEl.contentWindow.postMessage({ type: "CMS_OPEN_ATT_REMEDIAL", payload: payload }, "*");
+        } catch (_) {}
+      }
+
+      window.openPortalAttRemedialModal_ = function(payload) {
+        const ov = document.getElementById("cmsAttRemOverlay");
+        const wrap = document.getElementById("cmsAttRemFrameWrap");
+        if (!ov || !wrap) return;
+        pendingPayload = payload || {};
+        ov.classList.add("open");
+        if (!frameEl) {
+          frameReady = false;
+          frameEl = document.createElement("iframe");
+          frameEl.id = "cmsAttRemFrame";
+          frameEl.setAttribute("title", "출석 기준 자습 워크북 출력");
+          frameEl.src = resolvePivotRemUrl_();
+          frameEl.addEventListener("load", function() {
+            setTimeout(function() {
+              if (!frameReady && pendingPayload) {
+                frameReady = true;
+                dispatchPayloadToFrame_(pendingPayload);
+              }
+            }, 180);
+          });
+          wrap.innerHTML = "";
+          wrap.appendChild(frameEl);
+        } else if (frameReady) {
+          dispatchPayloadToFrame_(pendingPayload);
+        }
+      };
+
+      window.closePortalAttRemedialModal_ = function() {
+        const ov = document.getElementById("cmsAttRemOverlay");
+        if (ov) ov.classList.remove("open");
+      };
+
+      window.addEventListener("message", function(ev) {
+        const d = ev && ev.data;
+        if (!d || typeof d !== "object") return;
+        if (d.type === "CMS_REM_MODAL_READY") {
+          frameReady = true;
+          if (pendingPayload) dispatchPayloadToFrame_(pendingPayload);
+        } else if (d.type === "CMS_REM_MODAL_CLOSE") {
+          window.closePortalAttRemedialModal_();
+        }
+      });
+
+      document.addEventListener("keydown", function(ev) {
+        if (ev.key === "Escape") {
+          const ov = document.getElementById("cmsAttRemOverlay");
+          if (ov && ov.classList.contains("open")) window.closePortalAttRemedialModal_();
+        }
       });
     })();
   </script>
