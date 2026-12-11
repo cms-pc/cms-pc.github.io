@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211081722" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211084839" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6545,6 +6545,8 @@
           track: "G",
           courseSubjects: [],
           onlyCourseSubjs: true,
+          availRounds: [],
+          targetRound: "",
           students: [],
           selectedWsIds: {},
           filterMode: "ready",
@@ -6738,6 +6740,22 @@
           });
         }
 
+        function normRoundKeyP_(raw) {
+          const s = String(raw || "").trim();
+          if (!s) return "";
+          if (s.indexOf("총괄") !== -1) return "총괄";
+          const m = s.match(/\d+/);
+          return m ? String(parseInt(m[0], 10)) : s;
+        }
+
+        function formatRoundClassLblP_(r) {
+          const k = normRoundKeyP_(r);
+          if (!k) return "자동 (최근 오답)";
+          if (k === "총괄") return "총괄평가 오답";
+          const n = parseInt(k, 10);
+          return (isFinite(n) && n > 0) ? (n + "회차 오답 (" + (n + 1) + "회 수업용)") : (k + "회차 오답");
+        }
+
         function buildOneWsSectionHtmlP_(stu, ws, dateStr, forcePageBreak) {
           const stuNm = stu.name || ws.stuName || "학생";
           const erpId = stu.erpId || ws.erpId || "";
@@ -6748,32 +6766,39 @@
           const qrSvg = makeQrSvgP_(["CMSRM", wsId, erpId || "0"].join("|"));
           const cMods = Array.isArray(ws.conceptModules) ? ws.conceptModules : [];
           const probs = Array.isArray(ws.problems) ? ws.problems : [];
+          const wrongItems = Array.isArray(ws.examWrongItems) ? ws.examWrongItems : [];
+          const srcRef = (ws.sourceExamRef && typeof ws.sourceExamRef === "object") ? ws.sourceExamRef : null;
 
           const wsMeta = (ws && ws.meta && typeof ws.meta === "object") ? ws.meta : {};
-          const tierEyebrow = wsMeta.tierLabel ? (wsMeta.tierLabel + ' · ') : '';
-          const admBoxTitle = wsMeta.admBoxTitle || (wsMeta.track === "M" ? "KMO 2차 수상 · 1차 고득점 전략 처방" : "영재·과학고 입시 분석 연계 실전 보완 결론");
-          const part1Title = (wsMeta.part1Title || "핵심 개념 혼자 익히기 & 개념 확인 연습").replace(/^PART\s*1\s*[·.]\s*/i, "");
-          const part2Title = (wsMeta.part2Title || (subjNm + " 개념 활용 기본 문제")).replace(/^PART\s*2\s*[·.]\s*/i, "");
+          const srcRnd = normRoundKeyP_((srcRef && srcRef.round) || wsMeta.sourceExamRound || ws.pureRound || "");
+          const nextClassLbl = String((srcRef && srcRef.nextClassLabel) || wsMeta.nextClassLabel || (srcRnd ? formatRoundClassLblP_(srcRnd) : ""));
+          const tierEyebrow = [nextClassLbl, wsMeta.tierLabel].filter(Boolean).join(" · ");
+          const admBoxTitle = wsMeta.admBoxTitle || (wsMeta.track === "M" ? "KMO 2차 수상 로드맵 · 나의 약점 진단" : "영재·과학고 입시 분석 연계 · 나의 약점 진단");
+          const part1Title = (wsMeta.part1Title || "나의 약점 개념 다지기 (핵심 개념 + 확인 문제)").replace(/^PART\s*1\s*[·.]\s*/i, "");
+          const part2Title = wrongItems.length
+            ? ((srcRnd ? (srcRnd === "총괄" ? "총괄평가" : (srcRnd + "회차 시험")) : "직전 회차 시험") + " 실제 오답 다시 풀기")
+            : (wsMeta.part2Title || (subjNm + " 개념 활용 기본 문제")).replace(/^PART\s*2\s*[·.]\s*/i, "");
 
-          let part1 = '<div class="rw-sheet-sec' + (forcePageBreak ? ' rw-pb' : '') + '">' +
+          // PAGE 1: 나의 약점 진단 + 콤팩트 핵심 개념 + 개념 확인 문제(2~3문항 · 넓은 풀이 칸)
+          let part1 = '<div class="rw-sheet-sec' + (forcePageBreak ? ' rw-pb' : '') + (wrongItems.length ? '' : ' rw-scan-sec') + '">' +
             '<div class="rw-head">' +
               '<div class="rw-head-l">' +
-                '<div class="rw-eyebrow">CMS PYEONGCHON · ' + escP_(tierEyebrow) + escP_(subjNm) + ' · ' + escP_(roundLabel) + '</div>' +
-                '<div class="rw-title">' + renderMathP_(ws.title || (subjNm + " 자습 워크북")) + '</div>' +
-                '<div class="rw-meta-inline"><strong>' + escP_(stuNm) + '</strong>' + (clsTxt ? (' · ' + escP_(clsTxt)) : '') + (erpId ? (' · 학번 ' + escP_(erpId)) : '') + ' &nbsp;|&nbsp; ' + escP_(ws.book || "") + ' · ' + dateStr + '</div>' +
+                '<div class="rw-eyebrow">CMS PYEONGCHON' + (tierEyebrow ? (' · ' + escP_(tierEyebrow)) : '') + ' · ' + escP_(subjNm) + '</div>' +
+                '<div class="rw-title">' + renderMathP_(ws.title || (subjNm + " 회차별 오답 · 약점보강 워크북")) + '</div>' +
+                '<div class="rw-meta-inline"><strong>' + escP_(stuNm) + '</strong>' + (clsTxt ? (' · ' + escP_(clsTxt)) : '') + (erpId ? (' · 학번 ' + escP_(erpId)) : '') + ' &nbsp;|&nbsp; ' + escP_(ws.book || "") + (srcRnd ? (' · ' + (srcRnd === "총괄" ? "총괄 오답" : (srcRnd + "회차 오답"))) : '') + ' · ' + dateStr + '</div>' +
               '</div>' +
               '<div class="rw-qr-box"><div class="rw-qr-svg">' + qrSvg + '</div><div class="rw-qr-cap">' + escP_(wsId) + '</div></div>' +
             '</div>' +
             '<div class="rw-info-strip">' +
-              '<span><strong>혼자 공부 목표:</strong> ' + renderMathP_(ws.targetSummary || subjNm) + '</span>' +
-              '<span>모듈 ' + cMods.length + '개 · 문제 ' + probs.length + '문항 · 예상 <strong>' + (ws.estimatedMinutes || 25) + '분</strong></span>' +
+              '<span><strong>이번 주 공부 목표:</strong> ' + renderMathP_(ws.targetSummary || subjNm) + '</span>' +
+              '<span>핵심 개념 ' + cMods.length + '개 · 개념 확인 ' + probs.length + '문항' + (wrongItems.length ? (' · <strong>시험 오답 ' + wrongItems.length + '문항</strong>') : '') + '</span>' +
             '</div>';
 
           if (ws.admissionRiskConclusion) {
             part1 += '<div class="rw-adm-box"><div class="rw-adm-hd">' + escP_(admBoxTitle) + '</div><div>' + renderMathP_(ws.admissionRiskConclusion) + '</div></div>';
           }
           if (ws.examDiagnosisSummary) {
-            part1 += '<div class="rw-diag-box"><div class="rw-diag-hd">전수 시험지 분석 진단 · 핵심 진단</div><div>' + renderMathP_(ws.examDiagnosisSummary) + '</div></div>';
+            part1 += '<div class="rw-diag-box"><div class="rw-diag-hd">나의 약점 · 시험지 핵심 진단</div><div>' + renderMathP_(ws.examDiagnosisSummary) + '</div></div>';
           }
 
           if (cMods.length) {
@@ -6786,14 +6811,14 @@
                 '<div class="rw-cmod-body"><div class="rw-cmod-exp">' + renderMathP_(m.explanation || "") + '</div>' + (svg ? ('<div class="rw-qsvg">' + svg + '</div>') : '') + '</div>';
               if (m.workedExample && m.workedExample.problem) {
                 part1 += '<div class="rw-ex-box">' +
-                  '<div class="rw-ex-hd">따라 풀며 익히는 1분 모범 예제</div>' +
+                  '<div class="rw-ex-hd">1분 따라하기 예제</div>' +
                   '<div class="rw-ex-q"><strong>예제</strong> ' + renderMathP_(m.workedExample.problem) + '</div>' +
-                  (m.workedExample.thinkingStart ? ('<div class="rw-ex-start"><strong>생각의 출발점</strong> ' + renderMathP_(m.workedExample.thinkingStart) + '</div>') : '') +
+                  (m.workedExample.thinkingStart ? ('<div class="rw-ex-start"><strong>출발점</strong> ' + renderMathP_(m.workedExample.thinkingStart) + '</div>') : '') +
                   '<div class="rw-ex-steps">' + renderMathP_(m.workedExample.steps || "") + '</div>' +
                 '</div>';
               }
               if (m.drills && m.drills.length) {
-                part1 += '<div class="rw-drill-box"><div class="rw-drill-hd">바로 확인하는 개념 연습 (1~2분)</div>' +
+                part1 += '<div class="rw-drill-box"><div class="rw-drill-hd">바로 확인 개념 연습</div>' +
                   m.drills.map(function(dr, di) {
                     return '<div class="rw-drill-row"><div class="rw-drill-q"><strong>연습 ' + (mi + 1) + '-' + (di + 1) + '.</strong> ' + renderMathP_(dr.question) + '</div><div class="rw-drill-ans">답: <span class="rw-drill-blank"></span></div></div>';
                   }).join("") +
@@ -6802,42 +6827,101 @@
               part1 += '</div>';
             });
           }
-          part1 += '</div>';
 
-          const part2 = '<div class="rw-sheet-sec rw-pb rw-scan-sec">' +
-            '<span class="rw-fid tl"></span><span class="rw-fid tr"></span><span class="rw-fid bl"></span><span class="rw-fid br"></span>' +
-            '<div class="rw-head">' +
-              '<div class="rw-head-l">' +
-                '<div class="rw-eyebrow">PART 2 · ' + escP_(tierEyebrow) + '스캔 자동채점 제출 페이지</div>' +
-                '<div class="rw-title">' + escP_(part2Title) + ' (' + probs.length + '문항)</div>' +
-                '<div class="rw-meta-inline"><strong>' + escP_(stuNm) + '</strong>' + (clsTxt ? (' · ' + escP_(clsTxt)) : '') + (erpId ? (' · 학번 ' + escP_(erpId)) : '') + ' &nbsp;|&nbsp; ' + escP_(roundLabel) + ' · ' + dateStr + '</div>' +
+          // 개념 확인 문제 (2~3문항 · 아주 넓은 풀이 칸!)
+          const probCardsHtml = probs.map(function(p, idx) {
+            const svg = sanitizeSvgP_(p.svg);
+            return '<div class="rw-q">' +
+              '<div class="rw-qh">' +
+                '<div class="rw-qhl"><span class="rw-qn">개념 ' + (idx + 1) + '</span><span class="rw-qtype">' + escP_(p.conceptName || p.type) + '</span>' + (p.type && p.conceptName && p.type !== p.conceptName ? ('<span class="rw-qsubtag">' + escP_(p.type) + '</span>') : '') + '</div>' +
+                '<span class="rw-qtime">' + escP_(p.difficulty || "기본") + ' · 예상 ' + (p.minutes || 4) + '분</span>' +
               '</div>' +
-              '<div class="rw-qr-box"><div class="rw-qr-svg">' + qrSvg + '</div><div class="rw-qr-cap">' + escP_(wsId) + '</div></div>' +
-            '</div>' +
-            '<div class="rw-q-wrap">' +
-              probs.map(function(p, idx) {
-                const svg = sanitizeSvgP_(p.svg);
-                return '<div class="rw-q">' +
-                  '<div class="rw-qh">' +
-                    '<div class="rw-qhl"><span class="rw-qn">(' + (idx + 1) + ')</span><span class="rw-qtype">' + escP_(p.conceptName || p.type) + '</span>' + (p.type && p.conceptName && p.type !== p.conceptName ? ('<span class="rw-qsubtag">' + escP_(p.type) + '</span>') : '') + '</div>' +
-                    '<span class="rw-qtime">' + escP_(p.difficulty || "기본") + ' · 예상 ' + (p.minutes || 4) + '분 · 10점</span>' +
-                  '</div>' +
-                  '<div class="rw-qbody"><div class="rw-qstem">' + renderMathP_(p.stem) + '</div>' + (svg ? ('<div class="rw-qsvg">' + svg + '</div>') : '') + '</div>' +
-                  '<div class="rw-work">' +
-                    '<div class="rw-work-lbl">풀이 과정 (방금 익힌 개념을 적용해 스스로 풀어 보세요)</div>' +
-                    '<div class="rw-work-foot">' +
-                      (p.hint ? ('<div class="rw-hint"><strong>막힐 때 힌트</strong> ' + renderMathP_(p.hint) + '</div>') : '<div></div>') +
-                      '<div class="rw-ansbox"><span>(' + (idx + 1) + ') 답</span><span class="rw-ansline"></span></div>' +
+              '<div class="rw-qbody"><div class="rw-qstem">' + renderMathP_(p.stem) + '</div>' + (svg ? ('<div class="rw-qsvg">' + svg + '</div>') : '') + '</div>' +
+              '<div class="rw-work">' +
+                '<div class="rw-work-lbl">풀이 과정 (방금 익힌 개념을 적용해 여유롭게 서술해 보세요)</div>' +
+                '<div class="rw-work-foot">' +
+                  (p.hint ? ('<div class="rw-hint"><strong>막힐 때 힌트</strong> ' + renderMathP_(p.hint) + '</div>') : '<div></div>') +
+                  '<div class="rw-ansbox"><span>(' + (idx + 1) + ') 답</span><span class="rw-ansline"></span></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+
+          let part2 = "";
+          if (wrongItems.length) {
+            // PART 1 뒤에 개념 확인 문제 2~3문항을 이어서 배치(페이지 절약 + 넓은 칸), PART 2 새 페이지에 해당 회차 실제 시험 오답!
+            part1 += '<div class="rw-part-hd" style="margin-top:12px;"><span>개념 확인</span>방금 익힌 개념 적용 문제 (' + probs.length + '문항)</div>' +
+              '<div class="rw-q-wrap">' + probCardsHtml + '</div></div>';
+
+            part2 = '<div class="rw-sheet-sec rw-pb rw-scan-sec">' +
+              '<span class="rw-fid tl"></span><span class="rw-fid tr"></span><span class="rw-fid bl"></span><span class="rw-fid br"></span>' +
+              '<div class="rw-head">' +
+                '<div class="rw-head-l">' +
+                  '<div class="rw-eyebrow">PART 2 · ' + escP_(nextClassLbl || "회차별 오답 점검") + ' · 스캔 자동채점</div>' +
+                  '<div class="rw-title">' + escP_(part2Title) + ' (' + wrongItems.length + '문항)</div>' +
+                  '<div class="rw-meta-inline"><strong>' + escP_(stuNm) + '</strong>' + (clsTxt ? (' · ' + escP_(clsTxt)) : '') + (erpId ? (' · 학번 ' + escP_(erpId)) : '') + ' &nbsp;|&nbsp; ' + escP_((srcRef && srcRef.title) || (ws.book + " " + subjNm)) + ' · ' + dateStr + '</div>' +
+                '</div>' +
+                '<div class="rw-qr-box"><div class="rw-qr-svg">' + qrSvg + '</div><div class="rw-qr-cap">' + escP_(wsId) + '</div></div>' +
+              '</div>' +
+              '<div class="rw-q-wrap">' +
+                wrongItems.map(function(w, wi) {
+                  const wSvg = sanitizeSvgP_(w.svg);
+                  const wImgs = Array.isArray(w.images) ? w.images.filter(Boolean).slice(0, 2) : [];
+                  const rndBadge = w.examRound ? (w.examRound === "총괄" ? "총괄" : (w.examRound + "회차")) : "최근 시험";
+                  return '<div class="rw-q is-wrong-q">' +
+                    '<div class="rw-qh">' +
+                      '<div class="rw-qhl">' +
+                        '<span class="rw-qn is-wrong">오답 ' + (wi + 1) + '</span>' +
+                        '<span class="rw-qtype" style="color:#b91c1c;">' + escP_(rndBadge) + ' ' + (w.qNum || (wi + 1)) + '번</span>' +
+                        '<span class="rw-qsubtag">' + escP_(w.problemType || subjNm) + '</span>' +
+                      '</div>' +
+                      '<span class="rw-qtime" style="color:#b91c1c;font-weight:700;">당시 득점 ' + (w.score != null ? w.score : 0) + ' / ' + (w.maxPts || 15) + '점</span>' +
                     '</div>' +
-                  '</div>' +
-                '</div>';
-              }).join("") +
-            '</div>' +
-            '<div class="rw-footer">' +
-              '<span>' + renderMathP_(ws.encourageNote || "혼자 끝까지 풀어낸 문제가 실력이 됩니다.") + '</span>' +
-              '<span>소요 시간: ____분 &nbsp;|&nbsp; 개념 이해: □ 완료 &nbsp; □ 복습 &nbsp;|&nbsp; 우측 상단 QR 낙서 금지</span>' +
-            '</div>' +
-          '</div>';
+                    '<div class="rw-qbody">' +
+                      '<div class="rw-qstem">' +
+                        (w.hasStem && w.stem
+                          ? renderMathP_(w.stem)
+                          : ('<span style="color:#475569;">' + escP_((w.examTitle || (ws.book + " " + subjNm)) + " " + (w.qNum || (wi + 1)) + "번 문항 — 배부된 원본 시험지를 보고 아래 넓은 칸에 처음부터 스스로 다시 서술해 보세요.") + '</span>')) +
+                      '</div>' +
+                      (wSvg ? ('<div class="rw-qsvg">' + wSvg + '</div>') : '') +
+                    '</div>' +
+                    (wImgs.length ? ('<div class="rw-qimgs">' + wImgs.map(function(u) { return '<img src="' + escP_(u) + '" alt="문항 도형" />'; }).join("") + '</div>') : '') +
+                    (w.feedback ? ('<div class="rw-fb-note"><strong>내 오답 · 감점 포인트</strong> ' + renderMathP_(w.feedback) + '</div>') : '') +
+                    '<div class="rw-work is-wrong">' +
+                      '<div class="rw-work-lbl">오답 다시 풀기 (PART 1에서 복습한 개념을 떠올리며, 풀이 과정을 끝까지 스스로 서술해 보세요)</div>' +
+                      '<div class="rw-work-foot">' +
+                        '<div class="rw-hint"><strong>오답 체크</strong> □ 개념 확인 완료 &nbsp; □ 스스로 끝까지 재풀이 완료</div>' +
+                        '<div class="rw-ansbox"><span>다시 구한 답</span><span class="rw-ansline"></span></div>' +
+                      '</div>' +
+                    '</div>' +
+                  '</div>';
+                }).join("") +
+              '</div>' +
+              '<div class="rw-footer">' +
+                '<span>' + renderMathP_(ws.encourageNote || "틀린 문제를 내 손으로 끝까지 다시 풀어내면 진짜 실력이 됩니다.") + '</span>' +
+                '<span>소요 시간: ____분 &nbsp;|&nbsp; 오답 완료 확인: □ &nbsp;|&nbsp; 우측 상단 QR 낙서 금지</span>' +
+              '</div>' +
+            '</div>';
+          } else {
+            // 기존 구버전 워크북 호환 (examWrongItems 미보유 시 PART 2에 개념 확인 문제 넓은 칸 배치)
+            part1 += '</div>';
+            part2 = '<div class="rw-sheet-sec rw-pb rw-scan-sec">' +
+              '<span class="rw-fid tl"></span><span class="rw-fid tr"></span><span class="rw-fid bl"></span><span class="rw-fid br"></span>' +
+              '<div class="rw-head">' +
+                '<div class="rw-head-l">' +
+                  '<div class="rw-eyebrow">PART 2 · ' + escP_(tierEyebrow) + ' · 스캔 자동채점 제출 페이지</div>' +
+                  '<div class="rw-title">' + escP_(part2Title) + ' (' + probs.length + '문항)</div>' +
+                  '<div class="rw-meta-inline"><strong>' + escP_(stuNm) + '</strong>' + (clsTxt ? (' · ' + escP_(clsTxt)) : '') + (erpId ? (' · 학번 ' + escP_(erpId)) : '') + ' &nbsp;|&nbsp; ' + escP_(roundLabel) + ' · ' + dateStr + '</div>' +
+                '</div>' +
+                '<div class="rw-qr-box"><div class="rw-qr-svg">' + qrSvg + '</div><div class="rw-qr-cap">' + escP_(wsId) + '</div></div>' +
+              '</div>' +
+              '<div class="rw-q-wrap">' + probCardsHtml + '</div>' +
+              '<div class="rw-footer">' +
+                '<span>' + renderMathP_(ws.encourageNote || "혼자 끝까지 풀어낸 문제가 실력이 됩니다.") + '</span>' +
+                '<span>소요 시간: ____분 &nbsp;|&nbsp; 개념 이해: □ 완료 &nbsp; □ 복습 &nbsp;|&nbsp; 우측 상단 QR 낙서 금지</span>' +
+              '</div>' +
+            '</div>';
+          }
 
           const drillAns = [];
           cMods.forEach(function(m, mi) {
@@ -6845,25 +6929,36 @@
               drillAns.push('<span><strong>연습 ' + (mi + 1) + '-' + (di + 1) + ':</strong> ' + renderMathP_(dr.answer || "-") + '</span>');
             });
           });
+          const wrongSolCards = wrongItems.map(function(w, wi) {
+            const rndBadge = w.examRound ? (w.examRound === "총괄" ? "총괄" : (w.examRound + "회차")) : "시험";
+            return '<div class="rw-sol-card" style="border-left:3px solid #b91c1c;">' +
+              '<div class="rw-sol-head"><span>[시험 오답 ' + (wi + 1) + '] ' + escP_(rndBadge) + ' ' + (w.qNum || (wi + 1)) + '번 (' + escP_(w.problemType || subjNm) + ')</span><span class="rw-sol-ans" style="color:#b91c1c;">공식 정답: ' + renderMathP_(w.answer || "-") + '</span></div>' +
+              '<div class="rw-sol-body">' + renderMathP_(w.solution || "배부된 시험지 풀이 및 첨삭 메모를 참고해 핵심 논리를 점검하세요.") + '</div>' +
+            '</div>';
+          }).join("");
+
           const solHtml = '<div class="rw-sol-page rw-pb">' +
             '<div class="rw-head">' +
-              '<div class="rw-head-l"><div class="rw-eyebrow">CMS PYEONGCHON · SELF-STUDY ANSWER &amp; EXPLANATION KEY</div><div class="rw-title">' + escP_(subjNm) + ' 자습 정답 및 친절 해설 (' + escP_(roundLabel) + ')</div></div>' +
+              '<div class="rw-head-l"><div class="rw-eyebrow">CMS PYEONGCHON · SELF-STUDY ANSWER &amp; EXPLANATION KEY</div><div class="rw-title">' + escP_(subjNm) + ' 자습 · 오답 정답 및 친절 해설 (' + escP_(srcRnd ? (srcRnd === "총괄" ? "총괄" : (srcRnd + "회차 오답")) : roundLabel) + ')</div></div>' +
               '<div class="rw-meta">' + escP_(stuNm) + (clsTxt ? (' (' + escP_(clsTxt) + ')') : '') + '<br>' + escP_(wsId) + ' · ' + dateStr + '</div>' +
             '</div>' +
             (drillAns.length ? ('<div class="rw-drill-ans-box"><strong>PART 1 개념 확인 연습 정답:</strong> ' + drillAns.join(' &nbsp;|&nbsp; ') + '</div>') : '') +
             '<table class="rw-ans-tbl"><thead><tr>' +
-              probs.map(function(p, i) { return '<th>(' + (i + 1) + ') ' + escP_((p.type || p.conceptName || "").slice(0, 12)) + '</th>'; }).join("") +
+              probs.map(function(p, i) { return '<th>개념 ' + (i + 1) + ' (' + escP_((p.type || p.conceptName || "").slice(0, 10)) + ')</th>'; }).join("") +
+              wrongItems.map(function(w, i) { return '<th style="background:#fef2f2;color:#991b1b;">오답 ' + (i + 1) + ' (' + (w.qNum || (i + 1)) + '번)</th>'; }).join("") +
             '</tr></thead><tbody><tr>' +
               probs.map(function(p) { return '<td>' + renderMathP_(p.answer || "-") + '</td>'; }).join("") +
+              wrongItems.map(function(w) { return '<td style="color:#b91c1c;">' + renderMathP_(w.answer || "-") + '</td>'; }).join("") +
             '</tr></tbody></table>' +
             '<div class="rw-sol-list">' +
               probs.map(function(p, i) {
                 return '<div class="rw-sol-card">' +
-                  '<div class="rw-sol-head"><span>(' + (i + 1) + ') ' + escP_(p.conceptName || p.type) + '</span><span class="rw-sol-ans">정답: ' + renderMathP_(p.answer || "-") + '</span></div>' +
+                  '<div class="rw-sol-head"><span>[개념 확인 ' + (i + 1) + '] ' + escP_(p.conceptName || p.type) + '</span><span class="rw-sol-ans">정답: ' + renderMathP_(p.answer || "-") + '</span></div>' +
                   '<div class="rw-sol-body">' + renderMathP_(p.solution || "") + '</div>' +
                   (p.teachTip ? ('<div class="rw-sol-tip"><strong>핵심 체크</strong> ' + renderMathP_(p.teachTip) + '</div>') : '') +
                 '</div>';
               }).join("") +
+              wrongSolCards +
             '</div>' +
           '</div>';
 
@@ -6914,22 +7009,28 @@
               '.rw-drill-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;border-bottom:1px dotted #e2e8f0;}' +
               '.rw-drill-row:last-child{border-bottom:none;}' +
               '.rw-drill-blank{display:inline-block;width:54px;border-bottom:1px solid #0f172a;}' +
-              '.rw-q{border:1px solid #cbd5e1;border-radius:9px;padding:9px 11px;margin-bottom:10px;break-inside:avoid;}' +
-              '.rw-qh{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}' +
-              '.rw-qhl{display:flex;align-items:center;gap:6px;}' +
-              '.rw-qn{font-size:12.5px;font-weight:800;}' +
-              '.rw-qtype{font-size:10.5px;font-weight:700;color:#1d4ed8;}' +
+              '.rw-q{border:1.2px solid #94a3b8;border-radius:9px;padding:10px 12px;margin-bottom:12px;break-inside:avoid;}' +
+              '.rw-q.is-wrong-q{border-color:#cbd5e1;border-left:4px solid #b91c1c;}' +
+              '.rw-qh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}' +
+              '.rw-qhl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}' +
+              '.rw-qn{display:inline-flex;align-items:center;justify-content:center;padding:1.5px 7px;border-radius:5px;background:#0f172a;color:#fff;font-size:10.5px;font-weight:800;}' +
+              '.rw-qn.is-wrong{background:#b91c1c;}' +
+              '.rw-qtype{font-size:10.8px;font-weight:700;color:#1d4ed8;}' +
               '.rw-qsubtag{font-size:9.5px;padding:1px 6px;border-radius:99px;background:#f1f5f9;color:#475569;font-weight:600;}' +
               '.rw-qtime{font-size:9.5px;color:#64748b;}' +
               '.rw-qbody{display:flex;gap:10px;align-items:flex-start;}' +
-              '.rw-qstem{flex:1;font-size:11.2px;line-height:1.58;}' +
-              '.rw-qsvg svg{max-width:190px;max-height:135px;width:auto;height:auto;display:block;}' +
-              '.rw-work{margin-top:7px;border:1px dashed #cbd5e1;border-radius:7px;padding:6px 9px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;}' +
-              '.rw-work-lbl{font-size:9.2px;color:#94a3b8;}' +
-              '.rw-work-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:44px;}' +
-              '.rw-hint{font-size:9.8px;color:#475569;flex:1;}' +
-              '.rw-ansbox{font-size:11.2px;font-weight:800;white-space:nowrap;}' +
-              '.rw-ansline{display:inline-block;width:96px;border-bottom:1.5px solid #0f172a;margin-left:5px;}' +
+              '.rw-qstem{flex:1;font-size:11.3px;line-height:1.62;}' +
+              '.rw-qsvg svg{max-width:190px;max-height:140px;width:auto;height:auto;display:block;}' +
+              '.rw-qimgs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0;}' +
+              '.rw-qimgs img{max-width:240px;max-height:165px;object-fit:contain;border:1px solid #e2e8f0;border-radius:6px;}' +
+              '.rw-fb-note{margin-top:6px;padding:5px 9px;border-radius:6px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:10.2px;line-height:1.5;}' +
+              '.rw-work{margin-top:8px;border:1px dashed #cbd5e1;border-radius:7px;padding:7px 10px;min-height:58mm;display:flex;flex-direction:column;justify-content:space-between;background:#ffffff;}' +
+              '.rw-work.is-wrong{min-height:78mm;border-color:#fca5a5;}' +
+              '.rw-work-lbl{font-size:9px;color:#94a3b8;}' +
+              '.rw-work-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:auto;padding-top:12px;}' +
+              '.rw-hint{font-size:9.5px;color:#475569;flex:1;}' +
+              '.rw-ansbox{display:inline-flex;align-items:center;gap:6px;border:1.6px solid #0f172a;border-radius:6px;padding:3px 10px;min-width:132px;height:27px;font-size:10.5px;font-weight:800;white-space:nowrap;background:#fff;}' +
+              '.rw-ansline{flex:1;}' +
               '.rw-footer{display:flex;justify-content:space-between;font-size:9.6px;color:#475569;border-top:1px solid #cbd5e1;padding-top:6px;margin-top:8px;}' +
               '.rw-pb{page-break-before:always;break-before:page;}' +
               '.rw-drill-ans-box{padding:7px 10px;border-radius:7px;background:#f8fafc;border:1px solid #cbd5e1;font-size:10.3px;margin-bottom:8px;}' +
@@ -6964,12 +7065,17 @@
 
         function getFilteredWsForStuP_(stu) {
           const list = Array.isArray(stu.worksheets) ? stu.worksheets : [];
+          const wantRnd = normRoundKeyP_(PVS.targetRound || "");
           const bySubj = {};
           list.forEach(function(w) {
             const sb = normSubjP_(w.subject);
             if (!sb) return;
             if (PVS.onlyCourseSubjs && PVS.courseSubjects.length && !matchesCourseSubjectP_(sb, PVS.courseSubjects)) return;
             if (PVS.subjFilter && sb !== PVS.subjFilter) return;
+            if (wantRnd) {
+              const wr = normRoundKeyP_((w.meta && w.meta.sourceExamRound) || (w.sourceExamRef && w.sourceExamRef.round) || w.pureRound || "");
+              if (wr !== wantRnd) return;
+            }
             if (!bySubj[sb]) bySubj[sb] = w;
             else if (bySubj[sb].status === "graded" && w.status !== "graded") bySubj[sb] = w;
           });
@@ -7085,6 +7191,14 @@
               '<select class="pv-rem-sel" onchange="pvRemSetOpt_(\'withSolutions\', this.value === \'1\')">' +
                 '<option value="1"' + (PVS.withSolutions ? ' selected' : '') + '>개념+문제+친절해설 (전체)</option>' +
                 '<option value="0"' + (!PVS.withSolutions ? ' selected' : '') + '>개념+문제지만 (제출용)</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="pv-rem-opt-grp"><span class="pv-rem-opt-lbl">오답 회차</span>' +
+              '<select class="pv-rem-sel" onchange="pvRemSetOpt_(\'targetRound\', this.value)" title="예: 3회차 수업 준비 시 [2회차 오답]을 선택하면 2회차 시험 오답노트 + 개념보강 워크북을 회차별로 생성·출력합니다">' +
+                '<option value=""' + (!PVS.targetRound ? ' selected' : '') + '>자동 (가장 최근 오답)</option>' +
+                (PVS.availRounds || []).map(function(rk) {
+                  return '<option value="' + escP_(rk) + '"' + (PVS.targetRound === rk ? ' selected' : '') + '>' + escP_(formatRoundClassLblP_(rk)) + '</option>';
+                }).join("") +
               '</select>' +
             '</div>' +
             (allSubjs.length > 1
@@ -7239,9 +7353,14 @@
                           const on = Boolean(PVS.selectedWsIds[w.wsId]);
                           const imp = w.meta && Number(w.meta.improvedCount || 0) > 0 ? (' · 개선#' + w.meta.improvedCount) : '';
                           const tTag = (w.meta && w.meta.tierShort) ? ('[' + w.meta.tierShort + '] ') : '';
+                          const rKey = normRoundKeyP_((w.meta && w.meta.sourceExamRound) || (w.sourceExamRef && w.sourceExamRef.round) || w.pureRound || "");
+                          const rTag = rKey ? (rKey === "총괄" ? "총괄오답 · " : (rKey + "회오답 · ")) : "";
+                          const wCnt = Array.isArray(w.examWrongItems) ? w.examWrongItems.length : 0;
+                          const pCnt = (w.problems && w.problems.length) || 0;
+                          const cntTxt = wCnt > 0 ? ('개념 ' + pCnt + ' · 시험오답 ' + wCnt) : (pCnt + '문항');
                           return '<label class="pv-rem-ws-chip' + (on ? ' is-on' : '') + '">' +
                             '<input type="checkbox" ' + (on ? 'checked ' : '') + (PVS.printing ? 'disabled ' : '') + 'onchange="pvRemToggleWs_(\'' + escP_(w.wsId) + '\', this.checked)" style="margin:0;">' +
-                            '<span>' + escP_(tTag) + escP_(normSubjP_(w.subject)) + ' ' + (w.roundNo || 1) + '회차' + escP_(imp) + ' (' + ((w.problems && w.problems.length) || 0) + '문항)</span>' +
+                            '<span>' + escP_(tTag) + escP_(normSubjP_(w.subject)) + ' · ' + escP_(rTag) + escP_(cntTxt) + escP_(imp) + '</span>' +
                           '</label>';
                         }).join("");
                         const actList = activeByErp[stu.erpId] || [];
@@ -7303,10 +7422,13 @@
 
           const scoreMap = {};
           const courseSubjSet = {};
+          const roundSet = {};
           targetRows.forEach(function(r) {
             if (!r) return;
             const ns = normSubjP_(r.subject);
             if (ns) courseSubjSet[ns] = true;
+            const rk = normRoundKeyP_(r.round);
+            if (rk) roundSet[rk] = true;
             if (!r.erp || r.isAbsent || r.score == null || !isFinite(Number(r.score))) return;
             if (!scoreMap[r.erp]) scoreMap[r.erp] = { sum: 0, cnt: 0 };
             scoreMap[r.erp].sum += Number(r.score);
@@ -7314,6 +7436,11 @@
           });
           const track = detectPivotTrackP_(g, book, isAll ? "" : ban);
           const courseSubjects = Object.keys(courseSubjSet).sort();
+          const availRounds = Object.keys(roundSet).sort(function(a, b) {
+            if (a === "총괄") return 1;
+            if (b === "총괄") return -1;
+            return (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0);
+          });
 
           PVS.open = true;
           PVS.loading = true;
@@ -7322,6 +7449,8 @@
           PVS.subjFilter = "";
           PVS.track = track;
           PVS.courseSubjects = courseSubjects;
+          PVS.availRounds = availRounds;
+          PVS.targetRound = "";
           PVS.onlyCourseSubjs = true;
           PVS.meta = { year: y, gyeyeol: g, book: book, ban: isAll ? "__ALL__" : ban, isAll: isAll };
           PVS.students = sortedStus.map(function(s) {
@@ -7692,6 +7821,8 @@
             erpIds: erpIds,
             allowedSubjects: PVS.courseSubjects.slice(),
             trackHint: PVS.track,
+            targetRound: PVS.targetRound || "",
+            targetBook: (PVS.meta && PVS.meta.book) || "",
             maxSubjects: 2,
             forceUpgrade: false,
             requestedBy: teacher
