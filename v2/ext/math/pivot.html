@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211092812" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211093235" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6491,14 +6491,14 @@
         background: #ecfeff; border: 1px solid #67e8f9; color: #0e7490; font-size: 11px; font-weight: 700;
       }
       .pv-rem-working-chip.is-queued { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
-      .pv-rem-tbl-wrap { border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; }
+      .pv-rem-tbl-wrap { border: 1px solid #e2e8f0; border-radius: 10px; overflow-x: auto; }
       .pv-rem-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-      .pv-rem-tbl th, .pv-rem-tbl td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; text-align: left; vertical-align: middle; }
-      .pv-rem-tbl th { font-size: 11.5px; font-weight: 600; color: #64748b; background: #f8fafc; position: sticky; top: 0; z-index: 1; }
+      .pv-rem-tbl th, .pv-rem-tbl td { padding: 8px 9px; border-bottom: 1px solid #f1f5f9; text-align: left; vertical-align: middle; }
+      .pv-rem-tbl th { font-size: 11.5px; font-weight: 600; color: #64748b; background: #f8fafc; position: sticky; top: 0; z-index: 1; white-space: nowrap; }
       .pv-rem-ws-chip {
         display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 8px;
-        border: 1px solid #cbd5e1; background: #fff; font-size: 11.5px; font-weight: 600;
-        color: #0f172a; margin: 2px 4px 2px 0; cursor: pointer; user-select: none;
+        border: 1px solid #cbd5e1; background: #fff; font-size: 11.2px; font-weight: 600;
+        color: #0f172a; margin: 2px 4px 2px 0; cursor: pointer; user-select: none; max-width: 100%;
       }
       .pv-rem-ws-chip.is-on { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
       .pv-rem-score-tag {
@@ -6537,12 +6537,17 @@
       .pv-rem-att-chip.unchecked { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
       .pv-rem-att-chip.noclass { background: #f8fafc; color: #94a3b8; border-color: #e2e8f0; }
       .pv-rem-tbl tr.is-att-excl { background: #fafafa; opacity: 0.62; }
+      html.is-rem-only, html.is-rem-only body {
+        zoom: 1 !important; margin: 0 !important; padding: 0 !important;
+        width: 100% !important; height: 100% !important; overflow: hidden !important; background: #ffffff !important;
+      }
       html.is-rem-only body > :not(#pvRemBackdrop) { display: none !important; }
       html.is-rem-only #pvRemBackdrop {
-        display: flex !important; background: transparent; backdrop-filter: none; padding: 0;
+        display: flex !important; position: fixed; inset: 0; width: 100%; height: 100%;
+        align-items: stretch; justify-content: stretch; background: transparent; backdrop-filter: none; padding: 0;
       }
       html.is-rem-only .pv-rem-modal {
-        width: 100%; max-width: none; height: 100vh; max-height: 100vh; border-radius: 14px; box-shadow: none;
+        width: 100%; max-width: none; height: 100%; max-height: 100%; border-radius: 0; box-shadow: none;
       }
       .pv-rem-foot {
         display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -7318,9 +7323,9 @@
           else if (PVS.filterMode === "mid") visibleStus = midStus;
           else if (PVS.filterMode === "high") visibleStus = highStus;
           else if (PVS.filterMode === "all_raw") visibleStus = PVS.students;
-          const missingVisibleStus = visibleStus.filter(function(s) { return getFilteredWsForStuP_(s).length === 0; });
+          const missingVisibleStus = visibleStus.filter(function(s) { return matchesAttModeP_(s, PVS.attMode) && getFilteredWsForStuP_(s).length === 0; });
           const missingAllStus = attPool.filter(function(s) { return getFilteredWsForStuP_(s).length === 0; });
-          const genTargetStus = (PVS.filterMode === "ready" || !missingVisibleStus.length) ? missingAllStus : missingVisibleStus;
+          const genTargetStus = (PVS.filterMode === "ready" || PVS.filterMode === "all_raw" || !missingVisibleStus.length) ? missingAllStus : missingVisibleStus;
           const attTagPfx = PVS.attMode === "present_only" ? "출석자 " : (PVS.attMode === "exclude_absent" ? "등원예정 " : "");
           const genBtnLabel = (PVS.filterMode === "low")
             ? (attTagPfx + (isM ? "M1 기초" : "G1 개념보강") + " 미생성 " + genTargetStus.length + "명 생성 요청")
