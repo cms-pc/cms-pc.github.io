@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211100250" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211101139" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9077,15 +9077,13 @@
           if (!picked) {
             const curPool = wantB ? exams.filter(function(ex) { return normB(ex.book) === wantB; }) : exams;
             if (curPool.length) {
-              picked = curPool.find(function(ex) { return getMissed(ex).some(function(q) { return q.stem; }); })
-                || curPool.find(function(ex) { return getMissed(ex).length > 0; })
+              picked = curPool.find(function(ex) { return getMissed(ex).length > 0; })
                 || curPool[0];
             } else {
               // ★ 새 과정(예: 4STEP) 1회차 시작 전이면 직전 과정(3STEP) 마지막 회차 자동 연동!
               const prevPool = prevBookNorm ? exams.filter(function(ex) { return normB(ex.book) === prevBookNorm; }) : exams;
               const activePool = prevPool.length ? prevPool : exams;
-              picked = activePool.find(function(ex) { return getMissed(ex).some(function(q) { return q.stem; }); })
-                || activePool.find(function(ex) { return getMissed(ex).length > 0; })
+              picked = activePool.find(function(ex) { return getMissed(ex).length > 0; })
                 || activePool[0];
               if (picked && wantB && normB(picked.book) && normB(picked.book) !== wantB) {
                 isPrevBookTransition = true;
@@ -9122,10 +9120,12 @@
           const pickedBookNorm = normB(picked.book);
           const annotCand = (picked.source === "annotated" && picked.sheetName && picked.matchKey)
             ? picked
-            : (exams.find(function(ex) { return ex && ex.source === "annotated" && ex.sheetName && ex.matchKey && pickedBookNorm && normB(ex.book) === pickedBookNorm; })
-              || exams.find(function(ex) { return ex && ex.source === "annotated" && ex.sheetName && ex.matchKey; })
-              || null);
-          const annotExact = Boolean(annotCand && picked && annotCand.matchKey === picked.matchKey);
+            : (exams.find(function(ex) {
+                return ex && ex.source === "annotated" && ex.sheetName && ex.matchKey
+                  && normRoundKeyR_(ex.round) === rNorm
+                  && (!pickedBookNorm || normB(ex.book) === pickedBookNorm);
+              }) || null);
+          const annotExact = Boolean(annotCand);
           return {
             sourceExamRef: {
               matchKey: String(picked.matchKey || ""),
@@ -10647,36 +10647,36 @@
 
         function resolveAnnotRefForTrRem_(ctx, ws, manifestEntries) {
           const srcRef = (ws && ws.sourceExamRef && typeof ws.sourceExamRef === "object") ? ws.sourceExamRef : null;
-          if (srcRef && srcRef.annotSheetName && srcRef.annotMatchKey) {
+          if (srcRef && srcRef.annotSheetName && srcRef.annotMatchKey && srcRef.annotExactRound !== false) {
             return { sheetName: String(srcRef.annotSheetName), matchKey: String(srcRef.annotMatchKey) };
           }
           const baseSubj = normRemSubj_((ws && ws.subject) || (ctx && ctx.subject) || "");
           const wantBook = String((srcRef && srcRef.book) || (ws && ws.book) || (ctx && ctx.book) || "").replace(/\s+/g, "").toUpperCase();
           const wantRnd = normRoundKeyR_((srcRef && srcRef.round) || (ws && ws.pureRound) || (ctx && ctx.pureRound) || "");
+          if (!wantRnd) return null;
 
-          // 1) 이미 로드된 전수 시험지 목록에서 source==="annotated" 탐색
+          // 1) 이미 로드된 전수 시험지 목록에서 동일 회차+동일 교재의 source==="annotated" 정확 일치 탐색
           const exams = (ST.examEvidenceList || []).filter(function(ex) {
             return ex && ex.source === "annotated" && ex.sheetName && ex.matchKey && normRemSubj_(ex.baseSubject || ex.subject) === baseSubj;
           });
           if (exams.length) {
             const exact = exams.find(function(ex) {
-              return normRoundKeyR_(ex.round) === wantRnd && (!wantBook || String(ex.book || "").replace(/\s+/g, "").toUpperCase() === wantBook);
-            }) || exams[0];
+              const eb = String(ex.book || "").replace(/\s+/g, "").toUpperCase();
+              return normRoundKeyR_(ex.round) === wantRnd && (!wantBook || !eb || eb === wantBook);
+            });
             if (exact) return { sheetName: String(exact.sheetName), matchKey: String(exact.matchKey) };
           }
 
-          // 2) getStudentAnnotatedSheetKeysForTeacher 매니페스트 탐색
+          // 2) getStudentAnnotatedSheetKeysForTeacher 매니페스트에서 동일 회차 정확 일치 탐색 (없으면 생략)
           const list = Array.isArray(manifestEntries) ? manifestEntries.filter(function(e) {
             return e && e.sheetName && e.matchKey && normRemSubj_(e.subject) === baseSubj;
           }) : [];
           if (!list.length) return null;
           const exactM = list.find(function(e) {
-            return normRoundKeyR_(e.round) === wantRnd && (!wantBook || String(e.book || "").replace(/\s+/g, "").toUpperCase() === wantBook);
+            const eb = String(e.book || "").replace(/\s+/g, "").toUpperCase();
+            return normRoundKeyR_(e.round) === wantRnd && (!wantBook || !eb || eb === wantBook);
           });
-          const pickedM = exactM || list.slice().sort(function(a, b) {
-            return String(b.updatedAt || b.examDate || "").localeCompare(String(a.updatedAt || a.examDate || ""));
-          })[0];
-          return pickedM ? { sheetName: String(pickedM.sheetName), matchKey: String(pickedM.matchKey) } : null;
+          return exactM ? { sheetName: String(exactM.sheetName), matchKey: String(exactM.matchKey) } : null;
         }
 
         function ensureAnnotDetailsForTrRem_(pairs) {

@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211100250" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211101139" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7100,8 +7100,8 @@
           const wsBook = String(ref.book || ws.book || "").replace(/\s+/g, "").toUpperCase();
           const wsRnd = normRoundKeyP_(ref.round || (ws.meta && ws.meta.sourceExamRound) || ws.pureRound || "");
           const list = (PVS.annotManifestByErp && PVS.annotManifestByErp[stu.erpId]) ? PVS.annotManifestByErp[stu.erpId] : [];
-          // 1) 워크북에 직접 기록된 첨삭시험지 키 최우선
-          if (ref.annotSheetName && ref.annotMatchKey) {
+          // 1) 워크북에 직접 기록된 정확 일치 첨삭시험지 키 최우선
+          if (ref.annotSheetName && ref.annotMatchKey && ref.annotExactRound !== false) {
             const hit = list.find(function(e) { return e.sheetName === ref.annotSheetName && e.matchKey === ref.annotMatchKey; });
             return {
               sheetName: ref.annotSheetName,
@@ -7109,25 +7109,21 @@
               rowNum: (hit && hit.rowNum) || 0,
               book: ref.annotBook || (hit && hit.book) || ref.book || "",
               round: ref.annotRound || (hit && hit.round) || ref.round || "",
-              exactRound: ref.annotExactRound !== false
+              exactRound: true
             };
           }
-          if (!list.length) return null;
+          if (!list.length || !wsRnd) return null;
           const sameSubj = list.filter(function(e) { return normSubjP_(e.subject) === wsSubj; });
           if (!sameSubj.length) return null;
-          // 2) 동일 과목 + 동일 교재 + 동일 회차 정확 매칭
-          if (wsRnd) {
-            const exact = sameSubj.find(function(e) {
-              const eb = String(e.book || "").replace(/\s+/g, "").toUpperCase();
-              return normRoundKeyP_(e.round) === wsRnd && (!wsBook || !eb || eb === wsBook);
-            });
-            if (exact) {
-              return { sheetName: exact.sheetName, matchKey: exact.matchKey, rowNum: exact.rowNum || 0, book: exact.book || "", round: exact.round || "", exactRound: true };
-            }
+          // 2) 동일 과목 + 동일 교재 + 동일 회차 정확 일치 시에만 합본 (해당 회차 채점 시험지가 없으면 생략)
+          const exact = sameSubj.find(function(e) {
+            const eb = String(e.book || "").replace(/\s+/g, "").toUpperCase();
+            return normRoundKeyP_(e.round) === wsRnd && (!wsBook || !eb || eb === wsBook);
+          });
+          if (exact) {
+            return { sheetName: exact.sheetName, matchKey: exact.matchKey, rowNum: exact.rowNum || 0, book: exact.book || "", round: exact.round || "", exactRound: true };
           }
-          // 3) 동일 과목 최신 채점 첨삭시험지 폴백
-          const latest = sameSubj[0];
-          return { sheetName: latest.sheetName, matchKey: latest.matchKey, rowNum: latest.rowNum || 0, book: latest.book || "", round: latest.round || "", exactRound: false };
+          return null;
         }
 
         async function ensureAnnotDetailsForPacketsP_(packets) {
