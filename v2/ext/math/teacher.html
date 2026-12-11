@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211041809" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211043700" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -2238,6 +2238,39 @@
       [data-theme="dark"] .tr-rem-cmod-rule { background: rgba(37,99,235,0.16); color: #bfdbfe; }
       [data-theme="dark"] .tr-rem-ex-box { background: #141a28; border-color: rgba(255,255,255,0.12); color: #e2e8f0; }
       [data-theme="dark"] .tr-rem-drill-box { background: rgba(16,185,129,0.12); border-color: rgba(52,211,153,0.35); color: #d1fae5; }
+      .tr-rem-adm-banner { padding: 11px 14px; border-radius: 12px; border: 1px solid #cbd5e1; background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #1e293b; }
+      .tr-rem-adm-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+      .tr-rem-adm-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+      .tr-rem-adm-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2.5px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; font-variant-numeric: tabular-nums; }
+      .tr-rem-adm-pill.is-pri { border-color: #2563eb; color: #1d4ed8; background: #eff6ff; }
+      .tr-rem-adm-pill.is-warn { border-color: rgba(225, 29, 72, 0.4); color: #be123c; background: #fff1f2; }
+      .tr-rem-adm-pill.is-ok { border-color: rgba(5, 150, 105, 0.4); color: #047857; background: #ecfdf5; }
+      .tr-rem-adm-concl { padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(15, 118, 110, 0.35); background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%); display: flex; flex-direction: column; gap: 5px; }
+      .tr-rem-adm-concl-hd { display: flex; align-items: center; gap: 6px; font-size: 12.2px; font-weight: 700; color: #0f766e; }
+      .tr-rem-adm-concl-body { font-size: 12.5px; color: #0f172a; line-height: 1.62; word-break: keep-all; font-weight: 500; }
+      .tr-rem-census-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 7px 10px; border-radius: 9px; background: #ffffff; border: 1px solid #e2e8f0; font-size: 11.5px; color: #334155; }
+      .tr-rem-census-filters { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+      .tr-rem-fbtn { border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-family: inherit; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 7px; cursor: pointer; }
+      .tr-rem-fbtn:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+      .tr-rem-census-chips { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 11.2px; color: #475569; }
+      .tr-rem-cchip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 7px; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .tr-rem-src-tag { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #f1f5f9; color: #475569; }
+      .tr-rem-src-tag.is-ann { background: #dbeafe; color: #1d4ed8; }
+      .tr-rem-src-tag.is-wt { background: #e0e7ff; color: #4338ca; }
+      [data-theme="dark"] .tr-rem-adm-banner { background: rgba(30,41,59,0.75); border-color: rgba(148,163,184,0.28); color: #e2e8f0; }
+      [data-theme="dark"] .tr-rem-adm-pill { background: #1e293b; border-color: rgba(148,163,184,0.3); color: #e2e8f0; }
+      [data-theme="dark"] .tr-rem-adm-pill.is-pri { background: rgba(37,99,235,0.22); border-color: rgba(96,165,250,0.45); color: #93c5fd; }
+      [data-theme="dark"] .tr-rem-adm-pill.is-warn { background: rgba(244,63,94,0.2); border-color: rgba(251,113,133,0.45); color: #fda4af; }
+      [data-theme="dark"] .tr-rem-adm-pill.is-ok { background: rgba(16,185,129,0.18); border-color: rgba(52,211,153,0.45); color: #6ee7b7; }
+      [data-theme="dark"] .tr-rem-adm-concl { background: rgba(15,118,110,0.18); border-color: rgba(45,212,191,0.4); }
+      [data-theme="dark"] .tr-rem-adm-concl-hd { color: #5eead4; }
+      [data-theme="dark"] .tr-rem-adm-concl-body { color: #f1f5f9; }
+      [data-theme="dark"] .tr-rem-census-bar { background: #141a28; border-color: rgba(255,255,255,0.12); color: #cbd5e1; }
+      [data-theme="dark"] .tr-rem-fbtn { background: #1e293b; border-color: rgba(255,255,255,0.16); color: #cbd5e1; }
+      [data-theme="dark"] .tr-rem-cchip { background: rgba(244,63,94,0.16); border-color: rgba(251,113,133,0.38); color: #fda4af; }
+      [data-theme="dark"] .tr-rem-src-tag { background: rgba(255,255,255,0.08); color: #cbd5e1; }
+      [data-theme="dark"] .tr-rem-src-tag.is-ann { background: rgba(37,99,235,0.24); color: #93c5fd; }
+      [data-theme="dark"] .tr-rem-src-tag.is-wt { background: rgba(99,102,241,0.24); color: #c7d2fe; }
     </style>
     <style>@media print{html{zoom:1!important;}}</style>
     <script>(function(){function applySc(v){var s=parseFloat(v);if(!isFinite(s)||s<0.85||s>1.5)return;document.documentElement.style.zoom=(Math.round(s*100)===100)?"":String(s);}try{var t=localStorage.getItem("CMS_MIN_THEME");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);applySc(localStorage.getItem("CMS_TEXT_SCALE_V1"));}catch(_){}window.addEventListener("message",function(e){if(!e||!e.data)return;if(e.data.type==="CMS_THEME_SYNC"&&(e.data.theme==="dark"||e.data.theme==="light"))document.documentElement.setAttribute("data-theme",e.data.theme);if(e.data.type==="CMS_TEXT_SCALE_SYNC"&&e.data.scale!=null)applySc(e.data.scale);});})();</script>
@@ -7220,6 +7253,7 @@
         if (!forceRefresh && teacherAdmCache_.has(cleanErp)) {
           trAdmStopProg_();
           renderTeacherAdmissionCard_(teacherAdmCache_.get(cleanErp));
+          if (typeof window.trRemNotifyAdmissionReady_ === "function") window.trRemNotifyAdmissionReady_(cleanErp);
           return;
         }
         const seq = ++teacherAdmReqSeq_;
@@ -7241,6 +7275,7 @@
               res._wallMs = wallMs;
               teacherAdmCache_.set(cleanErp, res);
               renderTeacherAdmissionCard_(res);
+              if (typeof window.trRemNotifyAdmissionReady_ === "function") window.trRemNotifyAdmissionReady_(cleanErp);
             } else {
               box.innerHTML =
                 '<div class="tr-adm-head"><div class="tr-adm-head-left"><span class="tr-adm-title">영재·과학고 진학 적합도</span><span class="tr-adm-lock-pill">교사 전용</span></div></div>' +
@@ -7722,6 +7757,12 @@
                     '<div class="tr-adm-cf-desc">' + escAdmHtml_(isDirect ? cf.direct : cf.consult) + '</div>' +
                   '</div>'
                 ) : '<div style="font-size:11.5px; color:var(--tr-adm-ink3);">처방 정보 없음</div>') +
+                '<div class="annot-no-print" style="margin-top:8px;">' +
+                  '<button type="button" class="tr-rem-cta-btn" style="width:100%;justify-content:center;padding:7px 11px;font-size:11.5px;" onclick="openTrRemedialFromAdmission_()">' +
+                    (typeof trRemIc_ === "function" ? trRemIc_("book", 13) : "") +
+                    '<span>입시 약점 전수 시험지 분석 · 자습 워크북 처방</span>' +
+                  '</button>' +
+                '</div>' +
                 empMiniHtml +
               '</div>' +
             '</div>' +
@@ -7741,6 +7782,34 @@
             detailHtml +
           '</div>';
       }
+
+      window.getTeacherAdmSnapForErp_ = function(erpId) {
+        const k = String(erpId || teacherAdmCurrentErp_ || "").trim();
+        return (k && teacherAdmCache_.has(k)) ? teacherAdmCache_.get(k) : null;
+      };
+      window.openTrRemedialFromAdmission_ = function() {
+        const list = Array.isArray(window.TR_REM_CONTEXTS) ? window.TR_REM_CONTEXTS : [];
+        if (!list.length) return;
+        const adm = window.getTeacherAdmSnapForErp_(teacherAdmCurrentErp_);
+        let pickIdx = 0;
+        if (adm && adm.student && Array.isArray(adm.student.domainProfile) && adm.student.domainProfile.length) {
+          const weakestDom = adm.student.domainProfile.slice().sort(function(a, b) { return Number(a.avgZ || 0) - Number(b.avgZ || 0); })[0];
+          if (weakestDom && weakestDom.label) {
+            const keyLbl = String(weakestDom.label).replace(/심$/, "").trim();
+            const hit = list.find(function(c) {
+              const s = String(c.subject || "");
+              if (keyLbl === "공") return s.indexOf("공통") !== -1 || s.indexOf("공심") !== -1;
+              if (keyLbl === "창의") return s.indexOf("창") !== -1;
+              return s.indexOf(keyLbl) !== -1;
+            });
+            if (hit) pickIdx = hit.idx;
+          }
+        } else {
+          const w = list.slice().sort(function(a, b) { return a.sortScore - b.sortScore; })[0];
+          if (w) pickIdx = w.idx;
+        }
+        if (typeof window.openTrRemedialModal_ === "function") window.openTrRemedialModal_(pickIdx, "build");
+      };
     </script>
 
     <div id="trAdmHoverTip" class="tr-adm-hover-tip annot-no-print" role="tooltip"></div>
@@ -7824,10 +7893,12 @@
           syncing: false,
           masteryMap: {},
           worksheets: [],
-          examEvidenceList: [], // 해당 학생의 실제 [첨삭답안지] 목록 (전 과목)
+          examEvidenceList: [], // 해당 학생의 전 학년도 · 전 STEP · 전 회차 시험지 전수 목록
+          censusBySubject: {}, // 과목별 전수 시험지 집계표 (서버 산출)
           examEvidenceLoaded: false,
           selectedExamKeys: {}, // matchKey -> boolean (미지정 시 기본 true)
-          diagnosedBySubj: {}, // baseSubj -> { examDiagnosisSummary, missingConcepts:[{ conceptName, linkedType, evidenceFromExam, priority, checked }] }
+          showAllExams: false,
+          diagnosedBySubj: {}, // baseSubj -> { examDiagnosisSummary, admissionRiskConclusion, missingConcepts:[...] }
           savingWs: false,
           // 4과목 일괄 생성 큐 상태
           batchQueue: [], // [ctxIdx, ...]
@@ -7973,6 +8044,177 @@
           return (ST.worksheets || []).find(function(w) { return normRemSubj_(w.subject) === base; }) || null;
         }
 
+        function getCensusForSubject_(ctx) {
+          if (!ctx) return null;
+          const base = normRemSubj_(ctx.subject);
+          if (ST.censusBySubject && ST.censusBySubject[base]) return ST.censusBySubject[base];
+          const exams = getExamsForSubject_(ctx);
+          if (!exams.length) return null;
+          let ann = 0, wt = 0, erp = 0, totQ = 0, missQ = 0;
+          const booksMap = {};
+          const typeMap = {};
+          exams.forEach(function(ex) {
+            if (ex.source === "annotated") ann++;
+            else if (ex.source === "wt_joined") wt++;
+            else erp++;
+            if (ex.book) booksMap[ex.book] = true;
+            const pfx = [ex.book, ex.round === "총괄" ? "총괄" : (ex.round + "회")].filter(Boolean).join(" ");
+            (ex.questions || []).forEach(function(q) {
+              totQ++;
+              const mp = Math.max(1, Number(q.maxPts) || 15);
+              const sc = q.score == null ? 0 : Number(q.score);
+              const isMiss = (q.score === null || sc < Math.round(mp * 0.8));
+              if (isMiss) missQ++;
+              const tn = String(q.problemType || "").trim() || base;
+              if (!typeMap[tn]) typeMap[tn] = { typeName: tn, totalQ: 0, missedQ: 0, zeroQ: 0, sumGet: 0, sumMax: 0, missedRefs: [] };
+              const tm = typeMap[tn];
+              tm.totalQ++; tm.sumGet += sc; tm.sumMax += mp;
+              if (isMiss) {
+                tm.missedQ++;
+                if (sc <= 0) tm.zeroQ++;
+                if (tm.missedRefs.length < 18) tm.missedRefs.push(pfx + " " + q.qNum + "번(" + (q.score != null ? q.score : "0") + "/" + mp + ")");
+              }
+            });
+          });
+          return {
+            subject: base,
+            totalExams: exams.length,
+            annotatedCount: ann,
+            wtJoinedCount: wt,
+            erpScoreCount: erp,
+            totalQuestions: totQ,
+            missedQuestions: missQ,
+            booksCovered: Object.keys(booksMap),
+            typeCensus: Object.keys(typeMap).map(function(tn) {
+              const tm = typeMap[tn];
+              return { typeName: tm.typeName, totalQ: tm.totalQ, missedQ: tm.missedQ, zeroQ: tm.zeroQ, avgPct: tm.sumMax > 0 ? Math.round((tm.sumGet / tm.sumMax) * 100) : 0, missedRefs: tm.missedRefs };
+            }).sort(function(a, b) { return (b.missedQ !== a.missedQ) ? (b.missedQ - a.missedQ) : (a.avgPct - b.avgPct); })
+          };
+        }
+
+        function matchAdmDomainLabel_(baseSubj, domLabel) {
+          const s = String(baseSubj || "").trim();
+          const d = String(domLabel || "").trim();
+          if (!s || !d) return false;
+          if (s === d || s.indexOf(d) !== -1 || d.indexOf(s) !== -1) return true;
+          if ((s.indexOf("공통") !== -1 || s.indexOf("공심") !== -1) && (d.indexOf("공심") !== -1 || d.indexOf("공통") !== -1)) return true;
+          if ((s.indexOf("창") !== -1) && (d.indexOf("창") !== -1)) return true;
+          return false;
+        }
+
+        function getAdmissionContextForPrompt_(ctx) {
+          const erpId = ctx ? ctx.erpId : "";
+          const baseSubj = ctx ? (normRemSubj_(ctx.subject) || ctx.subject || "수학") : "수학";
+          const res = (typeof window.getTeacherAdmSnapForErp_ === "function") ? window.getTeacherAdmSnapForErp_(erpId) : null;
+          if (!res || !res.success || !res.supported || !res.student) {
+            return {
+              hasAdm: false,
+              primarySchool: "",
+              safeSchool: "",
+              challengeSchool: "",
+              rankLine: "",
+              subjDomainObj: null,
+              subjDomainLine: "",
+              counterfactualLine: "",
+              promptBlock: ""
+            };
+          }
+          const s = res.student;
+          const v = s.verdict || {};
+          const xai = s.xai || {};
+          const cal = xai.calibrated || {};
+          const cf = xai.counterfactual || {};
+          const pp = s.pinpoint || {};
+          const n = s.naesin || {};
+          const dp = s.docProfile || {};
+          const schList = Array.isArray(s.schools) ? s.schools : [];
+          const findSch_ = function(id) { return schList.find(function(x) { return x.id === id; }) || null; };
+          const priSch = findSch_(pp.primarySchoolId);
+          const chalSch = findSch_(pp.challengeSchoolId);
+
+          const doms = Array.isArray(s.domainProfile) ? s.domainProfile : [];
+          const fmtZ_ = function(z) {
+            const zv = Number(z || 0);
+            const rk = (typeof trAdmZToRankLabel_ === "function") ? trAdmZToRankLabel_(zv) : "";
+            return (rk ? (rk + ", ") : "") + (zv >= 0 ? "+" : "") + zv.toFixed(2) + "σ";
+          };
+          const subjDom = doms.find(function(d) { return matchAdmDomainLabel_(baseSubj, d.label); }) || null;
+          const sortedDoms = doms.slice().sort(function(a, b) { return Number(a.avgZ || 0) - Number(b.avgZ || 0); });
+          const weakestDom = sortedDoms[0] || null;
+          const domAllStr = doms.map(function(d) {
+            return d.label + " " + fmtZ_(d.avgZ) + "(" + (d.count || 0) + "회)";
+          }).join(" / ");
+
+          const subjZ = subjDom ? Number(subjDom.avgZ || 0) : null;
+          let subjDiagTag = "";
+          let subjIsWeak = false;
+          if (subjZ !== null) {
+            if (subjZ < -0.45) { subjDiagTag = "핵심 보완 약점 영역 (실전 실점 위험 높음)"; subjIsWeak = true; }
+            else if (subjZ < 0) { subjDiagTag = "학원 평균 하회 보완 영역 (단기 반등 필요)"; subjIsWeak = true; }
+            else if (subjZ < 0.5) { subjDiagTag = "평균 이상·상위권 도약 경계 영역"; }
+            else { subjDiagTag = "상위 강점 영역 (실전 감점 방지·완성도 보강)"; }
+          }
+
+          const rankLine = s.rank
+            ? ("평촌 통합 #" + s.rank + "/" + s.totalScored + " (상위 " + s.topPct + "%" + (s.natEstTopPct != null ? (", 전국 CMS 추정 상위 ~" + s.natEstTopPct + "%") : "") + ")")
+            : "";
+          const probLine = cal.anyPassProb != null
+            ? ("종합 합격 추정 " + cal.anyPassProb + "% (영재학교 " + (cal.giftedProb != null ? cal.giftedProb : "-") + "%)")
+            : "";
+          const priTxt = pp.primarySchoolShort ? ("1순위 " + pp.primarySchoolShort + (pp.primaryProbPct != null ? (" " + pp.primaryProbPct + "%") : "")) : (v.primaryTarget || "");
+          const safeTxt = pp.safeSchoolShort ? ("2순위 " + pp.safeSchoolShort + (pp.safeProbPct != null ? (" " + pp.safeProbPct + "%") : "")) : "";
+          const chalTxt = pp.challengeSchoolShort ? ((pp.challengeMode === "challenge" ? "도전 " : "대안 ") + pp.challengeSchoolShort + (pp.challengeProbPct != null ? (" " + pp.challengeProbPct + "%") : "")) : "";
+          const targetLine = [priTxt, safeTxt, chalTxt].filter(Boolean).join(" · ");
+
+          const weakShap = (xai.shapFactors || []).filter(function(f) { return Number(f.delta || 0) < 0; }).map(function(f) {
+            return f.label + "(" + f.delta + "%p: " + (f.sub || "") + ")";
+          }).join(" / ");
+
+          const promptLines = [
+            "[영재·과학고 입시 적합도 분석 연계 — 실전 입시 리스크 근거]",
+            "- 입시 종합 판정: " + (v.directBadge || "-") + (probLine ? (" · " + probLine) : ""),
+            rankLine ? ("- 현재 학력 위치: " + rankLine + (s.examCount ? (" (누적 등화 시험 " + s.examCount + "회 반영)") : "")) : "",
+            targetLine ? ("- 실력 한계 3단계 목표교: " + targetLine) : "",
+            (priSch && priSch.examStyle) ? ("- 1순위(" + priSch.shortName + ") 2단계 출제 성향: " + priSch.examStyle + (priSch.domainFitNote ? (" · " + priSch.domainFitNote) : "")) : "",
+            (chalSch && chalSch.examStyle) ? ("- 도전교(" + chalSch.shortName + ") 2단계 출제 성향: " + chalSch.examStyle) : "",
+            domAllStr ? ("- 5대 영역 강·약점 프로필: " + domAllStr) : "",
+            subjDom ? ("- ★ 이번 처방 과목 [" + baseSubj + "] 입시 영역 진단: " + fmtZ_(subjDom.avgZ) + " (" + subjDom.count + "회 누적) ➔ " + subjDiagTag) : "",
+            (weakestDom && (!subjDom || weakestDom.label !== subjDom.label)) ? ("- 전체 5대 영역 중 최약점 영역: " + weakestDom.label + " (" + fmtZ_(weakestDom.avgZ) + ")") : "",
+            weakShap ? ("- 합격률 하락 요인(SHAP): " + weakShap) : "",
+            (cf.headline || cf.direct) ? ("- 입시 반사실 핵심 처방: " + [cf.headline, cf.direct].filter(Boolean).join(" — ")) : "",
+            (n.hasData && n.summaryText) ? ("- 학교 내신 현황: " + n.summaryText) : "",
+            dp.aiSummary ? ("- 서류·전략 메모: " + String(dp.aiSummary).slice(0, 180)) : ""
+          ].filter(Boolean);
+
+          return {
+            hasAdm: true,
+            verdictBadge: v.directBadge || "",
+            anyPassProb: cal.anyPassProb,
+            giftedProb: cal.giftedProb,
+            primarySchool: pp.primarySchoolShort || "",
+            primaryProbPct: pp.primaryProbPct,
+            safeSchool: pp.safeSchoolShort || "",
+            safeProbPct: pp.safeProbPct,
+            challengeSchool: pp.challengeSchoolShort || "",
+            challengeProbPct: pp.challengeProbPct,
+            challengeMode: pp.challengeMode || "challenge",
+            primaryExamStyle: (priSch && priSch.examStyle) ? priSch.examStyle : "",
+            rankLine: rankLine,
+            targetLine: targetLine,
+            subjDomainObj: subjDom,
+            subjIsWeak: subjIsWeak,
+            subjDomainLine: subjDom ? (baseSubj + " " + fmtZ_(subjDom.avgZ) + " · " + subjDiagTag) : "",
+            counterfactualLine: [cf.headline, cf.direct].filter(Boolean).join(" — "),
+            promptBlock: promptLines.join("\n")
+          };
+        }
+
+        window.trRemNotifyAdmissionReady_ = function(erpId) {
+          if (ST.open && ST.syncedErpId && String(erpId || "").trim() === ST.syncedErpId) {
+            renderModal_();
+          }
+        };
+
         // ★ 성적표의 모든 취약 유형 중 극복 완료 유형을 자동 제외하고 개선 우선순위 정렬
         function computeSubjectTypePlan_(ctx) {
           const rawTypes = (ctx && Array.isArray(ctx.types)) ? ctx.types : [];
@@ -8030,7 +8272,7 @@
               const topTxt = plan.top3.map(function(t) {
                 return t.name + (t.myPct !== null ? ("(" + t.myPct + "%)") : "") + (t.masteryStatus === "retry" ? "·재도전" : "");
               }).join(" · ");
-              const examBit = subjExams.length > 0 ? (" · 채점 시험지 " + subjExams.length + "건 확보") : "";
+              const examBit = subjExams.length > 0 ? (" · 전수 시험지 " + subjExams.length + "장 확보") : "";
               const doneBit = plan.mastered.length > 0 ? (" · 극복 " + plan.mastered.length + "개 제외") : "";
               const subjWsCount = (ST.worksheets || []).filter(function(w) { return normRemSubj_(w.subject) === normRemSubj_(ctx.subject); }).length;
               strip.className = "tr-rem-strip annot-no-print";
@@ -8038,7 +8280,7 @@
                 '<div class="tr-rem-strip-left">' +
                   '<span class="tr-rem-pill' + (allCleared ? ' is-done' : '') + '">' +
                     trRemIc_(allCleared ? "check" : "alert", 12) +
-                    (allCleared ? '유형 전부 극복' : (subjExams.length > 0 ? ('시험지 분석 가능 · ' + subjExams.length + '건') : '약점 자습')) +
+                    (allCleared ? '유형 전부 극복' : (subjExams.length > 0 ? ('전수 시험지 ' + subjExams.length + '장 분석') : '약점 자습')) +
                   '</span>' +
                   '<span class="tr-rem-strip-txt">' +
                     '<strong>' + escR_(ctx.subject) + '</strong> ' +
@@ -8054,7 +8296,7 @@
                     : '') +
                   '<button type="button" class="tr-rem-cta-btn" onclick="openTrRemedialModal_(' + ctx.idx + ', \'build\')">' +
                     trRemIc_("book", 14) +
-                    '<span>시험지 분석 · 20~30분 자습 워크북</span>' +
+                    '<span>전수 시험지 · 입시약점 자습 워크북</span>' +
                   '</button>' +
                 '</div>';
             }
@@ -8114,16 +8356,17 @@
           }
           if (isNewStudent) {
             ST.examEvidenceList = [];
+            ST.censusBySubject = {};
             ST.examEvidenceLoaded = false;
             ST.selectedExamKeys = {};
+            ST.showAllExams = false;
             ST.diagnosedBySubj = {};
           }
           ST.syncedErpId = cleanErp;
           ST.syncing = true;
-          const curYear = (document.getElementById("selYear") || {}).value || "";
           return Promise.all([
             callMathServer_("getStudentRemedialMastery", [cleanErp]).catch(function() { return null; }),
-            callMathServer_("getStudentExamEvidenceBundle", [cleanErp, curYear]).catch(function() { return null; })
+            callMathServer_("getStudentExamEvidenceBundle", [cleanErp]).catch(function() { return null; })
           ]).then(function(pair) {
             ST.syncing = false;
             if (ST.syncedErpId !== cleanErp) return null;
@@ -8136,6 +8379,7 @@
             }
             if (eRes && eRes.success) {
               ST.examEvidenceList = Array.isArray(eRes.exams) ? eRes.exams : [];
+              ST.censusBySubject = eRes.censusBySubject || {};
               ST.examEvidenceLoaded = true;
             }
             refreshReportDomBadges_();
@@ -8381,41 +8625,139 @@
         }
 
         function formatExamEvidenceForPrompt_(ctx) {
-          const pickedExams = getSelectedExamsForSubject_(ctx).slice(0, 4);
+          const pickedExams = getSelectedExamsForSubject_(ctx); // ★ 제한 없음: 선택된 전수 시험지 100% 투입!
           if (!pickedExams.length) return "";
-          const blocks = pickedExams.map(function(ex, ei) {
-            const header = "=== [실제 채점 시험지 #" + (ei + 1) + "] " + ex.title + " (" + (ex.examDate || ex.book + " " + ex.round + "회") + " · 득점 " + (ex.totalScore != null ? ex.totalScore : "?") + "/" + (ex.maxTotalScore || 50) + "점) ===";
-            const qLines = (ex.questions || []).map(function(q) {
-              const dedTxt = (q.deductions || []).map(function(d) {
-                return (d.mark === "good" ? "[잘함]" : (d.mark === "tip" ? "[보완팁]" : "[감점/누락]")) + " " + d.reason;
-              }).join(" / ");
-              return [
-                "  · " + q.qNum + "번 [" + (q.problemType || "세부유형") + "] (" + (q.score != null ? q.score : "?") + "/" + (q.maxPts || 15) + "점)",
-                q.stem ? ("    - 시험 문제: " + q.stem.slice(0, 320)) : "",
-                q.studentWork ? ("    - 학생 실제 풀이: " + q.studentWork.slice(0, 260)) : "",
-                q.recognizedAns ? ("    - 학생 기재 답: " + q.recognizedAns) : "",
-                q.feedback ? ("    - AI·교사 첨삭: " + q.feedback.slice(0, 280)) : "",
-                dedTxt ? ("    - 세부 분석: " + dedTxt) : ""
-              ].filter(Boolean).join("\n");
-            }).join("\n");
-            return header + "\n" + (ex.teacherFullNote ? ("  (총평: " + ex.teacherFullNote + ")\n") : "") + qLines;
+          const baseSubj = normRemSubj_(ctx.subject) || "수학";
+
+          // Layer 1: 선택된 전수 시험지 실시간 집계표 (커버 과정 · 총 문항/오답 · 전수 반복 오답 유형 순위표)
+          const booksMap = {};
+          const typeMap = {};
+          let totQ = 0, missQ = 0, annCnt = 0, wtCnt = 0, erpCnt = 0;
+          pickedExams.forEach(function(ex) {
+            if (ex.book) booksMap[ex.book] = true;
+            if (ex.source === "annotated") annCnt++;
+            else if (ex.source === "wt_joined") wtCnt++;
+            else erpCnt++;
+            const refPfx = [ex.year ? (ex.year + " ") : "", ex.book, ex.round === "총괄" ? "총괄" : (ex.round + "회")].filter(Boolean).join(" ").replace(/\s+/g, " ");
+            (ex.questions || []).forEach(function(q) {
+              totQ++;
+              const mp = Math.max(1, Number(q.maxPts) || 15);
+              const sc = q.score == null ? 0 : Number(q.score);
+              const isMiss = (q.score === null || sc < Math.round(mp * 0.8));
+              if (isMiss) missQ++;
+              const tn = String(q.problemType || "").trim() || baseSubj;
+              if (!typeMap[tn]) typeMap[tn] = { typeName: tn, totalQ: 0, missedQ: 0, zeroQ: 0, sumGet: 0, sumMax: 0, missedRefs: [] };
+              const tm = typeMap[tn];
+              tm.totalQ++; tm.sumGet += sc; tm.sumMax += mp;
+              if (isMiss) {
+                tm.missedQ++;
+                if (sc <= 0) tm.zeroQ++;
+                if (tm.missedRefs.length < 12) {
+                  tm.missedRefs.push(refPfx + " " + q.qNum + "번(" + (q.score != null ? q.score : "0") + "/" + mp + ")");
+                }
+              }
+            });
           });
-          return blocks.join("\n\n");
+          const typeRows = Object.keys(typeMap).map(function(tn) {
+            const tm = typeMap[tn];
+            return {
+              typeName: tm.typeName,
+              totalQ: tm.totalQ,
+              missedQ: tm.missedQ,
+              zeroQ: tm.zeroQ,
+              avgPct: tm.sumMax > 0 ? Math.round((tm.sumGet / tm.sumMax) * 100) : 0,
+              missedRefs: tm.missedRefs
+            };
+          }).sort(function(a, b) {
+            if (b.missedQ !== a.missedQ) return b.missedQ - a.missedQ;
+            return a.avgPct - b.avgPct;
+          });
+
+          const booksList = Object.keys(booksMap);
+          const layer1 = [
+            "=== [전수 시험지 집계표 — 총 " + pickedExams.length + "장 · " + totQ + "문항 전수 검사 완료 (누락 0장)] ===",
+            "- 포함 과정·교재: " + (booksList.length ? booksList.join(", ") : "-"),
+            "- 데이터 구성: 실제 첨삭·스캔 풀이 " + annCnt + "장 / 주간테스트 출제원문 결합 " + wtCnt + "장 / ERP 성적 문항기록 " + erpCnt + "장",
+            "- 전수 문항 성취: 총 " + totQ + "문항 중 오답·부분감점 " + missQ + "문항 (" + (totQ > 0 ? Math.round(((totQ - missQ) / totQ) * 100) : 0) + "% 숙달)",
+            "- [전수 세부 유형별 반복 오답 순위표 (오답 빈도순 전체)]:",
+            typeRows.map(function(tr, idx) {
+              return "  " + (idx + 1) + ". " + tr.typeName + ": 오답·감점 " + tr.missedQ + "/" + tr.totalQ + "문항" +
+                (tr.zeroQ > 0 ? (" (0점 " + tr.zeroQ + "회)") : "") +
+                " · 전수 평균 " + tr.avgPct + "%" +
+                (tr.missedRefs.length ? (" | 오답 이력: " + tr.missedRefs.join(", ")) : " | 전 문항 통과");
+            }).join("\n")
+          ].join("\n");
+
+          // Layer 2: 실제 첨삭·스캔 시험지 전량 상세 (무제한 — 많을 때만 문항당 텍스트 길이 동적 조절)
+          const annExams = pickedExams.filter(function(ex) { return ex.source === "annotated"; });
+          const stemCap = annExams.length > 8 ? 160 : (annExams.length > 4 ? 220 : 300);
+          const workCap = annExams.length > 8 ? 140 : (annExams.length > 4 ? 190 : 250);
+          const layer2 = annExams.length ? (
+            "\n\n=== [실제 첨삭·스캔 풀이 전량 상세 (" + annExams.length + "장 전체)] ===\n" +
+            annExams.map(function(ex, ei) {
+              const header = "  [첨삭 #" + (ei + 1) + "] " + ex.title + " (" + (ex.examDate || (ex.year + " " + ex.book + " " + ex.round + "회")) + " · 득점 " + (ex.totalScore != null ? ex.totalScore : "?") + "/" + (ex.maxTotalScore || 50) + "점)";
+              const qLines = (ex.questions || []).map(function(q) {
+                const dedTxt = (q.deductions || []).map(function(d) {
+                  return (d.mark === "good" ? "[잘함]" : (d.mark === "tip" ? "[보완팁]" : "[감점/누락]")) + " " + d.reason;
+                }).join(" / ");
+                return [
+                  "    · " + q.qNum + "번 [" + (q.problemType || "세부유형") + "] (" + (q.score != null ? q.score : "?") + "/" + (q.maxPts || 15) + "점)",
+                  q.stem ? ("      - 문제: " + q.stem.slice(0, stemCap)) : "",
+                  q.studentWork ? ("      - 학생 실제 풀이: " + q.studentWork.slice(0, workCap)) : "",
+                  q.recognizedAns ? ("      - 학생 기재 답: " + q.recognizedAns) : "",
+                  q.feedback ? ("      - 첨삭: " + q.feedback.slice(0, workCap)) : "",
+                  dedTxt ? ("      - 세부 근거: " + dedTxt) : ""
+                ].filter(Boolean).join("\n");
+              }).join("\n");
+              return header + "\n" + (ex.teacherFullNote ? ("    (총평: " + ex.teacherFullNote + ")\n") : "") + qLines;
+            }).join("\n")
+          ) : "";
+
+          // Layer 3: 나머지 전 학년도·전 STEP·전 회차 시험지 오답·부분감점 전수 목록 (무제한!)
+          const otherExams = pickedExams.filter(function(ex) { return ex.source !== "annotated"; });
+          const missedOtherLines = [];
+          let perfectOtherCnt = 0;
+          otherExams.forEach(function(ex) {
+            const missedQs = (ex.questions || []).filter(function(q) {
+              const mp = Math.max(1, Number(q.maxPts) || 15);
+              return q.score === null || Number(q.score) < Math.round(mp * 0.8);
+            });
+            if (!missedQs.length) {
+              perfectOtherCnt++;
+              return;
+            }
+            const convTxt = ex.convertedScore != null ? ("환산 " + ex.convertedScore + "점") : ((ex.totalScore != null ? ex.totalScore : "?") + "/" + (ex.maxTotalScore || 100));
+            const tag = [ex.year, ex.book, ex.round === "총괄" ? "총괄" : (ex.round + "회")].filter(Boolean).join(" ");
+            const qBrief = missedQs.map(function(q) {
+              const baseB = q.qNum + "번[" + (q.problemType || "-") + " " + (q.score != null ? q.score : "0") + "/" + (q.maxPts || 15) + "]";
+              return (ex.source === "wt_joined" && q.stem) ? (baseB + "(문항:" + q.stem.slice(0, 75) + ")") : baseB;
+            }).join(", ");
+            missedOtherLines.push("  - [" + tag + " · " + convTxt + "] 오답·감점: " + qBrief);
+          });
+          const layer3 = otherExams.length ? (
+            "\n\n=== [나머지 전 회차 시험지 오답 문항 전수 이력 (" + otherExams.length + "장 중 오답 발생 " + missedOtherLines.length + "장 · 전 문항 통과 " + perfectOtherCnt + "장)] ===\n" +
+            (missedOtherLines.length ? missedOtherLines.join("\n") : "  - 나머지 회차는 모든 문항 80% 이상 통과")
+          ) : "";
+
+          return layer1 + layer2 + layer3;
         }
 
-        // ★ 1단계 전용: 시험지 분석 ➔ 미습득 개념 체크리스트만 먼저 추출하는 프롬프트
+        // ★ 1단계 전용: 전수 시험지 검사 + 영재학교 입시 분석 연계 ➔ 미습득 개념 & 입시 리스크 결론 추출
         function buildExamDiagnoseOnlyPrompt_(ctx) {
           const plan = computeSubjectTypePlan_(ctx);
           const baseSubj = normRemSubj_(ctx.subject) || ctx.subject || "수학";
           const currGuide = resolveCmsSubjectCurriculumGuide_(ctx);
+          const admCtx = getAdmissionContextForPrompt_(ctx);
           const examBlock = formatExamEvidenceForPrompt_(ctx);
+          const pickedCnt = getSelectedExamsForSubject_(ctx).length;
           const masteredNames = plan.mastered.map(function(m) { return m.name; });
-          const weakTypeLines = plan.unmastered.slice(0, 6).map(function(t) {
-            return "- " + t.name + (t.myPct !== null ? (" (성취도 " + t.myPct + "%" + (t.banAvgPct !== null ? (", 반평균 " + t.banAvgPct + "%") : "") + ")") : "");
+          const weakTypeLines = plan.unmastered.slice(0, 8).map(function(t) {
+            return "- " + t.name + (t.myPct !== null ? (" (이번 성적표 성취도 " + t.myPct + "%" + (t.banAvgPct !== null ? (", 반평균 " + t.banAvgPct + "%") : "") + ")") : "");
           });
           return [
-            "당신은 CMS 평촌 영재·과학고 입시관의 베테랑 수학 진단 선생님입니다.",
-            "아래 학생의 **실제 자동채점 시험지 기록**과 **성적표 취약 유형**을 정밀 분석하여, 이 학생이 수업을 따라가기 위해 지금 당장 혼자 공부해야 할 **미습득/흔들리는 핵심 개념 체크리스트**를 도출해 주세요.",
+            "당신은 CMS 평촌 영재·과학고 입시관의 최고 베테랑 입시 전략 및 수학 진단 선생님입니다.",
+            "아래 학생의 **영재·과학고 입시 적합도 분석 결과**와 **전 학년도·전 STEP·전 회차 시험지 전수 검사 데이터(총 " + pickedCnt + "장)**를 교차 분석하여,",
+            "(1) 입시 실전에서 득점을 놓칠 핵심 약점과 학습지 보완 결론(`admissionRiskConclusion`), (2) 전수 시험지에서 반복 확인된 미습득 개념 체크리스트(`missingConcepts`)를 도출해 주세요.",
             "",
             "[학생 · 과목 정보]",
             "- 학생: " + (ctx.stuName || "학생") + " (" + (ctx.ban || "-") + ", " + (ctx.gyeyeol || "G") + " 계열)",
@@ -8425,20 +8767,23 @@
             "[과목 교육과정 가드레일]",
             currGuide.rules,
             "",
-            examBlock ? ("[실제 자동채점 시험지 오답·풀이·첨삭 기록 — 최우선 분석 근거]\n" + examBlock) : "[참고] 스캔된 첨삭 시험지가 아직 없으므로 아래 성적표 취약 유형을 근거로 미습득 개념을 진단하세요.",
+            admCtx.hasAdm ? admCtx.promptBlock : "[영재·과학고 입시 대비 관점]\n- CMS 평촌 영재·과학고 입시 커리큘럼 기준으로, 2단계 지필고사(서술·창의문제해결) 실전에서 감점·실점을 유발하는 고질적 개념 약점을 진단하세요.",
             "",
-            "[성적표 미극복 취약 유형 현황]",
+            examBlock ? ("[전수 시험지 검사 데이터 — 전 학년도·전 STEP·전 회차 최우선 분석 근거]\n" + examBlock) : "[참고] 시험지 기록이 없어 아래 성적표 취약 유형을 근거로 미습득 개념을 진단하세요.",
+            "",
+            "[현재 성적표 미극복 취약 유형 현황]",
             weakTypeLines.length ? weakTypeLines.join("\n") : ("- " + baseSubj + " 핵심 기초 개념 전반"),
             "",
             "[출력 형식 — 반드시 아래 JSON 객체 하나만 출력 (이모지 금지)]",
             "```json",
             "{",
-            '  "examDiagnosisSummary": "이 학생의 시험지 풀이 습관과 가장 시급히 잡아야 할 개념 결손 핵심 요약 (2~3문장)",',
+            '  "admissionRiskConclusion": "영재·과학고 입시 분석(목표교·2단계 출제 성향·영역 약점)과 전수 ' + pickedCnt + '장 시험지 오답 패턴을 종합했을 때, 어떤 부분이 약점이라 실전 입시에서 득점을 못 할 위험이 크며 이 자습 학습지로 무엇을 어떻게 보완하겠다는 명확한 처방 결론 (2~3문장)",',
+            '  "examDiagnosisSummary": "전수 ' + pickedCnt + '장 시험지(전 STEP·전 회차)에서 반복적으로 무너진 유형·풀이 습관 및 핵심 개념 결손 정밀 요약 (2~3문장)",',
             '  "missingConcepts": [',
             "    {",
-            '      "conceptName": "학생이 모르거나 막힌 구체적 개념명 (예: 평행선과 삼각형의 닮음비 연결)",',
-            '      "linkedType": "성적표의 해당 세부 유형명 (예: 합동/닮음)",',
-            '      "evidenceFromExam": "어느 시험 몇 번에서 어떤 이유로 막혔는지 구체 근거 1줄",',
+            '      "conceptName": "전수 시험지에서 반복 확인된 미습득 개념명",',
+            '      "linkedType": "성적표의 해당 세부 유형명",',
+            '      "evidenceFromExam": "전수 검사에서 어느 STEP 몇 회 몇 번들에 걸쳐 몇 회 반복 오답이 확인되었는지 구체 근거 1줄",',
             '      "priority": "최우선"',
             "    }",
             "  ]",
@@ -8447,12 +8792,14 @@
           ].filter(Boolean).join("\n");
         }
 
-        // ★ 통합(또는 2단계): 시험지 분석 + 20~30분 독학 완성형 [개념 공부 + 개념 연습 + 기본 활용 문제] 워크북 프롬프트
+        // ★ 통합(또는 2단계): 전수 시험지 검사 + 영재학교 입시 분석 연계 + 20~30분 독학 완성형 자습 워크북 프롬프트
         function buildRemedialPrompt_(ctx) {
           const plan = computeSubjectTypePlan_(ctx);
           const baseSubj = normRemSubj_(ctx.subject) || ctx.subject || "수학";
           const currGuide = resolveCmsSubjectCurriculumGuide_(ctx);
+          const admCtx = getAdmissionContextForPrompt_(ctx);
           const examBlock = formatExamEvidenceForPrompt_(ctx);
+          const pickedCnt = getSelectedExamsForSubject_(ctx).length;
           const diag = ST.diagnosedBySubj[baseSubj] || null;
           const checkedConcepts = (diag && Array.isArray(diag.missingConcepts))
             ? diag.missingConcepts.filter(function(c) { return c.checked !== false; })
@@ -8489,8 +8836,10 @@
           ].filter(Boolean).join(" / ");
 
           return [
-            "당신은 CMS 평촌 영재·과학고 입시관의 최고 베테랑 수학 선생님입니다.",
-            "아래 학생의 **실제 자동채점 시험지 오답·풀이 기록**과 성적 데이터를 먼저 분석해 이 학생이 **어떤 개념을 모르는지 정확히 짚어낸 뒤**, 선생님 없이 **학생 혼자 20~30분 동안 개념 공부 ➔ 개념 연습 ➔ 아주 기본적인 활용 문제 풀이까지 완결**하여 수업을 잘 따라갈 수 있게 만드는 **「자습 개념극복 워크북」**을 제작해 주세요.",
+            "당신은 CMS 평촌 영재·과학고 입시관의 최고 베테랑 입시 전략 및 수학 선생님입니다.",
+            "아래 학생의 **영재·과학고 입시 적합도 분석 결과**와 **전 학년도·전 STEP·전 회차 시험지 전수 검사 데이터(총 " + pickedCnt + "장)**를 모두 교차 분석하여,",
+            "1) 영재학교·과학고 입시 분석상 어떤 부분이 약점이라 실전 시험에서 득점을 놓칠 수 있으므로 본 자습 학습지로 어떻게 보완하겠다는 명확한 처방 결론(`admissionRiskConclusion`)을 제시하고,",
+            "2) 단 한 장의 시험지가 아니라 전수 시험지에서 반복 확인된 미습득 개념을 정확히 짚어낸 뒤, 선생님 없이 **학생 혼자 20~30분 동안 개념 공부 ➔ 개념 연습 ➔ 아주 기본적인 활용 문제 풀이까지 완결**하여 수업과 입시 대비를 철저히 따라갈 수 있게 만드는 **「자습 개념극복 워크북」**을 제작해 주세요.",
             "",
             "[학생 · 성적표 정보]",
             "- 학생: " + (ctx.stuName || "학생") + " (" + (ctx.ban || "-") + ", " + (ctx.gyeyeol || "G") + " 계열)",
@@ -8502,32 +8851,36 @@
             "[과목 교육과정 · 출제 범위 절대 규칙]",
             currGuide.rules,
             "",
-            examBlock ? ("[1단계 근거 — 실제 자동채점 시험지 오답·학생 풀이·감점 기록]\n" + examBlock) : "[참고] 현재 스캔된 첨삭 시험지 기록이 없어 아래 성적표 세부 유형 성취도를 근거로 미습득 개념을 추정합니다.",
+            admCtx.hasAdm ? admCtx.promptBlock : "[영재·과학고 입시 대비 관점]\n- CMS 평촌 영재·과학고 입시 커리큘럼 기준으로, 2단계 지필고사 실전에서 득점을 잃기 쉬운 핵심 약점 개념을 명확히 진단하고 학습지 보완 결론을 작성하세요.",
+            "",
+            examBlock ? ("[1단계 근거 — 전 학년도·전 STEP·전 회차 시험지 전수 검사 데이터]\n" + examBlock) : "[참고] 시험지 기록이 없어 아래 성적표 세부 유형 성취도를 근거로 미습득 개념을 추정합니다.",
             "",
             checkedConcepts.length
               ? ("[선생님이 체크한 집중 학습 대상 미습득 개념 목록]\n" + checkedConcepts.map(function(c, i) {
                   return (i + 1) + ". " + c.conceptName + " (연결 유형: " + (c.linkedType || baseSubj) + (c.evidenceFromExam ? (" · 근거: " + c.evidenceFromExam) : "") + ")";
                 }).join("\n"))
-              : ("[성적표 집중 취약 유형]\n" + (typeLines.length ? typeLines.join("\n") : ("- " + baseSubj + " 핵심 기초 개념"))),
+              : ("[현재 성적표 집중 취약 유형]\n" + (typeLines.length ? typeLines.join("\n") : ("- " + baseSubj + " 핵심 기초 개념"))),
             "",
-            "[자습 워크북 설계 절대 원칙 — 개수 제한 없음 · 독학 완결형]",
-            "1. 목표 학습량(" + tSpec.label + "): " + tSpec.guide + ". 문항 수를 억지로 3개로 제한하지 말고, 개념을 진짜 자기 것으로 만드는 데 필요한 최적의 개념 모듈 수와 기본 문제 수로 자연스럽게 구성하세요.",
-            "2. 완전 혼자 공부 가능한 구조(Self-Study Ready):",
+            "[자습 워크북 설계 절대 원칙 — 개수 제한 없음 · 독학 완결형 · 입시 실전 보완]",
+            "1. 입시 연계 처방 결론(`admissionRiskConclusion`): 반드시 2~3문장으로 영재·과고 입시 분석 결과(목표교·영역 약점·실전 2단계 출제 경향)와 전수 시험지 반복 오답을 연결하여, '이 부분이 약점이라 실전 영재·과고 입시에서 득점을 놓칠 수 있으므로 본 자습 워크북으로 보완한다'는 명확한 입시 대비 결론을 작성하세요.",
+            "2. 목표 학습량(" + tSpec.label + "): " + tSpec.guide + ". 문항 수를 억지로 3개로 제한하지 말고, 개념을 진짜 자기 것으로 만드는 데 필요한 최적의 개념 모듈 수와 기본 문제 수로 자연스럽게 구성하세요.",
+            "3. 완전 혼자 공부 가능한 구조(Self-Study Ready):",
             "   - **PART 1 (`conceptModules`)**: 각 미습득 개념마다 (a) 핵심 원리 1줄 요약(`summaryRule`), (b) 학생에게 옆에서 설명해 주듯 친절하고 명확한 독학 개념 설명(`explanation`), (c) 눈으로 따라 풀면 원리가 바로 잡히는 1분 모범 예제(`workedExample`: 문제 + 생각의 출발점 + 단계별 풀이 + 정답), (d) 방금 배운 개념을 손으로 바로 확인하는 아주 쉬운 초단문 개념 연습 2~3개(`drills`: 질문 + 힌트 + 간단한 정답)를 모두 포함하세요.",
             "   - **PART 2 (`problems`)**: PART 1에서 익힌 개념을 실제로 활용해 보는 **아주 기본적이고 명쾌한 대표 문제들**(보통 4~6문항, 기초 → 기본 순서)을 제시하세요. 학생이 막히지 않고 '아, 나도 이 개념을 써서 풀 수 있구나!' 하는 극복감을 얻도록 설계합니다.",
-            "3. 자동채점·유형극복 연동: PART 2 각 문제의 `type` 필드는 위 성적표 세부 유형명(또는 핵심 유형명)으로 명확히 표기하고, 답은 깔끔한 정수·기약분수·간단한 수식 1개로 떨어지게 설계하세요. 모든 예제·개념연습·기본문제의 정답은 반드시 대입·역산 검산해 오류가 0건이어야 합니다.",
-            "4. 수식 및 도형: 모든 수식은 KaTeX 표준 인라인 `$ ... $`로 감싸고(예: `$x^2 - 5x + 6 = 0$`, `$\\frac{3}{4}$`), 기하·함수 개념이나 문제에서 그림이 이해에 도움이 되면 깔끔한 흑백 `<svg viewBox=\"0 0 240 160\" ...>...</svg>`를 `svg` 필드에 넣고, 불필요하면 `\"\"`로 비우세요. 이모지는 절대 사용하지 마세요.",
+            "4. 자동채점·유형극복 연동: PART 2 각 문제의 `type` 필드는 위 성적표 세부 유형명(또는 핵심 유형명)으로 명확히 표기하고, 답은 깔끔한 정수·기약분수·간단한 수식 1개로 떨어지게 설계하세요. 모든 예제·개념연습·기본문제의 정답은 반드시 대입·역산 검산해 오류가 0건이어야 합니다.",
+            "5. 수식 및 도형: 모든 수식은 KaTeX 표준 인라인 `$ ... $`로 감싸고(예: `$x^2 - 5x + 6 = 0$`, `$\\frac{3}{4}$`), 기하·함수 개념이나 문제에서 그림이 이해에 도움이 되면 깔끔한 흑백 `<svg viewBox=\"0 0 240 160\" ...>...</svg>`를 `svg` 필드에 넣고, 불필요하면 `\"\"`로 비우세요. 이모지는 절대 사용하지 마세요.",
             "",
             "[출력 형식 — 반드시 아래 JSON 객체 하나만 출력 (인사말·설명 금지)]",
             "```json",
             "{",
-            '  "title": "' + baseSubj.replace(/"/g, '\\"') + ' 시험지 분석 기반 개념 자습 워크북",',
+            '  "title": "' + baseSubj.replace(/"/g, '\\"') + ' 전수 시험지·입시약점 자습 워크북",',
             '  "estimatedMinutes": ' + tSpec.est + ',',
             '  "targetSummary": "핵심 보완 개념 1줄 요약",',
-            '  "encourageNote": "학생이 혼자 공부해 수업을 따라갈 수 있도록 격려하는 따뜻한 1문장 (이모지 금지)",',
-            '  "examDiagnosisSummary": "실제 시험지(또는 성적표) 분석을 통해 발견한 학생의 구체적 개념 결손 및 풀이 습관 진단 (2~3문장)",',
+            '  "encourageNote": "학생이 혼자 공부해 수업과 입시 대비를 따라갈 수 있도록 격려하는 따뜻한 1문장 (이모지 금지)",',
+            '  "admissionRiskConclusion": "영재·과고 입시 분석(목표교·약점 영역·실전 출제 경향)과 전수 ' + pickedCnt + '장 시험지 분석을 연결해, 어떤 약점 때문에 실전에서 득점을 놓칠 위험이 있으며 본 자습 학습지로 어떻게 보완한다는 명확한 입시 처방 결론 (2~3문장)",',
+            '  "examDiagnosisSummary": "전수 ' + pickedCnt + '장 시험지(전 학년도·전 STEP·전 회차)에서 확인된 학생의 반복 오답 패턴·풀이 습관 및 핵심 개념 결손 정밀 요약 (2~3문장)",',
             '  "missingConcepts": [',
-            '    { "conceptName": "미습득 개념명", "linkedType": "성적표 세부유형명", "evidenceFromExam": "어느 시험 몇 번에서 확인된 근거", "priority": "최우선" }',
+            '    { "conceptName": "미습득 개념명", "linkedType": "성적표 세부유형명", "evidenceFromExam": "전수 검사에서 어느 STEP·회차들에서 몇 회 반복 확인되었는지 구체 근거", "priority": "최우선" }',
             '  ],',
             '  "conceptModules": [',
             "    {",
@@ -8650,6 +9003,7 @@
           const parsed = tryParseJsonFlexible_(rawText);
           if (!parsed || !Array.isArray(parsed.missingConcepts) || !parsed.missingConcepts.length) return null;
           return {
+            admissionRiskConclusion: String(parsed.admissionRiskConclusion || "").trim(),
             examDiagnosisSummary: String(parsed.examDiagnosisSummary || "").trim(),
             missingConcepts: parsed.missingConcepts.slice(0, 8).map(function(c) {
               return {
@@ -8732,6 +9086,7 @@
             targetSummary: String(parsed.targetSummary || "").trim() || missingConcepts.map(function(c) { return c.conceptName; }).join(" · "),
             encourageNote: String(parsed.encourageNote || "개념 설명과 따라하기 예제를 천천히 읽고, 기본 문제까지 스스로 해결해 보세요.").trim(),
             conceptSummary: String(parsed.conceptSummary || "").trim(),
+            admissionRiskConclusion: String(parsed.admissionRiskConclusion || "").trim(),
             examDiagnosisSummary: String(parsed.examDiagnosisSummary || "").trim(),
             missingConcepts: missingConcepts,
             conceptModules: conceptModules,
@@ -8773,8 +9128,9 @@
           if (!ctx || !wsObj) return Promise.resolve(null);
           ST.savingWs = true;
           renderModal_();
-          const analyzedExams = getSelectedExamsForSubject_(ctx).map(function(ex) {
-            return { matchKey: ex.matchKey, title: ex.title, book: ex.book, round: ex.round, totalScore: ex.totalScore, maxTotalScore: ex.maxTotalScore };
+          const pickedAll = getSelectedExamsForSubject_(ctx);
+          const analyzedExams = pickedAll.slice(0, 40).map(function(ex) {
+            return { matchKey: ex.matchKey, title: ex.title, book: ex.book, round: ex.round, source: ex.source || "erp_score", totalScore: ex.totalScore, maxTotalScore: ex.maxTotalScore, missedCount: ex.missedCount || 0 };
           });
           const payload = {
             wsId: wsObj.wsId || "",
@@ -8793,12 +9149,13 @@
             targetSummary: wsObj.targetSummary,
             encourageNote: wsObj.encourageNote,
             conceptSummary: wsObj.conceptSummary || "",
+            admissionRiskConclusion: wsObj.admissionRiskConclusion || "",
             examDiagnosisSummary: wsObj.examDiagnosisSummary || "",
             analyzedExams: analyzedExams,
             missingConcepts: wsObj.missingConcepts || [],
             conceptModules: wsObj.conceptModules || [],
             problems: wsObj.problems,
-            meta: wsObj.meta || {}
+            meta: Object.assign({}, wsObj.meta || {}, { analyzedExamTotalCount: pickedAll.length })
           };
           return callMathServer_("saveRemedialWorksheet", [payload])
             .then(function(res) {
@@ -8906,6 +9263,7 @@
           } : {};
           if (ws.missingConcepts && ws.missingConcepts.length && ctx) {
             ST.diagnosedBySubj[baseSubj] = {
+              admissionRiskConclusion: ws.admissionRiskConclusion || "",
               examDiagnosisSummary: ws.examDiagnosisSummary || "",
               missingConcepts: ws.missingConcepts
             };
@@ -9161,6 +9519,23 @@
           const k = decodeURIComponent(encodedKey || "");
           if (!k) return;
           ST.selectedExamKeys[k] = (ST.selectedExamKeys[k] === false);
+          renderModal_();
+        };
+
+        window.trRemFilterExams_ = function(mode) {
+          const ctx = getCtx_(ST.activeIdx);
+          if (!ctx) return;
+          const exams = getExamsForSubject_(ctx);
+          exams.forEach(function(ex) {
+            if (mode === "annotated") ST.selectedExamKeys[ex.matchKey] = (ex.source === "annotated");
+            else if (mode === "missed") ST.selectedExamKeys[ex.matchKey] = (Number(ex.missedCount || 0) > 0);
+            else ST.selectedExamKeys[ex.matchKey] = true;
+          });
+          renderModal_();
+        };
+
+        window.trRemToggleShowAllExams_ = function() {
+          ST.showAllExams = !ST.showAllExams;
           renderModal_();
         };
 
@@ -9554,8 +9929,12 @@
               '<span>개념 ' + cMods.length + '개 · 기본문제 ' + probs.length + '문항 · 예상 <strong>' + estMin + '분</strong></span>' +
             '</div>';
 
+          if (ws.admissionRiskConclusion) {
+            part1Html += '<div class="rw-adm-box"><div class="rw-adm-hd">영재·과학고 입시 분석 연계 실전 보완 결론</div><div>' + renderReportMathHtml_(ws.admissionRiskConclusion, false) + '</div></div>';
+          }
           if (ws.examDiagnosisSummary) {
-            part1Html += '<div class="rw-diag-box"><div class="rw-diag-hd">시험지 분석 진단 · 오늘 잡을 핵심 개념</div><div>' + renderReportMathHtml_(ws.examDiagnosisSummary, false) + '</div></div>';
+            const totalExCnt = (ws.meta && ws.meta.analyzedExamTotalCount) || (ws.analyzedExams && ws.analyzedExams.length) || 0;
+            part1Html += '<div class="rw-diag-box"><div class="rw-diag-hd">전수 시험지 분석 진단' + (totalExCnt > 0 ? (' (총 ' + totalExCnt + '장 검사)') : '') + ' · 오늘 잡을 핵심 개념</div><div>' + renderReportMathHtml_(ws.examDiagnosisSummary, false) + '</div></div>';
           } else if (ws.conceptSummary) {
             part1Html += '<div class="rw-diag-box"><div class="rw-diag-hd">핵심 개념 요약</div><div>' + renderReportMathHtml_(ws.conceptSummary, false) + '</div></div>';
           }
@@ -9714,6 +10093,8 @@
               '.rw-qr-svg svg{width:100%!important;height:100%!important;display:block;}' +
               '.rw-qr-cap{font-size:7.4px;font-weight:700;color:#475569;font-family:monospace;}' +
               '.rw-info-strip{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 10px;border-radius:7px;background:#f8fafc;border:1px solid #cbd5e1;margin-bottom:8px;font-size:10.2px;color:#334155;}' +
+              '.rw-adm-box{padding:8px 12px;border-radius:8px;border:1px solid #99f6e4;background:#f0fdfa;margin-bottom:8px;font-size:10.6px;line-height:1.6;word-break:keep-all;color:#0f172a;}' +
+              '.rw-adm-hd{font-size:9.8px;font-weight:800;color:#0f766e;margin-bottom:2px;}' +
               '.rw-diag-box{padding:8px 12px;border-radius:8px;border:1px solid #c7d2fe;background:#eef2ff;margin-bottom:10px;font-size:10.6px;line-height:1.58;word-break:keep-all;}' +
               '.rw-diag-hd{font-size:9.8px;font-weight:800;color:#3730a3;margin-bottom:2px;}' +
               '.rw-part-hd{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:#0f172a;margin:10px 0 8px;}' +
@@ -9828,13 +10209,16 @@
               '3단계: <strong>PART 2 개념 활용 기본 문제</strong>를 스스로 끝까지 풀고, 답 칸에 정리해 스캔 제출하세요.<br>' +
               '4단계: 자동채점으로 <strong>극복 완료된 개념</strong>은 다음 학습지에서 자동 제외되고 다음 개념으로 넘어갑니다.</div>' +
             '</div>' +
-            '<table class="rw-cover-tbl"><thead><tr><th style="width:16%;">과목</th><th style="width:44%;">시험지 분석 핵심 보완 개념</th><th style="width:14%;">예상 분량</th><th style="width:26%;">혼자 공부 완료 체크</th></tr></thead><tbody>' +
+            '<table class="rw-cover-tbl"><thead><tr><th style="width:15%;">과목</th><th style="width:49%;">전수 시험지 · 영재입시 연계 핵심 보완 전략</th><th style="width:14%;">예상 분량</th><th style="width:22%;">혼자 공부 완료 체크</th></tr></thead><tbody>' +
             readyPairs.map(function(p) {
               const nm = normRemSubj_(p.ctx.subject);
               const cmCnt = (p.ws.conceptModules || []).length;
               const prCnt = (p.ws.problems || []).length;
+              const conclBit = p.ws.admissionRiskConclusion
+                ? ('<div style="font-size:9.4px;color:#0f766e;margin-top:3px;line-height:1.45;">' + escR_(String(p.ws.admissionRiskConclusion).slice(0, 140)) + '</div>')
+                : '';
               return '<tr><td><strong>' + escR_(nm) + '</strong><br><span style="font-size:9.5px;color:#64748b;">' + escR_(p.ws.wsId || '') + '</span></td>' +
-                '<td>' + escR_(p.ws.targetSummary || p.ws.title) + '</td>' +
+                '<td><strong>' + escR_(p.ws.targetSummary || p.ws.title) + '</strong>' + conclBit + '</td>' +
                 '<td>개념 ' + cmCnt + ' · 문제 ' + prCnt + '<br>약 ' + (p.ws.estimatedMinutes || 25) + '분</td>' +
                 '<td>□ 개념공부 &nbsp; □ 개념연습<br>□ 기본문제 &nbsp; □ 채점제출</td></tr>';
             }).join("") +
@@ -9878,6 +10262,7 @@
           const ctx = getCtx_(idx);
           ST.activeIdx = ctx ? ctx.idx : 0;
           ST.editIdx = -1;
+          ST.showAllExams = false;
           ST.isError = false;
           if (!ST.batchActive) ST.statusMsg = "";
           ST.lastGradBanner = null;
@@ -9902,6 +10287,9 @@
           const baseSubj = normRemSubj_(ctx.subject);
           const currGuide = resolveCmsSubjectCurriculumGuide_(ctx);
           const subjExams = getExamsForSubject_(ctx);
+          const pickedExams = getSelectedExamsForSubject_(ctx);
+          const census = getCensusForSubject_(ctx);
+          const admCtx = getAdmissionContextForPrompt_(ctx);
           const diag = ST.diagnosedBySubj[baseSubj] || null;
           const tot = Math.max(1, plan.totalCount);
           const doneCnt = plan.mastered.length;
@@ -9918,36 +10306,122 @@
             '<div class="tr-rem-mastery-track"><div class="tr-rem-mastery-fill" style="width:' + pct + '%;"></div></div>' +
           '</div>';
 
-          // 1) 실제 채점 시험지 근거 수집 패널
+          // 0) 영재·과학고 입시 적합도 분석 연계 배너
+          if (admCtx && admCtx.hasAdm) {
+            html += '<div class="tr-rem-adm-banner">' +
+              '<div class="tr-rem-adm-top">' +
+                '<div style="display:flex;align-items:center;gap:6px;font-weight:700;color:#0f172a;">' +
+                  trRemIc_("layers", 14) + '<span>영재·과학고 입시 분석 연계 처방</span>' +
+                '</div>' +
+                '<div class="tr-rem-adm-pills">' +
+                  (admCtx.primarySchool ? '<span class="tr-rem-adm-pill is-pri">1순위 ' + escR_(admCtx.primarySchool) + (admCtx.primaryProbPct != null ? (' ' + admCtx.primaryProbPct + '%') : '') + '</span>' : '') +
+                  (admCtx.safeSchool ? '<span class="tr-rem-adm-pill is-ok">2순위 ' + escR_(admCtx.safeSchool) + (admCtx.safeProbPct != null ? (' ' + admCtx.safeProbPct + '%') : '') + '</span>' : '') +
+                  (admCtx.challengeSchool ? '<span class="tr-rem-adm-pill">' + (admCtx.challengeMode === "challenge" ? '도전 ' : '대안 ') + escR_(admCtx.challengeSchool) + (admCtx.challengeProbPct != null ? (' ' + admCtx.challengeProbPct + '%') : '') + '</span>' : '') +
+                  (admCtx.subjDomainLine ? '<span class="tr-rem-adm-pill ' + (admCtx.subjIsWeak ? 'is-warn' : 'is-ok') + '">' + escR_(admCtx.subjDomainLine) + '</span>' : '') +
+                '</div>' +
+              '</div>' +
+              '<div style="font-size:11.5px;color:#475569;line-height:1.5;word-break:keep-all;">' +
+                (admCtx.rankLine ? ('<strong>' + escR_(admCtx.rankLine) + '</strong>' + (admCtx.counterfactualLine ? (' · ' + escR_(admCtx.counterfactualLine)) : '')) : escR_(admCtx.counterfactualLine || '입시 적합도 데이터와 전수 시험지 결과를 교차 분석해 실전 득점 보완 결론을 도출합니다.')) +
+              '</div>' +
+            '</div>';
+          }
+
+          // 1) 전 학년도 · 전 STEP · 전 회차 시험지 전수 검사 패널
+          const annCnt = subjExams.filter(function(ex) { return ex.source === "annotated"; }).length;
+          const wtCnt = subjExams.filter(function(ex) { return ex.source === "wt_joined"; }).length;
+          const erpCnt = subjExams.length - annCnt - wtCnt;
+          const missedExamCnt = subjExams.filter(function(ex) { return Number(ex.missedCount || 0) > 0; }).length;
+          const totQ = census ? census.totalQuestions : 0;
+          const missQ = census ? census.missedQuestions : 0;
+          const booksCovered = (census && Array.isArray(census.booksCovered)) ? census.booksCovered : [];
+
           html += '<div class="tr-rem-panel">';
           html += '<div class="tr-rem-sec-lbl">' +
-            '<span style="display:inline-flex;align-items:center;gap:6px;">' + trRemIc_("search", 14) + '<span>1단계 · 자동채점 시험지 분석 대상 (' + subjExams.length + '건 확보)</span></span>' +
-            '<span class="tr-rem-sec-hint">학생의 실제 오답·풀이 과정·감점 사유를 AI가 읽어 모르는 개념을 정확히 찾습니다</span>' +
+            '<span style="display:inline-flex;align-items:center;gap:6px;">' + trRemIc_("search", 14) + '<span>1단계 · 전체 시험지 전수 검사 대상 (총 ' + subjExams.length + '장 중 ' + pickedExams.length + '장 투입' + (totQ > 0 ? (' · ' + totQ + '문항 전수') : '') + ')</span></span>' +
+            '<span class="tr-rem-sec-hint">단 1장이 아닌 전 학년도·전 STEP·전 회차 오답 패턴을 모두 교차 분석합니다</span>' +
           '</div>';
+
           if (subjExams.length) {
-            html += '<div class="tr-rem-ev-list">' + subjExams.map(function(ex) {
+            html += '<div class="tr-rem-census-bar">' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                '<strong>전수 범위:</strong> ' +
+                '<span>' + escR_(booksCovered.length ? booksCovered.join(" · ") : "전체 과정") + '</span>' +
+                '<span style="opacity:0.55;">|</span>' +
+                '<span>첨삭풀이 <strong>' + annCnt + '</strong> · 출제원문 <strong>' + wtCnt + '</strong> · 성적기록 <strong>' + erpCnt + '</strong></span>' +
+                (totQ > 0 ? ('<span style="opacity:0.55;">|</span><span>오답·감점 <strong>' + missQ + '/' + totQ + '</strong>문항</span>') : '') +
+              '</div>' +
+              '<div class="tr-rem-census-filters">' +
+                '<button type="button" class="tr-rem-fbtn" onclick="trRemFilterExams_(\'all\')">전수 전체 (' + subjExams.length + '장)</button>' +
+                '<button type="button" class="tr-rem-fbtn" onclick="trRemFilterExams_(\'missed\')">오답 시험지만 (' + missedExamCnt + '장)</button>' +
+                (annCnt > 0 ? '<button type="button" class="tr-rem-fbtn" onclick="trRemFilterExams_(\'annotated\')">첨삭·풀이만 (' + annCnt + '장)</button>' : '') +
+              '</div>' +
+            '</div>';
+
+            const topCensusTypes = (census && Array.isArray(census.typeCensus))
+              ? census.typeCensus.filter(function(tc) { return tc.missedQ > 0; }).slice(0, 6)
+              : [];
+            if (topCensusTypes.length) {
+              html += '<div class="tr-rem-census-chips">' +
+                '<strong style="color:#0f172a;">전수 반복 오답 TOP:</strong>' +
+                topCensusTypes.map(function(tc) {
+                  return '<span class="tr-rem-cchip">' + escR_(tc.typeName) + ' · 오답 ' + tc.missedQ + '/' + tc.totalQ + ' (' + tc.avgPct + '%)</span>';
+                }).join("") +
+              '</div>';
+            }
+
+            // 첨삭 시험지 우선 노출, 기본 5장 표시 + [전체 N장 펼치기] (접혀 있어도 체크된 전수 100% 투입!)
+            const displayList = subjExams.slice().sort(function(a, b) {
+              const pa = a.source === "annotated" ? 2 : (a.source === "wt_joined" ? 1 : 0);
+              const pb = b.source === "annotated" ? 2 : (b.source === "wt_joined" ? 1 : 0);
+              if (pb !== pa) return pb - pa;
+              return 0;
+            });
+            const visibleExams = ST.showAllExams ? displayList : displayList.slice(0, 5);
+            const hiddenCnt = Math.max(0, displayList.length - visibleExams.length);
+
+            html += '<div class="tr-rem-ev-list">' + visibleExams.map(function(ex) {
               const checked = ST.selectedExamKeys[ex.matchKey] !== false;
+              const srcTag = ex.source === "annotated"
+                ? '<span class="tr-rem-src-tag is-ann">첨삭풀이</span>'
+                : (ex.source === "wt_joined" ? '<span class="tr-rem-src-tag is-wt">출제원문</span>' : '<span class="tr-rem-src-tag">ERP성적</span>');
+              const scoreLabel = ex.convertedScore != null
+                ? ("환산 " + ex.convertedScore + "점")
+                : (ex.totalScore != null ? (ex.totalScore + "/" + (ex.maxTotalScore || 50) + "점") : "채점완료");
               const wrongSummaries = (ex.questions || []).filter(function(q) {
                 return q.score === null || q.score < Math.round((q.maxPts || 15) * 0.8);
               }).slice(0, 3).map(function(q) {
                 const ded0 = (q.deductions && q.deductions.find(function(d) { return d.mark !== "good"; })) || null;
-                return q.qNum + "번[" + (q.problemType || "-") + " " + (q.score != null ? q.score : "?") + "/" + (q.maxPts || 15) + "점]" + (ded0 ? (": " + ded0.reason.slice(0, 46)) : "");
+                return q.qNum + "번[" + (q.problemType || "-") + " " + (q.score != null ? q.score : "0") + "/" + (q.maxPts || 15) + "점]" + (ded0 ? (": " + ded0.reason.slice(0, 44)) : "");
               }).join(" · ");
               return '<label class="tr-rem-ev-item' + (checked ? ' is-checked' : '') + '">' +
                 '<input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="trRemToggleExamEvidence_(\'' + encodeURIComponent(ex.matchKey) + '\')" style="margin-top:3px;accent-color:#2563eb;">' +
                 '<div style="flex:1;min-width:0;">' +
                   '<div class="tr-rem-ev-meta">' +
+                    srcTag +
                     '<span>' + escR_(ex.title) + '</span>' +
-                    '<span class="tr-rem-qtag">' + (ex.totalScore != null ? (ex.totalScore + '/' + (ex.maxTotalScore || 50) + '점') : '채점완료') + '</span>' +
-                    '<span class="tr-rem-qtag" style="color:#be123c;background:#ffe4e6;">오답·보완 ' + ex.missedCount + '/' + ex.questionCount + '문항</span>' +
+                    '<span class="tr-rem-qtag">' + escR_(scoreLabel) + '</span>' +
+                    (ex.missedCount > 0
+                      ? '<span class="tr-rem-qtag" style="color:#be123c;background:#ffe4e6;">오답·보완 ' + ex.missedCount + '/' + ex.questionCount + '문항</span>'
+                      : '<span class="tr-rem-qtag" style="color:#047857;background:#d1fae5;">전 문항 통과 (' + ex.questionCount + '문항)</span>') +
                     (ex.examDate ? '<span style="font-size:11px;font-weight:500;color:#64748b;">' + escR_(ex.examDate) + '</span>' : '') +
                   '</div>' +
                   (wrongSummaries ? '<div class="tr-rem-ev-qline">' + escR_(wrongSummaries) + '</div>' : '') +
                 '</div>' +
               '</label>';
             }).join("") + '</div>';
+
+            if (displayList.length > 5) {
+              html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                '<span style="font-size:11px;color:#64748b;">접혀 있어도 체크된 <strong>전수 ' + pickedExams.length + '장</strong>이 모두 AI 전수 검사에 100% 투입됩니다.</span>' +
+                '<button type="button" class="tr-rem-fbtn" onclick="trRemToggleShowAllExams_()">' +
+                  (ST.showAllExams ? '상위 5장만 간단히 보기' : ('나머지 ' + hiddenCnt + '장 시험지 모두 펼치기 (전체 ' + displayList.length + '장)')) +
+                '</button>' +
+              '</div>';
+            }
           } else {
-            html += '<div style="font-size:12px;color:#64748b;line-height:1.5;">아직 스캔·자동채점된 첨삭 시험지가 없는 과목입니다. 성적표 세부 유형 성취도(<strong>' + plan.unmastered.length + '개 미극복 유형</strong>)를 기반으로 미습득 개념을 진단해 워크북을 생성합니다.</div>';
+            html += '<div style="font-size:12px;color:#64748b;line-height:1.5;">' +
+              (ST.syncing ? '전 학년도 · 전 STEP · 전 회차 시험지 전수 데이터를 불러오는 중입니다...' : ('조회된 시험지 기록이 없어 성적표 세부 유형 성취도(<strong>' + plan.unmastered.length + '개 미극복 유형</strong>)를 기반으로 미습득 개념을 진단합니다.')) +
+            '</div>';
           }
 
           // 성적표 취약 유형 칩 + 극복 제외
@@ -9977,10 +10451,16 @@
             '</div>';
           }
 
-          // 1단계 시험지 진단 결과 체크리스트 (추출된 경우 표시)
+          // 1단계 전수 시험지 진단 결과 체크리스트 + 입시 연계 결론 (추출된 경우 표시)
           if (diag && Array.isArray(diag.missingConcepts) && diag.missingConcepts.length) {
+            if (diag.admissionRiskConclusion) {
+              html += '<div class="tr-rem-adm-concl">' +
+                '<div class="tr-rem-adm-concl-hd">' + trRemIc_("layers", 14) + '<span>영재·과학고 입시 분석 연계 실전 보완 결론</span></div>' +
+                '<div class="tr-rem-adm-concl-body">' + renderReportMathHtml_(diag.admissionRiskConclusion, false) + '</div>' +
+              '</div>';
+            }
             html += '<div class="tr-rem-diag-card">' +
-              '<div class="tr-rem-diag-title">' + trRemIc_("search", 14) + '<span>시험지 정밀 진단 · 확인된 미습득 개념 체크리스트</span></div>' +
+              '<div class="tr-rem-diag-title">' + trRemIc_("search", 14) + '<span>전수 시험지 정밀 진단 · 확인된 미습득 개념 체크리스트</span></div>' +
               (diag.examDiagnosisSummary ? ('<div class="tr-rem-diag-body">' + renderReportMathHtml_(diag.examDiagnosisSummary, false) + '</div>') : '') +
               '<div class="tr-rem-mc-list">' + diag.missingConcepts.map(function(c, ci) {
                 return '<label class="tr-rem-mc-row">' +
@@ -10015,10 +10495,10 @@
             '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">' +
               '<button type="button" class="tr-rem-btn pri" onclick="trRemStartGenerate_()" ' + (ST.busy ? 'disabled' : '') + '>' +
                 trRemIc_(ST.worksheet ? "refresh" : "spark", 14) +
-                '<span>' + (ST.busy ? 'AI 분석·워크북 작성 중...' : (diag ? '체크 개념으로 20~30분 워크북 생성' : '시험지 분석 + 20~30분 자습 워크북 생성')) + '</span>' +
+                '<span>' + (ST.busy ? 'AI 전수 분석·워크북 작성 중...' : (diag ? '체크 개념으로 20~30분 워크북 생성' : ('전수 ' + pickedExams.length + '장 · 입시약점 자습 워크북 생성'))) + '</span>' +
               '</button>' +
-              '<button type="button" class="tr-rem-btn" onclick="trRemStartDiagnoseOnly_()" ' + (ST.busy ? 'disabled' : '') + ' title="워크북 출제 전에 어떤 개념이 부족한지 먼저 체크리스트만 뽑아 검토합니다">' +
-                trRemIc_("search", 13) + '<span>개념 결손만 먼저 분석</span>' +
+              '<button type="button" class="tr-rem-btn" onclick="trRemStartDiagnoseOnly_()" ' + (ST.busy ? 'disabled' : '') + ' title="워크북 출제 전에 전수 시험지 약점과 영재학교 입시 리스크 결론을 먼저 추출해 검토합니다">' +
+                trRemIc_("search", 13) + '<span>전수 진단 · 입시 결론만 먼저 보기</span>' +
               '</button>' +
               '<div class="tr-rem-seg" style="width:auto;">' +
                 '<button type="button" class="tr-rem-seg-btn' + (ST.aiEngine !== 'deep' ? ' active' : '') + '" onclick="trRemSetEngine_(\'fast\')" ' + (ST.busy ? 'disabled' : '') + '>하이드로젠 (빠름)</button>' +
@@ -10058,9 +10538,16 @@
               '</div>' +
             '</div>';
 
+            if (ws.admissionRiskConclusion) {
+              html += '<div class="tr-rem-adm-concl">' +
+                '<div class="tr-rem-adm-concl-hd">' + trRemIc_("layers", 14) + '<span>영재·과학고 입시 분석 연계 실전 보완 결론</span></div>' +
+                '<div class="tr-rem-adm-concl-body">' + renderReportMathHtml_(ws.admissionRiskConclusion, false) + '</div>' +
+              '</div>';
+            }
             if (ws.examDiagnosisSummary) {
+              const wsTotEx = (ws.meta && ws.meta.analyzedExamTotalCount) || (ws.analyzedExams && ws.analyzedExams.length) || 0;
               html += '<div class="tr-rem-diag-card">' +
-                '<div class="tr-rem-diag-title">' + trRemIc_("search", 14) + '<span>시험지 정밀 진단 요약</span></div>' +
+                '<div class="tr-rem-diag-title">' + trRemIc_("search", 14) + '<span>전수 시험지 정밀 진단 요약' + (wsTotEx > 0 ? (' (' + wsTotEx + '장 검사)') : '') + '</span></div>' +
                 '<div class="tr-rem-diag-body">' + renderReportMathHtml_(ws.examDiagnosisSummary, false) + '</div>' +
               '</div>';
             }
@@ -10154,8 +10641,8 @@
             });
           } else if (!ST.busy) {
             html += '<div style="padding:26px 16px;text-align:center;color:#64748b;font-size:12.5px;border:1px dashed #cbd5e1;border-radius:12px;line-height:1.6;">' +
-              '<strong>[시험지 분석 + 20~30분 자습 워크북 생성]</strong>을 누르면 실제 채점 시험지 오답을 분석해<br>' +
-              '<strong>미습득 개념 독학 설명 + 따라하기 모범예제 + 개념 연습 + 기본 활용 문제 + 친절 해설지</strong>를 한 번에 생성합니다.' +
+              '<strong>[전수 ' + pickedExams.length + '장 · 입시약점 자습 워크북 생성]</strong>을 누르면 전 학년도·전 STEP 시험지 오답과 영재·과고 입시 분석을 교차해<br>' +
+              '<strong>입시 실전 보완 결론 + 미습득 개념 독학 설명 + 따라하기 예제 + 개념 연습 + 기본 활용 문제 + 친절 해설지</strong>를 한 번에 생성합니다.' +
             '</div>';
           }
           return html;
@@ -10322,7 +10809,7 @@
           }).length;
 
           if (titleEl) {
-            titleEl.innerHTML = trRemIc_("book", 17) + '<span>시험지 분석 기반 · 20~30분 개념 자습 워크북 스튜디오</span>';
+            titleEl.innerHTML = trRemIc_("book", 17) + '<span>전수 시험지 · 영재입시 연계 자습 워크북 스튜디오</span>';
           }
           if (subEl) {
             const scoreStr = ctx.curScore !== null ? ("이번 회차 " + ctx.curScore.toFixed(0) + "점") : "미응시";
@@ -10342,7 +10829,7 @@
                 return '<button type="button" class="tr-rem-subj-tab' + (c.idx === ctx.idx ? ' active' : '') + '" onclick="trRemSwitchSubj_(' + c.idx + ')">' +
                   (hasW ? '<span class="tr-rem-subj-ready" title="자습 워크북 생성 완료"></span>' : '<span class="tr-rem-subj-dot' + (c.needsRemedial ? ' is-weak' : '') + '"></span>') +
                   '<span>' + escR_(normRemSubj_(c.subject)) + '</span>' +
-                  '<span style="opacity:0.8;font-variant-numeric:tabular-nums;">' + escR_(sc) + (exCnt > 0 ? (' · 시험지' + exCnt) : '') + '</span>' +
+                  '<span style="opacity:0.8;font-variant-numeric:tabular-nums;">' + escR_(sc) + (exCnt > 0 ? (' · 전수' + exCnt + '장') : '') + '</span>' +
                 '</button>';
               }).join("") + '</div>';
             if (list.length > 1) {
@@ -10432,6 +10919,9 @@
           buildPrintHtml: buildRemedialPrintHtml_,
           buildBundlePrintHtml: buildMultiSubjectBundlePrintHtml_,
           computePlan: computeSubjectTypePlan_,
+          getCensus: getCensusForSubject_,
+          getAdmissionContext: getAdmissionContextForPrompt_,
+          formatExamEvidence: formatExamEvidenceForPrompt_,
           makeQrSvg: makeRemQrSvg_,
           decodeQr: decodeRemQrFromCanvas_,
           ensureJsQr: ensureJsQrReady_,
