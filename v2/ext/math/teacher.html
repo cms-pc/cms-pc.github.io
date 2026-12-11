@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211054126" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211060144" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -5862,11 +5862,20 @@
         return e;
       }
 
+      function recoverReportLatexControls_(str) {
+        return String(str === null || str === undefined ? "" : str)
+          .replace(/\x0c(?=(?:rac|orall)\b)/g, "\\f")
+          .replace(/\t(?=(?:imes|riangle|extbf|extrm|extit|ext|heta|ilde|frac|an|herefore|o)\b)/g, "\\t")
+          .replace(/\r(?=(?:ightarrow|ight|ho|floor|ceil)\b)/g, "\\r")
+          .replace(/\x08(?=(?:eta|ullet|inom|egin|ecause|mod|ig|ar)\b)/g, "\\b")
+          .replace(/\n(?=(?:eq|otin|abla|mid)\b)/g, "\\n");
+      }
+
       function normalizeReportLatexExpr_(rawExpr) {
-        let e = String(rawExpr || "").trim();
+        let e = recoverReportLatexControls_(rawExpr).trim();
         if (!e) return "";
         // HWP/JSON 이중 백슬래시(\\times, \\cdot, \\frac 등) -> 단일 백슬래시 즉시 복구
-        e = e.replace(/\\\\(?=(?:times|cdot|frac|dfrac|tfrac|sqrt|binom|le|leq|ge|geq|neq|ne|pm|mp|div|left|right|mathrm|text|mathbf|alpha|beta|gamma|delta|theta|pi|infty|sum|prod|int|lim|sin|cos|tan|log|ln|mid|parallel|perp|angle|circ|therefore|because|ldots|cdots|dots|quad|qquad|in|notin|subset|cup|cap|overline|bar|vec|hat|tilde|triangle|sim|equiv|approx)\b)/gi, "\\");
+        e = e.replace(/\\\\(?=(?:times|cdot|frac|dfrac|tfrac|sqrt|binom|le|leq|ge|geq|neq|ne|pm|mp|div|left|right|mathrm|text|textbf|mathbf|alpha|beta|gamma|delta|theta|pi|infty|sum|prod|int|lim|sin|cos|tan|log|ln|mid|parallel|perp|angle|measuredangle|circ|therefore|because|ldots|cdots|dots|quad|qquad|in|notin|subset|cup|cap|overline|bar|vec|overrightarrow|hat|widehat|tilde|widetilde|triangle|sim|cong|bullet|equiv|approx|implies|Rightarrow|iff)\b)/gi, "\\");
         e = fixUnbalancedReportLeftRight_(e);
         e = e.replace(/\^\s*\{\s*['′]+\s*\}/g, "'").replace(/\^\s*['′]+/g, "'");
         e = e.replace(/(\d+)\s*over\s*(\d+)/gi, "\\frac{$1}{$2}");
@@ -5902,7 +5911,7 @@
       }
 
       function renderReportMathHtml_(rawText, optAutoWrapBare) {
-        let src = String(rawText === null || rawText === undefined ? "" : rawText);
+        let src = recoverReportLatexControls_(rawText);
         if (!src) return "";
         src = src
           .replace(/\\\[([\s\S]+?)\\\]/g, (_, m) => "$$" + m.trim() + "$$")
@@ -5910,7 +5919,7 @@
 
         // 학생 답·모범 정답처럼 $ 구분자 없이 베어 LaTeX(a_n = {}_{n}\mathrm{C}_{2}...)만 들어온 경우 자동 수식 렌더링!
         if (optAutoWrapBare && src.indexOf("$") === -1) {
-          const hasLatexTok = /\\(?:frac|dfrac|sqrt|pi|binom|cdot|times|pm|mp|le|ge|neq|infty|mathrm|text|left|right|sin|cos|tan|ln|log|alpha|beta|gamma|theta)\b|\^\{|_\{\s*[^}]+\s*\}|[a-zA-Z]_[a-zA-Z0-9]/.test(src);
+          const hasLatexTok = /\\(?:frac|dfrac|sqrt|pi|binom|cdot|times|pm|mp|le|ge|neq|infty|mathrm|text|left|right|sin|cos|tan|ln|log|alpha|beta|gamma|theta|overline|angle|triangle|sim|cong|parallel|circ)\b|\^\{|_\{\s*[^}]+\s*\}|[a-zA-Z]_[a-zA-Z0-9]/.test(src);
           if (hasLatexTok) {
             if (!/[가-힣]/.test(src)) {
               src = "$" + src.trim() + "$";
@@ -5921,7 +5930,7 @@
           }
         }
 
-        const parts = src.split(/(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\n])+\$)/g);
+        const parts = src.split(/(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\n])+?\$)/g);
         return parts.map(part => {
           if (!part) return "";
           if (part.startsWith("$$") && part.endsWith("$$") && part.length > 4) {
@@ -5933,6 +5942,7 @@
           return escHtml_(part).replace(/\r?\n/g, "<br>");
         }).join("");
       }
+      window.renderReportMathHtml_ = renderReportMathHtml_;
 
       // 기존에 저장된 구버전 코멘트("[정답: a_n = _nC_2\{(n-1)a_n-2+2a...]")의 깨진 LaTeX 꼬리도 깔끔하게 표시
       function renderReportFeedbackHtml_(rawFb) {
@@ -10025,7 +10035,7 @@
               '<div class="rw-qr-box"><div class="rw-qr-svg">' + qrSvgHtml + '</div><div class="rw-qr-cap">' + escR_(wsId) + '</div></div>' +
             '</div>' +
             '<div class="rw-info-strip">' +
-              '<span><strong>혼자 공부 목표:</strong> ' + escR_(ws.targetSummary || subjNm) + '</span>' +
+              '<span><strong>혼자 공부 목표:</strong> ' + renderReportMathHtml_(ws.targetSummary || subjNm, false) + '</span>' +
               '<span>개념 ' + cMods.length + '개 · 기본문제 ' + probs.length + '문항 · 예상 <strong>' + estMin + '분</strong></span>' +
             '</div>';
 
@@ -10044,7 +10054,7 @@
             cMods.forEach(function(m, mi) {
               const cleanSvg = (typeof trNsnSanitizeSvg_ === "function" && m.svg) ? trNsnSanitizeSvg_(m.svg) : "";
               part1Html += '<div class="rw-cmod">' +
-                '<div class="rw-cmod-hd"><strong>개념 ' + (mi + 1) + '. ' + escR_(m.conceptName) + '</strong>' + (m.linkedType ? ('<span class="rw-cmod-tag">' + escR_(m.linkedType) + '</span>') : '') + '</div>' +
+                '<div class="rw-cmod-hd"><strong>개념 ' + (mi + 1) + '. ' + renderReportMathHtml_(m.conceptName, false) + '</strong>' + (m.linkedType ? ('<span class="rw-cmod-tag">' + escR_(m.linkedType) + '</span>') : '') + '</div>' +
                 (m.summaryRule ? ('<div class="rw-cmod-rule">' + renderReportMathHtml_(m.summaryRule, false) + '</div>') : '') +
                 '<div class="rw-cmod-body">' +
                   '<div class="rw-cmod-exp">' + renderReportMathHtml_(m.explanation || "", false) + '</div>' +
@@ -10107,7 +10117,7 @@
             }).join("") +
             '</div>' +
             '<div class="rw-footer">' +
-              '<span>' + escR_(ws.encourageNote || "혼자 끝까지 풀어낸 문제가 실력이 됩니다.") + '</span>' +
+              '<span>' + renderReportMathHtml_(ws.encourageNote || "혼자 끝까지 풀어낸 문제가 실력이 됩니다.", false) + '</span>' +
               '<span>소요 시간: ____분 &nbsp;|&nbsp; 개념 이해: □ 완료 &nbsp; □ 복습 &nbsp;|&nbsp; 우측 상단 QR 낙서 금지</span>' +
             '</div>' +
           '</div>';
@@ -10135,7 +10145,7 @@
                 return '<div class="rw-sol-card">' +
                   '<div class="rw-sol-head"><span>(' + (i + 1) + ') ' + escR_(p.conceptName || p.type) + '</span><span class="rw-sol-ans">정답: ' + renderReportMathHtml_(p.answer || "-", false) + '</span></div>' +
                   '<div class="rw-sol-body">' + renderReportMathHtml_(p.solution || "", false) + '</div>' +
-                  (p.teachTip ? ('<div class="rw-sol-tip"><strong>핵심 체크</strong> ' + escR_(p.teachTip) + '</div>') : '') +
+                  (p.teachTip ? ('<div class="rw-sol-tip"><strong>핵심 체크</strong> ' + renderReportMathHtml_(p.teachTip, false) + '</div>') : '') +
                 '</div>';
               }).join("") +
             '</div>' +
@@ -10566,8 +10576,8 @@
                 return '<label class="tr-rem-mc-row">' +
                   '<input type="checkbox" ' + (c.checked !== false ? 'checked' : '') + ' onchange="trRemToggleDiagnosedConcept_(' + ci + ')">' +
                   '<div style="flex:1;">' +
-                    '<div><strong>' + escR_(c.conceptName) + '</strong>' + (c.linkedType ? (' <span class="tr-rem-qtag">' + escR_(c.linkedType) + '</span>') : '') + ' <span class="tr-rem-qtag">' + escR_(c.priority || '최우선') + '</span></div>' +
-                    (c.evidenceFromExam ? ('<div style="font-size:11.2px;color:#475569;margin-top:2px;">근거: ' + escR_(c.evidenceFromExam) + '</div>') : '') +
+                    '<div><strong>' + renderReportMathHtml_(c.conceptName, false) + '</strong>' + (c.linkedType ? (' <span class="tr-rem-qtag">' + escR_(c.linkedType) + '</span>') : '') + ' <span class="tr-rem-qtag">' + escR_(c.priority || '최우선') + '</span></div>' +
+                    (c.evidenceFromExam ? ('<div style="font-size:11.2px;color:#475569;margin-top:2px;">근거: ' + renderReportMathHtml_(c.evidenceFromExam, false) + '</div>') : '') +
                   '</div>' +
                 '</label>';
               }).join("") + '</div>' +
@@ -10658,7 +10668,7 @@
                 const cleanSvg = (typeof trNsnSanitizeSvg_ === "function" && m.svg) ? trNsnSanitizeSvg_(m.svg) : "";
                 html += '<div class="tr-rem-cmod">' +
                   '<div class="tr-rem-cmod-head">' +
-                    '<strong style="font-size:13.5px;">개념 ' + (mi + 1) + '. ' + escR_(m.conceptName) + '</strong>' +
+                    '<strong style="font-size:13.5px;">개념 ' + (mi + 1) + '. ' + renderReportMathHtml_(m.conceptName, false) + '</strong>' +
                     (m.linkedType ? '<span class="tr-rem-qtag">' + escR_(m.linkedType) + '</span>' : '') +
                   '</div>' +
                   (m.summaryRule ? '<div class="tr-rem-cmod-rule">' + renderReportMathHtml_(m.summaryRule, false) + '</div>' : '') +
@@ -10733,7 +10743,7 @@
                     '<div class="tr-rem-qsol">' +
                       '<div style="font-weight:700;color:#1d4ed8;margin-bottom:4px;">정답: ' + renderReportMathHtml_(p.answer || "-", false) + '</div>' +
                       '<div>' + renderReportMathHtml_(p.solution || "", false) + '</div>' +
-                      (p.teachTip ? ('<div style="margin-top:5px;font-size:11px;color:#64748b;"><strong>핵심 체크:</strong> ' + escR_(p.teachTip) + '</div>') : '') +
+                      (p.teachTip ? ('<div style="margin-top:5px;font-size:11px;color:#64748b;"><strong>핵심 체크:</strong> ' + renderReportMathHtml_(p.teachTip, false) + '</div>') : '') +
                     '</div>'
                   ) : '');
               }
@@ -11119,7 +11129,7 @@
             '<strong>초고속 3중 안전 보관 구조 (구글 시트 락·지연 0ms):</strong> ' +
             '① <strong>APAC Cloudflare D1</strong> 즉시 저장·열람(0.03~0.15초) · ' +
             '② <strong>OneDrive 반별·학생별 폴더</strong>에 JSON + 오프라인 인쇄용 HTML 자동 정리 · ' +
-            '③ <strong>매일 새벽 D1 전체 SQL 스냅샷 자동 백업</strong>. 새 채점 시험지가 추가되면 기존 미채점 워크북을 자동으로 최신 데이터 기준 개선합니다.' +
+            '③ <strong>매일 새벽 무중단 D1 JSON 스냅샷 자동 백업</strong>. 새 채점 시험지가 추가되면 기존 미채점 워크북을 자동으로 최신 데이터 기준 개선합니다.' +
           '</div>';
 
           if (RB.busyMsg) {
@@ -11259,22 +11269,60 @@
           });
         };
 
+        function ensureKatexReadyForPrint_() {
+          if (typeof window.katex !== "undefined" && typeof window.katex.renderToString === "function") {
+            return Promise.resolve(true);
+          }
+          return loadScriptOnce_([
+            "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"
+          ], function() { return typeof window.katex !== "undefined" && typeof window.katex.renderToString === "function"; });
+        }
+
         window.trRemBatchPrintWs_ = function(wsId) {
           if (!wsId) return;
+          const w = window.open("", "_blank", "width=1000,height=1120");
+          if (w) {
+            w.document.open();
+            w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>자습 워크북 불러오는 중...</title></head><body style="font-family:sans-serif;padding:36px;text-align:center;color:#475569;">D1 보관함에서 자습 워크북(' + escR_(wsId) + ')을 불러오고 수식을 조판하는 중입니다...</body></html>');
+            w.document.close();
+          }
           RB.busyMsg = "D1에서 학습지(" + wsId + ")를 0.1초 불러오는 중입니다...";
           renderBatchModal_();
-          callMathServer_("getRemedialWorksheetById", [wsId]).then(function(res) {
+          Promise.all([
+            callMathServer_("getRemedialWorksheetById", [wsId]),
+            ensureKatexReadyForPrint_()
+          ]).then(function(pair) {
+            const res = pair[0];
             RB.busyMsg = "";
             if (res && res.success && res.worksheet) {
-              const html = buildRemedialPrintHtml_(res.worksheet, true);
-              const w = window.open("", "_blank");
-              if (w) { w.document.open(); w.document.write(html); w.document.close(); }
-              else { RB.busyMsg = "팝업이 차단되어 인쇄 창을 열지 못했습니다. 팝업을 허용해 주세요."; }
+              const wsObj = res.worksheet;
+              const pseudoCtx = {
+                stuName: wsObj.stuName || (wsObj.meta && wsObj.meta.stuName) || "학생",
+                erpId: wsObj.erpId || (wsObj.meta && wsObj.meta.erpId) || "",
+                ban: wsObj.ban || (wsObj.meta && wsObj.meta.ban) || "",
+                school: (wsObj.meta && wsObj.meta.school) || "",
+                subject: wsObj.subject || (wsObj.meta && wsObj.meta.subject) || "수학",
+                book: wsObj.book || (wsObj.meta && wsObj.meta.book) || "",
+                pureRound: wsObj.pureRound || (wsObj.meta && wsObj.meta.pureRound) || ""
+              };
+              const html = buildRemedialPrintHtml_(pseudoCtx, wsObj, true);
+              if (w && !w.closed) {
+                w.document.open();
+                w.document.write(html);
+                w.document.close();
+              } else {
+                const w2 = window.open("", "_blank", "width=1000,height=1120");
+                if (w2) { w2.document.open(); w2.document.write(html); w2.document.close(); }
+                else { RB.busyMsg = "팝업이 차단되어 인쇄 창을 열지 못했습니다. 팝업을 허용해 주세요."; }
+              }
             } else {
+              if (w && !w.closed) w.close();
               RB.busyMsg = "학습지를 불러오지 못했습니다: " + ((res && res.msg) || wsId);
             }
             renderBatchModal_();
           }).catch(function(err) {
+            if (w && !w.closed) w.close();
             RB.busyMsg = "조회 오류: " + (err && err.message ? err.message : String(err));
             renderBatchModal_();
           });
