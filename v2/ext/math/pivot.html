@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211110536" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211112754" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6553,6 +6553,18 @@
         display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
         padding: 13px 20px; border-top: 1px solid #e2e8f0; background: #f8fafc;
       }
+      .pv-rem-dist-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        height: 24px; padding: 0 8px; border-radius: 999px; font-family: inherit;
+        font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+        border: 1px solid #cbd5e1; background: #fff; color: #475569;
+        font-variant-numeric: tabular-nums; transition: background .15s, border-color .15s;
+      }
+      .pv-rem-dist-btn:hover { background: #f8fafc; border-color: #94a3b8; }
+      .pv-rem-dist-btn.is-done { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+      .pv-rem-dist-btn.is-part { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+      .pv-rem-dist-btn.is-none { background: #fff7ed; border-color: #fed7aa; color: #c2410c; }
+      .pv-rem-ws-chip.is-dist { opacity: 0.72; border-style: dashed; }
     </style>
 
     <div id="pvRemBackdrop" onclick="if(event.target===this) closePivotRemedialPrintModal_()">
@@ -6613,6 +6625,67 @@
           };
           const ttl = stu && stu.attNote ? (' title="' + escP_(stu.attNote) + '"') : '';
           return '<span class="pv-rem-att-chip ' + escP_(st) + '"' + ttl + '>' + escP_(lblMap[st] || st) + '</span>';
+        }
+        function fmtDistShortP_(dtStr) {
+          const m = String(dtStr || "").match(/(\d{4})-(\d{2})-(\d{2})/);
+          return m ? (Number(m[2]) + "/" + Number(m[3])) : "";
+        }
+        function getStuDistStateP_(stu) {
+          const wsList = getFilteredWsForStuP_(stu);
+          let distCnt = 0;
+          let latestAt = "";
+          let latestBy = "";
+          wsList.forEach(function(w) {
+            if (w && w.distributedAt) {
+              distCnt++;
+              if (String(w.distributedAt) > latestAt) {
+                latestAt = String(w.distributedAt);
+                latestBy = String(w.distributedBy || "");
+              }
+            }
+          });
+          return { total: wsList.length, distCnt: distCnt, undistCnt: Math.max(0, wsList.length - distCnt), latestAt: latestAt, latestBy: latestBy };
+        }
+        function getActorNameP_() {
+          try { return String(localStorage.getItem("CMS_MIN_TEACHER") || "").trim() || "담당 선생님"; } catch (_) { return "담당 선생님"; }
+        }
+        function applyDistLocalP_(wsIdSet, distributed, dtStr, actor, method) {
+          (PVS.students || []).forEach(function(s) {
+            (s.worksheets || []).forEach(function(w) {
+              if (!w || !wsIdSet[w.wsId]) return;
+              if (distributed) {
+                w.distributedAt = dtStr;
+                w.distributedBy = actor;
+                w.distributedMethod = method || "manual";
+              } else {
+                w.distributedAt = "";
+                w.distributedBy = "";
+                w.distributedMethod = "";
+              }
+            });
+          });
+        }
+        function markDistServerP_(items, distributed, method) {
+          const clean = (Array.isArray(items) ? items : []).filter(function(x) { return x && x.wsId; });
+          if (!clean.length) return Promise.resolve(null);
+          const actor = getActorNameP_();
+          const nowKst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().replace("T", " ").slice(0, 16);
+          const set = {};
+          clean.forEach(function(x) { set[x.wsId] = true; });
+          applyDistLocalP_(set, Boolean(distributed), nowKst, actor, method || "manual");
+          renderPvRemModal_();
+          return callMathRpcP_("markRemedialWorkbooksDistributed", [{
+            items: clean,
+            distributed: Boolean(distributed),
+            actor: actor,
+            method: method || "manual"
+          }]).then(function(res) {
+            if (res && res.success && res.distributed) {
+              applyDistLocalP_(set, true, res.distributedAt || nowKst, res.distributedBy || actor, method || "manual");
+              renderPvRemModal_();
+            }
+            return res;
+          }).catch(function() { return null; });
         }
         const PVS = {
           open: false,
@@ -7375,10 +7448,25 @@
 
         function syncSelectedWsByAttModeP_() {
           PVS.selectedWsIds = {};
+          if (PVS.filterMode === "undistributed") {
+            PVS.students.forEach(function(stu) {
+              getFilteredWsForStuP_(stu).forEach(function(w) {
+                if (w.status !== "graded" && !w.distributedAt) PVS.selectedWsIds[w.wsId] = true;
+              });
+            });
+            return;
+          }
+          let hasAnyUndist = false;
           PVS.students.forEach(function(stu) {
             if (!matchesAttModeP_(stu, PVS.attMode)) return;
             getFilteredWsForStuP_(stu).forEach(function(w) {
-              if (w.status !== "graded") PVS.selectedWsIds[w.wsId] = true;
+              if (w.status !== "graded" && !w.distributedAt) hasAnyUndist = true;
+            });
+          });
+          PVS.students.forEach(function(stu) {
+            if (!matchesAttModeP_(stu, PVS.attMode)) return;
+            getFilteredWsForStuP_(stu).forEach(function(w) {
+              if (w.status !== "graded" && (!hasAnyUndist || !w.distributedAt)) PVS.selectedWsIds[w.wsId] = true;
             });
           });
         }
@@ -7420,6 +7508,8 @@
           const isM = PVS.track === "M";
           const attPool = PVS.students.filter(function(s) { return matchesAttModeP_(s, PVS.attMode); });
           const readyStus = attPool.filter(function(s) { return getFilteredWsForStuP_(s).length > 0; });
+          const undistAllStus = PVS.students.filter(function(s) { return getStuDistStateP_(s).undistCnt > 0; });
+          const distAllCnt = PVS.students.filter(function(s) { const ds = getStuDistStateP_(s); return ds.total > 0 && ds.undistCnt === 0; }).length;
           const lowStus = attPool.filter(function(s) { return s.tier && s.tier.key === "low"; });
           const midStus = attPool.filter(function(s) { return s.tier && s.tier.key === "mid"; });
           const highStus = attPool.filter(function(s) { return s.tier && s.tier.key === "high"; });
@@ -7463,13 +7553,14 @@
 
           let visibleStus = attPool;
           if (PVS.filterMode === "ready") visibleStus = readyStus;
+          else if (PVS.filterMode === "undistributed") visibleStus = undistAllStus;
           else if (PVS.filterMode === "low") visibleStus = lowStus;
           else if (PVS.filterMode === "mid") visibleStus = midStus;
           else if (PVS.filterMode === "high") visibleStus = highStus;
           else if (PVS.filterMode === "all_raw") visibleStus = PVS.students;
           const missingVisibleStus = visibleStus.filter(function(s) { return matchesAttModeP_(s, PVS.attMode) && getFilteredWsForStuP_(s).length === 0; });
           const missingAllStus = attPool.filter(function(s) { return getFilteredWsForStuP_(s).length === 0; });
-          const genTargetStus = (PVS.filterMode === "ready" || PVS.filterMode === "all_raw" || !missingVisibleStus.length) ? missingAllStus : missingVisibleStus;
+          const genTargetStus = (PVS.filterMode === "ready" || PVS.filterMode === "undistributed" || PVS.filterMode === "all_raw" || !missingVisibleStus.length) ? missingAllStus : missingVisibleStus;
           const attTagPfx = PVS.attMode === "present_only" ? "출석자 " : (PVS.attMode === "exclude_absent" ? "등원예정 " : "");
           const genBtnLabel = (PVS.filterMode === "low")
             ? (attTagPfx + (isM ? "M1 기초" : "G1 개념보강") + " 미생성 " + genTargetStus.length + "명 생성 요청")
@@ -7564,6 +7655,7 @@
           html += '<div class="pv-rem-toolbar">' +
             '<div class="pv-rem-pills">' +
               '<button type="button" class="pv-rem-pill' + (PVS.filterMode === "ready" ? ' active' : '') + '" onclick="pvRemSetFilter_(\'ready\')">준비 완료 (' + readyStus.length + '명)</button>' +
+              '<button type="button" class="pv-rem-pill' + (PVS.filterMode === "undistributed" ? ' active' : '') + '" onclick="pvRemSetFilter_(\'undistributed\')" title="현재 선택한 회차 워크북을 아직 배부받지 못한 학생만 모아 봅니다 (결석·보강생 포함)">미배부만 (' + undistAllStus.length + '명' + (distAllCnt > 0 ? (' · 배부완료 ' + distAllCnt) : '') + ')</button>' +
               (PVS.attSource !== "live_portal"
                 ? '<button type="button" class="pv-rem-pill' + (PVS.filterMode === "low" ? ' active' : '') + '" onclick="pvRemSetFilter_(\'low\')">' + (isM ? 'M1 기초보강' : 'G1 개념보강') + ' (' + lowStus.length + '명)</button>' +
                   '<button type="button" class="pv-rem-pill' + (PVS.filterMode === "mid" ? ' active' : '') + '" onclick="pvRemSetFilter_(\'mid\')">' + (isM ? 'M2 KMO1차' : 'G2 영재실전') + ' (' + midStus.length + '명)</button>' +
@@ -7575,10 +7667,13 @@
                 : '') +
             '</div>' +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-              '<button type="button" class="pv-rem-btn sm" onclick="pvRemSelectAll_(true)">' + (PVS.attMode === "all" ? '준비 완료 전체 선택' : '현재 출석 기준 선택') + '</button>' +
+              '<button type="button" class="pv-rem-btn sm" onclick="pvRemSelectAll_(true)">' + (PVS.filterMode === "undistributed" ? '미배부 전체 선택' : (PVS.attMode === "all" ? '준비 완료 전체 선택' : '현재 출석 기준 선택')) + '</button>' +
               '<button type="button" class="pv-rem-btn sm" onclick="pvRemSelectAll_(false)">선택 해제</button>' +
+              (packets.length > 0
+                ? '<button type="button" class="pv-rem-btn sm" onclick="pvRemMarkSelectedDist_(true)" title="선택한 학생들의 워크북을 배부 완료로 일괄 기록합니다 (PDF 출력·직접 배부 시 사용)">선택 배부완료 처리</button>'
+                : '') +
               (genTargetStus.length > 0
-                ? '<button type="button" class="pv-rem-btn sm pri" onclick="pvRemTriggerMissingTier_()" title="현재 선택한 과정 과목(' + escP_(PVS.courseSubjects.join(", ")) + ')으로 수준별(개념보강/실전/심화변형) 맞춤 워크북을 맥 서버컴 네온 배치에 요청합니다">' + escP_(genBtnLabel) + '</button>'
+                ? '<button type="button" class="pv-rem-btn sm pri" onclick="pvRemTriggerMissingTier_()" title="현재 선택한 과정 과목(' + escP_(PVS.courseSubjects.join(", ")) + ')으로 수준별(개념보강/실전/심화변형) 맞춤 워크북을 맥 서버컴 마스터 배치에 요청합니다">' + escP_(genBtnLabel) + '</button>'
                 : '') +
             '</div>' +
           '</div>';
@@ -7682,7 +7777,7 @@
 
           html += '<div class="pv-rem-tbl-wrap"><div style="max-height:360px;overflow-y:auto;">' +
             (visibleStus.length
-              ? '<table class="pv-rem-tbl"><thead><tr><th style="width:34px;">선택</th><th>학생 (학번 · 반)</th><th style="width:74px;">출석</th><th style="width:82px;">' + (PVS.attSource === "live_portal" ? '구분' : '교재 평균') + '</th><th>사전 생성 자습 워크북 (과목별 선택)</th><th style="text-align:right;width:190px;">개별 출력</th></tr></thead><tbody>' +
+              ? '<table class="pv-rem-tbl"><thead><tr><th style="width:34px;">선택</th><th>학생 (학번 · 반)</th><th style="width:70px;">출석</th><th style="width:94px;">배부 상태</th><th style="width:80px;">' + (PVS.attSource === "live_portal" ? '구분' : '교재 평균') + '</th><th>사전 생성 자습 워크북 (과목별 선택)</th><th style="text-align:right;width:190px;">개별 출력</th></tr></thead><tbody>' +
                 visibleStus.map(function(stu) {
                   const wsList = getFilteredWsForStuP_(stu);
                   const selList = wsList.filter(function(w) { return Boolean(PVS.selectedWsIds[w.wsId]); });
@@ -7690,11 +7785,20 @@
                   const allOn = hasReady && selList.length === wsList.length;
                   const avgTxt = stu.avgScore != null ? (stu.avgScore.toFixed(1) + "점") : "-";
                   const isExcl = !matchesAttModeP_(stu, PVS.attMode);
-                  return '<tr' + (isExcl ? ' class="is-att-excl"' : '') + '>' +
+                  const ds = getStuDistStateP_(stu);
+                  const distCellHtml = !hasReady
+                    ? '<span style="color:#cbd5e1;font-size:11px;">-</span>'
+                    : (ds.undistCnt === 0
+                        ? '<button type="button" class="pv-rem-dist-btn is-done" onclick="pvRemToggleStuDist_(\'' + escP_(stu.erpId) + '\', false)" title="배부 완료 (' + escP_(ds.latestAt) + (ds.latestBy ? (' · ' + escP_(ds.latestBy)) : '') + ') — 클릭 시 미배부로 되돌립니다">배부완료 ' + escP_(fmtDistShortP_(ds.latestAt)) + '</button>'
+                        : (ds.distCnt > 0
+                            ? '<button type="button" class="pv-rem-dist-btn is-part" onclick="pvRemToggleStuDist_(\'' + escP_(stu.erpId) + '\', true)" title="일부 과목만 배부됨 — 클릭 시 전체 배부 완료 처리">' + ds.distCnt + '/' + ds.total + ' 배부</button>'
+                            : '<button type="button" class="pv-rem-dist-btn is-none" onclick="pvRemToggleStuDist_(\'' + escP_(stu.erpId) + '\', true)" title="아직 미배부 — 클릭 시 수동 배부 완료 처리 (스테이플 출력 시 자동 기록됨)">미배부</button>'));
+                  return '<tr' + (isExcl && PVS.filterMode !== "undistributed" ? ' class="is-att-excl"' : '') + '>' +
                     '<td><input type="checkbox" ' + (allOn ? 'checked ' : '') + (!hasReady || PVS.printing ? 'disabled ' : '') + 'onchange="pvRemToggleStudent_(\'' + escP_(stu.erpId) + '\', this.checked)"></td>' +
                     '<td><strong>' + escP_(stu.name) + '</strong> <span style="color:#64748b;font-size:11px;">' + escP_(stu.erpId || "학번미연결") + '</span>' +
                       '<div style="font-size:11px;color:#64748b;">' + escP_([stu.ban, stu.school].filter(Boolean).join(" · ")) + '</div></td>' +
                     '<td>' + attBadgeHtmlP_(stu) + '</td>' +
+                    '<td>' + distCellHtml + '</td>' +
                     '<td>' +
                       (stu.avgScore != null
                         ? '<span class="pv-rem-score-tag ' + (stu.isWeak ? 'weak' : 'ok') + '">' + escP_(avgTxt) + '</span>'
@@ -7721,9 +7825,10 @@
                           const annTag = (annEnt && PVS.includeAnnotSheet)
                             ? (' · 첨삭지' + (!annEnt.exactRound && annEnt.round ? ('(' + annEnt.round + '회)') : ''))
                             : '';
-                          return '<label class="pv-rem-ws-chip' + (on ? ' is-on' : '') + '">' +
+                          const distTag = w.distributedAt ? (' · 배부완료(' + fmtDistShortP_(w.distributedAt) + ')') : '';
+                          return '<label class="pv-rem-ws-chip' + (on ? ' is-on' : '') + (w.distributedAt ? ' is-dist' : '') + '">' +
                             '<input type="checkbox" ' + (on ? 'checked ' : '') + (PVS.printing ? 'disabled ' : '') + 'onchange="pvRemToggleWs_(\'' + escP_(w.wsId) + '\', this.checked)" style="margin:0;">' +
-                            '<span>' + escP_(tTag) + escP_(normSubjP_(w.subject)) + ' · ' + escP_(rTag) + escP_(cntTxt) + escP_(annTag) + escP_(imp) + '</span>' +
+                            '<span>' + escP_(tTag) + escP_(normSubjP_(w.subject)) + ' · ' + escP_(rTag) + escP_(cntTxt) + escP_(annTag) + escP_(imp) + escP_(distTag) + '</span>' +
                           '</label>';
                         }).join("");
                         const actList = activeByErp[stu.erpId] || [];
@@ -8155,7 +8260,28 @@
 
         window.pvRemSetFilter_ = function(mode) {
           PVS.filterMode = mode;
+          if (mode === "undistributed") syncSelectedWsByAttModeP_();
           renderPvRemModal_();
+        };
+
+        window.pvRemToggleStuDist_ = function(erpId, toDistributed) {
+          const stu = PVS.students.find(function(s) { return s.erpId === erpId; });
+          if (!stu) return;
+          const items = getFilteredWsForStuP_(stu).map(function(w) { return { wsId: w.wsId, erpId: stu.erpId }; });
+          markDistServerP_(items, Boolean(toDistributed), "manual");
+        };
+
+        window.pvRemMarkSelectedDist_ = function(toDistributed) {
+          const packets = getSelectedStudentPacketsP_();
+          const items = [];
+          packets.forEach(function(pk) {
+            (pk.wsList || []).forEach(function(w) { items.push({ wsId: w.wsId, erpId: pk.stu.erpId }); });
+          });
+          if (!items.length) return;
+          markDistServerP_(items, Boolean(toDistributed), "manual").then(function() {
+            PVS.infoMsg = "선택한 " + packets.length + "명(" + items.length + "부) 워크북을 배부 완료로 기록했습니다.";
+            renderPvRemModal_();
+          });
         };
 
         window.pvRemToggleWs_ = function(wsId, checked) {
@@ -8179,6 +8305,12 @@
           PVS.selectedWsIds = {};
           if (on) {
             PVS.students.forEach(function(stu) {
+              if (PVS.filterMode === "undistributed") {
+                getFilteredWsForStuP_(stu).forEach(function(w) {
+                  if (!w.distributedAt) PVS.selectedWsIds[w.wsId] = true;
+                });
+                return;
+              }
               if (!matchesAttModeP_(stu, PVS.attMode)) return;
               getFilteredWsForStuP_(stu).forEach(function(w) { PVS.selectedWsIds[w.wsId] = true; });
             });
@@ -8323,7 +8455,9 @@
               const j = await resp.json();
               if (j && j.ok) {
                 okCnt++;
-                PVS.progText = "[" + (i + 1) + "/" + packets.length + "] " + pk.stu.name + " 전송 완료 (" + (j.pageCount || "?") + "쪽 · " + (j.stapleApplied || PVS.stapleMode) + ")";
+                const distItems = (pk.wsList || []).map(function(w) { return { wsId: w.wsId, erpId: pk.stu.erpId }; });
+                markDistServerP_(distItems, true, "staple");
+                PVS.progText = "[" + (i + 1) + "/" + packets.length + "] " + pk.stu.name + " 전송·배부완료 (" + (j.pageCount || "?") + "쪽 · " + (j.stapleApplied || PVS.stapleMode) + ")";
               } else {
                 failCnt++;
                 PVS.progText = "[" + (i + 1) + "/" + packets.length + "] " + pk.stu.name + " 출력 오류: " + ((j && j.error) || "실패");
