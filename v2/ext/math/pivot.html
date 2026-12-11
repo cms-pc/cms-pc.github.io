@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211061611" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211061931" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6456,7 +6456,8 @@
             .replace(/\t(?=(?:imes|riangle|extbf|extrm|extit|ext|heta|ilde|frac|an|herefore|o)\b)/g, "\\t")
             .replace(/\r(?=(?:ightarrow|ight|ho|floor|ceil)\b)/g, "\\r")
             .replace(/\x08(?=(?:eta|ullet|inom|egin|ecause|mod|ig|ar)\b)/g, "\\b")
-            .replace(/\n(?=(?:eq|otin|abla|mid)\b)/g, "\\n");
+            .replace(/\n(?=(?:eq|otin|abla|mid)\b)/g, "\\n")
+            .replace(/([0-9A-Za-z})'\]|]\s*)\n(?=e(?=\s+[\dA-Za-z\\({-]))/g, "$1\\n");
         }
 
         function normLatexP_(rawExpr) {
