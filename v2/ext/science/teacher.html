@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261210150338" data-ext-app="science"></script>
+  <script src="../cms-ext-shim.js?v=20261211041809" data-ext-app="science"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -4870,8 +4870,8 @@
                     "<button type=\"button\" onclick=\"trStepWeakDrillCnt_(1)\" aria-label=\"문항 수 늘리기\" style=\"width:22px;height:22px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#0f172a;font-weight:700;cursor:pointer;line-height:1;\">+</button>" +
                   "</label>" +
                   "<select id=\"trWeakDrillDiffSel\" class=\"tr-weak-sel\" aria-label=\"보강 난이도\">" +
-                  "<option value=\"beginner\">초급 · 개념 다지기</option>" +
-                  "<option value=\"step_basic\" selected>STEP 기본 (권장)</option>" +
+                  "<option value=\"beginner\" selected>초급 · 쉬운 보강 (권장)</option>" +
+                  "<option value=\"step_basic\">STEP 기본</option>" +
                   "<option value=\"high_std\">표준 · 응용 보강</option>" +
                 "</select>" +
               "</div>" +
@@ -4970,7 +4970,7 @@
           weakMajors: weakMajors,
           errorHabits: (prof.errorHabits || []).slice(0, 4),
           targetCount: Math.max(1, Math.min(20, Number((cntSel && cntSel.value) || 6))),
-          targetDiff: String((diffSel && diffSel.value) || "step_basic")
+          targetDiff: String((diffSel && diffSel.value) || "beginner")
         };
         try { localStorage.setItem("sci_weakness_drill_handoff_v1", JSON.stringify(handoff)); } catch (_) {}
         window.open(getTrBankWeakDrillUrl_(), "_blank", "noopener");
