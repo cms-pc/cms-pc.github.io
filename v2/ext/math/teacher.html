@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261211095142" data-ext-app="math"></script>
+  <script src="../cms-ext-shim.js?v=20261211095451" data-ext-app="math"></script>
     <meta charset="UTF-8">
     <base target="_top">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10666,10 +10666,11 @@
             const fetchPromise = missingReqs.length
               ? callMathServer_("getAnnotatedSheetDetailsBatch", [missingReqs])
                   .then(function(res) {
-                    const map = (res && res.success && res.results && typeof res.results === "object") ? res.results : {};
-                    Object.keys(map).forEach(function(k) {
-                      const item = map[k];
-                      if (item && item.ok) annotatedDetailCache.set(k, item);
+                    const items = (res && res.success && Array.isArray(res.items)) ? res.items : [];
+                    items.forEach(function(item) {
+                      if (item && (item.success !== false) && item.sheetName && item.matchKey) {
+                        annotatedDetailCache.set(item.sheetName + "|" + item.matchKey, item);
+                      }
                     });
                   })
                   .catch(function() {})
