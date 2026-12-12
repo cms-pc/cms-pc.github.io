@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261212025250" data-ext-app="science"></script>
+  <script src="../cms-ext-shim.js?v=20261212032126" data-ext-app="science"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -832,7 +832,11 @@
               전체 출결 현황(읽기 전용)과 학부모처럼 학생별 성적 조회만 허용되는 전용 계정입니다. 자동채점·시험지·성적 입력·출석 수정·문제은행·팀채팅·설정은 서버에서 전면 차단됩니다.
             </div>
             <div class="f-row" style="margin-bottom:8px;">
-              <label for="cfgNewViewerPw">준관리자 비밀번호 설정 / 변경 (8자리 이상 · 선생님 비밀번호와 다르게 입력)</label>
+              <label for="cfgViewerId">준관리자 로그인 아이디 (영문·숫자·한글 3~32자)</label>
+              <input type="text" id="cfgViewerId" autocomplete="off" placeholder="예: cmsmanager">
+            </div>
+            <div class="f-row" style="margin-bottom:8px;">
+              <label for="cfgNewViewerPw">준관리자 비밀번호 설정 / 변경 (4자리 이상 · 선생님 비밀번호와 다르게 입력)</label>
               <input type="password" id="cfgNewViewerPw" autocomplete="new-password" placeholder="변경하지 않으려면 비워두세요">
             </div>
             <label style="display:inline-flex; align-items:center; gap:7px; font-size:12.3px; font-weight:600; color:#b91c1c; cursor:pointer;">
@@ -4744,6 +4748,8 @@
           document.getElementById("cfgPassCutScore").value = String(res.settingsForAdmin.passCutScore || (res.config && res.config.passCutScore) || 70);
           document.getElementById("cfgHiddenSheets").value = res.settingsForAdmin.hiddenSheets || "";
           document.getElementById("cfgNewTeacherPw").value = "";
+          const vidEl = document.getElementById("cfgViewerId");
+          if (vidEl) vidEl.value = res.settingsForAdmin.viewerId || "";
           const vpEl = document.getElementById("cfgNewViewerPw");
           if (vpEl) vpEl.value = "";
           const vdEl = document.getElementById("cfgDisableViewerPw");
@@ -6886,8 +6892,10 @@
 
       function submitUpdateSettings() {
         const newPw = document.getElementById("cfgNewTeacherPw").value.trim();
+        const viewerIdEl = document.getElementById("cfgViewerId");
         const newViewerPwEl = document.getElementById("cfgNewViewerPw");
         const disableViewerEl = document.getElementById("cfgDisableViewerPw");
+        const newViewerId = viewerIdEl ? viewerIdEl.value.trim() : "";
         const newViewerPw = newViewerPwEl ? newViewerPwEl.value.trim() : "";
         const disableViewer = Boolean(disableViewerEl && disableViewerEl.checked);
         const cutVal = Math.max(1, Math.min(100, parseInt(document.getElementById("cfgPassCutScore").value, 10) || 70));
@@ -6900,6 +6908,7 @@
           hiddenSheets: document.getElementById("cfgHiddenSheets").value.trim()
         };
         if (newPw) payload.newTeacherPw = newPw;
+        if (newViewerId) payload.newViewerId = newViewerId;
         if (disableViewer) payload.disableViewerPw = true;
         else if (newViewerPw) payload.newViewerPw = newViewerPw;
         showHud("센터 설정을 구글 시트 '설정' 탭에 저장하는 중입니다...");
