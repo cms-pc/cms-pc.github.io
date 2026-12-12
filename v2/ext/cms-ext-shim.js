@@ -11,7 +11,7 @@
   var RAM_TTL_MS = 25000;
   window.__CMS_STANDALONE_V2__ = true;
   window.__CMS_EXT_APP__ = APP_NAME;
-  window.__CMS_V2_BUILD__ = "20261212092344";
+  window.__CMS_V2_BUILD__ = "20261212093836";
 
   // 안전하게 IndexedDB SWR 캐시 가능한 읽기 전용 메서드 목록 (성적입력/출석부 시트 입력 직전 조회는 항상 최신 통신!)
   var SWR_METHODS = {
