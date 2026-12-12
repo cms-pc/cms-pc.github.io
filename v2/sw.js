@@ -1,5 +1,5 @@
-/* CMS 평촌 V2 초고속 정적 캐시 서비스 워커 (Build 20261212054140) */
-const CACHE_NAME = "cms-v2-sw-20261212054140";
+/* CMS 평촌 V2 초고속 정적 캐시 서비스 워커 (Build 20261212065839) */
+const CACHE_NAME = "cms-v2-sw-20261212065839";
 const CACHE_PREFIX = "cms-v2-sw-";
 
 self.addEventListener("install", (event) => {
@@ -36,12 +36,37 @@ self.addEventListener("fetch", (event) => {
   if (!url.pathname.startsWith("/v2/")) return;
   if (url.pathname.endsWith("/sw.js") || url.pathname.endsWith("/version.json")) return;
 
-  // ★ HTML 문서는 Network-First (2.5초 초과/오프라인 시에만 캐시 폴백) -> Cmd+R 1회로 최신 UI 즉시 반영!
+  // 1) 콘텐츠 해시·버전 고정 자산(/v2/assets/*, /v2/partials/*, ?v=...) -> Cache-First (0ms 즉시 응답, 중복 통신 0!)
+  const isImmutableAsset =
+    url.pathname.startsWith("/v2/assets/") ||
+    url.pathname.startsWith("/v2/partials/") ||
+    ((url.pathname.endsWith("/cms-gas-shim.js") || url.pathname.endsWith("/cms-ext-shim.js")) && url.searchParams.has("v"));
+  if (isImmutableAsset) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(req, { ignoreSearch: false }).then((cached) => {
+          if (cached) return cached;
+          return fetch(req).then((resp) => {
+            if (resp && resp.ok && resp.status === 200) {
+              cache.put(req, resp.clone()).catch(() => {});
+            }
+            return resp;
+          }).catch(() => new Response("Offline", { status: 503 }));
+        })
+      )
+    );
+    return;
+  }
+
+  // 2) HTML 문서:
+  //    - 강제 새로고침(Cmd+R/F5) 또는 자동업데이터(?_v=) -> Network-First (1.8초 초과 시 캐시 폴백)
+  //    - 일반 재방문·PWA 실행·iframe 진입 -> Stale-While-Revalidate (0.005초 즉시 페인트 + 백그라운드 최신화 + version.json 감지)
   const isHtml = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith(".html");
   if (isHtml) {
+    const forceNet = url.searchParams.has("_v") || req.cache === "reload";
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) => {
-        const net = fetch(req, { cache: "no-cache" })
+        const net = fetch(req, { cache: forceNet ? "no-store" : "no-cache" })
           .then((resp) => {
             if (resp && resp.ok && resp.status === 200) {
               cache.put(req, resp.clone()).catch(() => {});
@@ -54,7 +79,11 @@ self.addEventListener("fetch", (event) => {
           if (!cached) {
             return net.then((r) => r || new Response("Offline", { status: 503 }));
           }
-          const fastFallback = new Promise((resolve) => setTimeout(() => resolve(null), 2500));
+          if (!forceNet) {
+            event.waitUntil(net);
+            return cached;
+          }
+          const fastFallback = new Promise((resolve) => setTimeout(() => resolve(null), 1800));
           return Promise.race([net, fastFallback]).then((fresh) => {
             if (fresh) return fresh;
             event.waitUntil(net);

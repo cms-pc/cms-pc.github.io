@@ -13,8 +13,8 @@
   var TOKEN_KEY = "CMS_V2_TOKEN_V1";
   var AUTH_KEY = "CMS_PORTAL_AUTH_V1";
   var PARTIAL_VERS = {"WeeklyTestView":"20261211_239","NaesinPrepView":"NP_20261211_V33","NaesinOmrView":"NO_20261211_V11","NaesinView":"NS_20261209_V14","NaesinGradeView":"NG_20261210_V1","SchoolVacationView":"SV_20261201_V3","GAttendanceView":"GA_20261211_V15","MAttendanceView":"MA_20261211_V13","StudentTimetableView":"ST_20261210_V8","PortalAdminView":"PA_20261210_V2","TeamChatView":"TC_20261209_V3","AiChatView":"AIC_20261210_V1","AbsenceBoardView":"AB_20261210_V1","AdmissionBoardView":"ADM_20261211_V12","AdmissionDocsView":"ADMD_20261209_V9","MMockView":"MM_20261209_V4","LectureNoteView":"MLN_20261210_V5"};
-  var BUILD_TAG = "20261212054140";
-  var INDEX_HASH = "24c32777473b";
+  var BUILD_TAG = "20261212065839";
+  var INDEX_HASH = "c907b250bb54";
 
   window.__CMS_STANDALONE_V2__ = true;
   window.__CMS_V2_BUILD__ = BUILD_TAG;
@@ -509,73 +509,110 @@
   }
 
   // 2) HTML 파싱 시작 직후(<head> 4번째 줄) getPortalData 선제 예열 발사 (파싱과 네트워크 완전 병렬!)
-  //    + 부팅 2.2초 후 유휴시간에 주요 뷰 모듈·핫 탭 데이터를 D1 엣지에서 IndexedDB로 조용히 사전 적재 (첫 클릭 0.01초 전환!)
+  //    + 부팅 유휴시간에 2단계(Tier 1 경량 핫 탭 2.4초 -> Tier 2 대형 모듈 8.5초) 분할 사전 적재
   function scheduleIdlePortalPrefetch() {
     if (portalPrefetchStarted) return;
     var tok = getToken();
     if (!tok) return;
+    try {
+      var conn = navigator && navigator.connection;
+      if (conn && (conn.saveData || /2g/i.test(String(conn.effectiveType || "")))) return;
+    } catch (_) {}
     portalPrefetchStarted = true;
-    var run = function () {
+
+    function runPartialQueue(list, concurrency) {
+      var idx = 0;
+      var next = function () {
+        if (idx >= list.length) return Promise.resolve();
+        if (!getToken() || (document && document.visibilityState === "hidden")) return Promise.resolve();
+        var name = list[idx++];
+        return fetchCdnPartial(name).catch(function () {}).then(next);
+      };
+      var workers = [];
+      for (var w = 0; w < (concurrency || 2); w++) workers.push(next());
+      return Promise.all(workers);
+    }
+
+    function runRpcQueue(list, concurrency) {
+      var idx = 0;
+      var next = function () {
+        if (idx >= list.length) return Promise.resolve();
+        var curTok = getToken();
+        if (!curTok || (document && document.visibilityState === "hidden")) return Promise.resolve();
+        var job = list[idx++];
+        var fIdx = PORTAL_READ_FORCE_IDX[job.m];
+        var cKey = buildPortalCacheKey(job.m, job.a, fIdx);
+        if (rpcMemCache[cKey] && Date.now() - rpcMemCache[cKey].ts < 120000) return next();
+        if (hasRecentPortalWrite(job.m)) return next();
+        return portalIdbGet("v2|" + cKey).then(function (rec) {
+          if (rec && rec.res && rec.res.success && Date.now() - (rec.ts || 0) < 120000) {
+            rpcMemCache[cKey] = { ts: rec.ts, res: rec.res };
+            return null;
+          }
+          return fetchPortalRpcNetwork(curTok, job.m, job.a, true, fIdx, cKey).catch(function () {});
+        }, function () { return null; }).then(function () {
+          return new Promise(function (res) { setTimeout(res, 75); });
+        }).then(next);
+      };
+      var workers = [];
+      for (var w = 0; w < (concurrency || 2); w++) workers.push(next());
+      return Promise.all(workers);
+    }
+
+    var runTier1 = function () {
       try {
         if (!getToken() || (document && document.visibilityState === "hidden")) return;
-        var hotPartials = [
-          "AdmissionBoardView", "AdmissionDocsView", "AbsenceBoardView",
-          "GAttendanceView", "MAttendanceView", "NaesinView",
-          "NaesinOmrView", "NaesinGradeView", "MMockView",
-          "TeamChatView", "WeeklyTestView", "LectureNoteView"
+        var tier1Partials = [
+          "GAttendanceView", "MAttendanceView", "AbsenceBoardView",
+          "AdmissionBoardView", "LectureNoteView"
         ].filter(function (n) { return Object.prototype.hasOwnProperty.call(PARTIAL_VERS, n); });
-        var hotRpcs = [
+        var tier1Rpcs = [
           { m: "getAbsenceBoardData", a: [{ date: "", rangeMode: "day", forceRefresh: false }] },
-          { m: "getAdmissionPredictionBoard", a: [{ forceRefresh: false }] },
-          { m: "getAdmissionDocsBootstrap", a: [false] },
-          { m: "getKmoPredictionBoard", a: [false] },
           { m: "getGAttendanceBootData", a: [false] },
           { m: "getMAttendanceData", a: [false] },
+          { m: "getAdmissionPredictionBoard", a: [{ forceRefresh: false }] },
+          { m: "getKmoPredictionBoard", a: [false] }
+        ];
+        runPartialQueue(tier1Partials, 2).then(function () {
+          return runRpcQueue(tier1Rpcs, 2);
+        });
+      } catch (_) {}
+    };
+
+    var runTier2 = function () {
+      try {
+        if (!getToken() || (document && document.visibilityState === "hidden")) return;
+        var tier2Partials = [
+          "AdmissionDocsView", "NaesinView", "NaesinOmrView",
+          "NaesinGradeView", "MMockView", "TeamChatView", "WeeklyTestView"
+        ].filter(function (n) { return Object.prototype.hasOwnProperty.call(PARTIAL_VERS, n); });
+        var tier2Rpcs = [
+          { m: "getAdmissionDocsBootstrap", a: [false] },
           { m: "getNaesinData", a: ["2026_2_FINAL", false] },
           { m: "getMMockBootstrap", a: [false] },
           { m: "getNaesinGradeBootstrap", a: ["", false, "G"] }
         ];
-        // A) CDN 정적 뷰 모듈 경량 프리로드 (동시성 2, 서버 부하 0)
-        var pIdx = 0;
-        var nextPartial = function () {
-          if (pIdx >= hotPartials.length) return Promise.resolve();
-          var name = hotPartials[pIdx++];
-          return fetchCdnPartial(name).catch(function () {}).then(nextPartial);
-        };
-        Promise.all([nextPartial(), nextPartial()]).then(function () {
-          // B) 핫 탭 데이터 D1 엣지 -> IndexedDB 사전 적재 (동시성 2, 이미 2분 이내 신선하면 스킵!)
-          var rIdx = 0;
-          var nextRpc = function () {
-            if (rIdx >= hotRpcs.length) return Promise.resolve();
-            var curTok = getToken();
-            if (!curTok) return Promise.resolve();
-            var job = hotRpcs[rIdx++];
-            var fIdx = PORTAL_READ_FORCE_IDX[job.m];
-            var cKey = buildPortalCacheKey(job.m, job.a, fIdx);
-            if (rpcMemCache[cKey] && Date.now() - rpcMemCache[cKey].ts < 120000) return nextRpc();
-            if (hasRecentPortalWrite(job.m)) return nextRpc();
-            return portalIdbGet("v2|" + cKey).then(function (rec) {
-              if (rec && rec.res && rec.res.success && Date.now() - (rec.ts || 0) < 120000) {
-                rpcMemCache[cKey] = { ts: rec.ts, res: rec.res };
-                return null;
-              }
-              return fetchPortalRpcNetwork(curTok, job.m, job.a, true, fIdx, cKey).catch(function () {});
-            }, function () { return null; }).then(function () {
-              return new Promise(function (res) { setTimeout(res, 60); });
-            }).then(nextRpc);
-          };
-          nextRpc();
-          nextRpc();
+        runPartialQueue(tier2Partials, 1).then(function () {
+          return runRpcQueue(tier2Rpcs, 1);
         });
       } catch (_) {}
     };
+
     setTimeout(function () {
       if (typeof window.requestIdleCallback === "function") {
-        try { window.requestIdleCallback(run, { timeout: 3000 }); } catch (_) { run(); }
+        try { window.requestIdleCallback(runTier1, { timeout: 3000 }); } catch (_) { runTier1(); }
       } else {
-        run();
+        runTier1();
       }
-    }, 2200);
+    }, 2400);
+
+    setTimeout(function () {
+      if (typeof window.requestIdleCallback === "function") {
+        try { window.requestIdleCallback(runTier2, { timeout: 5000 }); } catch (_) { runTier2(); }
+      } else {
+        runTier2();
+      }
+    }, 8500);
   }
 
   (function speculativePortalBoot() {
@@ -603,15 +640,9 @@
     }
   } catch (_) {}
 
-  function fetchCdnPartial(name) {
-    var key = String(name || "").trim();
-    if (!key || !Object.prototype.hasOwnProperty.call(PARTIAL_VERS, key)) {
-      return Promise.resolve({ success: false, message: "지원하지 않는 뷰 모듈입니다: " + key });
-    }
-    var ver = String(PARTIAL_VERS[key] || "1");
-    if (partialMemCache[key + "|" + ver]) {
-      return Promise.resolve({ success: true, name: key, version: ver, htmlGzB64: partialMemCache[key + "|" + ver] });
-    }
+  var partialInflight = {};
+
+  function fetchCdnPartialLegacyB64(key, ver) {
     var url = "./partials/" + encodeURIComponent(key) + ".gz.b64?v=" + encodeURIComponent(ver);
     return fetch(url, { cache: "force-cache" }).then(function (resp) {
       if (!resp.ok) throw new Error("CDN 모듈 로드 실패 (" + key + ", HTTP " + resp.status + ")");
@@ -619,9 +650,52 @@
     }).then(function (b64) {
       var clean = String(b64 || "").trim();
       if (!clean) throw new Error("빈 뷰 모듈 응답: " + key);
-      partialMemCache[key + "|" + ver] = clean;
+      var entry = { htmlGzB64: clean };
+      partialMemCache[key + "|" + ver] = entry;
       return { success: true, name: key, version: ver, htmlGzB64: clean };
     });
+  }
+
+  function fetchCdnPartial(name) {
+    var key = String(name || "").trim();
+    if (!key || !Object.prototype.hasOwnProperty.call(PARTIAL_VERS, key)) {
+      return Promise.resolve({ success: false, message: "지원하지 않는 뷰 모듈입니다: " + key });
+    }
+    var ver = String(PARTIAL_VERS[key] || "1");
+    var cacheKey = key + "|" + ver;
+    var cached = partialMemCache[cacheKey];
+    if (cached) {
+      return Promise.resolve(cached.html
+        ? { success: true, name: key, version: ver, html: cached.html }
+        : { success: true, name: key, version: ver, htmlGzB64: cached.htmlGzB64 });
+    }
+    if (partialInflight[cacheKey]) return partialInflight[cacheKey];
+
+    var p;
+    if (typeof DecompressionStream === "function" && typeof Response === "function") {
+      var gzUrl = "./partials/" + encodeURIComponent(key) + ".gz?v=" + encodeURIComponent(ver);
+      p = fetch(gzUrl, { cache: "force-cache" }).then(function (resp) {
+        if (!resp.ok || !resp.body) throw new Error("HTTP " + resp.status);
+        return new Response(resp.body.pipeThrough(new DecompressionStream("gzip"))).text();
+      }).then(function (rawHtml) {
+        if (!rawHtml || rawHtml.length < 1000) throw new Error("empty stream");
+        partialMemCache[cacheKey] = { html: rawHtml };
+        return { success: true, name: key, version: ver, html: rawHtml };
+      }).catch(function () {
+        return fetchCdnPartialLegacyB64(key, ver);
+      });
+    } else {
+      p = fetchCdnPartialLegacyB64(key, ver);
+    }
+
+    partialInflight[cacheKey] = p.then(function (res) {
+      delete partialInflight[cacheKey];
+      return res;
+    }, function (err) {
+      delete partialInflight[cacheKey];
+      throw err;
+    });
+    return partialInflight[cacheKey];
   }
 
   function invokeMethod(method, args, onOk, onErr, userObj) {
@@ -1004,6 +1078,7 @@
       }
     });
     window.addEventListener("focus", function () { checkVersionNow(true); });
+    setTimeout(function () { checkVersionNow(false); }, 4500);
     setInterval(function () { checkVersionNow(false); }, 45000);
   })();
 })();
