@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261212032126" data-ext-app="science"></script>
+  <script src="../cms-ext-shim.js?v=20261212033414" data-ext-app="science"></script>
   <title>CMS 과학 성적표</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -5997,8 +5997,10 @@
           const rateNum = Math.max(0, Math.min(100, Number(q.avgRate) || 0));
           const extraCls = (isKillerHit ? " is-killer-hit" : "") + (isPriorityMiss ? " is-priority-miss" : "");
           const starHtml = isKillerHit ? "<span class=\"q-chip-star\" title=\"킬러 문항 적중\">★</span>" : "";
+          const isHwP = Boolean(q.isHomework || /^(숙제|과제)$/i.test(String(q.num || q.sub || "").trim()));
+          const qTitleP = isHwP ? "숙제 점수" : (q.num + "번 · " + q.sub);
           qChipsHtml +=
-            "<button type=\"button\" class=\"q-chip " + stCls + extraCls + "\" data-q-num=\"" + escHtml_(q.num) + "\" onclick=\"focusQuestionRow(this.getAttribute('data-q-num'))\" title=\"" + escHtml_(q.num + "번 · " + q.sub + " · 정답률 " + rateNum + "%") + "\">" +
+            "<button type=\"button\" class=\"q-chip " + stCls + extraCls + "\" data-q-num=\"" + escHtml_(q.num) + "\" onclick=\"focusQuestionRow(this.getAttribute('data-q-num'))\" title=\"" + escHtml_(qTitleP + " · 정답률 " + rateNum + "%") + "\">" +
               starHtml +
               "<span class=\"q-chip-num\">" + escHtml_(numPad) + "</span>" +
               "<span class=\"q-chip-mark\">" + markTxt + "</span>" +
@@ -6032,7 +6034,10 @@
           qCardsHtml = "<div class=\"q-empty-banner\">감점 또는 오답 문항이 없습니다. 전 문항 만점입니다.</div>";
         }
 
-        const easyMissed = (ex.questions || []).filter(function(q) { return q.myStatus !== "full" && q.avgRate >= 65; });
+        const easyMissed = (ex.questions || []).filter(function(q) {
+          if (q && (q.isHomework || /^(숙제|과제|homework|hw)$/i.test(String(q.num || q.sub || q.major || "").trim()))) return false;
+          return q.myStatus !== "full" && q.avgRate >= 65;
+        });
         const mostWrongSolved = lowRateQs.filter(function(q) { return q.myStatus === "full" && mostWrongNumSet[String(q.num)]; });
         let qInsightTxt = "전체 " + ex.questionCount + "문항 중 완전 정답 " + stu.fullCount + "문항, 부분 점수 " + stu.partialCount + "문항, 오답 " + stu.zeroCount + "문항입니다.";
         if (mostWrongSolved.length > 0) {

@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261212032126" data-ext-app="science"></script>
+  <script src="../cms-ext-shim.js?v=20261212033414" data-ext-app="science"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -5837,6 +5837,7 @@
     if (!stu || stu.isAbsent || !qs.length) return [];
     const out = [];
     qs.forEach(function (q, qi) {
+      if (q && (q.isHomework || /^(숙제|과제|homework|hw)$/i.test(String(q.num || q.sub || q.major || "").trim()))) return;
       const mp = Number((q && q.maxPts) || 0);
       const sc = Number(stu.qScores && stu.qScores[qi]);
       if (!isFinite(mp) || mp <= 0 || !isFinite(sc)) return;
