@@ -4,7 +4,7 @@
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../cms-ext-shim.js?v=20261212093836" data-ext-app="science"></script>
+  <script src="../cms-ext-shim.js?v=20261212134136" data-ext-app="science"></script>
   <title>CMS 과학 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -753,11 +753,11 @@
     display: inline-block; width: 78px; border-bottom: 1.2px solid #334155; height: 12px; vertical-align: baseline;
   }
   .tb-print-run-qr {
-    width: 30px; height: 30px; padding: 1.5px; border: 1px solid #0f172a; border-radius: 3px;
+    width: 48px; height: 48px; padding: 2px; border: 1px solid #0f172a; border-radius: 3px;
     background: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     box-sizing: border-box;
   }
-  .tb-print-run-qr svg { width: 25px; height: 25px; display: block; }
+  .tb-print-run-qr svg { width: 44px; height: 44px; display: block; }
   .tb-print-run-hdr.is-teacher { border-bottom-color: #1e40af; }
   .tb-print-run-hdr.is-teacher .tb-print-run-brand { color: #1d4ed8; }
 
@@ -2959,7 +2959,7 @@
         if (window.qrcode.stringToBytesFuncs && window.qrcode.stringToBytesFuncs["UTF-8"]) {
           window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs["UTF-8"];
         }
-        const qr = window.qrcode(0, "H");
+        const qr = window.qrcode(0, "M");
         qr.addData(String(text || ""), "Byte");
         qr.make();
         return qr.createSvgTag({ cellSize: cellSize || 2, margin: 2, scalable: true });
