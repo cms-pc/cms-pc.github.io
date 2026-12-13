@@ -28,17 +28,17 @@
     var title = String(customTitle || "CMS 평촌 · 학부모·학생 포털");
     document.title = title;
 
-    var bgHex = "#f6f7f9";
-    var fgHex = "#0f172a";
-    var subHex = "#64748b";
+    var bgHex = "#f4f2ec";
+    var fgHex = "#181715";
+    var subHex = "#524e46";
 
     var css = document.createElement("style");
     css.textContent = [
       "html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; background:" + bgHex + "; font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif; -webkit-font-smoothing:antialiased; }",
       "#cmsShellFrame { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; background:" + bgHex + "; -webkit-overflow-scrolling:touch; }",
-      "#cmsShellSplash { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:20px; background:" + bgHex + "; color:" + fgHex + "; transition:opacity .18s cubic-bezier(0.16,1,0.3,1); }",
+      "#cmsShellSplash { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:20px; background:linear-gradient(125deg, rgba(244,242,236,0.92) 0%, rgba(244,242,236,0.78) 54%, rgba(241,247,253,0.45) 100%), url('/art/parent-hero.webp') right center / cover no-repeat; color:" + fgHex + "; transition:opacity .18s cubic-bezier(0.16,1,0.3,1); }",
       "#cmsShellSplash.hide { opacity:0; pointer-events:none; }",
-      ".cms-sp-mark { width:46px; height:46px; border-radius:13px; background:linear-gradient(145deg,#0f172a 0%,#334155 100%); color:#fff; font-size:15px; font-weight:700; letter-spacing:-0.04em; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 1px 0 rgba(255,255,255,0.22), 0 10px 24px -6px rgba(15,23,42,0.28); }",
+      ".cms-sp-mark { width:48px; height:48px; border-radius:14px; background:linear-gradient(145deg,#1b3d5c 0%,#12283d 100%); color:#fff; font-size:15px; font-weight:700; letter-spacing:-0.04em; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 1px 0 rgba(255,255,255,0.22), 0 12px 26px -6px rgba(27,61,92,0.34); }",
       ".cms-sp-hud { width:min(410px, calc(100vw - 32px)); padding:13px 16px 12px; border-radius:14px; background:linear-gradient(135deg, rgba(15,23,42,0.97) 0%, rgba(17,24,39,0.95) 100%); border:1px solid rgba(56,189,248,0.28); box-shadow:0 18px 40px -12px rgba(2,6,23,0.45); color:#f8fafc; }",
       ".cms-sp-hud-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px; }",
       ".cms-sp-hud-left { display:flex; align-items:center; gap:8px; min-width:0; flex:1; }",
