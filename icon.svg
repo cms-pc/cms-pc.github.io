@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="28" fill="#111827"/>
-  <rect x="14" y="14" width="100" height="100" rx="20" fill="#1e293b" stroke="#3b82f6" stroke-width="2" stroke-opacity="0.45"/>
-  <text x="64" y="61" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Pretendard,sans-serif" font-size="30" font-weight="800" fill="#ffffff" letter-spacing="-1">CMS</text>
-  <text x="64" y="90" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Pretendard,sans-serif" font-size="18" font-weight="700" fill="#60a5fa">평촌 ERP</text>
+  <rect width="128" height="128" rx="28" fill="#111921"/>
+  <rect x="10" y="10" width="108" height="108" rx="22" fill="none" stroke="#00a66c" stroke-width="2.5" stroke-opacity="0.45"/>
+  <path d="M40 86V50c0-11 9-20 20-20h6c11 0 20 9 20 20v36" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+  <path d="M40 86V50c0-11 9-20 20-20h4" fill="none" stroke="#00a66c" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="86" cy="86" r="6" fill="#00babb"/>
 </svg>

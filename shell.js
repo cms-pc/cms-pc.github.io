@@ -28,18 +28,18 @@
     var title = String(customTitle || "CMS 평촌 · 학부모·학생 포털");
     document.title = title;
 
-    var bgHex = "#f4f2ec";
-    var fgHex = "#181715";
-    var subHex = "#524e46";
+    var bgHex = "#f5f4f0";
+    var fgHex = "#111921";
+    var subHex = "#596570";
 
     var css = document.createElement("style");
     css.textContent = [
       "html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; background:" + bgHex + "; font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif; -webkit-font-smoothing:antialiased; }",
       "#cmsShellFrame { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; background:" + bgHex + "; -webkit-overflow-scrolling:touch; }",
-      "#cmsShellSplash { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:20px; background:linear-gradient(125deg, rgba(244,242,236,0.92) 0%, rgba(244,242,236,0.78) 54%, rgba(241,247,253,0.45) 100%), url('/art/parent-hero.webp') right center / cover no-repeat; color:" + fgHex + "; transition:opacity .18s cubic-bezier(0.16,1,0.3,1); }",
+      "#cmsShellSplash { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:20px; background:radial-gradient(circle at 18% 18%, rgba(0,166,108,0.08) 0%, transparent 44%), " + bgHex + "; color:" + fgHex + "; transition:opacity .18s cubic-bezier(0.16,1,0.3,1); }",
       "#cmsShellSplash.hide { opacity:0; pointer-events:none; }",
-      ".cms-sp-mark { width:48px; height:48px; border-radius:14px; background:linear-gradient(145deg,#1b3d5c 0%,#12283d 100%); color:#fff; font-size:15px; font-weight:700; letter-spacing:-0.04em; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 1px 0 rgba(255,255,255,0.22), 0 12px 26px -6px rgba(27,61,92,0.34); }",
-      ".cms-sp-hud { width:min(410px, calc(100vw - 32px)); padding:13px 16px 12px; border-radius:14px; background:linear-gradient(135deg, rgba(15,23,42,0.97) 0%, rgba(17,24,39,0.95) 100%); border:1px solid rgba(56,189,248,0.28); box-shadow:0 18px 40px -12px rgba(2,6,23,0.45); color:#f8fafc; }",
+      ".cms-sp-logo { height:28px; width:auto; display:block; }",
+      ".cms-sp-hud { width:min(410px, calc(100vw - 32px)); padding:13px 16px 12px; border-radius:14px; background:linear-gradient(135deg, #111921 0%, #17242d 100%); border:1px solid rgba(0,196,132,0.32); box-shadow:0 18px 40px -12px rgba(17,25,33,0.42); color:#f8fafc; }",
       ".cms-sp-hud-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px; }",
       ".cms-sp-hud-left { display:flex; align-items:center; gap:8px; min-width:0; flex:1; }",
       ".cms-sp-hud-ring { width:18px; height:18px; flex:0 0 18px; animation:cmsSpSpin 0.9s linear infinite; }",
@@ -61,7 +61,7 @@
       var splash = document.createElement("div");
       splash.id = "cmsShellSplash";
       splash.innerHTML =
-        '<div class="cms-sp-mark">CMS</div>' +
+        '<img class="cms-sp-logo" src="/art/cms-logo-color.webp" alt="CMS">' +
         '<div class="cms-sp-hud">' +
           '<div class="cms-sp-hud-top">' +
             '<div class="cms-sp-hud-left">' +
