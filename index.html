@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261216150604"></script>
+    <script src="/parent-edge-shim.js?v=20261216153313"></script>
     <script>
       (function installCmsMathStudentProxy_() {
         if (window.__CMS_STANDALONE_V2__ || window.__CMS_MATH_STU_PROXY_INSTALLED__) return;
@@ -3650,6 +3650,59 @@
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
       }
+      /* ── 학부모 홈 화면: 독서실 이용 여부 · 오늘 귀가 현황 직관 스트립 ── */
+      .hub-sh-strip {
+        display: none;
+        margin-top: 12px;
+        padding: 9.5px 13px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid rgba(5, 150, 105, 0.24);
+        box-shadow: 0 3px 10px -5px rgba(5, 150, 105, 0.16);
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        cursor: pointer;
+        transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.16s ease;
+      }
+      .hub-sh-strip.is-visible { display: flex; }
+      .hub-sh-strip:hover {
+        transform: translateY(-2px);
+        border-color: rgba(5, 150, 105, 0.44);
+        box-shadow: 0 7px 16px -6px rgba(5, 150, 105, 0.22);
+      }
+      .hub-sh-strip.is-10 { border-color: rgba(37, 99, 235, 0.28); }
+      .hub-sh-strip.is-off {
+        cursor: default;
+        background: rgba(248, 250, 252, 0.86);
+        border-color: rgba(15, 23, 42, 0.09);
+        box-shadow: none;
+      }
+      .hub-sh-strip.is-off:hover { transform: none; border-color: rgba(15, 23, 42, 0.09); box-shadow: none; }
+      .hub-sh-strip-l { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+      .hub-sh-badge {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 3px 9px; border-radius: 999px;
+        font-size: 11.5px; font-weight: 700; letter-spacing: -0.015em;
+        background: rgba(5, 150, 105, 0.12); color: #047857;
+      }
+      .hub-sh-badge.is-off { background: rgba(148, 163, 184, 0.15); color: #475569; font-weight: 600; }
+      .hub-sh-badge-dot { width: 6.5px; height: 6.5px; border-radius: 50%; background: #059669; }
+      .hub-sh-badge.is-off .hub-sh-badge-dot { background: #94a3b8; }
+      .hub-sh-today-pill {
+        display: inline-flex; align-items: center; padding: 2.5px 9px; border-radius: 999px;
+        font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+      }
+      .hub-sh-today-pill.k-12 { background: #059669; color: #ffffff; }
+      .hub-sh-today-pill.k-10 { background: #2563eb; color: #ffffff; }
+      .hub-sh-today-pill.k-late { background: #0f766e; color: #ffffff; }
+      .hub-sh-today-pill.k-abs { background: #e11d48; color: #ffffff; }
+      .hub-sh-today-pill.k-ns { background: #4f46e5; color: #ffffff; }
+      .hub-sh-today-pill.k-none { background: #f1f5f9; color: #475569; font-weight: 600; }
+      .hub-sh-meta { font-size: 12px; color: #475569; font-weight: 500; font-variant-numeric: tabular-nums; }
+      .hub-sh-cta { font-size: 12px; font-weight: 700; color: #047857; white-space: nowrap; }
+      .hub-sh-strip.is-10 .hub-sh-cta { color: #1d4ed8; }
       @media print {
         *, *::before, *::after { content-visibility: visible !important; contain: none !important; }
         html, #hubCenterStage { zoom: 1 !important; }
@@ -3850,6 +3903,7 @@
             </button>
           </div>
           <div class="hub-stu-meta" id="hubWelcomeMeta">ERP ID -</div>
+          <div id="hubStudyHallStrip" class="hub-sh-strip" role="button" tabindex="0" onclick="if(!this.classList.contains('is-off')) openHubApp('attendance')" onkeydown="if((event.key==='Enter'||event.key===' ')&&!this.classList.contains('is-off')){event.preventDefault();openHubApp('attendance');}"></div>
         </div>
 
         <div class="parent-home-body">
@@ -6732,6 +6786,10 @@
           if (typeof syncHubHelpToStuttIframe_ === "function") syncHubHelpToStuttIframe_();
           return;
         }
+        if (d.type === "CMS_STUDY_HALL_SYNC") {
+          if (typeof renderHubStudyHallStrip_ === "function") renderHubStudyHallStrip_(d.status || null);
+          return;
+        }
         if (d.type === "CMS_HELP_MODE_EVENT") {
           if (d.action === "close" && typeof setHubHelpMode_ === "function") setHubHelpMode_(false);
           return;
@@ -7100,6 +7158,58 @@
         if (bd) bd.classList.remove("open");
       }
 
+      function renderHubStudyHallStrip_(st) {
+        const el = document.getElementById("hubStudyHallStrip");
+        const attDesc = document.querySelector("#appBtnAttendance .ios-app-desc");
+        if (!el) return;
+        if (!st || !st.checked) {
+          el.className = "hub-sh-strip";
+          el.innerHTML = "";
+          if (attDesc) attDesc.textContent = "시간표 · 출결 · 영상·교안 링크";
+          return;
+        }
+        if (!st.enrolled) {
+          el.className = "hub-sh-strip is-visible is-off";
+          el.innerHTML =
+            '<div class="hub-sh-strip-l">' +
+              '<span class="hub-sh-badge is-off"><span class="hub-sh-badge-dot" aria-hidden="true"></span><span>독서실 미신청</span></span>' +
+              '<span class="hub-sh-meta">현재 독서실 이용 대상이 아닙니다 (신청 문의: 학원 데스크)</span>' +
+            '</div>';
+          if (attDesc) attDesc.textContent = "시간표 · 출결 · 영상·교안 링크";
+          return;
+        }
+        const ti = st.todayItem || null;
+        const rawEnd = ti ? String(ti.endTime || "").trim() : "";
+        let todayTxt = "오늘 귀가 확인 전";
+        let todayCls = "k-none";
+        if (rawEnd === "12") { todayTxt = "오늘 12시 귀가"; todayCls = "k-12"; }
+        else if (rawEnd === "10") { todayTxt = "오늘 10시 귀가"; todayCls = "k-10"; }
+        else if (rawEnd === "1") { todayTxt = "오늘 새벽 1시 귀가"; todayCls = "k-late"; }
+        else if (rawEnd === "2") { todayTxt = "오늘 새벽 2시 귀가"; todayCls = "k-late"; }
+        else if (rawEnd === "결석" || rawEnd === "/" || rawEnd === "X" || rawEnd === "x") { todayTxt = "오늘 독서실 결석"; todayCls = "k-abs"; }
+        else if (rawEnd && rawEnd.indexOf("내신") !== -1) { todayTxt = "오늘 내신휴원"; todayCls = "k-ns"; }
+        else if (rawEnd && /^\d{1,2}$/.test(rawEnd)) { todayTxt = "오늘 " + rawEnd + "시 귀가"; todayCls = "k-12"; }
+        else if (rawEnd) { todayTxt = "오늘 " + rawEnd; todayCls = "k-12"; }
+        else if (!ti) { todayTxt = "독서실 신청 완료"; todayCls = "k-none"; }
+
+        const used = Number(st.usedCount) || 0;
+        const maxC = Number(st.maxCount) || 4;
+        const rem = Math.max(0, maxC - used);
+        const passMeta = used >= maxC
+          ? ("10시 귀가확인증 " + used + "/" + maxC + "회 (한도 도달)")
+          : ("10시 귀가확인증 " + used + "/" + maxC + "회 · 잔여 " + rem + "회");
+        const ctaTxt = (!rawEnd && ti && rem > 0) ? "10시 귀가 신청 · 상세 →" : "독서실 귀가 현황 →";
+        el.className = "hub-sh-strip is-visible" + (rawEnd === "10" ? " is-10" : "");
+        el.innerHTML =
+          '<div class="hub-sh-strip-l">' +
+            '<span class="hub-sh-badge"><span class="hub-sh-badge-dot" aria-hidden="true"></span><span>독서실 이용 중</span></span>' +
+            '<span class="hub-sh-today-pill ' + todayCls + '">' + escHtml_(todayTxt) + '</span>' +
+            '<span class="hub-sh-meta">' + escHtml_(passMeta) + '</span>' +
+          '</div>' +
+          '<span class="hub-sh-cta">' + escHtml_(ctaTxt) + '</span>';
+        if (attDesc) attDesc.textContent = "시간표 · 출결 · 독서실 귀가 · 영상";
+      }
+
       function applyStudentLoginPayload_(res, opts) {
         const o = opts || {};
         currentStudentInfo = res.info || {};
@@ -7137,6 +7247,7 @@
         advanceProgressStage(90, "홈 화면을 구성하는 중입니다...");
         setTimeout(function() {
           updateHubStudentHeaderUI_();
+          renderHubStudyHallStrip_(res.studyHallStatus || null);
           syncNaesinLauncherVisibility_();
           backToHubHome();
           hideProgress(true);
