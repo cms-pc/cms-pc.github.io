@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261216162652"></script>
+    <script src="/parent-edge-shim.js?v=20261216163915"></script>
     <script>
       (function installCmsMathStudentProxy_() {
         if (window.__CMS_STANDALONE_V2__ || window.__CMS_MATH_STU_PROXY_INSTALLED__) return;
@@ -4672,6 +4672,12 @@
         const mmkBtn = document.getElementById("appBtnMMock");
         const segMmk = document.getElementById("hubSegMmkBtn");
 
+        const prevVisSig = [
+          repBtn ? repBtn.style.display : "",
+          appBtn ? appBtn.style.display : "",
+          mmkBtn ? mmkBtn.style.display : ""
+        ].join("|");
+
         if (repBtn) repBtn.style.display = okRep ? "flex" : "none";
         if (segRep) segRep.style.display = okRep ? "inline-block" : "none";
         if (appBtn) appBtn.style.display = okNsn ? "flex" : "none";
@@ -4688,6 +4694,14 @@
         }
         if (visCnt === 3 && visibleBtns[2]) {
           visibleBtns[2].classList.add("tri-bottom");
+        }
+        const nextVisSig = [
+          repBtn ? repBtn.style.display : "",
+          appBtn ? appBtn.style.display : "",
+          mmkBtn ? mmkBtn.style.display : ""
+        ].join("|");
+        if (prevVisSig !== nextVisSig && typeof window.refreshHubHelpForCurrentView_ === "function") {
+          window.refreshHubHelpForCurrentView_(false);
         }
       }
 
@@ -10028,6 +10042,18 @@
             dir = "left";
             left = r.right + gap;
             top = Math.max(topSafe, Math.min(vh - ph - margin, tCy - ph / 2));
+          } else if (wantSide === "right" && spaceLeft >= pw + gap) {
+            dir = "right";
+            left = r.left - gap - pw;
+            top = Math.max(topSafe, Math.min(vh - ph - margin, tCy - ph / 2));
+          } else if (wantSide === "left" && spaceRight >= pw + gap) {
+            dir = "left";
+            left = r.right + gap;
+            top = Math.max(topSafe, Math.min(vh - ph - margin, tCy - ph / 2));
+          } else if ((wantSide === "right" || wantSide === "left") && r.bottom > vh * 0.55 && spaceAbove >= ph + gap) {
+            dir = "bottom";
+            top = r.top - gap - ph;
+            left = Math.max(margin, Math.min(vw - pw - margin, tCx - pw / 2));
           } else if (wantAbove && vw >= 820 && spaceRight >= pw + gap) {
             dir = "left";
             left = r.right + gap;
@@ -10234,8 +10260,14 @@
           }
 
           window.syncHubHelpToStuttIframe_();
+          const prevEl = (!resetStep && !viewChanged && activeSteps[activeIdx]) ? activeSteps[activeIdx].el : null;
           activeSteps = buildActiveSteps_(v);
-          if (resetStep || viewChanged || activeIdx >= activeSteps.length) {
+          if (resetStep || viewChanged) {
+            activeIdx = 0;
+          } else if (prevEl) {
+            const keepIdx = activeSteps.findIndex(function(s) { return s.el === prevEl; });
+            activeIdx = keepIdx >= 0 ? keepIdx : Math.min(activeIdx, Math.max(0, activeSteps.length - 1));
+          } else if (activeIdx >= activeSteps.length) {
             activeIdx = 0;
           }
           selectStep_(activeIdx, false);
@@ -10327,7 +10359,7 @@
         }, true);
 
         document.addEventListener("pointerover", function(ev) {
-          if (!helpEnabled || activeViewKey === "attendance" || !activeSteps.length) return;
+          if (!helpEnabled || activeViewKey === "attendance") return;
           if (ev.pointerType && ev.pointerType !== "mouse" && ev.pointerType !== "pen") return;
           const t = ev.target;
           if (!t || (dockEl && dockEl.contains(t))) {
@@ -10335,13 +10367,33 @@
             lastHoverIdx = -1;
             return;
           }
-          const idx = findStepIndexForEl_(t);
+          let idx = findStepIndexForEl_(t);
+          if (idx < 0) {
+            // 지연 하이드레이션(내신대비·모의고사 버튼 등)으로 뒤늦게 표시된 요소라면 즉시 activeSteps 동기화 후 재탐색
+            const curView = detectCurrentView_();
+            if (curView && curView !== "attendance") {
+              const freshSteps = buildActiveSteps_(curView);
+              const changed = freshSteps.length !== activeSteps.length ||
+                freshSteps.some(function(s, i) { return !activeSteps[i] || activeSteps[i].el !== s.el; });
+              if (changed) {
+                const prevEl = (activeSteps[activeIdx] && activeSteps[activeIdx].el) || null;
+                activeViewKey = curView;
+                activeSteps = freshSteps;
+                if (prevEl) {
+                  const keepIdx = activeSteps.findIndex(function(s) { return s.el === prevEl; });
+                  if (keepIdx >= 0) activeIdx = keepIdx;
+                }
+                idx = findStepIndexForEl_(t);
+              }
+            }
+          }
           if (idx < 0) {
             clearTimeout(hoverSwitchTimer);
             lastHoverIdx = -1;
             return;
           }
-          if (idx === activeIdx || idx === lastHoverIdx) return;
+          const dockHidden = Boolean(!dockEl || !dockEl.classList.contains("show"));
+          if (!dockHidden && (idx === activeIdx || idx === lastHoverIdx)) return;
           // 말풍선 이동(0.30초) 중 경계에서 발생하는 진동 루프 원천 차단 (최소 320ms 안정화 쿨다운)
           const nowMs = Date.now();
           const waitMs = Math.max(130, 320 - (nowMs - lastHoverSwitchAt));
@@ -10350,7 +10402,8 @@
           hoverSwitchTimer = setTimeout(function() {
             lastHoverIdx = -1;
             if (!helpEnabled || activeViewKey === "attendance") return;
-            if (idx !== activeIdx && idx >= 0 && idx < activeSteps.length) {
+            const needShow = Boolean(!dockEl || !dockEl.classList.contains("show"));
+            if ((idx !== activeIdx || needShow) && idx >= 0 && idx < activeSteps.length) {
               lastHoverSwitchAt = Date.now();
               markStepDone_(activeViewKey, idx);
               selectStep_(idx, false);
@@ -10400,7 +10453,19 @@
               if (m.type === "childList") { hasStructural = true; break; }
               if (m.type === "attributes" && m.attributeName === "style") {
                 const tEl = m.target;
-                if (tEl && tEl.getAttribute && tEl.getAttribute("data-cms-tilt") === "1") continue;
+                if (tEl && tEl.getAttribute && tEl.getAttribute("data-cms-tilt") === "1") {
+                  const curDisp = tEl.style ? (tEl.style.display || "") : "";
+                  if (typeof tEl._cmsHelpLastDisp === "undefined") {
+                    const isShown = curDisp !== "none";
+                    const inSteps = activeSteps.some(function(s) { return s.el === tEl; });
+                    tEl._cmsHelpLastDisp = curDisp;
+                    if (isShown === inSteps) continue;
+                  } else if (tEl._cmsHelpLastDisp === curDisp) {
+                    continue;
+                  } else {
+                    tEl._cmsHelpLastDisp = curDisp;
+                  }
+                }
                 hasStructural = true;
                 break;
               }
@@ -10409,9 +10474,12 @@
             clearTimeout(obsTimer);
             obsTimer = setTimeout(function() {
               const prevCount = activeSteps.length;
+              const prevEl = (activeSteps[activeIdx] && activeSteps[activeIdx].el) || null;
               activeSteps = buildActiveSteps_(detectCurrentView_());
               if (activeSteps.length !== prevCount) {
-                selectStep_(Math.min(activeIdx, Math.max(0, activeSteps.length - 1)), false);
+                const keepIdx = prevEl ? activeSteps.findIndex(function(s) { return s.el === prevEl; }) : -1;
+                const nextIdx = keepIdx >= 0 ? keepIdx : Math.min(activeIdx, Math.max(0, activeSteps.length - 1));
+                selectStep_(nextIdx, false);
               } else {
                 schedulePinReposition_(true);
               }

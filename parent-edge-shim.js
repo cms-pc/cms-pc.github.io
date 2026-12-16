@@ -1,10 +1,10 @@
-// CMS 평촌 · 학부모·학생 전용 초고속 Edge API 직결 쉼 (build 20261216162652)
+// CMS 평촌 · 학부모·학생 전용 초고속 Edge API 직결 쉼 (build 20261216163915)
 // 교사 전용 API/도메인/토큰 0바이트 물리 격리 · 평촌 학부모 11개 안전 메서드 화이트리스트 전용
 (function () {
   "use strict";
 
   var EDGE_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
-  var BUILD_TAG = "20261216162652";
+  var BUILD_TAG = "20261216163915";
   var ALLOWED_PARENT_METHODS = {
     loginAndGetStudentReport: 1,
     resumeParentSession: 1,
