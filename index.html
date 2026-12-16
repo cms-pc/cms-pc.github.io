@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261216160039"></script>
+    <script src="/parent-edge-shim.js?v=20261216160751"></script>
     <script>
       (function installCmsMathStudentProxy_() {
         if (window.__CMS_STANDALONE_V2__ || window.__CMS_MATH_STU_PROXY_INSTALLED__) return;
@@ -4554,7 +4554,7 @@
             stToken: stTok,
             edgeToken: edgeTok,
             textScale: hubTextScale_ || 1,
-            helpEnabled: Boolean(typeof hubHelpState_ !== "undefined" && hubHelpState_ && hubHelpState_.enabled)
+            helpEnabled: Boolean(typeof window.isHubHelpEnabled_ === "function" && window.isHubHelpEnabled_())
           }, window.location.origin);
         } catch (_) {}
       }
@@ -4724,7 +4724,8 @@
             const sent = postMessageToPortalHost_({
               type: "CMS_PARENTHUB_OPEN_STUTT",
               erpId: String(currentStudentInfo.erpId || ""),
-              name: String(currentStudentInfo.name || "")
+              name: String(currentStudentInfo.name || ""),
+              helpEnabled: Boolean(typeof window.isHubHelpEnabled_ === "function" && window.isHubHelpEnabled_())
             });
             if (sent) return;
           }
@@ -10224,6 +10225,10 @@
             activeIdx = 0;
           }
           selectStep_(activeIdx, false);
+        };
+
+        window.isHubHelpEnabled_ = function() {
+          return Boolean(helpEnabled);
         };
 
         window.setHubHelpMode_ = function(on, silent) {

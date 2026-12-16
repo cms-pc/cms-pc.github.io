@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-  <script src="/parent-stutt-shim.js?v=20261216160039"></script>
+  <script src="/parent-stutt-shim.js?v=20261216160751"></script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -7878,13 +7878,15 @@
     document.body.appendChild(bg);
   }
 
-  // ★ 교사 포털 학부모 미리보기(parenthub_stutt) 전용 실시간 도우미 (실제 학부모 화면과 동일한 6단계 안내)
+  // ★ 교사 포털 학부모 미리보기(parenthub_stutt) 전용 실시간 도우미 (실제 학부모 화면과 동일한 6단계 안내 + 마우스 호버 추적 + 렌더 자동 재탐색)
   (function initStPreviewHelpController_() {
     if (window.__CMS_STRICT_STUDENT_ISOLATED__) return;
     let prevHelpOn = false;
     let prevSteps = [];
     let prevIdx = 0;
     let prevSpot = null;
+    let prevHoverTm = 0;
+    let prevObsTm = 0;
     const PREV_STEP_DEFS = [
       { sel: ".st-profile-card .st-prof-top", title: "수강 과정 · 담임 · 내신 마등/첫등 확인", desc: "우리 아이의 수강 반, 담임 선생님, 그리고 내신 기간 마등(마지막 등원) · 첫등(복귀일) 안내가 한눈에 표시됩니다.", tip: "오른쪽 [새로고침] 버튼으로 방금 입력된 출결을 즉시 반영할 수 있습니다." },
       { sel: ".st-prof-week-left", title: "주차 선택 · [저번 주 / 이번 주] 전환", desc: "주차 드롭다운이나 [저번 주] 버튼을 누르면 지난주 출결 기록과 놓친 보강영상까지 언제든 다시 확인할 수 있습니다.", tip: "주차 화살표를 눌러 이전 주차 출결도 바로 확인합니다." },
@@ -7899,6 +7901,17 @@
       if (!st || st.display === "none" || st.visibility === "hidden") return false;
       const r = el.getBoundingClientRect();
       return r.width > 4 && r.height > 4;
+    }
+    function resolvePrevSteps_() {
+      const out = [];
+      PREV_STEP_DEFS.forEach(function(def) {
+        const sels = def.sel.split(",").map(function(s) { return s.trim(); });
+        for (let i = 0; i < sels.length; i++) {
+          const el = document.querySelector(sels[i]);
+          if (el && isVis_(el)) { out.push({ def: def, el: el }); break; }
+        }
+      });
+      return out;
     }
     function syncBtn_() {
       const btn = document.getElementById("stPhHelpToggleBtn");
@@ -7926,7 +7939,7 @@
       const vw = window.innerWidth || 1024;
       const vh = window.innerHeight || 768;
       const pw = d.offsetWidth || 340;
-      const ph = d.offsetHeight || 168;
+      const ph = d.offsetHeight || 176;
       let left = Math.max(12, Math.min(vw - pw - 12, r.left + r.width / 2 - pw / 2));
       let top = (vh - r.bottom - 14 >= ph) ? (r.bottom + 12) : Math.max(58, r.top - ph - 12);
       if (top + ph > vh - 12) top = Math.max(58, vh - ph - 12);
@@ -7936,7 +7949,13 @@
     function renderPrevHelp_() {
       const d = getDock_();
       syncBtn_();
-      if (!prevHelpOn || !prevSteps.length) {
+      if (!prevHelpOn) {
+        clearSpot_();
+        d.classList.remove("show");
+        return;
+      }
+      if (!prevSteps.length) prevSteps = resolvePrevSteps_();
+      if (!prevSteps.length) {
         clearSpot_();
         d.classList.remove("show");
         return;
@@ -7949,6 +7968,10 @@
         prevSpot.classList.add("cms-stprev-spot");
       }
       const pct = Math.round(((prevIdx + 1) / prevSteps.length) * 100);
+      let dotsHtml = "";
+      for (let i = 0; i < prevSteps.length; i++) {
+        dotsHtml += '<button type="button" class="csp-btn' + (i === prevIdx ? ' pri' : '') + '" style="width:24px;height:24px;padding:0;border-radius:999px;font-size:11px;" onclick="jumpStPreviewHelp_(' + i + ')">' + (i + 1) + '</button>';
+      }
       d.innerHTML =
         '<div class="csp-prog"><div class="csp-prog-fill" style="width:' + pct + '%;"></div></div>' +
         '<div class="csp-top"><span class="csp-badge">주간출석부 도우미 · ' + (prevIdx + 1) + ' / ' + prevSteps.length + '</span>' +
@@ -7956,15 +7979,25 @@
         '<div class="csp-ttl">' + (prevIdx + 1) + '. ' + esc(cur.def.title) + '</div>' +
         '<div class="csp-desc">' + esc(cur.def.desc) + '</div>' +
         '<div class="csp-tip">' + esc(cur.def.tip) + '</div>' +
-        '<div class="csp-foot"><span style="font-size:11px;color:#94a3b8;">학부모 화면 동일 안내</span>' +
-          '<div style="display:inline-flex;gap:6px;">' +
+        '<div class="csp-foot"><div style="display:inline-flex;gap:4px;flex-wrap:wrap;">' + dotsHtml + '</div>' +
+          '<div style="display:inline-flex;gap:6px;flex-shrink:0;">' +
             '<button type="button" class="csp-btn" onclick="stepStPreviewHelp_(-1)">이전</button>' +
             '<button type="button" class="csp-btn pri" onclick="stepStPreviewHelp_(1)">' + (prevIdx < prevSteps.length - 1 ? '다음' : '처음으로') + '</button>' +
           '</div></div>';
       d.classList.add("show");
       placeDock_();
     }
+    window.jumpStPreviewHelp_ = function(idx) {
+      if (!prevSteps.length) prevSteps = resolvePrevSteps_();
+      if (!prevSteps.length) return;
+      prevIdx = Math.max(0, Math.min(prevSteps.length - 1, Number(idx) || 0));
+      renderPrevHelp_();
+      if (prevSteps[prevIdx] && prevSteps[prevIdx].el) {
+        try { prevSteps[prevIdx].el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) {}
+      }
+    };
     window.stepStPreviewHelp_ = function(delta) {
+      if (!prevSteps.length) prevSteps = resolvePrevSteps_();
       if (!prevSteps.length) return;
       prevIdx = (prevIdx + delta + prevSteps.length) % prevSteps.length;
       renderPrevHelp_();
@@ -7975,19 +8008,45 @@
     window.setStPreviewHelpMode_ = function(on) {
       prevHelpOn = Boolean(on);
       if (prevHelpOn) {
-        prevSteps = [];
-        PREV_STEP_DEFS.forEach(function(def) {
-          const sels = def.sel.split(",").map(function(s) { return s.trim(); });
-          for (let i = 0; i < sels.length; i++) {
-            const el = document.querySelector(sels[i]);
-            if (el && isVis_(el)) { prevSteps.push({ def: def, el: el }); break; }
-          }
-        });
-        prevIdx = 0;
+        prevSteps = resolvePrevSteps_();
+        prevIdx = Math.min(prevIdx, Math.max(0, prevSteps.length - 1));
       }
       renderPrevHelp_();
     };
     window.toggleStPreviewHelp_ = function() { window.setStPreviewHelpMode_(!prevHelpOn); };
+    document.addEventListener("pointerover", function(ev) {
+      if (!prevHelpOn || !prevSteps.length) return;
+      if (ev.pointerType && ev.pointerType !== "mouse" && ev.pointerType !== "pen") return;
+      const d = document.getElementById("cmsStPrevHelpDock");
+      const t = ev.target;
+      if (!t || (d && d.contains(t))) return;
+      for (let i = 0; i < prevSteps.length; i++) {
+        if (prevSteps[i].el && (prevSteps[i].el === t || prevSteps[i].el.contains(t))) {
+          if (i !== prevIdx) {
+            clearTimeout(prevHoverTm);
+            prevHoverTm = setTimeout(function() {
+              if (!prevHelpOn) return;
+              prevIdx = i;
+              renderPrevHelp_();
+            }, 95);
+          }
+          return;
+        }
+      }
+    }, true);
+    const stMain = document.getElementById("stMainStage");
+    if (stMain && typeof MutationObserver !== "undefined") {
+      const mo = new MutationObserver(function() {
+        if (!prevHelpOn) return;
+        clearTimeout(prevObsTm);
+        prevObsTm = setTimeout(function() {
+          if (!prevHelpOn) return;
+          prevSteps = resolvePrevSteps_();
+          renderPrevHelp_();
+        }, 120);
+      });
+      mo.observe(stMain, { childList: true, subtree: true });
+    }
     window.addEventListener("scroll", placeDock_, { passive: true });
     window.addEventListener("resize", placeDock_, { passive: true });
   })();
