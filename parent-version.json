@@ -1,11 +1,13 @@
 {
-  "buildTag": "20261216155502",
-  "builtAt": "2026-12-16T06:55:02.231Z",
+  "buildTag": "20261216160039",
+  "builtAt": "2026-12-16T07:00:39.343Z",
   "mode": "edge-direct-static",
   "campus": "CMS 평촌 입시관",
   "features": [
     "edge-direct",
+    "edge-stutt",
     "remember-30d",
+    "session-swr",
     "multi-child-switch",
     "live-helper",
     "integrated-signal"

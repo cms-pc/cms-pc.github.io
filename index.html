@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261216155502"></script>
+    <script src="/parent-edge-shim.js?v=20261216160039"></script>
     <script>
       (function installCmsMathStudentProxy_() {
         if (window.__CMS_STANDALONE_V2__ || window.__CMS_MATH_STU_PROXY_INSTALLED__) return;
@@ -4540,6 +4540,25 @@
         setTimeout(function() { if (loader) loader.style.display = "none"; }, 115);
       }
 
+      function postStuttInitToIframe_(fr) {
+        if (!fr || !fr.contentWindow || !isParentEdgeStandalone_()) return;
+        if (!currentStudentInfo || !currentStudentInfo.erpId) return;
+        const stTok = String(studentStuttToken || "").trim();
+        const edgeTok = String(window.__CMS_MATH_STUDENT_TOKEN__ || "").trim();
+        if (!stTok || !edgeTok) return;
+        try {
+          fr.contentWindow.postMessage({
+            type: "CMS_STUTT_INIT",
+            erpId: String(currentStudentInfo.erpId || "").trim(),
+            name: String(currentStudentInfo.name || "").trim(),
+            stToken: stTok,
+            edgeToken: edgeTok,
+            textScale: hubTextScale_ || 1,
+            helpEnabled: Boolean(typeof hubHelpState_ !== "undefined" && hubHelpState_ && hubHelpState_.enabled)
+          }, window.location.origin);
+        } catch (_) {}
+      }
+
       function ensureStuttIframeMounted_() {
         if (IN_PORTAL_EMBED && window.parent && window.parent !== window) return;
         if (!currentStudentInfo || !currentStudentInfo.erpId) return;
@@ -4548,8 +4567,12 @@
         const loader = document.getElementById("attFrameLoader");
         if (!mount) return;
 
-        if (hubPrewarmedErp === targetErp && document.getElementById("hubStuttIframe")) {
+        const existingFr = document.getElementById("hubStuttIframe");
+        if (hubPrewarmedErp === targetErp && existingFr) {
           if (loader) loader.style.display = hubStuttFrameLoaded ? "none" : "flex";
+          if (isParentEdgeStandalone_() && existingFr.getAttribute("data-edge-stutt") === "1") {
+            postStuttInitToIframe_(existingFr);
+          }
           return;
         }
 
@@ -4558,22 +4581,35 @@
         startAttFrameHud_();
         mount.innerHTML = "";
 
+        const useEdgeStatic = Boolean(
+          isParentEdgeStandalone_() &&
+          studentStuttToken &&
+          window.__CMS_MATH_STUDENT_TOKEN__
+        );
+
         const fr = document.createElement("iframe");
         fr.id = "hubStuttIframe";
         fr.className = "attendance-iframe";
+        if (useEdgeStatic) fr.setAttribute("data-edge-stutt", "1");
         fr.setAttribute("allow", "accelerometer; autoplay; clipboard-read; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen");
         fr.setAttribute("allowfullscreen", "true");
         fr.onload = function() {
-          hubStuttFrameLoaded = true;
-          stopAttFrameHud_();
+          if (useEdgeStatic) {
+            postStuttInitToIframe_(fr);
+          } else {
+            hubStuttFrameLoaded = true;
+            stopAttFrameHud_();
+          }
           try {
             if (fr.contentWindow) {
-              fr.contentWindow.postMessage({ type: "CMS_TEXT_SCALE_SYNC", scale: hubTextScale_ || 1 }, "*");
+              fr.contentWindow.postMessage({ type: "CMS_TEXT_SCALE_SYNC", scale: hubTextScale_ || 1 }, useEdgeStatic ? window.location.origin : "*");
               if (typeof syncHubHelpToStuttIframe_ === "function") syncHubHelpToStuttIframe_();
             }
           } catch (_) {}
         };
-        fr.src = buildStudentTimetableUrl_(targetErp, currentStudentInfo.name || "");
+        fr.src = useEdgeStatic
+          ? ("/parent-stutt.html?v=" + encodeURIComponent(String(window.__CMS_PARENT_BUILD_TAG__ || "1")))
+          : buildStudentTimetableUrl_(targetErp, currentStudentInfo.name || "");
         mount.appendChild(fr);
       }
 
@@ -6784,6 +6820,12 @@
         const d = ev && ev.data;
         if (!d) return;
         if (!isTrustedCmsOrigin_(ev.origin)) return;
+        if (d.type === "CMS_STUTT_READY") {
+          if (ev.origin === window.location.origin) {
+            postStuttInitToIframe_(document.getElementById("hubStuttIframe"));
+          }
+          return;
+        }
         if (d.type === "CMS_STUTT_BOOTED") {
           hubStuttFrameLoaded = true;
           stopAttFrameHud_();
@@ -6792,6 +6834,13 @@
         }
         if (d.type === "CMS_STUDY_HALL_SYNC") {
           if (typeof renderHubStudyHallStrip_ === "function") renderHubStudyHallStrip_(d.status || null);
+          try {
+            const curErp = currentStudentInfo && currentStudentInfo.erpId ? String(currentStudentInfo.erpId).trim() : "";
+            if (curErp && parentSessionMemCache_[curErp] && parentSessionMemCache_[curErp].res) {
+              parentSessionMemCache_[curErp].res.studyHallStatus = d.status || null;
+              saveParentSessionSnap_(curErp, parentSessionMemCache_[curErp].res);
+            }
+          } catch (_) {}
           return;
         }
         if (d.type === "CMS_HELP_MODE_EVENT") {
@@ -7214,8 +7263,47 @@
         if (attDesc) attDesc.textContent = "시간표 · 출결 · 독서실 귀가 · 영상";
       }
 
+      const PARENT_SESS_SNAP_PREFIX_ = "CMS_PARENT_SESS_SNAP_V1_";
+      const PARENT_SESS_SNAP_TTL_MS_ = 10 * 60 * 1000;
+
+      function saveParentSessionSnap_(erpId, res) {
+        if (!isParentEdgeStandalone_() || !erpId || !res || !res.success) return;
+        try {
+          const clean = Object.assign({}, res);
+          delete clean.rememberToken;
+          sessionStorage.setItem(PARENT_SESS_SNAP_PREFIX_ + String(erpId).trim(), JSON.stringify({ ts: Date.now(), res: clean }));
+        } catch (_) {}
+      }
+
+      function readParentSessionSnap_(erpId) {
+        if (!isParentEdgeStandalone_() || !erpId) return null;
+        try {
+          const raw = sessionStorage.getItem(PARENT_SESS_SNAP_PREFIX_ + String(erpId).trim());
+          if (!raw) return null;
+          const obj = JSON.parse(raw);
+          if (!obj || !obj.res || !obj.res.success) return null;
+          if (Date.now() - Number(obj.ts || 0) > PARENT_SESS_SNAP_TTL_MS_) return null;
+          return obj.res;
+        } catch (_) { return null; }
+      }
+
+      function clearAllParentSessionSnaps_() {
+        try {
+          for (let i = sessionStorage.length - 1; i >= 0; i--) {
+            const k = sessionStorage.key(i) || "";
+            if (k.indexOf(PARENT_SESS_SNAP_PREFIX_) === 0 || k.indexOf("CMS_STUTT_SWR_V1_") === 0) {
+              sessionStorage.removeItem(k);
+            }
+          }
+        } catch (_) {}
+        try {
+          if (typeof window.__CMS_PARENT_CLEAR_READ_CACHE__ === "function") window.__CMS_PARENT_CLEAR_READ_CACHE__();
+        } catch (_) {}
+      }
+
       function applyStudentLoginPayload_(res, opts) {
         const o = opts || {};
+        const prevErp = String((currentStudentInfo && currentStudentInfo.erpId) || "").trim();
         currentStudentInfo = res.info || {};
         studentStuttToken = String(res.stuttToken || "").trim();
         studentStuttUrl = String(res.stuttUrl || "").trim();
@@ -7225,17 +7313,10 @@
           : [];
         studentNaesinData = (res.naesin && res.naesin.success) ? res.naesin : null;
         studentMMockData = (res.mmock && res.mmock.success) ? res.mmock : null;
-        resetNaesinAnswerState_();
-        hubReportInitialized = false;
-        hubNaesinInitialized = false;
-        hubMMockInitialized = false;
-        hubPrewarmedErp = "";
-        hubStuttFrameLoaded = false;
-        const mount = document.getElementById("attFrameMount");
-        if (mount) mount.innerHTML = "";
         const meta = extractStudentMetaFromPayload_(res);
         if (meta.erpId) {
           parentSessionMemCache_[meta.erpId] = { res: res, ts: Date.now() };
+          saveParentSessionSnap_(meta.erpId, res);
           if (res.rememberToken && o.saveProfile !== false) {
             upsertSavedParentProfile_({
               erpId: meta.erpId,
@@ -7248,16 +7329,40 @@
             syncParentChildSwitcherUI_();
           }
         }
-        advanceProgressStage(90, "홈 화면을 구성하는 중입니다...");
-        setTimeout(function() {
+        // 백그라운드 무음 재검증: 같은 학생 화면 유지 중이면 리셋·깜빡임 없이 토큰/독서실 상태만 부드럽게 갱신
+        if (o.silentRefresh && prevErp && prevErp === meta.erpId) {
+          updateHubStudentHeaderUI_();
+          renderHubStudyHallStrip_(res.studyHallStatus || null);
+          syncNaesinLauncherVisibility_();
+          const curFr = document.getElementById("hubStuttIframe");
+          if (curFr && curFr.getAttribute("data-edge-stutt") === "1") {
+            postStuttInitToIframe_(curFr);
+          }
+          return;
+        }
+        resetNaesinAnswerState_();
+        hubReportInitialized = false;
+        hubNaesinInitialized = false;
+        hubMMockInitialized = false;
+        hubPrewarmedErp = "";
+        hubStuttFrameLoaded = false;
+        const mount = document.getElementById("attFrameMount");
+        if (mount) mount.innerHTML = "";
+        const commitNow_ = function() {
           updateHubStudentHeaderUI_();
           renderHubStudyHallStrip_(res.studyHallStatus || null);
           syncNaesinLauncherVisibility_();
           backToHubHome();
           hideProgress(true);
           if (o.toastMsg) showHubTsToast_(o.toastMsg);
-          setTimeout(ensureStuttIframeMounted_, 80);
-        }, 20);
+          setTimeout(ensureStuttIframeMounted_, 30);
+        };
+        if (o.instant) {
+          commitNow_();
+        } else {
+          advanceProgressStage(90, "홈 화면을 구성하는 중입니다...");
+          setTimeout(commitNow_, 16);
+        }
       }
 
       function switchToSavedChild_(erpId, forceRefresh) {
@@ -7269,26 +7374,43 @@
         if (!prof) return;
         closeHubChildModal_();
 
-        // 같은 탭 5분 이내 캐시가 있으면 즉시 0.05초 전환!
+        // 1) 같은 탭 5분 이내 RAM 캐시 -> 즉시 0.03초 전환
         const mem = !forceRefresh ? parentSessionMemCache_[cleanErp] : null;
         if (mem && mem.res && (Date.now() - mem.ts) < 5 * 60 * 1000) {
           st.activeErp = cleanErp;
           st.autoLogin = true;
           saveParentProfilesStore_(st);
-          applyStudentLoginPayload_(mem.res, { saveProfile: false, toastMsg: prof.name + " 학생으로 전환되었습니다" });
+          applyStudentLoginPayload_(mem.res, { saveProfile: false, instant: true, toastMsg: prof.name + " 학생으로 전환되었습니다" });
           return;
         }
 
-        showProgress(prof.name + " 학생 정보를 불러오는 중입니다...", "parent_login", 1400, [
-          { at: 42, msg: "최신 출결·성적 리포트를 동기화하고 있습니다..." }
-        ]);
+        // 2) 같은 세션 10분 이내 sessionStorage SWR 스냅샷 -> 0.03초 즉시 홈 표시 + 백그라운드 서버 실인증 재검증!
+        const sessSnap = !forceRefresh ? readParentSessionSnap_(cleanErp) : null;
+        let hydratedFromSnap = false;
+        if (sessSnap && sessSnap.info) {
+          hydratedFromSnap = true;
+          st.activeErp = cleanErp;
+          st.autoLogin = true;
+          saveParentProfilesStore_(st);
+          applyStudentLoginPayload_(sessSnap, { saveProfile: false, instant: true });
+        } else {
+          showProgress(prof.name + " 학생 정보를 불러오는 중입니다...", "parent_login", 1100, [
+            { at: 45, msg: "최신 출결·성적 리포트를 동기화하고 있습니다..." }
+          ]);
+        }
+
         google.script.run
           .withSuccessHandler(function(res) {
             if (res && res.success) {
-              applyStudentLoginPayload_(res, { saveProfile: true, toastMsg: prof.name + " 학생 자동 로그인 완료" });
+              if (hydratedFromSnap) {
+                applyStudentLoginPayload_(res, { saveProfile: true, silentRefresh: true });
+              } else {
+                applyStudentLoginPayload_(res, { saveProfile: true, toastMsg: prof.name + " 학생 자동 로그인 완료" });
+              }
             } else {
               hideProgress(false);
-              // 만료/비밀번호 변경 시 해당 토큰만 정리하고 이름·ERP ID는 자동 채움
+              clearAllParentSessionSnaps_();
+              // 만료/비밀번호 변경 시 즉시 로그아웃 + 해당 토큰 정리 (100% Fail-Closed)
               const curSt = loadParentProfilesStore_();
               curSt.profiles = curSt.profiles.filter(function(p) { return String(p.erpId) !== cleanErp; });
               if (curSt.activeErp === cleanErp) {
@@ -7296,6 +7418,7 @@
                 if (!curSt.profiles.length) curSt.autoLogin = false;
               }
               saveParentProfilesStore_(curSt);
+              if (hydratedFromSnap) doStudentLogout(true);
               renderSavedProfilesLoginStrip_();
               syncParentChildSwitcherUI_();
               const sNameEl = document.getElementById("sName");
@@ -7310,8 +7433,10 @@
           })
           .withFailureHandler(function(err) {
             hideProgress(false);
-            document.getElementById("loginBox").style.display = "block";
-            showHubTsToast_("연결 지연: 다시 로그인해 주세요");
+            if (!hydratedFromSnap) {
+              document.getElementById("loginBox").style.display = "block";
+              showHubTsToast_("연결 지연: 다시 로그인해 주세요");
+            }
           })
           .resumeParentSession(prof.token);
       }
@@ -7526,6 +7651,7 @@
           stOut.autoLogin = false;
           saveParentProfilesStore_(stOut);
           Object.keys(parentSessionMemCache_).forEach(function(k) { delete parentSessionMemCache_[k]; });
+          clearAllParentSessionSnaps_();
         }
         studentGlobalRecords = [];
         currentStudentInfo = {};
