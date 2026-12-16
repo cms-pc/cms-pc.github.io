@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261216160751"></script>
+    <script src="/parent-edge-shim.js?v=20261216162652"></script>
     <script>
       (function installCmsMathStudentProxy_() {
         if (window.__CMS_STANDALONE_V2__ || window.__CMS_MATH_STU_PROXY_INSTALLED__) return;
@@ -9762,6 +9762,7 @@
               },
               {
                 selector: "#appBtnNaesin",
+                preferSide: "right",
                 cue: "내신 리포트",
                 title: "내신대비 성적표 · 보너스 · 해설",
                 desc: "학기별 중간·기말 내신대비 성적표, 맞춤 보너스 20제, 문항별 답지·해설을 바로 열람합니다.",
@@ -9769,6 +9770,7 @@
               },
               {
                 selector: "#appBtnMMock",
+                preferSide: "right",
                 cue: "모의고사 확인",
                 title: "모의고사 · 전국학평 환산 성적표",
                 desc: "M반 모의고사 회차별 점수, 전국연합학력평가 기준 환산 등급·백분위와 문항별 정오 분석을 확인합니다.",
@@ -9776,6 +9778,7 @@
               },
               {
                 selector: "#hubHomeChildSwitchBtn",
+                preferSide: "left",
                 cue: "1클릭 형제 전환",
                 title: "다자녀 1클릭 전환 · 추가",
                 desc: "형제·자매가 함께 재원 중이면 로그아웃 없이 이곳에서 자녀를 등록하고 버튼 한 번으로 바로 전환할 수 있습니다.",
@@ -9783,6 +9786,7 @@
               },
               {
                 selector: "#hubHomeBox .btn-hub-logout-ghost",
+                preferSide: "right",
                 cue: "로그아웃",
                 title: "안전하게 로그아웃",
                 desc: "공용 PC나 다른 사람 기기에서 열람하셨다면 로그아웃해 주세요.",
@@ -10062,16 +10066,26 @@
             }
           }
 
-          dockEl.classList.remove("dir-top", "dir-bottom", "dir-left", "dir-right");
-          if (dir !== "none") dockEl.classList.add("dir-" + dir);
-          dockEl.style.left = Math.round(left) + "px";
-          dockEl.style.top = Math.round(top) + "px";
+          const rL = Math.round(left);
+          const rT = Math.round(top);
+          const prevDir = dockEl.getAttribute("data-pos-dir") || "";
+          const prevL = parseInt(dockEl.getAttribute("data-pos-l") || "-9999", 10);
+          const prevT = parseInt(dockEl.getAttribute("data-pos-t") || "-9999", 10);
+          if (dir !== prevDir || Math.abs(rL - prevL) >= 3 || Math.abs(rT - prevT) >= 3) {
+            dockEl.classList.remove("dir-top", "dir-bottom", "dir-left", "dir-right");
+            if (dir !== "none") dockEl.classList.add("dir-" + dir);
+            dockEl.style.left = rL + "px";
+            dockEl.style.top = rT + "px";
+            dockEl.setAttribute("data-pos-dir", dir);
+            dockEl.setAttribute("data-pos-l", String(rL));
+            dockEl.setAttribute("data-pos-t", String(rT));
+          }
 
           if (dir === "top" || dir === "bottom") {
-            const cx = Math.max(22, Math.min(pw - 22, tCx - left));
+            const cx = Math.max(22, Math.min(pw - 22, tCx - rL));
             dockEl.style.setProperty("--caret-x", Math.round(cx) + "px");
           } else if (dir === "left" || dir === "right") {
-            const cy = Math.max(22, Math.min(ph - 22, tCy - top));
+            const cy = Math.max(22, Math.min(ph - 22, tCy - rT));
             dockEl.style.setProperty("--caret-y", Math.round(cy) + "px");
           }
         }
@@ -10248,6 +10262,7 @@
         // PC: 마우스 커서만 올려도 설명 전환 / 스마트폰(터치): 첫 터치=설명 보기, 한 번 더 터치=실행
         let hoverSwitchTimer = 0;
         let lastHoverIdx = -1;
+        let lastHoverSwitchAt = 0;
         let lastPointerType = "";
 
         function isTouchInteraction_() {
@@ -10327,16 +10342,20 @@
             return;
           }
           if (idx === activeIdx || idx === lastHoverIdx) return;
+          // 말풍선 이동(0.30초) 중 경계에서 발생하는 진동 루프 원천 차단 (최소 320ms 안정화 쿨다운)
+          const nowMs = Date.now();
+          const waitMs = Math.max(130, 320 - (nowMs - lastHoverSwitchAt));
           lastHoverIdx = idx;
           clearTimeout(hoverSwitchTimer);
           hoverSwitchTimer = setTimeout(function() {
             lastHoverIdx = -1;
             if (!helpEnabled || activeViewKey === "attendance") return;
             if (idx !== activeIdx && idx >= 0 && idx < activeSteps.length) {
+              lastHoverSwitchAt = Date.now();
               markStepDone_(activeViewKey, idx);
               selectStep_(idx, false);
             }
-          }, 95);
+          }, waitMs);
         }, true);
 
         function syncKbdCompact_() {
@@ -10370,11 +10389,23 @@
         window.addEventListener("scroll", function() { schedulePinReposition_(true); }, { passive: true });
         window.addEventListener("resize", function() { schedulePinReposition_(true); }, { passive: true });
 
-        // 동적 화면(성적표·내신·모의고사) 렌더링 완료 시 번호 핀·포인터 자동 갱신
+        // 동적 화면(성적표·내신·모의고사) 구조 변경 시에만 번호 핀·포인터 자동 갱신 (스포트라이트/호버 틸트 속성 변경 무한루프 원천 차단!)
         const stageEl = document.getElementById("hubCenterStage");
         if (stageEl && typeof MutationObserver !== "undefined") {
-          const mo = new MutationObserver(function() {
+          const mo = new MutationObserver(function(mutations) {
             if (!helpEnabled || activeViewKey === "attendance") return;
+            let hasStructural = false;
+            for (let i = 0; i < mutations.length; i++) {
+              const m = mutations[i];
+              if (m.type === "childList") { hasStructural = true; break; }
+              if (m.type === "attributes" && m.attributeName === "style") {
+                const tEl = m.target;
+                if (tEl && tEl.getAttribute && tEl.getAttribute("data-cms-tilt") === "1") continue;
+                hasStructural = true;
+                break;
+              }
+            }
+            if (!hasStructural) return;
             clearTimeout(obsTimer);
             obsTimer = setTimeout(function() {
               const prevCount = activeSteps.length;
@@ -10382,11 +10413,11 @@
               if (activeSteps.length !== prevCount) {
                 selectStep_(Math.min(activeIdx, Math.max(0, activeSteps.length - 1)), false);
               } else {
-                schedulePinReposition_();
+                schedulePinReposition_(true);
               }
-            }, 140);
+            }, 180);
           });
-          mo.observe(stageEl, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+          mo.observe(stageEl, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
         }
 
         // 초기 진입 시 기본 ON 상태 적용 (교사 미리보기는 기본 OFF)
