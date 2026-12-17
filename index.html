@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261217180239"></script>
+    <script src="/parent-edge-shim.js?v=20261217183102"></script>
     <script>
       (function installCmsMathStudentProxy_() {
         if (window.__CMS_STANDALONE_V2__ || window.__CMS_MATH_STU_PROXY_INSTALLED__) return;
@@ -4133,25 +4133,402 @@
       [data-theme="dark"] .sig-danger { background: rgba(244,63,94,0.18) !important; color: #fda4af !important; }
       [data-theme="dark"] .sig-muted { background: rgba(148,163,184,0.16) !important; color: #cbd5e1 !important; }
 
-      /* 7. 모바일 반응형 */
+      /* 7. 모바일 반응형 (스마트폰 360~768px 네이티브 앱급 가독성 최적화) */
+      .tu-m-ex-lbl { display: none; }
+      .hub-seg-btn .seg-short { display: none; }
       @media screen and (max-width: 768px) {
-        .title-area { padding: 10px 12px !important; border-radius: 10px !important; }
-        .header-title { font-size: 14.5px !important; }
-        .header-subtitle { font-size: 11.8px !important; padding-left: 8px !important; }
-        .info-and-score-area { grid-template-columns: minmax(0, 1fr) 124px !important; gap: 8px !important; }
-        .info-grid.v4-profile-card { padding: 10px 12px !important; gap: 7px !important; }
-        .v4-prof-head .info-value.name { font-size: 17px !important; }
+        .hub-center-stage { padding: 10px 8px 26px !important; }
+        .report-container { padding: 12px 11px 16px !important; border-radius: 14px !important; }
+
+        /* 시험 선택 바: 1행(계열 + 회차) · 2행(교재 전체폭)으로 빈칸·잘림 제거 */
+        #dashboard .filter-box {
+          display: grid !important;
+          grid-template-columns: minmax(0, 1fr) 96px !important;
+          gap: 7px 8px !important;
+          padding: 10px 11px !important;
+          margin-bottom: 12px !important;
+          border-radius: 11px !important;
+        }
+        #dashboard .filter-box .filter-label {
+          grid-column: 1 / -1 !important;
+          font-size: 11.5px !important;
+          color: #64748b !important;
+          margin-bottom: -1px !important;
+        }
+        #dashboard .filter-box .select-track { grid-column: 1 !important; grid-row: 2 !important; }
+        #dashboard .filter-box .select-round { grid-column: 2 !important; grid-row: 2 !important; }
+        #dashboard .filter-box .select-book  { grid-column: 1 / -1 !important; grid-row: 3 !important; }
+        #dashboard .filter-box .styled-select,
+        #naesinDashboard .filter-box .styled-select,
+        #mmockDashboard .filter-box .styled-select {
+          height: 39px !important;
+          font-size: 15px !important;
+          padding: 0 26px 0 10px !important;
+          border-radius: 9px !important;
+        }
+        #mmockDashboard .filter-box .styled-select { grid-column: 1 / -1 !important; }
+        #dashboard .report-util-actions,
+        #naesinDashboard .report-util-actions,
+        #mmockDashboard .report-util-actions { display: none !important; }
+
+        /* 마스트헤드 · 프로필 · 평균 점수 박스 */
+        .title-area { padding: 9px 11px !important; border-radius: 10px !important; margin-bottom: 9px !important; }
+        .report-brand-logo { height: 15px !important; }
+        .header-title { font-size: 13.5px !important; padding-left: 7px !important; }
+        .header-subtitle { font-size: 11.5px !important; padding-left: 8px !important; }
+        .info-and-score-area { grid-template-columns: minmax(0, 1fr) 114px !important; gap: 8px !important; }
+        .info-grid.v4-profile-card { padding: 10px 11px !important; gap: 7px !important; }
+        .v4-prof-head { gap: 7px !important; }
+        .v4-prof-head .info-value.name { font-size: 16.5px !important; }
         .v4-prof-head .v4-prof-ban { font-size: 12px !important; }
-        .v4-prof-meta { grid-template-columns: 1fr 1fr !important; gap: 8px !important; padding-top: 7px !important; }
-        .v4-pm-it .info-value, .v4-pm-it .info-value.small { font-size: 11.5px !important; }
-        .main-score-box .ms-score { font-size: 27px !important; }
-        .osb-main { flex-direction: column !important; align-items: stretch !important; gap: 8px !important; padding: 10px 12px !important; }
-        .osb-scope-ledger { border-left: none !important; border-top: 1px solid #edf2f7; padding-left: 0 !important; padding-top: 7px; }
-        .osb-scope-row { justify-content: space-between !important; }
+        .v4-prof-meta {
+          display: flex !important;
+          flex-direction: column !important;
+          gap: 3px !important;
+          padding-top: 7px !important;
+        }
+        .v4-pm-it {
+          flex-direction: row !important;
+          align-items: baseline !important;
+          gap: 6px !important;
+        }
+        .v4-pm-it .info-label, .v4-pm-it .info-label.small {
+          flex: 0 0 42px;
+          font-size: 10.5px !important;
+          color: #64748b !important;
+        }
+        .v4-pm-it .info-value, .v4-pm-it .info-value.small {
+          font-size: 12px !important;
+        }
+        .main-score-box .ms-title { font-size: 10px !important; padding: 8px 6px 1px !important; }
+        .main-score-box .ms-score { font-size: 26px !important; padding: 1px 0 5px !important; }
+        .main-score-box .ms-percent { padding: 5px 8px !important; }
+        .main-score-box .ms-percent-label { font-size: 9.8px !important; }
+        .main-score-box .ms-percent-val { font-size: 11px !important; }
+
+        /* 종합 진단 배너 */
+        .osb-main { flex-direction: column !important; align-items: stretch !important; gap: 7px !important; padding: 10px 11px !important; }
+        .overall-signal-banner.v4-sig-banner .osb-desc { font-size: 12px !important; line-height: 1.52 !important; word-break: keep-all; }
+        .osb-scope-ledger { border-left: none !important; border-top: 1px solid #edf2f7; padding-left: 0 !important; padding-top: 7px; gap: 4px !important; }
+        .osb-scope-row { justify-content: space-between !important; font-size: 11.2px !important; gap: 6px !important; }
+        .osb-scope-row .val { font-size: 11.8px !important; }
         .osb-subj-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-        .osb-subj-cell { border-bottom: 1px solid #edf2f7; padding: 7px 10px !important; font-size: 11px !important; }
-        .desktop-score-wrap.v4-kpi-strip { display: none !important; }
-        .subject-block { padding: 13px 12px !important; }
+        .osb-subj-cell { border-bottom: 1px solid #edf2f7; padding: 7.5px 10px !important; font-size: 11.4px !important; }
+        .osb-subj-cell:nth-child(2n) { border-right: none !important; }
+
+        /* 과목 카드 + 구형 2단 표 제거 → V4 모바일 핀테크 KPI 카드 적용 */
+        .subject-block { padding: 13px 12px 14px !important; border-radius: 12px !important; margin-bottom: 12px !important; }
+        .subject-title { align-items: flex-start !important; gap: 8px !important; margin-bottom: 10px !important; }
+        .v4-subj-l { row-gap: 3px !important; column-gap: 6px !important; }
+        .subj-title-main { font-size: 16px !important; width: 100%; }
+        .subj-round-caption { font-size: 11px !important; }
+        .v4-tot-txt { font-size: 11px !important; }
+        .subj-title-meta { flex-shrink: 0; padding-top: 1px; }
+
+        .mobile-score-wrap { display: none !important; }
+        .desktop-score-wrap.v4-kpi-strip {
+          display: grid !important;
+          grid-template-columns: auto minmax(0, 1fr) !important;
+          gap: 0 !important;
+          margin: 0 -12px 10px !important;
+          padding: 0 !important;
+          background: #f8fafd;
+          border-top: 1px solid #e6edf5;
+          border-bottom: 1px solid #e6edf5;
+        }
+        .v4-kpi-main {
+          display: flex !important;
+          flex-direction: column !important;
+          justify-content: center !important;
+          align-items: flex-start !important;
+          gap: 3px !important;
+          padding: 11px 13px 11px 12px !important;
+          border-right: 1px solid #e2e8f0 !important;
+          min-width: 86px;
+        }
+        .v4-kpi-main .kl { font-size: 10.5px !important; color: #64748b !important; }
+        .v4-kpi-main .kv { font-size: 26px !important; font-weight: 700 !important; color: #1e3a8a !important; line-height: 1 !important; }
+        .v4-kpi-main .kv small { font-size: 11px !important; color: #94a3b8 !important; font-weight: 500 !important; }
+        .v4-kpi-group:not(.is-task) {
+          display: grid !important;
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 7px 14px !important;
+          padding: 9px 11px !important;
+          align-content: center !important;
+        }
+        .v4-kpi-group:not(.is-task) .v4-kpi-it:nth-child(odd) {
+          padding-right: 6px;
+          border-right: 1px solid #e6edf5;
+        }
+        .v4-kpi-group:not(.is-task) .v4-kpi-it:last-child:nth-child(odd) {
+          border-right: none;
+          padding-right: 0;
+        }
+        .v4-kpi-group:not(.is-task) .v4-kpi-it {
+          flex-direction: row !important;
+          align-items: baseline !important;
+          justify-content: space-between !important;
+          gap: 4px !important;
+          min-width: 0 !important;
+        }
+        .v4-kpi-group:not(.is-task) .v4-kpi-it .kl { font-size: 10.5px !important; white-space: nowrap; }
+        .v4-kpi-group:not(.is-task) .v4-kpi-it .kv { font-size: 12.5px !important; white-space: nowrap; }
+        .v4-kpi-group.is-task {
+          grid-column: 1 / -1 !important;
+          display: grid !important;
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+          gap: 0 !important;
+          padding: 0 !important;
+          border-left: none !important;
+          border-top: 1px solid #e6edf5 !important;
+          background: rgba(255, 255, 255, 0.72);
+        }
+        .v4-kpi-group.is-task .v4-kpi-it {
+          flex-direction: row !important;
+          align-items: center !important;
+          justify-content: center !important;
+          gap: 5px !important;
+          padding: 7px 6px !important;
+          border-right: 1px solid #edf2f7;
+          min-width: 0 !important;
+        }
+        .v4-kpi-group.is-task .v4-kpi-it:last-child { border-right: none; }
+        .v4-kpi-group.is-task .v4-kpi-it .kl { font-size: 10.5px !important; color: #64748b !important; }
+        .v4-kpi-group.is-task .v4-kpi-it .kv { font-size: 12px !important; font-weight: 700 !important; }
+        [data-theme="dark"] .v4-kpi-group.is-task {
+          background: rgba(255, 255, 255, 0.025) !important;
+          border-top-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        [data-theme="dark"] .v4-kpi-group.is-task .v4-kpi-it { border-right-color: rgba(255, 255, 255, 0.08) !important; }
+
+        .line-chart-container { height: 128px !important; }
+      }
+
+      @media screen and (max-width: 640px) {
+        /* 상단 네비게이션 360px 완벽 맞춤 (우측 버튼 잘림 0) */
+        .hub-sub-nav-inner {
+          padding: 5px max(8px, env(safe-area-inset-right, 0px)) 5px max(8px, env(safe-area-inset-left, 0px)) !important;
+          gap: 4px !important;
+          min-height: 44px !important;
+        }
+        .hub-nav-left, .hub-nav-right { gap: 4px !important; min-width: 0 !important; }
+        .btn-hub-home { min-height: 32px !important; height: 32px !important; padding: 0 8px !important; font-size: 11.5px !important; gap: 3px !important; white-space: nowrap; flex-shrink: 0; }
+        .hub-app-seg { padding: 2px !important; gap: 1px !important; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+        .hub-app-seg::-webkit-scrollbar { display: none; }
+        .hub-seg-btn { min-height: 28px !important; padding: 4px 8px !important; font-size: 11.2px !important; white-space: nowrap; }
+        .hub-sub-nav .hub-help-btn { min-height: 32px !important; height: 32px !important; padding: 0 7px !important; font-size: 11px !important; white-space: nowrap; flex-shrink: 0; }
+        .hub-ts-btn { min-height: 32px !important; height: 32px !important; padding: 0 7px !important; font-size: 11px !important; white-space: nowrap; flex-shrink: 0; }
+        .hub-sub-nav .btn-hub-logout-ghost { display: none !important; }
+
+        .hub-center-stage { padding: 8px 6px 24px !important; }
+        .report-container { padding: 11px 10px 15px !important; }
+
+        /* 3지표 진단 영역: 3열 말줄임 제거 → 3행 수평 정돈 레저 */
+        .diag-metrics-grid {
+          grid-template-columns: 1fr !important;
+          gap: 0 !important;
+        }
+        .diag-metric-cell {
+          display: grid !important;
+          grid-template-columns: minmax(0, 1fr) auto !important;
+          align-items: baseline !important;
+          gap: 3px 10px !important;
+          padding: 9px 2px !important;
+          border-right: none !important;
+          border-bottom: 1px solid #edf2f7 !important;
+        }
+        .diag-metric-cell:last-child { border-bottom: none !important; }
+        .diag-metric-cell .dm-label {
+          grid-column: 1; grid-row: 1;
+          font-size: 11.5px !important; font-weight: 600 !important; color: #475569 !important;
+          white-space: normal !important;
+        }
+        .diag-metric-cell .dm-val {
+          grid-column: 2; grid-row: 1;
+          font-size: 13.5px !important; font-weight: 700 !important;
+          text-align: right; white-space: nowrap !important;
+        }
+        .diag-metric-cell .dm-sub {
+          grid-column: 1 / -1; grid-row: 2;
+          font-size: 11.2px !important; color: #64748b !important;
+          white-space: normal !important;
+        }
+        .diag-metric-cell .dm-track {
+          grid-column: 1 / -1; grid-row: 3;
+          height: 4.5px !important;
+          margin-top: 2px !important;
+        }
+        .diag-narrative-box {
+          padding: 10px 2px 2px !important;
+          font-size: 12.2px !important;
+          line-height: 1.58 !important;
+          word-break: keep-all;
+        }
+
+        /* 세부 유형별 성취도: 9px 4열 압축 제거 → 시원한 모바일 카드형 행 */
+        .type-sec-head {
+          flex-direction: column !important;
+          align-items: flex-start !important;
+          gap: 5px !important;
+          margin-top: 13px !important;
+          margin-bottom: 4px !important;
+        }
+        .tsh-legend {
+          display: inline-flex !important;
+          flex-wrap: wrap !important;
+          gap: 6px 12px !important;
+          font-size: 10.8px !important;
+        }
+        .type-unified-tbl,
+        .type-unified-tbl tbody { display: block !important; width: 100% !important; }
+        .type-unified-tbl thead { display: none !important; }
+        .type-unified-tbl tbody tr {
+          display: grid !important;
+          grid-template-columns: minmax(0, 1fr) auto !important;
+          gap: 6px 10px !important;
+          padding: 11px 2px 11px 10px !important;
+          border-bottom: 1px solid #edf2f7 !important;
+          align-items: baseline !important;
+        }
+        .type-unified-tbl tbody tr:last-child { border-bottom: none !important; }
+        .type-unified-tbl tbody tr.is-cur-exam-row {
+          box-shadow: inset 3px 0 0 #2563eb !important;
+          background: linear-gradient(90deg, rgba(37, 99, 235, 0.032) 0%, transparent 50%);
+        }
+        .type-unified-tbl tbody tr.is-prior-only-row {
+          box-shadow: inset 3px 0 0 #e2e8f0 !important;
+        }
+        .type-unified-tbl tbody td {
+          display: block !important;
+          border-bottom: none !important;
+          padding: 0 !important;
+          box-shadow: none !important;
+        }
+        .type-unified-tbl tbody td.td-name,
+        .type-unified-tbl tbody tr.is-cur-exam-row td.td-name,
+        .type-unified-tbl tbody tr.is-prior-only-row td.td-name {
+          grid-column: 1; grid-row: 1;
+          font-size: 13px !important;
+          line-height: 1.38 !important;
+          padding-left: 0 !important;
+          box-shadow: none !important;
+          word-break: keep-all !important;
+        }
+        .type-unified-tbl tbody td.td-pct-col {
+          grid-column: 2; grid-row: 1;
+          text-align: right !important;
+          padding-right: 0 !important;
+          white-space: nowrap !important;
+        }
+        .type-unified-tbl tbody .tu-pct-stack {
+          flex-direction: row !important;
+          align-items: baseline !important;
+          justify-content: flex-end !important;
+          gap: 4px !important;
+        }
+        .type-unified-tbl tbody .tu-pct-main { font-size: 12.2px !important; }
+        .type-unified-tbl tbody .tu-pct-main::before {
+          content: "상위 "; font-size: 10.5px; font-weight: 500; color: #64748b;
+        }
+        .type-unified-tbl tbody .tu-pct-sub { display: none !important; }
+        .type-unified-tbl tbody td.td-gauge-col {
+          grid-column: 1 / -1; grid-row: 2;
+          padding: 0 !important;
+        }
+        .type-unified-tbl tbody .tu-gauge-top {
+          margin-bottom: 5px !important;
+          align-items: baseline !important;
+        }
+        .type-unified-tbl tbody .tu-gauge-score::before {
+          content: "누적 "; font-size: 11px; font-weight: 600; color: #64748b;
+        }
+        .type-unified-tbl tbody .tu-gauge-score .tu-val { font-size: 13.5px !important; }
+        .type-unified-tbl tbody .tu-yr-diff { font-size: 10.8px !important; }
+        .type-unified-tbl tbody .tu-gauge-meta { font-size: 11.2px !important; color: #64748b !important; }
+        .type-unified-tbl tbody .achv-mini-track { height: 6px !important; border-radius: 999px !important; }
+        .type-unified-tbl tbody .bullet-avg-tick { height: 11px !important; top: -2.5px !important; }
+        .type-unified-tbl tbody .bullet-exam-pin { width: 9px !important; height: 9px !important; top: -1.5px !important; }
+        .type-unified-tbl tbody td.td-exam-col {
+          grid-column: 1 / -1; grid-row: 3;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: space-between !important;
+          gap: 8px !important;
+          padding: 5.5px 9px !important;
+          margin-top: 1px !important;
+          border-radius: 7px !important;
+          background: #f8fafd !important;
+          border: 1px solid #e6edf5 !important;
+          text-align: left !important;
+        }
+        .type-unified-tbl tbody td.td-exam-col.is-empty-exam { display: none !important; }
+        .type-unified-tbl tbody .tu-m-ex-lbl {
+          display: inline !important;
+          font-size: 11px; font-weight: 600; color: #475569; margin-right: 4px;
+        }
+        .type-unified-tbl tbody td.td-exam-col .tu-val-row { justify-content: flex-start !important; gap: 4px !important; align-items: baseline !important; }
+        .type-unified-tbl tbody td.td-exam-col .tu-val { font-size: 13px !important; }
+        .type-unified-tbl tbody td.td-exam-col .tu-delta { font-size: 11.2px !important; }
+        .type-unified-tbl tbody td.td-exam-col .tu-sub { font-size: 11px !important; color: #64748b !important; margin-top: 0 !important; white-space: nowrap; }
+        [data-theme="dark"] .type-unified-tbl tbody tr { border-bottom-color: rgba(255,255,255,0.08) !important; }
+        [data-theme="dark"] .type-unified-tbl tbody tr.is-prior-only-row { box-shadow: inset 3px 0 0 rgba(255,255,255,0.14) !important; }
+        [data-theme="dark"] .type-unified-tbl tbody td.td-exam-col { background: rgba(255,255,255,0.04) !important; border-color: rgba(255,255,255,0.09) !important; }
+        [data-theme="dark"] .type-unified-tbl tbody .tu-m-ex-lbl { color: #cbd5e1 !important; }
+
+        /* 전체 응시 유형별 성취도 종합(.ato-tbl)도 동일 모바일 카드형 행 적용 */
+        .ato-toolbar { flex-direction: column !important; align-items: stretch !important; gap: 8px !important; }
+        .ato-filter-row { gap: 5px !important; }
+        .ato-chip { padding: 5px 10px !important; font-size: 11.5px !important; }
+        .ato-scope-seg { align-self: flex-start !important; }
+        .ato-tbl,
+        .ato-tbl tbody { display: block !important; width: 100% !important; }
+        .ato-tbl thead { display: none !important; }
+        .ato-tbl tbody tr {
+          display: grid !important;
+          grid-template-columns: minmax(0, 1fr) auto !important;
+          gap: 5px 10px !important;
+          padding: 10px 10px 10px 11px !important;
+          border-bottom: 1px solid #edf2f7 !important;
+          align-items: baseline !important;
+        }
+        .ato-tbl tbody tr:last-child { border-bottom: none !important; }
+        .ato-tbl tbody tr.is-cur { box-shadow: inset 3px 0 0 #2563eb !important; background: rgba(37, 99, 235, 0.025); }
+        .ato-tbl tbody td { display: block !important; border-bottom: none !important; padding: 0 !important; box-shadow: none !important; }
+        .ato-tbl tbody td.ato-td-name,
+        .ato-tbl tbody tr.is-cur td.ato-td-name { grid-column: 1; grid-row: 1; font-size: 12.6px !important; font-weight: 600 !important; padding-left: 0 !important; box-shadow: none !important; word-break: keep-all; }
+        .ato-tbl tbody td.ato-td-pct { grid-column: 2; grid-row: 1; text-align: right !important; padding-right: 0 !important; }
+        .ato-tbl tbody .ato-pct-pill { font-size: 11.5px !important; }
+        .ato-tbl tbody .ato-pct-pill::before { content: "상위 "; font-size: 10px; font-weight: 500; opacity: 0.78; }
+        .ato-tbl tbody td.ato-td-gauge { grid-column: 1 / -1; grid-row: 2; }
+        .ato-tbl tbody .ato-gauge-hd { margin-bottom: 4px !important; }
+        .ato-tbl tbody .ato-num { font-size: 13px !important; }
+        .ato-tbl tbody .ato-mini-sub { font-size: 11px !important; }
+        .ato-tbl tbody td.ato-td-exam {
+          grid-column: 1 / -1; grid-row: 3;
+          display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 6px !important;
+          padding: 4px 8px !important; border-radius: 6px !important; background: #f8fafd !important; border: 1px solid #e6edf5 !important;
+          text-align: left !important;
+        }
+        .ato-tbl tbody td.ato-td-exam.is-empty-exam { display: none !important; }
+        .ato-tbl tbody .tu-m-ex-lbl { display: inline !important; font-size: 10.8px; font-weight: 600; color: #475569; margin-right: 4px; }
+        .ato-foot-legend { flex-direction: column !important; align-items: flex-start !important; gap: 6px !important; }
+        .ato-foot-legend > span { display: none !important; }
+      }
+
+      @media screen and (max-width: 480px) {
+        .hub-seg-btn .seg-full { display: none; }
+        .hub-seg-btn .seg-short { display: inline; }
+        .hub-sub-nav-inner { padding: 5px 6px !important; gap: 4px !important; }
+        .btn-hub-home { padding: 0 7px !important; font-size: 11px !important; }
+        .hub-seg-btn { padding: 4px 7px !important; font-size: 11px !important; }
+        .hub-sub-nav .hub-help-btn,
+        .hub-ts-btn { padding: 0 6px !important; font-size: 10.8px !important; }
+        .v4-kpi-main { min-width: 78px; padding: 10px 10px 10px 11px !important; }
+        .v4-kpi-main .kv { font-size: 24px !important; }
+        .v4-kpi-group:not(.is-task) { padding: 8px 9px !important; gap: 6px 10px !important; }
+        .v4-kpi-group:not(.is-task) .v4-kpi-it:nth-child(odd) { padding-right: 5px; }
+        .v4-kpi-group:not(.is-task) .v4-kpi-it .kl { font-size: 10px !important; }
+        .v4-kpi-group:not(.is-task) .v4-kpi-it .kv { font-size: 12px !important; }
       }
       @media print {
         .desktop-score-wrap.v4-kpi-strip { display: flex !important; }
@@ -4204,7 +4581,7 @@
         </div>
         <div class="hub-nav-right">
           <div class="hub-app-seg">
-            <button type="button" id="hubSegAttBtn" class="hub-seg-btn" onclick="openHubApp('attendance')">주간출석부 · 영상</button>
+            <button type="button" id="hubSegAttBtn" class="hub-seg-btn" onclick="openHubApp('attendance')"><span class="seg-full">주간출석부 · 영상</span><span class="seg-short">출석부</span></button>
             <button type="button" id="hubSegRepBtn" class="hub-seg-btn" onclick="openHubApp('report')">성적표</button>
             <button type="button" id="hubSegNsnBtn" class="hub-seg-btn" style="display:none;" onclick="openHubApp('naesin')">내신대비</button>
             <button type="button" id="hubSegMmkBtn" class="hub-seg-btn" style="display:none;" onclick="openHubApp('mmock')">모의고사</button>
@@ -9695,10 +10072,10 @@
               if (hasEA) subParts.push(`전 ${eaR}`);
               exSubStr = subParts.join(" · ");
             }
-            examCellHtml = `<div class="tu-val-row"><span class="tu-val ${exCls}">${exVal}</span>${deltaHtml}</div>${exSubStr ? `<div class="tu-sub">${exSubStr}</div>` : ""}`;
+            examCellHtml = `<div class="tu-val-row"><span class="tu-m-ex-lbl">이번 ${escHtml_(roundLbl)}</span><span class="tu-val ${exCls}">${exVal}</span>${deltaHtml}</div>${exSubStr ? `<div class="tu-sub">${exSubStr}</div>` : ""}`;
             examPinHtml = `<span class="bullet-exam-pin${exVal < 70 ? " is-weak" : ""}" style="left:${Math.max(3, Math.min(97, exVal))}%;" title="이번 시험 ${exVal}점"></span>`;
           } else if (t.inCurrentExam) {
-            examCellHtml = `<span class="tu-sub">응시</span>`;
+            examCellHtml = `<span class="tu-m-ex-lbl">이번 ${escHtml_(roundLbl)}</span><span class="tu-sub">응시</span>`;
           }
 
           const yrDiffNote = (t.hasYearStats && t.myPct !== null && isFinite(t.myPct) && Math.round(t.myPct) !== cVal)
@@ -9729,9 +10106,10 @@
             : "";
           const tip = `${t.name} | 전체누적 ${cVal}점 (반 ${cBan} · 전체평균 ${cAvg} · 상위 ${t.cumulPct ?? "-"}%)${t.hasYearStats ? ` | ${year}학년도 ${t.myPct}점 (반 ${t.banAvgPct} · 평균 ${t.yearAvgPct} · 상위 ${t.yearPct ?? "-"}%)` : ""}`;
 
+          const examTdCls = t.inCurrentExam ? "td-exam-col" : "td-exam-col is-empty-exam";
           html += `<tr class="${rowCls}"${remAttrs} title="${escHtml_(tip)}">
             <td class="td-name"><span class="t-name-wrap">${curDot}<span>${escHtml_(t.name)}</span>${remSlot}</span></td>
-            <td class="td-exam-col">${examCellHtml}</td>
+            <td class="${examTdCls}">${examCellHtml}</td>
             <td class="td-gauge-col">${gaugeHtml}</td>
             <td class="td-pct-col"><div class="tu-pct-stack">${cumPctMain}${yrPctSub}</div></td>
           </tr>`;
@@ -10004,10 +10382,10 @@
               const baseForDiff = mainVal !== null ? mainVal : (isFinite(t.myCumulPct) ? Math.round(t.myCumulPct) : exV);
               const d = Math.round(exV - baseForDiff);
               const dHtml = Math.abs(d) >= 3 ? `<span class="tu-delta ${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : ""}${d}</span>` : "";
-              exHtml = `<div class="tu-val-row"><span class="ato-num ${exCls}">${exV}</span>${dHtml}</div>`;
+              exHtml = `<div class="tu-val-row"><span class="tu-m-ex-lbl">이번 ${escHtml_(st.roundLbl)}</span><span class="ato-num ${exCls}">${exV}</span>${dHtml}</div>`;
               exPin = `<span class="bullet-exam-pin${exV < 70 ? " is-weak" : ""}" style="left:${Math.max(3, Math.min(97, exV))}%;" title="이번 시험 ${exV}점"></span>`;
             } else if (t.inCurrentExam) {
-              exHtml = `<span class="ato-mini-sub">응시</span>`;
+              exHtml = `<span class="tu-m-ex-lbl">이번 ${escHtml_(st.roundLbl)}</span><span class="ato-mini-sub">응시</span>`;
             }
 
             const gaugeHtml = mainVal !== null
@@ -10023,7 +10401,7 @@
 
             trs += `<tr class="${t.inCurrentExam ? "is-cur" : ""}" title="${escHtml_(tip)}">
               <td class="ato-td-name"><span class="t-name-wrap"><span>${escHtml_(t.name)}</span>${t.inCurrentExam ? '<span class="t-cur-tag">이번</span>' : ''}</span></td>
-              <td class="ato-td-exam">${exHtml}</td>
+              <td class="ato-td-exam${t.inCurrentExam ? "" : " is-empty-exam"}">${exHtml}</td>
               <td class="ato-td-gauge">${gaugeHtml}</td>
               <td class="ato-td-pct">${pctHtml}</td>
             </tr>`;
@@ -12082,22 +12460,28 @@
             c.restore();
           };
 
-          const drawRectToQuad = function(c, texCanvas, q00, q10, q11, q01, cols, rows) {
+          // ★ 평면 페이지용 단일 패스 하드웨어 안티앨리어싱 아핀 렌더러 (삼각형 이음새·도트 깨짐 0%)
+          const drawFlatQuadAffine_ = function(c, texCanvas, q00, q10, q11, q01) {
             const tw = texCanvas.width, th = texCanvas.height;
-            for (let j = 0; j < rows; j++) {
-              const v0 = j / rows, v1 = (j + 1) / rows;
-              for (let i = 0; i < cols; i++) {
-                const u0 = i / cols, u1 = (i + 1) / cols;
-                const p00 = bilerp(q00, q10, q11, q01, u0, v0);
-                const p10 = bilerp(q00, q10, q11, q01, u1, v0);
-                const p11 = bilerp(q00, q10, q11, q01, u1, v1);
-                const p01 = bilerp(q00, q10, q11, q01, u0, v1);
-                const su0 = u0 * tw, su1 = u1 * tw;
-                const sv0 = v0 * th, sv1 = v1 * th;
-                drawTexTri(c, texCanvas, su0, sv0, su1, sv0, su1, sv1, p00.x, p00.y, p10.x, p10.y, p11.x, p11.y);
-                drawTexTri(c, texCanvas, su0, sv0, su1, sv1, su0, sv1, p00.x, p00.y, p11.x, p11.y, p01.x, p01.y);
-              }
-            }
+            const m11 = (q10.x - q00.x) / tw;
+            const m12 = (q10.y - q00.y) / tw;
+            const m21 = (q01.x - q00.x) / th;
+            const m22 = (q01.y - q00.y) / th;
+            c.save();
+            c.beginPath();
+            c.moveTo(q00.x, q00.y);
+            c.lineTo(q10.x, q10.y);
+            c.lineTo(q11.x, q11.y);
+            c.lineTo(q01.x, q01.y);
+            c.closePath();
+            c.clip();
+            c.transform(m11, m12, m21, m22, q00.x, q00.y);
+            c.drawImage(texCanvas, 0, 0);
+            c.restore();
+          };
+
+          const drawRectToQuad = function(c, texCanvas, q00, q10, q11, q01) {
+            drawFlatQuadAffine_(c, texCanvas, q00, q10, q11, q01);
           };
 
           const extractQuadTex_ = function(img, quad, w, h, subdiv) {
@@ -12139,82 +12523,72 @@
 
           const drawFolioHeader_ = function(c, w, _subTitle, isRight) {
             c.strokeStyle = "rgba(42, 54, 66, 0.24)";
-            c.lineWidth = 2.0;
+            c.lineWidth = 3.0;
             c.beginPath();
-            c.moveTo(46, 70); c.lineTo(w - 46, 70);
+            c.moveTo(46, 72); c.lineTo(w - 46, 72);
             c.stroke();
-            // 축소 배율에서도 깨짐 없이 선명한 미니멀 건축 헤더 도트·바
-            c.fillStyle = "rgba(0, 122, 80, 0.72)";
+            // 축소 배율에서도 깨짐·도트 없이 매끄러운 미니멀 건축 헤더 바
+            c.fillStyle = "rgba(0, 122, 80, 0.78)";
             c.beginPath();
-            c.arc(isRight ? (w - 54) : 54, 52, 4.5, 0, Math.PI * 2);
+            c.arc(isRight ? (w - 54) : 54, 50, 5.5, 0, Math.PI * 2);
             c.fill();
-            c.strokeStyle = "rgba(38, 50, 62, 0.42)";
-            c.lineWidth = 3.2;
+            c.strokeStyle = "rgba(38, 50, 62, 0.44)";
+            c.lineWidth = 4.4;
             c.beginPath();
             if (isRight) {
-              c.moveTo(w - 68, 52); c.lineTo(w - 154, 52);
+              c.moveTo(w - 72, 50); c.lineTo(w - 164, 50);
             } else {
-              c.moveTo(68, 52); c.lineTo(168, 52);
+              c.moveTo(72, 50); c.lineTo(174, 50);
             }
             c.stroke();
-            // 미세 도트 그리드 배경
-            c.fillStyle = "rgba(50, 62, 74, 0.14)";
-            for (let y = 104; y <= 550; y += 34) {
-              for (let x = 56; x <= w - 56; x += 34) {
-                c.fillRect(x, y, 2.2, 2.2);
-              }
-            }
           };
 
           const buildAllSpreads_ = function(baseL, baseR) {
             const ink = "rgba(36, 46, 56, 0.62)";
-            const inkSoft = "rgba(42, 54, 66, 0.28)";
-            const em = "rgba(0, 122, 80, 0.78)";
-            const emSoft = "rgba(0, 122, 80, 0.16)";
-            const emMid = "rgba(0, 122, 80, 0.36)";
+            const inkSoft = "rgba(42, 54, 66, 0.30)";
+            const em = "rgba(0, 122, 80, 0.80)";
+            const emSoft = "rgba(0, 122, 80, 0.17)";
+            const emMid = "rgba(0, 122, 80, 0.38)";
 
-            // Spread 0: 기본 펼침 (황금나선 · 외접원 정삼각형 기하 작도)
+            // Spread 0: 기본 펼침 (황금나선 · 외접원 정삼각형 기하 작도 — 선 두께 안티앨리어싱 최적화)
             const s0L = composePageSpread_(baseL, function(c, w) {
-              drawFolioHeader_(c, w, "CMS ATELIER · 01", false);
-              // 황금비율 분할 직사각형 + 호
-              c.strokeStyle = inkSoft; c.lineWidth = 1.7;
+              drawFolioHeader_(c, w, "", false);
+              c.strokeStyle = inkSoft; c.lineWidth = 2.8;
               c.strokeRect(66, 134, 286, 380);
               c.beginPath(); c.moveTo(66, 324); c.lineTo(352, 324); c.moveTo(222, 324); c.lineTo(222, 514); c.stroke();
-              c.strokeStyle = ink; c.lineWidth = 2.4;
+              c.strokeStyle = ink; c.lineWidth = 3.8;
               c.beginPath(); c.arc(352, 324, 190, Math.PI, Math.PI * 1.5); c.stroke();
-              c.strokeStyle = em; c.lineWidth = 2.6;
+              c.strokeStyle = em; c.lineWidth = 4.2;
               c.beginPath(); c.arc(222, 324, 130, 0, Math.PI * 0.5); c.stroke();
               c.beginPath(); c.arc(222, 418, 72, Math.PI * 0.5, Math.PI); c.stroke();
               c.fillStyle = em;
-              c.beginPath(); c.arc(222, 324, 5, 0, Math.PI * 2); c.fill();
+              c.beginPath(); c.arc(222, 324, 6.5, 0, Math.PI * 2); c.fill();
             });
             const s0R = composePageSpread_(baseR, function(c, w) {
-              drawFolioHeader_(c, w, "GEOMETRY FOLIO", true);
+              drawFolioHeader_(c, w, "", true);
               const cx = 210, cy = 324, r = 132;
-              c.strokeStyle = inkSoft; c.lineWidth = 1.6;
+              c.strokeStyle = inkSoft; c.lineWidth = 2.6;
               c.beginPath(); c.moveTo(cx - 156, cy); c.lineTo(cx + 156, cy); c.moveTo(cx, cy - 156); c.lineTo(cx, cy + 156); c.stroke();
-              c.strokeStyle = ink; c.lineWidth = 2.2;
+              c.strokeStyle = ink; c.lineWidth = 3.6;
               c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
-              // 내접 정삼각형 + 중선
               const pts = [0, 1, 2].map(function(i) {
                 const a = -Math.PI / 2 + (i * Math.PI * 2) / 3;
                 return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
               });
-              c.strokeStyle = ink; c.lineWidth = 2.6;
+              c.strokeStyle = ink; c.lineWidth = 4.0;
               c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); c.lineTo(pts[1][0], pts[1][1]); c.lineTo(pts[2][0], pts[2][1]); c.closePath(); c.stroke();
-              c.strokeStyle = emMid; c.lineWidth = 1.8; c.setLineDash([6, 6]);
+              c.strokeStyle = emMid; c.lineWidth = 3.0;
               c.beginPath(); c.arc(cx, cy, r * 0.5, 0, Math.PI * 2); c.stroke();
-              c.setLineDash([]);
               c.fillStyle = em;
-              c.beginPath(); c.arc(cx, cy, 5.5, 0, Math.PI * 2); c.fill();
+              c.beginPath(); c.arc(cx, cy, 7.0, 0, Math.PI * 2); c.fill();
             });
 
-            // Spread 1: 주간출석부 (7일 시간표 격자 + 출결 체크리스트·리듬 원호)
+            // Spread 1: 주간출석부 (주간 시간표 격자 + 출결 체크리스트·리듬 원호)
             const s1L = composePageSpread_(baseL, function(c, w) {
-              drawFolioHeader_(c, w, "WEEKLY SCHEDULE", false);
-              const gx = 54, gy = 112, gw = 312, gh = 392;
+              drawFolioHeader_(c, w, "", false);
+              const gx = 54, gy = 114, gw = 312, gh = 390;
               const cols = 5, rows = 6;
-              c.strokeStyle = inkSoft; c.lineWidth = 1.5;
+              c.strokeStyle = inkSoft; c.lineWidth = 2.6;
               c.strokeRect(gx, gy, gw, gh);
               for (let i = 1; i < cols; i++) {
                 const x = gx + (gw / cols) * i;
@@ -12224,47 +12598,42 @@
                 const y = gy + (gh / rows) * j;
                 c.beginPath(); c.moveTo(gx, y); c.lineTo(gx + gw, y); c.stroke();
               }
-              // 에메랄드 수업 블록 하이라이트
               const blocks = [[0, 1, 2], [2, 1, 2], [4, 2, 2], [1, 3, 1], [3, 4, 1]];
               blocks.forEach(function(b) {
-                const bx = gx + b[0] * (gw / cols) + 5;
-                const by = gy + b[1] * (gh / rows) + 5;
-                const bw = (gw / cols) - 10;
-                const bh = b[2] * (gh / rows) - 10;
+                const bx = gx + b[0] * (gw / cols) + 6;
+                const by = gy + b[1] * (gh / rows) + 6;
+                const bw = (gw / cols) - 12;
+                const bh = b[2] * (gh / rows) - 12;
                 c.fillStyle = emSoft; c.fillRect(bx, by, bw, bh);
-                c.strokeStyle = em; c.lineWidth = 2.0; c.strokeRect(bx, by, bw, bh);
+                c.strokeStyle = em; c.lineWidth = 3.2; c.strokeRect(bx, by, bw, bh);
               });
             });
             const s1R = composePageSpread_(baseR, function(c, w) {
-              drawFolioHeader_(c, w, "ATTENDANCE LOG", true);
-              // 상단 주간 7일 리듬 원호
+              drawFolioHeader_(c, w, "", true);
               const cx = 210, cy = 224, r = 82;
-              c.strokeStyle = inkSoft; c.lineWidth = 7;
+              c.strokeStyle = inkSoft; c.lineWidth = 9;
               c.beginPath(); c.arc(cx, cy, r, Math.PI * 0.78, Math.PI * 2.22); c.stroke();
-              c.strokeStyle = em; c.lineWidth = 7;
+              c.strokeStyle = em; c.lineWidth = 9;
               c.beginPath(); c.arc(cx, cy, r, Math.PI * 0.78, Math.PI * 1.98); c.stroke();
-              // 체크마크 출석 리스트 4줄
               for (let k = 0; k < 4; k++) {
-                const y = 352 + k * 46;
-                c.strokeStyle = em; c.lineWidth = 2.6;
-                c.beginPath(); c.moveTo(64, y); c.lineTo(72, y + 8); c.lineTo(86, y - 8); c.stroke();
-                c.strokeStyle = ink; c.lineWidth = 2.0;
-                c.beginPath(); c.moveTo(106, y); c.lineTo(k % 2 === 0 ? 336 : 292, y); c.stroke();
-                c.strokeStyle = inkSoft; c.lineWidth = 1.4;
-                c.beginPath(); c.moveTo(106, y + 14); c.lineTo(240, y + 14); c.stroke();
+                const y = 354 + k * 46;
+                c.strokeStyle = em; c.lineWidth = 4.0;
+                c.beginPath(); c.moveTo(62, y); c.lineTo(72, y + 10); c.lineTo(88, y - 9); c.stroke();
+                c.strokeStyle = ink; c.lineWidth = 3.4;
+                c.beginPath(); c.moveTo(108, y); c.lineTo(k % 2 === 0 ? 338 : 292, y); c.stroke();
+                c.strokeStyle = inkSoft; c.lineWidth = 2.4;
+                c.beginPath(); c.moveTo(108, y + 16); c.lineTo(240, y + 16); c.stroke();
               }
             });
 
             // Spread 2: 성적표 (상승 성적 막대·추이선 + 5축 역량 레이더)
             const s2L = composePageSpread_(baseL, function(c, w) {
-              drawFolioHeader_(c, w, "SCORE TREND", false);
-              const ox = 64, oy = 474, axW = 296, axH = 310;
-              c.strokeStyle = ink; c.lineWidth = 2.2;
+              drawFolioHeader_(c, w, "", false);
+              const ox = 62, oy = 476, axW = 298, axH = 310;
+              c.strokeStyle = ink; c.lineWidth = 3.4;
               c.beginPath(); c.moveTo(ox, oy - axH); c.lineTo(ox, oy); c.lineTo(ox + axW, oy); c.stroke();
-              // 반 평균 점선
-              c.strokeStyle = inkSoft; c.lineWidth = 1.8; c.setLineDash([7, 6]);
+              c.strokeStyle = inkSoft; c.lineWidth = 2.6;
               c.beginPath(); c.moveTo(ox, oy - 168); c.lineTo(ox + axW, oy - 168); c.stroke();
-              c.setLineDash([]);
               const vals = [0.48, 0.62, 0.58, 0.78, 0.90];
               const pts = [];
               vals.forEach(function(v, i) {
@@ -12273,24 +12642,24 @@
                 c.fillStyle = i === vals.length - 1 ? emMid : emSoft;
                 c.fillRect(bx, oy - bh, 34, bh);
                 c.strokeStyle = i === vals.length - 1 ? em : ink;
-                c.lineWidth = 1.8;
+                c.lineWidth = 2.8;
                 c.strokeRect(bx, oy - bh, 34, bh);
                 pts.push([bx + 17, oy - bh]);
               });
-              c.strokeStyle = em; c.lineWidth = 3.2;
+              c.strokeStyle = em; c.lineWidth = 4.6;
               c.beginPath();
               pts.forEach(function(p, i) { if (i === 0) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]); });
               c.stroke();
               pts.forEach(function(p) {
-                c.fillStyle = "#faf6ec"; c.strokeStyle = em; c.lineWidth = 2.8;
-                c.beginPath(); c.arc(p[0], p[1], 6, 0, Math.PI * 2); c.fill(); c.stroke();
+                c.fillStyle = "#faf6ec"; c.strokeStyle = em; c.lineWidth = 3.8;
+                c.beginPath(); c.arc(p[0], p[1], 7.5, 0, Math.PI * 2); c.fill(); c.stroke();
               });
             });
             const s2R = composePageSpread_(baseR, function(c, w) {
-              drawFolioHeader_(c, w, "5-AXIS PROFILE", true);
+              drawFolioHeader_(c, w, "", true);
               const cx = 210, cy = 326, rMax = 132;
               [0.35, 0.68, 1.0].forEach(function(sc) {
-                c.strokeStyle = inkSoft; c.lineWidth = 1.5;
+                c.strokeStyle = inkSoft; c.lineWidth = 2.6;
                 c.beginPath();
                 for (let i = 0; i < 5; i++) {
                   const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
@@ -12304,7 +12673,7 @@
                 c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * rMax, cy + Math.sin(a) * rMax); c.stroke();
               }
               const scores = [0.88, 0.94, 0.78, 0.85, 0.91];
-              c.fillStyle = emSoft; c.strokeStyle = em; c.lineWidth = 3.0;
+              c.fillStyle = emSoft; c.strokeStyle = em; c.lineWidth = 4.4;
               c.beginPath();
               scores.forEach(function(sc, i) {
                 const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
@@ -12316,53 +12685,47 @@
 
             // Spread 3: 내신대비 (학기 성취도 A 매트릭스 + 기하 증명 작도)
             const s3L = composePageSpread_(baseL, function(c, w) {
-              drawFolioHeader_(c, w, "SCHOOL NAESIN", false);
+              drawFolioHeader_(c, w, "", false);
               const bars = [0.96, 0.98, 0.93, 0.95, 0.97];
               bars.forEach(function(v, i) {
                 const y = 136 + i * 74;
-                // A 등급 원형 배지
-                c.fillStyle = emSoft; c.strokeStyle = em; c.lineWidth = 2.0;
-                c.beginPath(); c.arc(76, y + 12, 16, 0, Math.PI * 2); c.fill(); c.stroke();
-                c.fillStyle = em; c.font = "700 18px 'Pretendard Variable', sans-serif"; c.textAlign = "center";
-                c.fillText("A", 76, y + 18);
-                // 성취도 트랙 + 바
-                c.strokeStyle = inkSoft; c.lineWidth = 1.6;
-                c.strokeRect(112, y + 4, 246, 16);
+                c.fillStyle = emSoft; c.strokeStyle = em; c.lineWidth = 3.2;
+                c.beginPath(); c.arc(76, y + 12, 18, 0, Math.PI * 2); c.fill(); c.stroke();
+                c.fillStyle = em; c.font = "700 22px 'Pretendard Variable', sans-serif"; c.textAlign = "center";
+                c.fillText("A", 76, y + 20);
+                c.strokeStyle = inkSoft; c.lineWidth = 2.6;
+                c.strokeRect(114, y + 3, 244, 18);
                 c.fillStyle = emMid;
-                c.fillRect(112, y + 4, 246 * v, 16);
-                c.strokeStyle = inkSoft; c.lineWidth = 1.3;
-                c.beginPath(); c.moveTo(112, y + 36); c.lineTo(318, y + 36); c.stroke();
+                c.fillRect(114, y + 3, 244 * v, 18);
+                c.strokeStyle = inkSoft; c.lineWidth = 2.4;
+                c.beginPath(); c.moveTo(114, y + 38); c.lineTo(318, y + 38); c.stroke();
               });
             });
             const s3R = composePageSpread_(baseR, function(c, w) {
-              drawFolioHeader_(c, w, "PROOF & CHECK", true);
-              // 원주각·직각삼각형 증명 도형
+              drawFolioHeader_(c, w, "", true);
               const cx = 210, cy = 285, r = 114;
-              c.strokeStyle = ink; c.lineWidth = 2.2;
+              c.strokeStyle = ink; c.lineWidth = 3.6;
               c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
               const A = [cx - r, cy], B = [cx + r, cy], P = [cx + Math.cos(-0.85) * r, cy + Math.sin(-0.85) * r];
-              c.strokeStyle = em; c.lineWidth = 2.8;
+              c.strokeStyle = em; c.lineWidth = 4.2;
               c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(P[0], P[1]); c.lineTo(B[0], B[1]); c.closePath(); c.stroke();
-              c.strokeStyle = inkSoft; c.lineWidth = 1.8; c.setLineDash([6, 5]);
+              c.strokeStyle = inkSoft; c.lineWidth = 2.8;
               c.beginPath(); c.moveTo(P[0], P[1]); c.lineTo(P[0], cy); c.stroke();
-              c.setLineDash([]);
-              c.strokeStyle = em; c.lineWidth = 2.0;
-              c.strokeRect(P[0] - 14, cy - 14, 14, 14);
-              // 하단 정리 라인
+              c.strokeStyle = em; c.lineWidth = 3.0;
+              c.strokeRect(P[0] - 18, cy - 18, 18, 18);
               for (let k = 0; k < 3; k++) {
                 const y = 446 + k * 34;
-                c.strokeStyle = k === 0 ? ink : inkSoft; c.lineWidth = 2.0;
+                c.strokeStyle = k === 0 ? ink : inkSoft; c.lineWidth = 3.2;
                 c.beginPath(); c.moveTo(64, y); c.lineTo(346 - k * 32, y); c.stroke();
               }
             });
 
             // Spread 4: 모의고사 (정규분포 백분위 곡선 + 석차 과녁)
             const s4L = composePageSpread_(baseL, function(c, w) {
-              drawFolioHeader_(c, w, "NATIONAL MOCK", false);
+              drawFolioHeader_(c, w, "", false);
               const ox = 56, oy = 468, gw = 308;
-              c.strokeStyle = ink; c.lineWidth = 2.2;
+              c.strokeStyle = ink; c.lineWidth = 3.4;
               c.beginPath(); c.moveTo(ox, oy); c.lineTo(ox + gw, oy); c.stroke();
-              // 정규분포 종곡선 + 상위 구간 에메랄드 음영
               const bellY = function(t) {
                 const z = (t - 0.5) * 4.4;
                 return oy - Math.exp(-0.5 * z * z) * 260;
@@ -12373,7 +12736,7 @@
               for (let i = 72; i <= 100; i++) c.lineTo(ox + gw * (i / 100), bellY(i / 100));
               c.lineTo(ox + gw, oy);
               c.closePath(); c.fill();
-              c.strokeStyle = ink; c.lineWidth = 2.6;
+              c.strokeStyle = ink; c.lineWidth = 4.0;
               c.beginPath();
               for (let i = 0; i <= 100; i++) {
                 const x = ox + gw * (i / 100), y = bellY(i / 100);
@@ -12381,24 +12744,23 @@
               }
               c.stroke();
               const pinX = ox + gw * 0.80, pinY = bellY(0.80);
-              c.strokeStyle = em; c.lineWidth = 2.4; c.setLineDash([5, 5]);
+              c.strokeStyle = em; c.lineWidth = 3.4;
               c.beginPath(); c.moveTo(pinX, 148); c.lineTo(pinX, oy); c.stroke();
-              c.setLineDash([]);
               c.fillStyle = em;
-              c.beginPath(); c.arc(pinX, pinY, 6.5, 0, Math.PI * 2); c.fill();
+              c.beginPath(); c.arc(pinX, pinY, 8.5, 0, Math.PI * 2); c.fill();
             });
             const s4R = composePageSpread_(baseR, function(c, w) {
-              drawFolioHeader_(c, w, "TARGET PERCENTILE", true);
+              drawFolioHeader_(c, w, "", true);
               const cx = 210, cy = 324;
               [126, 86, 46].forEach(function(r, idx) {
                 c.strokeStyle = idx === 2 ? em : inkSoft;
-                c.lineWidth = idx === 2 ? 2.6 : 1.7;
+                c.lineWidth = idx === 2 ? 4.0 : 2.8;
                 c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
               });
-              c.strokeStyle = ink; c.lineWidth = 1.8;
+              c.strokeStyle = ink; c.lineWidth = 3.0;
               c.beginPath(); c.moveTo(cx - 144, cy); c.lineTo(cx + 144, cy); c.moveTo(cx, cy - 144); c.lineTo(cx, cy + 144); c.stroke();
               c.fillStyle = em;
-              c.beginPath(); c.arc(cx, cy, 6.5, 0, Math.PI * 2); c.fill();
+              c.beginPath(); c.arc(cx, cy, 8.0, 0, Math.PI * 2); c.fill();
             });
 
             return [
@@ -12622,9 +12984,9 @@
           };
 
           const resizeCanvas_ = function() {
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const dpr = Math.min(3, Math.max(window.devicePixelRatio || 1, 2));
             const cw = sceneBox.clientWidth || 306;
-            const ch = sceneBox.clientHeight || 196;
+            const ch = sceneBox.clientHeight || 202;
             const pw = Math.max(1, Math.round(cw * dpr));
             const ph = Math.max(1, Math.round(ch * dpr));
             if (dCanvas.width !== pw || dCanvas.height !== ph) {
