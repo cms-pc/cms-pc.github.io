@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-  <script src="/parent-stutt-shim.js?v=20261216221616"></script>
+  <script src="/parent-stutt-shim.js?v=20261217141628"></script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -112,7 +112,7 @@
     }
     .st-iso-gate h2 {
       font-size: 17px;
-      font-weight: 800;
+      font-weight: 700;
       color: #0f172a;
       margin-bottom: 8px;
       letter-spacing: -0.02em;
@@ -145,15 +145,10 @@
     /* ★ 주간출석부 · 보강영상 실시간 인터랙티브 사용 도우미 (ParentHub 연동 · 타겟 밀착 말풍선) */
     body.cms-st-help-dock-open { padding-bottom: 120px; }
     .cms-st-spotlight {
-      outline: 2.5px solid #008556 !important;
+      outline: 2px solid #007a50 !important;
       outline-offset: 4px !important;
-      box-shadow: 0 0 0 6px rgba(0, 133, 86, 0.16) !important;
-      animation: cmsStSpotBreathe 2.1s ease-in-out infinite;
+      box-shadow: 0 0 0 5px rgba(0, 122, 80, 0.14) !important;
       transition: outline-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    @keyframes cmsStSpotBreathe {
-      0%, 100% { outline-color: #008556; box-shadow: 0 0 0 5px rgba(0, 133, 86, 0.18), 0 0 18px rgba(0, 133, 86, 0.12); }
-      50% { outline-color: #10b981; box-shadow: 0 0 0 9px rgba(16, 185, 129, 0.10), 0 0 24px rgba(16, 185, 129, 0.20); }
     }
     #cmsStHelpDock {
       position: fixed;
@@ -206,8 +201,7 @@
       background: rgba(0, 133, 86, 0.26); border: 1px solid rgba(110, 231, 183, 0.36);
       color: #a7f3d0; font-size: 11px; font-weight: 600; white-space: nowrap;
     }
-    .cms-sh-live-dot { width: 6px; height: 6px; border-radius: 999px; background: #34d399; animation: cmsStDotBlink 1.5s ease-in-out infinite; }
-    @keyframes cmsStDotBlink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.75); } }
+    .cms-sh-live-dot { width: 6px; height: 6px; border-radius: 999px; background: #34d399; }
     .cms-sh-count { font-size: 11.5px; font-weight: 600; color: #94a3b8; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
     .cms-sh-fb { padding: 2px 7px; border-radius: 999px; background: rgba(16, 185, 129, 0.24); color: #6ee7b7; font-size: 11px; font-weight: 700; }
     .cms-sh-mini-btn {
@@ -8362,31 +8356,31 @@
             var spaceAbove = r.top - topSafe;
             var spaceRight = vw - r.right - margin;
             var spaceLeft = r.left - margin;
+            var canFitRight = (vw >= 860 && spaceRight >= pw + gap + margin && (r.right + gap + pw <= vw - margin));
+            var canFitLeft = (vw >= 860 && spaceLeft >= pw + gap + margin && (r.left - gap - pw >= margin));
 
             if (spaceBelow >= ph + gap) {
               dir = "top";
               top = r.bottom + gap;
-              left = Math.max(margin, Math.min(vw - pw - margin, tCx - pw / 2));
+              left = tCx - pw / 2;
             } else if (spaceAbove >= ph + gap) {
               dir = "bottom";
               top = r.top - gap - ph;
-              left = Math.max(margin, Math.min(vw - pw - margin, tCx - pw / 2));
-            } else if (vw >= 820 && spaceRight >= pw + gap) {
+              left = tCx - pw / 2;
+            } else if (canFitRight) {
               dir = "left";
               left = r.right + gap;
-              top = Math.max(topSafe, Math.min(vh - ph - margin, tCy - ph / 2));
-            } else if (vw >= 820 && spaceLeft >= pw + gap) {
+              top = tCy - ph / 2;
+            } else if (canFitLeft) {
               dir = "right";
               left = r.left - gap - pw;
-              top = Math.max(topSafe, Math.min(vh - ph - margin, tCy - ph / 2));
+              top = tCy - ph / 2;
             } else {
-              left = Math.max(margin, Math.min(vw - pw - margin, tCx - pw / 2));
-              if (r.top >= topSafe && r.top + ph + 36 <= vh) {
-                top = Math.min(vh - ph - margin, r.top + 28);
-              } else {
-                top = Math.max(topSafe, vh - ph - margin);
-              }
+              left = tCx - pw / 2;
+              top = (r.top >= topSafe && r.top + ph + 36 <= vh) ? (r.top + 28) : (vh - ph - margin);
             }
+            left = Math.max(margin, Math.min(vw - pw - margin, left));
+            top = Math.max(topSafe, Math.min(vh - ph - margin, top));
 
             dockEl.classList.remove("dir-top", "dir-bottom", "dir-left", "dir-right");
             if (dir !== "none") dockEl.classList.add("dir-" + dir);
