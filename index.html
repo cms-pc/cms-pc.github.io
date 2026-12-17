@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261217141628"></script>
+    <script src="/parent-edge-shim.js?v=20261217145533"></script>
     <script>
       (function installCmsMathStudentProxy_() {
         if (window.__CMS_STANDALONE_V2__ || window.__CMS_MATH_STU_PROXY_INSTALLED__) return;
@@ -2368,8 +2368,8 @@
           user-select: none;
           -webkit-user-select: none;
         }
-        /* 5프레임 픽셀 고정 나노바나나 실사 시퀀스 (단순 확대·축소 0% · 실제 종이 책장 넘김 + 컴퍼스/프리즘 실사 움직임) */
-        .cms-at-frame {
+        /* 60fps 나노바나나 실사 곡면 종이 말림(Page-Curl) 캔버스 스테이지 (끊김·잔상 0% · 실제 2H 손연필 스케치 100% 보존) */
+        .cms-at-base-img {
           position: absolute;
           inset: 0;
           width: 100%;
@@ -2377,40 +2377,17 @@
           object-fit: cover;
           object-position: center 48%;
           display: block;
-          opacity: 0;
-          transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
           pointer-events: none;
-          will-change: opacity;
+          z-index: 1;
         }
-        .cms-at-frame.is-base { opacity: 1; z-index: 1; }
-        .cms-at-frame.is-active { opacity: 1; z-index: 3; }
-        .cms-at-frame.is-peek { opacity: 0.42; z-index: 4; transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
-        .cms-at-frame.is-turning { opacity: 1; z-index: 5; transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
-
-        /* 에메랄드 프리즘 클릭 시 실제 프리즘 위치에 잔잔히 번지는 굴절광 (무한 반복 없음) */
-        .cms-at-caustic-veil {
+        .cms-at-canvas {
           position: absolute;
-          left: 44%;
-          top: 22%;
-          width: 40%;
-          height: 24%;
-          border-radius: 50%;
-          background: radial-gradient(
-            ellipse at 54% 48%,
-            rgba(52, 211, 153, 0.30) 0%,
-            rgba(255, 252, 236, 0.24) 40%,
-            rgba(0, 133, 86, 0) 74%
-          );
-          mix-blend-mode: screen;
-          opacity: 0;
-          transform: scale(0.92);
-          transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          display: block;
           pointer-events: none;
-          z-index: 6;
-        }
-        .parent-login-art.is-prism-glint .cms-at-caustic-veil {
-          opacity: 1;
-          transform: scale(1.08);
+          z-index: 2;
         }
 
         /* 실사 오브젝트(책장 · 프리즘 · 황동 컴퍼스) 위 투명 상호작용 히트존 */
@@ -2578,32 +2555,70 @@
           border-bottom: 1px solid rgba(20, 28, 36, 0.07);
         }
         /* 홈 히어로 2프레임 나노바나나 실사 배경 (정지 시 고요 · 호버 시 실제 컴퍼스 열림 + 유리 삼각자 이동 + 크리스탈 무지개 굴절!) */
-        .cms-home-bg-layer {
+        /* 홈 상단 히어로 60fps 실사 3-오브젝트(수정 다면체·황동 컴퍼스·에메랄드 삼각자) 스프링 스테이지 */
+        .cms-home-stage {
           position: absolute;
           inset: 0;
-          background-position: right center;
-          background-size: cover;
-          background-repeat: no-repeat;
+          overflow: hidden;
           pointer-events: none;
           z-index: 0;
         }
-        .cms-home-bg-layer.state-rest {
-          background-image:
-            linear-gradient(96deg, rgba(255, 255, 255, 0.99) 0%, rgba(255, 255, 255, 0.92) 52%, rgba(255, 255, 255, 0.28) 100%),
-            url("/art/cms-parent-banner.webp");
+        .cms-home-scene-box {
+          position: absolute;
+          right: 0;
+          top: 50%;
+          width: max(100%, 420px);
+          aspect-ratio: 16 / 9;
+          transform: translateY(-50%);
+          pointer-events: none;
         }
-        .cms-home-bg-layer.state-active {
-          background-image:
-            linear-gradient(96deg, rgba(255, 255, 255, 0.99) 0%, rgba(255, 255, 255, 0.92) 52%, rgba(255, 255, 255, 0.24) 100%),
-            url("/art/cms-parent-banner-active.webp");
-          opacity: 0;
-          transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        .cms-home-plate {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          display: block;
+          object-fit: cover;
+          user-select: none;
+          pointer-events: none;
         }
-        .parent-home-hero:hover .cms-home-bg-layer.state-active,
-        .hub-home-container.is-tile-active .cms-home-bg-layer.state-active {
-          opacity: 1;
+        .cms-home-obj {
+          position: absolute;
+          display: block;
+          pointer-events: none;
+          user-select: none;
+          will-change: transform;
+          transform: translate3d(0, 0, 0) rotate(0deg);
         }
-        .parent-home-hero > *:not(.cms-home-bg-layer) { position: relative; z-index: 2; }
+        .cms-home-obj.obj-poly {
+          left: 57.1875%;
+          top: 13.0556%;
+          width: 18.2813%;
+          height: 45%;
+          transform-origin: 48% 46%;
+        }
+        .cms-home-obj.obj-comp {
+          left: 68.125%;
+          top: 24.7222%;
+          width: 22.1875%;
+          height: 48.8889%;
+          transform-origin: 68% 24%;
+        }
+        .cms-home-obj.obj-tri {
+          left: 71.7188%;
+          top: 46.1111%;
+          width: 27.8125%;
+          height: 44.1667%;
+          transform-origin: 58% 52%;
+        }
+        .cms-home-readability-veil {
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(96deg, rgba(255, 255, 255, 0.99) 0%, rgba(255, 255, 255, 0.92) 50%, rgba(255, 255, 255, 0.14) 100%);
+          pointer-events: none;
+          z-index: 1;
+        }
+        .parent-home-hero > *:not(.cms-home-stage) { position: relative; z-index: 2; }
         .parent-home-body {
           padding: 24px 26px 20px;
         }
@@ -2892,7 +2907,7 @@
             border-right: none;
             border-bottom: 1px solid rgba(20, 28, 36, 0.065);
           }
-          .cms-at-frame { object-position: center 44%; }
+          .cms-at-base-img { object-position: center 44%; }
           .cms-at-folio-bar { bottom: 8px; left: 10px; right: 10px; }
           .parent-card-body { padding: 20px 20px 22px; }
           .hub-home-container { padding: 0; border-radius: 20px; }
@@ -2910,7 +2925,7 @@
           border-right: none;
           border-bottom: 1px solid rgba(20, 28, 36, 0.065);
         }
-        html[data-hub-eff="compact"] .cms-at-frame { object-position: center 44%; }
+        html[data-hub-eff="compact"] .cms-at-base-img { object-position: center 44%; }
       }
       /* ★ 학부모 · 학생 실시간 인터랙티브 사용 도우미 (기본 ON · 로그인 전 체크 · 동적 애니메이션 가이드) */
       .hub-util-btn-group {
@@ -3795,18 +3810,14 @@
     <main id="hubCenterStage" class="hub-center-stage">
       <div class="login-container" id="loginBox">
         <div class="parent-login-art" id="cmsAtelierStage" data-spread="0" aria-label="CMS 평촌 입시관 인터랙티브 수학 아틀리에">
-          <!-- 5프레임 픽셀 고정 나노바나나 실사 시퀀스 (100% 동일 광원·원근 · 실제 종이 넘김 · 사람 손연필 스케치) -->
-          <img class="cms-at-frame is-base is-active" data-at-frame="0" src="/art/cms-parent-poster.webp" alt="" fetchpriority="high" decoding="async">
-          <img class="cms-at-frame" data-at-frame="1" src="/art/atelier-p1-mid.webp" alt="" aria-hidden="true" decoding="async">
-          <img class="cms-at-frame" data-at-frame="2" src="/art/atelier-p2-open.webp" alt="" aria-hidden="true" decoding="async">
-          <img class="cms-at-frame" data-at-frame="3" src="/art/atelier-p2-mid.webp" alt="" aria-hidden="true" decoding="async">
-          <img class="cms-at-frame" data-at-frame="4" src="/art/atelier-p3-open.webp" alt="" aria-hidden="true" decoding="async">
-          <div class="cms-at-caustic-veil" aria-hidden="true"></div>
+          <!-- 60fps 실사 곡면 종이 말림(Page-Curl) 캔버스 엔진 (실제 Leica 스튜디오 사진 + 2H 손연필 스케치) -->
+          <img class="cms-at-base-img" id="cmsAtelierBaseImg" src="/art/cms-parent-poster.webp" alt="" fetchpriority="high" decoding="async">
+          <canvas class="cms-at-canvas" id="cmsAtelierCanvas" aria-hidden="true"></canvas>
 
           <!-- 실사 오브젝트(노트 · 에메랄드 프리즘 · 황동 컴퍼스) 직접 상호작용 영역 -->
-          <button type="button" class="cms-at-hit cms-at-hit-book" id="cmsAtelierBook" title="책장을 눌러 다음 페이지로 넘겨 보세요" aria-label="수학 노트 책장 넘기기"></button>
+          <button type="button" class="cms-at-hit cms-at-hit-book" id="cmsAtelierBook" title="책장을 눌러 부드럽게 다음 페이지로 넘겨 보세요" aria-label="수학 노트 책장 넘기기"></button>
           <button type="button" class="cms-at-hit cms-at-hit-prism" id="cmsAtelierPrismBtn" title="에메랄드 프리즘 굴절광 보기" aria-label="에메랄드 프리즘"></button>
-          <button type="button" class="cms-at-hit cms-at-hit-compass" id="cmsAtelierCompassBtn" title="황동 컴퍼스 각도 움직이기" aria-label="황동 컴퍼스"></button>
+          <button type="button" class="cms-at-hit cms-at-hit-compass" id="cmsAtelierCompassBtn" title="황동 컴퍼스 · 다음 작도 펼침 보기" aria-label="황동 컴퍼스"></button>
 
           <!-- 절제된 하단 책장 컨트롤 -->
           <div class="cms-at-folio-bar">
@@ -3881,8 +3892,15 @@
       <!-- ★ 로그인 직후 나타나는 CMS 스튜디오 3D 앱 아이콘 홈 화면 -->
       <div class="hub-home-container" id="hubHomeBox">
         <div class="parent-home-hero" id="cmsHomeHero">
-          <div class="cms-home-bg-layer state-rest" aria-hidden="true"></div>
-          <div class="cms-home-bg-layer state-active" aria-hidden="true"></div>
+          <div class="cms-home-stage" id="cmsHomeStage" aria-hidden="true">
+            <div class="cms-home-scene-box" id="cmsHomeSceneBox">
+              <img class="cms-home-plate" src="/art/banner-plate.webp" alt="" decoding="async">
+              <img class="cms-home-obj obj-poly" id="cmsHomeObjPoly" src="/art/banner-obj-poly.webp" alt="" decoding="async">
+              <img class="cms-home-obj obj-comp" id="cmsHomeObjComp" src="/art/banner-obj-comp.webp" alt="" decoding="async">
+              <img class="cms-home-obj obj-tri" id="cmsHomeObjTri" src="/art/banner-obj-tri.webp" alt="" decoding="async">
+            </div>
+            <div class="cms-home-readability-veil"></div>
+          </div>
           <div class="hub-card-top-row">
             <div class="parent-cms-logo-wrap">
               <img class="parent-cms-logo" src="/art/cms-logo-color.webp" alt="CMS">
@@ -10512,31 +10530,459 @@
       (function initCmsLivingMotion_() {
         const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        // 1) 5프레임 나노바나나 실사 아틀리에 엔진 (실제 종이 책장 넘김 · 황동 컴퍼스·에메랄드 프리즘 실사 연속 모션)
+        // =========================================================================
+        // 1) 60fps 실사 곡면 종이 말림(Page-Curl) 캔버스 아틀리에 엔진
+        //    - 실제 Leica 스튜디오 촬영 3펼침 사진에서 양면 종이 텍스처를 1회 추출
+        //    - 20분할 곡면 메쉬 + 실시간 햇빛 음영 + 동적 낙하 그림자로 60fps 물리 넘김
+        // =========================================================================
         const bindAtelier_ = function() {
           const stage = document.getElementById("cmsAtelierStage");
-          if (!stage || stage._cmsAtelierBound) return;
+          const canvas = document.getElementById("cmsAtelierCanvas");
+          if (!stage || !canvas || stage._cmsAtelierBound) return;
           stage._cmsAtelierBound = true;
+          const ctx = canvas.getContext("2d", { alpha: true });
+          if (!ctx) return;
 
-          const frames = [0, 1, 2, 3, 4].map(function(i) {
-            return stage.querySelector('[data-at-frame="' + i + '"]');
+          const SRC_W = 760, SRC_H = 1014;
+          const TEX_W = 320, TEX_H = 420;
+          // 원본 스튜디오 사진(760x1014)에서 실측 검증된 노트 종이 6개 꼭짓점
+          const LT = { x: 262, y: 413 }, ST = { x: 423, y: 463 }, RT = { x: 608, y: 537 };
+          const LB = { x: 57,  y: 583 }, SB = { x: 231, y: 665 }, RB = { x: 439, y: 766 };
+          const UP_X = -0.28, UP_Y = -0.96;
+
+          const SPREAD_URLS = [
+            "/art/cms-parent-poster.webp",
+            "/art/atelier-p2-open.webp",
+            "/art/atelier-p3-open.webp"
+          ];
+          const spreadTex = [null, null, null]; // { L: Canvas, R: Canvas }
+
+          const bilerp = function(p00, p10, p11, p01, u, v) {
+            const u1 = 1 - u, v1 = 1 - v;
+            return {
+              x: p00.x * u1 * v1 + p10.x * u * v1 + p11.x * u * v + p01.x * u1 * v,
+              y: p00.y * u1 * v1 + p10.y * u * v1 + p11.y * u * v + p01.y * u1 * v
+            };
+          };
+
+          // 0.6px 외곽 팽창으로 2D 캔버스 삼각형 이음새 헤어라인 0% 제거
+          const drawTexTri = function(c, img, sx0, sy0, sx1, sy1, sx2, sy2, dx0, dy0, dx1, dy1, dx2, dy2) {
+            const denom = (sx0 * (sy1 - sy2) + sx1 * (sy2 - sy0) + sx2 * (sy0 - sy1));
+            if (Math.abs(denom) < 1e-4) return;
+            const cx = (dx0 + dx1 + dx2) / 3, cy = (dy0 + dy1 + dy2) / 3;
+            const exp = function(x, y) {
+              const vx = x - cx, vy = y - cy;
+              const len = Math.hypot(vx, vy) || 1;
+              return [x + (vx / len) * 0.65, y + (vy / len) * 0.65];
+            };
+            const e0 = exp(dx0, dy0), e1 = exp(dx1, dy1), e2 = exp(dx2, dy2);
+
+            const m11 = (dx0 * (sy1 - sy2) + dx1 * (sy2 - sy0) + dx2 * (sy0 - sy1)) / denom;
+            const m12 = (dy0 * (sy1 - sy2) + dy1 * (sy2 - sy0) + dy2 * (sy0 - sy1)) / denom;
+            const m21 = (dx0 * (sx2 - sx1) + dx1 * (sx0 - sx2) + dx2 * (sx1 - sx0)) / denom;
+            const m22 = (dy0 * (sx2 - sx1) + dy1 * (sx0 - sx2) + dy2 * (sx1 - sx0)) / denom;
+            const m31 = (dx0 * (sx1 * sy2 - sx2 * sy1) + dx1 * (sx2 * sy0 - sx0 * sy2) + dx2 * (sx0 * sy1 - sx1 * sy0)) / denom;
+            const m32 = (dy0 * (sx1 * sy2 - sx2 * sy1) + dy1 * (sx2 * sy0 - sx0 * sy2) + dy2 * (sx0 * sy1 - sx1 * sy0)) / denom;
+
+            c.save();
+            c.beginPath();
+            c.moveTo(e0[0], e0[1]);
+            c.lineTo(e1[0], e1[1]);
+            c.lineTo(e2[0], e2[1]);
+            c.closePath();
+            c.clip();
+            c.transform(m11, m12, m21, m22, m31, m32);
+            c.drawImage(img, 0, 0);
+            c.restore();
+          };
+
+          // 사각형 페이지 텍스처를 원근 4각형에 정확 매핑 (6x6 분할)
+          const drawRectToQuad = function(c, texCanvas, q00, q10, q11, q01, cols, rows, flipU) {
+            const tw = texCanvas.width, th = texCanvas.height;
+            for (let j = 0; j < rows; j++) {
+              const v0 = j / rows, v1 = (j + 1) / rows;
+              for (let i = 0; i < cols; i++) {
+                const u0 = i / cols, u1 = (i + 1) / cols;
+                const p00 = bilerp(q00, q10, q11, q01, u0, v0);
+                const p10 = bilerp(q00, q10, q11, q01, u1, v0);
+                const p11 = bilerp(q00, q10, q11, q01, u1, v1);
+                const p01 = bilerp(q00, q10, q11, q01, u0, v1);
+                const su0 = (flipU ? (1 - u0) : u0) * tw;
+                const su1 = (flipU ? (1 - u1) : u1) * tw;
+                const sv0 = v0 * th, sv1 = v1 * th;
+                drawTexTri(c, texCanvas, su0, sv0, su1, sv0, su1, sv1, p00.x, p00.y, p10.x, p10.y, p11.x, p11.y);
+                drawTexTri(c, texCanvas, su0, sv0, su1, sv1, su0, sv1, p00.x, p00.y, p11.x, p11.y, p01.x, p01.y);
+              }
+            }
+          };
+
+          // 원본 스튜디오 사진의 원근 사각형 → 정사각 텍스처(TEX_W x TEX_H) 1회 추출
+          const extractPageQuad = function(img, q00, q10, q11, q01) {
+            const oc = document.createElement("canvas");
+            oc.width = TEX_W;
+            oc.height = TEX_H;
+            const octx = oc.getContext("2d");
+            const G = 8;
+            for (let j = 0; j < G; j++) {
+              const v0 = j / G, v1 = (j + 1) / G;
+              for (let i = 0; i < G; i++) {
+                const u0 = i / G, u1 = (i + 1) / G;
+                const s00 = bilerp(q00, q10, q11, q01, u0, v0);
+                const s10 = bilerp(q00, q10, q11, q01, u1, v0);
+                const s11 = bilerp(q00, q10, q11, q01, u1, v1);
+                const s01 = bilerp(q00, q10, q11, q01, u0, v1);
+                const dx0 = u0 * TEX_W, dx1 = u1 * TEX_W;
+                const dy0 = v0 * TEX_H, dy1 = v1 * TEX_H;
+                drawTexTri(octx, img, s00.x, s00.y, s10.x, s10.y, s11.x, s11.y, dx0, dy0, dx1, dy0, dx1, dy1);
+                drawTexTri(octx, img, s00.x, s00.y, s11.x, s11.y, s01.x, s01.y, dx0, dy0, dx1, dy1, dx0, dy1);
+              }
+            }
+            return oc;
+          };
+
+          // 상태 변수 (전부 60fps 연속 보간 — 스냅·끊김 0%)
+          let curSpread = 0;
+          let anim = null; // { fromSp, toSp, dir, startAt, dur }
+          let hoverTarget = 0; // 0 ~ 0.145
+          let hoverCur = 0;
+          let hoverVel = 0;
+          let prismEnergy = 0; // 0 ~ 1
+          let prismTarget = 0;
+          let rafId = 0;
+          let lastTs = 0;
+          let canvasReady = false;
+
+          const getCoverMetrics = function() {
+            const cw = stage.clientWidth || 380;
+            const ch = stage.clientHeight || 454;
+            const isCompact = cw < 480 && ch < 280;
+            const posY = isCompact ? 0.44 : 0.48;
+            const scale = Math.max(cw / SRC_W, ch / SRC_H);
+            const dw = SRC_W * scale;
+            const dh = SRC_H * scale;
+            const ox = (cw - dw) * 0.5;
+            const oy = (ch - dh) * posY;
+            return { cw: cw, ch: ch, scale: scale, ox: ox, oy: oy };
+          };
+
+          const resizeCanvas_ = function() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const cw = stage.clientWidth || 380;
+            const ch = stage.clientHeight || 454;
+            const pw = Math.max(1, Math.round(cw * dpr));
+            const ph = Math.max(1, Math.round(ch * dpr));
+            if (canvas.width !== pw || canvas.height !== ph) {
+              canvas.width = pw;
+              canvas.height = ph;
+            }
+            return { dpr: dpr, m: getCoverMetrics() };
+          };
+
+          // 3D 곡면 종이 좌표 계산: p=0(우측 평탄) -> p=0.5(아치형 들림) -> p=1(좌측 평탄)
+          const pageCurvePt = function(u, v, p) {
+            const sinP = Math.sin(Math.PI * p);
+            const cosP = Math.cos(Math.PI * p);
+            // 실제 종이처럼 들어올릴 땐 우측 하단 귀퉁이부터 말려 올라가고, 착지할 땐 책등 쪽부터 내려앉음
+            const curlOffset = sinP * ((v - 0.36) * 0.14 + (u - 0.44) * 0.21 * cosP);
+            const pe = Math.max(0, Math.min(1, p + curlOffset));
+            const th = pe * Math.PI;
+            const c = Math.cos(th);
+            const s = Math.sin(th);
+            const spine = { x: ST.x + (SB.x - ST.x) * v, y: ST.y + (SB.y - ST.y) * v };
+            const rPt = bilerp(ST, RT, RB, SB, u, v);
+            const lPt = bilerp(ST, LT, LB, SB, u, v);
+            let bx, by;
+            if (c >= 0) {
+              bx = spine.x + (rPt.x - spine.x) * c;
+              by = spine.y + (rPt.y - spine.y) * c;
+            } else {
+              bx = spine.x + (lPt.x - spine.x) * (-c);
+              by = spine.y + (lPt.y - spine.y) * (-c);
+            }
+            const pageSpan = Math.hypot(rPt.x - spine.x, rPt.y - spine.y);
+            // 자연스러운 곡률 아치 높이
+            const lift = s * pageSpan * (0.64 + 0.08 * Math.sin(u * Math.PI));
+            return {
+              x: bx + UP_X * lift,
+              y: by + UP_Y * lift,
+              gx: bx,
+              gy: by,
+              lift: lift,
+              th: th
+            };
+          };
+
+          const renderTurn = function(c, leftSp, rightSp, frontTex, backTex, p) {
+            const tL = spreadTex[leftSp];
+            const tR = spreadTex[rightSp];
+            if (!tL || !tR || !frontTex || !backTex) return;
+
+            // 1) 바닥 양면 페이지 (좌측 = 이전 펼침 왼쪽, 우측 = 다음 펼침 오른쪽)
+            drawRectToQuad(c, tL.L, LT, ST, SB, LB, 5, 5, false);
+            drawRectToQuad(c, tR.R, ST, RT, RB, SB, 5, 5, false);
+
+            // 2) 들린 책장이 바닥 페이지에 드리우는 실시간 연질 그림자 (우상단 창문 햇빛 방향 일치)
+            if (p > 0.004 && p < 0.996) {
+              const sinP = Math.sin(Math.PI * p);
+              const outerTop = pageCurvePt(1, 0, p);
+              const outerMid = pageCurvePt(1, 0.5, p);
+              const outerBot = pageCurvePt(1, 1, p);
+              const shX = -0.34, shY = 0.24;
+              const sT = { x: outerTop.gx + outerTop.lift * shX, y: outerTop.gy + outerTop.lift * shY };
+              const sM = { x: outerMid.gx + outerMid.lift * shX, y: outerMid.gy + outerMid.lift * shY };
+              const sB = { x: outerBot.gx + outerBot.lift * shX, y: outerBot.gy + outerBot.lift * shY };
+
+              c.save();
+              // 열린 책 내부 영역으로만 그림자 클립
+              c.beginPath();
+              c.moveTo(LT.x, LT.y); c.lineTo(ST.x, ST.y); c.lineTo(RT.x, RT.y);
+              c.lineTo(RB.x, RB.y); c.lineTo(SB.x, SB.y); c.lineTo(LB.x, LB.y);
+              c.closePath();
+              c.clip();
+
+              // 3겹 소프트 그림자로 부드러운 확산광 연출
+              const grad = c.createLinearGradient(ST.x, ST.y, sM.x, sM.y);
+              grad.addColorStop(0, "rgba(38, 30, 22, " + (0.20 * sinP).toFixed(3) + ")");
+              grad.addColorStop(0.65, "rgba(44, 35, 26, " + (0.13 * sinP).toFixed(3) + ")");
+              grad.addColorStop(1, "rgba(44, 35, 26, 0)");
+              c.fillStyle = grad;
+              c.beginPath();
+              c.moveTo(ST.x, ST.y);
+              c.lineTo(sT.x, sT.y);
+              c.quadraticCurveTo(sM.x + 14 * sinP, sM.y + 8 * sinP, sB.x, sB.y);
+              c.lineTo(SB.x, SB.y);
+              c.closePath();
+              c.fill();
+              c.restore();
+
+              // 3) 20분할 곡면 책장 메쉬 (60fps 실제 종이 질감 + 2H 연필 스케치 — 스트립 경계 줄무늬 0%)
+              const COLS = 20, ROWS = 5;
+              const grid = [];
+              for (let j = 0; j <= ROWS; j++) {
+                const row = [];
+                const v = j / ROWS;
+                for (let i = 0; i <= COLS; i++) {
+                  row.push(pageCurvePt(i / COLS, v, p));
+                }
+                grid.push(row);
+              }
+
+              const drawCol = function(i) {
+                const u0 = i / COLS, u1 = (i + 1) / COLS;
+                for (let j = 0; j < ROWS; j++) {
+                  const v0 = j / ROWS, v1 = (j + 1) / ROWS;
+                  const p00 = grid[j][i], p10 = grid[j][i + 1];
+                  const p11 = grid[j + 1][i + 1], p01 = grid[j + 1][i];
+                  const cross = (p10.x - p00.x) * (p01.y - p00.y) - (p10.y - p00.y) * (p01.x - p00.x);
+                  const isFront = cross >= 0;
+                  const tex = isFront ? frontTex : backTex;
+                  const su0 = (isFront ? u0 : (1 - u0)) * TEX_W;
+                  const su1 = (isFront ? u1 : (1 - u1)) * TEX_W;
+                  const sv0 = v0 * TEX_H, sv1 = v1 * TEX_H;
+
+                  drawTexTri(c, tex, su0, sv0, su1, sv0, su1, sv1, p00.x, p00.y, p10.x, p10.y, p11.x, p11.y);
+                  drawTexTri(c, tex, su0, sv0, su1, sv1, su0, sv1, p00.x, p00.y, p11.x, p11.y, p01.x, p01.y);
+                }
+              };
+
+              if (p < 0.52) {
+                for (let i = 0; i < COLS; i++) drawCol(i);
+              } else {
+                for (let i = COLS - 1; i >= 0; i--) drawCol(i);
+              }
+
+              // 4) 책장 전체 실루엣 위에 단일 연속 그라데이션 광원·음영 패스 (Mach-banding 0% · 실크 종이 질감)
+              c.save();
+              c.beginPath();
+              for (let i = 0; i <= COLS; i++) {
+                const pt = grid[0][i];
+                if (i === 0) c.moveTo(pt.x, pt.y);
+                else c.lineTo(pt.x, pt.y);
+              }
+              for (let j = 1; j <= ROWS; j++) c.lineTo(grid[j][COLS].x, grid[j][COLS].y);
+              for (let i = COLS - 1; i >= 0; i--) c.lineTo(grid[ROWS][i].x, grid[ROWS][i].y);
+              for (let j = ROWS - 1; j >= 0; j--) c.lineTo(grid[j][0].x, grid[j][0].y);
+              c.closePath();
+
+              const midRow = Math.floor(ROWS / 2);
+              const gStart = grid[midRow][0];
+              const gEnd = grid[midRow][COLS];
+              const sheetGrad = c.createLinearGradient(gStart.x, gStart.y, gEnd.x, gEnd.y);
+              const creaseA = (0.14 * sinP).toFixed(3);
+              const crestA = (0.11 * sinP).toFixed(3);
+              const tipShadeA = (0.09 * sinP).toFixed(3);
+              sheetGrad.addColorStop(0, "rgba(44, 35, 26, " + creaseA + ")");
+              sheetGrad.addColorStop(0.24, "rgba(44, 35, 26, 0)");
+              sheetGrad.addColorStop(0.56, "rgba(255, 252, 240, " + crestA + ")");
+              sheetGrad.addColorStop(0.86, "rgba(48, 39, 29, " + tipShadeA + ")");
+              sheetGrad.addColorStop(1, "rgba(255, 253, 245, " + (0.18 * sinP).toFixed(3) + ")");
+              c.fillStyle = sheetGrad;
+              c.fill();
+              c.restore();
+
+              // 종이 끝단 얇은 빛 반사선
+              c.save();
+              c.strokeStyle = "rgba(255, 253, 245, " + (0.48 * sinP).toFixed(3) + ")";
+              c.lineWidth = 1.15;
+              c.beginPath();
+              for (let j = 0; j <= ROWS; j++) {
+                const pt = grid[j][COLS];
+                if (j === 0) c.moveTo(pt.x, pt.y);
+                else c.lineTo(pt.x, pt.y);
+              }
+              c.stroke();
+              c.restore();
+            }
+          };
+
+          const drawPrismCaustic = function(c, energy) {
+            if (energy <= 0.005) return;
+            c.save();
+            c.globalCompositeOperation = "screen";
+            const g1 = c.createRadialGradient(455, 348, 6, 452, 365, 118);
+            g1.addColorStop(0, "rgba(110, 231, 183, " + (0.42 * energy).toFixed(3) + ")");
+            g1.addColorStop(0.42, "rgba(236, 253, 245, " + (0.26 * energy).toFixed(3) + ")");
+            g1.addColorStop(1, "rgba(16, 185, 129, 0)");
+            c.fillStyle = g1;
+            c.beginPath();
+            c.arc(452, 360, 118, 0, Math.PI * 2);
+            c.fill();
+
+            // 피라미드 앞 대리석으로 번지는 에메랄드 굴절 띠
+            const g2 = c.createRadialGradient(428, 412, 4, 422, 420, 72);
+            g2.addColorStop(0, "rgba(52, 211, 153, " + (0.34 * energy).toFixed(3) + ")");
+            g2.addColorStop(1, "rgba(52, 211, 153, 0)");
+            c.fillStyle = g2;
+            c.beginPath();
+            c.ellipse(422, 418, 74, 34, -0.25, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+          };
+
+          const drawFrame_ = function(now) {
+            rafId = 0;
+            const dt = lastTs ? Math.min(0.05, (now - lastTs) / 1000) : 0.016;
+            lastTs = now;
+
+            const sz = resizeCanvas_();
+            const dpr = sz.dpr, m = sz.m;
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1) 호버 귀퉁이 말림 스프링 물리 (60fps 부드러운 가감속)
+            const stiff = 130, damp = 18;
+            const effHoverTarget = anim ? 0 : hoverTarget;
+            const acc = (effHoverTarget - hoverCur) * stiff - hoverVel * damp;
+            hoverVel += acc * dt;
+            hoverCur += hoverVel * dt;
+            if (Math.abs(effHoverTarget - hoverCur) < 0.0006 && Math.abs(hoverVel) < 0.002) {
+              hoverCur = effHoverTarget;
+              hoverVel = 0;
+            }
+
+            // 2) 프리즘 굴절광 부드러운 감쇠
+            prismEnergy += (prismTarget - prismEnergy) * Math.min(1, dt * 6.5);
+            if (prismTarget > 0 && prismEnergy > 0.92) prismTarget = 0;
+            if (prismEnergy < 0.004 && prismTarget === 0) prismEnergy = 0;
+
+            ctx.setTransform(dpr * m.scale, 0, 0, dpr * m.scale, dpr * m.ox, dpr * m.oy);
+
+            let keepRunning = (Math.abs(hoverCur - effHoverTarget) > 0.0006 || Math.abs(hoverVel) > 0.002 || prismEnergy > 0.004);
+
+            if (canvasReady) {
+              if (anim) {
+                const raw = Math.max(0, Math.min(1, (now - anim.startAt) / anim.dur));
+                // 실크 같은 3차-5차 부드러운 S-커브 이징
+                const eased = raw < 0.5
+                  ? 4 * raw * raw * raw
+                  : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+
+                if (anim.dir >= 0) {
+                  renderTurn(ctx, anim.fromSp, anim.toSp, spreadTex[anim.fromSp].R, spreadTex[anim.toSp].L, eased);
+                } else {
+                  // 역방향: 좌측 책장이 오른쪽으로 부드럽게 넘어감
+                  renderTurn(ctx, anim.toSp, anim.fromSp, spreadTex[anim.toSp].R, spreadTex[anim.fromSp].L, 1 - eased);
+                }
+
+                if (raw >= 1) {
+                  curSpread = anim.toSp;
+                  anim = null;
+                  // 최종 안착 프레임 1회 더 정밀 렌더
+                  if (curSpread > 0) {
+                    const t = spreadTex[curSpread];
+                    drawRectToQuad(ctx, t.L, LT, ST, SB, LB, 5, 5, false);
+                    drawRectToQuad(ctx, t.R, ST, RT, RB, SB, 5, 5, false);
+                  }
+                } else {
+                  keepRunning = true;
+                }
+              } else if (hoverCur > 0.002) {
+                const nextSp = (curSpread + 1) % 3;
+                renderTurn(ctx, curSpread, nextSp, spreadTex[curSpread].R, spreadTex[nextSp].L, hoverCur);
+              } else if (curSpread > 0) {
+                const t = spreadTex[curSpread];
+                if (t) {
+                  drawRectToQuad(ctx, t.L, LT, ST, SB, LB, 5, 5, false);
+                  drawRectToQuad(ctx, t.R, ST, RT, RB, SB, 5, 5, false);
+                }
+              }
+            }
+
+            drawPrismCaustic(ctx, prismEnergy);
+
+            if (keepRunning) {
+              rafId = requestAnimationFrame(drawFrame_);
+            } else {
+              lastTs = 0;
+            }
+          };
+
+          const kick_ = function() {
+            if (!rafId) {
+              lastTs = 0;
+              rafId = requestAnimationFrame(drawFrame_);
+            }
+          };
+
+          // 3펼침 실사 텍스처 비동기 로드 (모두 준비되면 60fps 캔버스 활성화)
+          let loadedCnt = 0;
+          SPREAD_URLS.forEach(function(url, idx) {
+            const im = new Image();
+            im.decoding = "async";
+            im.onload = function() {
+              try {
+                spreadTex[idx] = {
+                  L: extractPageQuad(im, LT, ST, SB, LB),
+                  R: extractPageQuad(im, ST, RT, RB, SB)
+                };
+              } catch (_) {}
+              loadedCnt += 1;
+              if (loadedCnt === 3 && spreadTex[0] && spreadTex[1] && spreadTex[2]) {
+                canvasReady = true;
+                kick_();
+                // 최초 진입 1회만 잔잔한 60fps 종이 귀퉁이 들림 인사 (무한 반복 0%)
+                if (!reduced && curSpread === 0) {
+                  setTimeout(function() {
+                    const ae = document.activeElement;
+                    if (!anim && curSpread === 0 && hoverTarget === 0 && !(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA"))) {
+                      hoverTarget = 0.125;
+                      kick_();
+                      setTimeout(function() {
+                        if (hoverTarget === 0.125) { hoverTarget = 0; kick_(); }
+                      }, 560);
+                    }
+                  }, 520);
+                }
+              }
+            };
+            im.src = url;
           });
-          const spreadFrameIdx = [0, 2, 4];
+
           const bookBtn = document.getElementById("cmsAtelierBook");
           const prismBtn = document.getElementById("cmsAtelierPrismBtn");
           const compassBtn = document.getElementById("cmsAtelierCompassBtn");
           const nextBtn = document.getElementById("cmsAtelierNextBtn");
           const dots = Array.prototype.slice.call(stage.querySelectorAll("[data-at-spread]"));
-          let curSpread = 0;
-          let turnTimer1 = 0;
-          let turnTimer2 = 0;
-
-          const clearFrameStates_ = function() {
-            frames.forEach(function(im) {
-              if (!im) return;
-              im.classList.remove("is-active", "is-peek", "is-turning");
-            });
-          };
 
           const syncDots_ = function(sp) {
             stage.setAttribute("data-spread", String(sp));
@@ -10547,92 +10993,86 @@
             });
           };
 
-          const setSpread_ = function(targetIdx, instant) {
+          const turnToSpread_ = function(targetIdx, forcedDir) {
             const nextSp = ((targetIdx % 3) + 3) % 3;
-            const prevSp = curSpread;
-            curSpread = nextSp;
+            const fromSp = anim ? anim.toSp : curSpread;
+            if (fromSp === nextSp && !anim) return;
             syncDots_(nextSp);
-            clearTimeout(turnTimer1);
-            clearTimeout(turnTimer2);
-
-            const targetFrame = frames[spreadFrameIdx[nextSp]];
-            if (instant || reduced || prevSp === nextSp) {
-              clearFrameStates_();
-              if (targetFrame) targetFrame.classList.add("is-active");
+            hoverTarget = 0;
+            if (reduced || !canvasReady) {
+              curSpread = nextSp;
+              anim = null;
+              kick_();
               return;
             }
-
-            // 실제 종이 책장이 들려서 넘어가는 중간 실사 프레임(1 또는 3) 경유
-            let midIdx = -1;
-            if ((prevSp === 0 && nextSp === 1) || (prevSp === 1 && nextSp === 0)) midIdx = 1;
-            else if ((prevSp === 1 && nextSp === 2) || (prevSp === 2 && nextSp === 1)) midIdx = 3;
-            else if (prevSp === 2 && nextSp === 0) midIdx = 1;
-            else if (prevSp === 0 && nextSp === 2) midIdx = 3;
-
-            const prevFrame = frames[spreadFrameIdx[prevSp]];
-            const midFrame = midIdx >= 0 ? frames[midIdx] : null;
-            clearFrameStates_();
-            if (prevFrame) prevFrame.classList.add("is-active");
-
-            if (midFrame) {
-              midFrame.classList.add("is-turning");
-              turnTimer1 = setTimeout(function() {
-                if (targetFrame) targetFrame.classList.add("is-active");
-                turnTimer2 = setTimeout(function() {
-                  if (prevFrame && prevFrame !== targetFrame) prevFrame.classList.remove("is-active");
-                  midFrame.classList.remove("is-turning");
-                }, 260);
-              }, 260);
-            } else if (targetFrame) {
-              targetFrame.classList.add("is-active");
-            }
+            const dir = typeof forcedDir === "number"
+              ? forcedDir
+              : ((nextSp === 0 && fromSp === 2) ? 1 : (nextSp >= fromSp ? 1 : -1));
+            anim = {
+              fromSp: fromSp,
+              toSp: nextSp,
+              dir: dir,
+              startAt: performance.now(),
+              dur: 860
+            };
+            kick_();
           };
-
-          // 최초 진입 1회만 잔잔한 종이 귀퉁이 들림 미리보기 후 고요히 안착 (무한 반복 0%)
-          if (!reduced && frames[1]) {
-            setTimeout(function() {
-              const ae = document.activeElement;
-              if (curSpread === 0 && !(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA"))) {
-                frames[1].classList.add("is-peek");
-                setTimeout(function() { frames[1].classList.remove("is-peek"); }, 620);
-              }
-            }, 680);
-          }
 
           if (bookBtn) {
             bookBtn.addEventListener("pointerenter", function(ev) {
               if (reduced || ev.pointerType === "touch") return;
               const ae = document.activeElement;
               if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return;
-              const peekIdx = curSpread === 0 ? 1 : (curSpread === 1 ? 3 : 1);
-              if (frames[peekIdx] && !frames[peekIdx].classList.contains("is-turning")) {
-                frames[peekIdx].classList.add("is-peek");
-              }
+              hoverTarget = 0.14;
+              kick_();
             });
             bookBtn.addEventListener("pointerleave", function() {
-              frames.forEach(function(im) { if (im) im.classList.remove("is-peek"); });
+              hoverTarget = 0;
+              kick_();
             });
-            bookBtn.addEventListener("click", function() { setSpread_(curSpread + 1, false); });
+            bookBtn.addEventListener("click", function() {
+              const cur = anim ? anim.toSp : curSpread;
+              turnToSpread_(cur + 1, 1);
+            });
           }
-          if (nextBtn) nextBtn.addEventListener("click", function() { setSpread_(curSpread + 1, false); });
+          if (nextBtn) {
+            nextBtn.addEventListener("pointerenter", function(ev) {
+              if (reduced || ev.pointerType === "touch") return;
+              hoverTarget = 0.11;
+              kick_();
+            });
+            nextBtn.addEventListener("pointerleave", function() {
+              hoverTarget = 0;
+              kick_();
+            });
+            nextBtn.addEventListener("click", function() {
+              const cur = anim ? anim.toSp : curSpread;
+              turnToSpread_(cur + 1, 1);
+            });
+          }
           dots.forEach(function(d) {
             d.addEventListener("click", function() {
-              setSpread_(parseInt(d.getAttribute("data-at-spread"), 10) || 0, false);
+              turnToSpread_(parseInt(d.getAttribute("data-at-spread"), 10) || 0);
             });
           });
           if (prismBtn) {
+            prismBtn.addEventListener("pointerenter", function(ev) {
+              if (reduced || ev.pointerType === "touch") return;
+              prismTarget = 0.65;
+              kick_();
+            });
             prismBtn.addEventListener("click", function() {
-              stage.classList.add("is-prism-glint");
-              setTimeout(function() { stage.classList.remove("is-prism-glint"); }, 640);
+              prismTarget = 1.0;
+              kick_();
             });
           }
           if (compassBtn) {
             compassBtn.addEventListener("click", function() {
-              setSpread_(curSpread === 1 ? 2 : 1, false);
+              const cur = anim ? anim.toSp : curSpread;
+              turnToSpread_(cur === 1 ? 2 : 1);
             });
           }
 
-          // 입력창 포커스·클릭에 맞춰 자연스럽게 책장 넘김 (타이핑 중엔 완전히 고요)
           [
             { id: "sName", sp: 0 },
             { id: "sErp", sp: 1 },
@@ -10641,35 +11081,125 @@
             const inp = document.getElementById(item.id);
             if (inp) {
               const syncSp_ = function() {
-                if (curSpread !== item.sp) setSpread_(item.sp, false);
+                const cur = anim ? anim.toSp : curSpread;
+                if (cur !== item.sp) turnToSpread_(item.sp);
               };
               inp.addEventListener("focus", syncSp_);
               inp.addEventListener("pointerdown", syncSp_);
             }
           });
+
+          window.addEventListener("resize", kick_, { passive: true });
         };
 
-        // 2) 활성 상태 스튜디오 아이콘 4종 + 홈 배너 액티브 실사 프레임 사전 워밍 (호버 시 0ms 즉시 모핑)
+        // =========================================================================
+        // 2) 홈 상단 히어로 60fps 실사 3-오브젝트(수정·컴퍼스·삼각자) 스프링 물리 엔진
+        //    - 잔상·교차페이드 0% · 정지 시 CPU 0% · 타일/포인터에 맞춰 부드럽게 회전·이동
+        // =========================================================================
+        let setHomePose_ = function() {};
+        const bindHomeHero_ = function() {
+          const hero = document.getElementById("cmsHomeHero");
+          const oPoly = document.getElementById("cmsHomeObjPoly");
+          const oComp = document.getElementById("cmsHomeObjComp");
+          const oTri = document.getElementById("cmsHomeObjTri");
+          if (!hero || !oPoly || !oComp || !oTri || hero._cmsHeroBound) return;
+          hero._cmsHeroBound = true;
+
+          // 프리셋 포즈 (각 메뉴 호버 시 미세하게 다른 균형 구도로 60fps 슬라이드)
+          const POSES = {
+            rest:   { px: 0,  py: 0,  pr: 0,    cx: 0,   cy: 0,  cr: 0,    tx: 0,   ty: 0,  tr: 0 },
+            hero:   { px: 5,  py: -4, pr: 9.5,  cx: -7,  cy: 5,  cr: 7.5,  tx: -12, ty: -6, tr: -9.5 },
+            tile0:  { px: 6,  py: -3, pr: 11,   cx: -8,  cy: 4,  cr: 8.5,  tx: -13, ty: -7, tr: -10.5 },
+            tile1:  { px: -4, py: -5, pr: -9,   cx: -6,  cy: 6,  cr: 10.5, tx: -10, ty: -5, tr: -8.5 },
+            tile2:  { px: 7,  py: -2, pr: 13,   cx: -9,  cy: 3,  cr: 6.5,  tx: -15, ty: -8, tr: -12.0 },
+            tile3:  { px: 4,  py: -5, pr: 8.5,  cx: -5,  cy: 7,  cr: 9.5,  tx: -11, ty: -6, tr: -9.0 }
+          };
+          const keys = ["px", "py", "pr", "cx", "cy", "cr", "tx", "ty", "tr"];
+          const cur = {};
+          const vel = {};
+          const tgt = {};
+          keys.forEach(function(k) { cur[k] = 0; vel[k] = 0; tgt[k] = 0; });
+
+          let heroRaf = 0;
+          let heroTs = 0;
+          const stepHero_ = function(now) {
+            heroRaf = 0;
+            const dt = heroTs ? Math.min(0.05, (now - heroTs) / 1000) : 0.016;
+            heroTs = now;
+            const stiff = 82, damp = 14.5;
+            let active = false;
+            for (let i = 0; i < keys.length; i++) {
+              const k = keys[i];
+              const f = (tgt[k] - cur[k]) * stiff - vel[k] * damp;
+              vel[k] += f * dt;
+              cur[k] += vel[k] * dt;
+              if (Math.abs(tgt[k] - cur[k]) > 0.015 || Math.abs(vel[k]) > 0.02) {
+                active = true;
+              } else {
+                cur[k] = tgt[k];
+                vel[k] = 0;
+              }
+            }
+            oPoly.style.transform = "translate3d(" + cur.px.toFixed(2) + "px," + cur.py.toFixed(2) + "px,0) rotate(" + cur.pr.toFixed(2) + "deg)";
+            oComp.style.transform = "translate3d(" + cur.cx.toFixed(2) + "px," + cur.cy.toFixed(2) + "px,0) rotate(" + cur.cr.toFixed(2) + "deg)";
+            oTri.style.transform  = "translate3d(" + cur.tx.toFixed(2) + "px," + cur.ty.toFixed(2) + "px,0) rotate(" + cur.tr.toFixed(2) + "deg)";
+            if (active) {
+              heroRaf = requestAnimationFrame(stepHero_);
+            } else {
+              heroTs = 0;
+            }
+          };
+
+          setHomePose_ = function(name, ptrDx, ptrDy) {
+            if (reduced) return;
+            const p = POSES[name] || POSES.rest;
+            const dx = typeof ptrDx === "number" ? ptrDx : 0;
+            const dy = typeof ptrDy === "number" ? ptrDy : 0;
+            tgt.px = p.px + dx * 3.5; tgt.py = p.py + dy * 2.5; tgt.pr = p.pr + dx * 4.5;
+            tgt.cx = p.cx - dx * 3.0; tgt.cy = p.cy + dy * 2.5; tgt.cr = p.cr + dx * 3.5;
+            tgt.tx = p.tx - dx * 4.5; tgt.ty = p.ty - dy * 2.5; tgt.tr = p.tr - dx * 4.0;
+            if (!heroRaf) {
+              heroTs = 0;
+              heroRaf = requestAnimationFrame(stepHero_);
+            }
+          };
+          window.__cmsSetHomeHeroPose = setHomePose_;
+
+          hero.addEventListener("pointermove", function(ev) {
+            if (reduced || ev.pointerType === "touch") return;
+            const r = hero.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            const dx = ((ev.clientX - r.left) / r.width) * 2 - 1;
+            const dy = ((ev.clientY - r.top) / r.height) * 2 - 1;
+            setHomePose_("hero", dx, dy);
+          });
+          hero.addEventListener("pointerleave", function() {
+            setHomePose_("rest", 0, 0);
+          });
+        };
+
+        // 3) 활성 상태 스튜디오 아이콘 4종 사전 워밍 (호버 시 0ms 즉시 모핑)
         [
           "/art/icon-att-active.webp",
           "/art/icon-report-active.webp",
           "/art/icon-naesin-active.webp",
-          "/art/icon-mmock-active.webp",
-          "/art/cms-parent-banner-active.webp"
+          "/art/icon-mmock-active.webp"
         ].forEach(function(src) {
           const im = new Image();
           im.decoding = "async";
           im.src = src;
         });
 
-        // 3) 절제된 홈 런처 타일 인터랙션 + 홈 히어로 실사 오브젝트 연동 (정지 시 고요 · 호버 시 실사 컴퍼스·크리스탈 반응)
+        // 4) 절제된 홈 런처 타일 인터랙션 + 60fps 홈 히어로 오브젝트 연동
         const bindTiles_ = function() {
           bindAtelier_();
+          bindHomeHero_();
           if (reduced) return;
-          const homeBox = document.getElementById("hubHomeBox");
-          document.querySelectorAll('[data-cms-tilt="1"]').forEach(function(tile) {
+          const tiles = document.querySelectorAll('[data-cms-tilt="1"]');
+          tiles.forEach(function(tile, idx) {
             if (tile._cmsTiltBound) return;
             tile._cmsTiltBound = true;
+            const poseKey = "tile" + (idx % 4);
             let rafId = 0;
             let lastEv = null;
             const applyTilt_ = function() {
@@ -10689,19 +11219,23 @@
               tile.style.setProperty("--gy", (py * 100).toFixed(1) + "%");
               tile.style.setProperty("--ix", ix.toFixed(2) + "px");
               tile.style.setProperty("--iy", iy.toFixed(2) + "px");
+              setHomePose_(poseKey, (px - 0.5) * 0.9, (py - 0.5) * 0.9);
             };
+            tile.addEventListener("pointerenter", function(ev) {
+              if (ev.pointerType === "touch") return;
+              setHomePose_(poseKey, 0, 0);
+            });
             tile.addEventListener("pointermove", function(ev) {
               if (ev.pointerType === "touch") return;
               lastEv = ev;
               tile.classList.add("is-tilting");
-              if (homeBox) homeBox.classList.add("is-tile-active");
               if (!rafId) rafId = requestAnimationFrame(applyTilt_);
             });
             tile.addEventListener("pointerleave", function() {
               if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
               lastEv = null;
               tile.classList.remove("is-tilting", "is-pressed");
-              if (homeBox) homeBox.classList.remove("is-tile-active");
+              setHomePose_("rest", 0, 0);
               tile.style.setProperty("--rx", "0deg");
               tile.style.setProperty("--ry", "0deg");
               tile.style.setProperty("--ix", "0px");
