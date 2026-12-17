@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261217152012"></script>
+    <script src="/parent-edge-shim.js?v=20261217165622"></script>
     <script>
       (function installCmsMathStudentProxy_() {
         if (window.__CMS_STANDALONE_V2__ || window.__CMS_MATH_STU_PROXY_INSTALLED__) return;
@@ -3767,6 +3767,396 @@
         .mmk-items-2col { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
         .mmk-item-tbl td, .mmk-item-tbl th { padding: 4px 4px !important; font-size: 10.5px !important; }
       }
+
+      /* === CMS V4 SWISS-EDITORIAL REPORT SYSTEM === */
+      
+      /* 1. 상단 마스트헤드 (Nano Banana 건축적 아이보리-네이비 텍스처) */
+      .report-header-wrapper { margin-bottom: 18px; }
+      .title-area {
+        position: relative; overflow: hidden;
+        padding: 12px 16px 11px !important; margin-bottom: 11px !important;
+        border: 1px solid #dbe4f0 !important;
+        border-top: 2.5px solid #0f172a !important;
+        border-bottom: 1.5px solid #1e3a8a !important;
+        border-radius: 11px !important;
+        background: #ffffff url("data:image/webp;base64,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") right center / auto 100% no-repeat !important;
+      }
+      .title-area::after {
+        content: ""; position: absolute; left: 0; bottom: 0; width: 34%; height: 2px;
+        background: linear-gradient(90deg, #1d4ed8 0%, #60a5fa 70%, transparent 100%);
+        pointer-events: none;
+      }
+      .title-row { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .report-brand-lockup { display: inline-flex; align-items: center; gap: 9px; }
+      .report-brand-logo { height: 22px !important; width: auto; display: block; flex-shrink: 0; }
+      .header-title {
+        font-size: 16.5px !important; font-weight: 700 !important; color: #0f172a !important;
+        letter-spacing: -0.025em !important; line-height: 1.2 !important;
+        padding-left: 9px; border-left: 1px solid #cbd5e1;
+      }
+      .header-subtitle {
+        font-size: 13px !important; font-weight: 700 !important; color: #1e3a8a !important;
+        background: transparent !important; border: none !important;
+        border-left: 1px solid #cbd5e1 !important; border-radius: 0 !important;
+        padding: 0 0 0 11px !important; letter-spacing: -0.015em;
+      }
+
+      /* 2. 학생 프로필 카드 + Nano Banana 미드나잇 네이비·골드 히어로 점수 카드 */
+      .info-and-score-area {
+        display: grid !important; grid-template-columns: minmax(0, 1fr) 186px !important;
+        gap: 11px !important; padding: 0 !important;
+        background: transparent !important; border: none !important; border-radius: 0 !important;
+        align-items: stretch !important;
+      }
+      .info-grid.v4-profile-card {
+        display: flex !important; flex-direction: column !important; justify-content: space-between !important;
+        align-items: stretch !important; text-align: left !important;
+        gap: 10px !important; padding: 14px 18px 13px !important;
+        background: var(--bg-card) !important; border: 1px solid #d8e1ed !important;
+        border-radius: 11px !important;
+      }
+      .v4-prof-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .v4-prof-head .info-value.name {
+        font-size: 21px !important; font-weight: 700 !important; color: var(--navy-950) !important;
+        letter-spacing: -0.03em !important; line-height: 1.15;
+      }
+      .v4-prof-sep { width: 1px; height: 14px; background: #cbd5e1; display: inline-block; align-self: center; }
+      .v4-prof-head .v4-prof-ban {
+        font-size: 14px !important; font-weight: 700 !important; color: #1d4ed8 !important;
+        letter-spacing: -0.015em;
+      }
+      .v4-prof-meta {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 14px;
+        padding-top: 9px; border-top: 1px solid #edf2f7;
+      }
+      .v4-pm-it { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .v4-pm-it .info-label, .v4-pm-it .info-label.small {
+        font-size: 10.5px !important; font-weight: 600 !important; color: #64748b !important; margin: 0 !important;
+      }
+      .v4-pm-it .info-value, .v4-pm-it .info-value.small {
+        font-size: 13px !important; font-weight: 600 !important; color: var(--navy-800) !important;
+        margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .main-score-box {
+        width: 100% !important;
+        background: #0c1b3a url("data:image/webp;base64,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") center / cover no-repeat !important;
+        border: 1px solid #172e5c !important;
+        box-shadow: inset 0 0 0 1px rgba(229, 192, 123, 0.22), 0 8px 20px -10px rgba(12, 27, 58, 0.45) !important;
+        border-radius: 11px !important; overflow: hidden !important;
+        display: flex !important; flex-direction: column !important; justify-content: space-between !important;
+      }
+      .main-score-box .ms-title {
+        color: #e7d5a8 !important; font-size: 11px !important; font-weight: 600 !important;
+        letter-spacing: 0.04em !important; padding: 11px 10px 2px !important; text-transform: none !important;
+      }
+      .main-score-box .ms-score {
+        font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif !important;
+        font-size: 36px !important; font-weight: 700 !important; color: #ffffff !important;
+        letter-spacing: -0.03em !important; line-height: 1.08 !important; padding: 2px 0 8px !important;
+        text-shadow: 0 2px 8px rgba(6, 14, 34, 0.42);
+      }
+      .main-score-box .ms-percent {
+        background: rgba(10, 22, 48, 0.52) !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+        padding: 7px 14px !important;
+      }
+      .main-score-box .ms-percent-label { color: #cbd5e1 !important; font-size: 11px !important; font-weight: 500 !important; }
+      .main-score-box .ms-percent-val { color: #ffffff !important; font-size: 12.5px !important; font-weight: 700 !important; }
+
+      /* 3. 종합 진단 배너 (알약 난립 제거 · 2단 건축형 레저) */
+      .overall-signal-banner.v4-sig-banner {
+        margin-top: 10px !important; padding: 0 !important; gap: 0 !important;
+        background: var(--bg-card) !important; border: 1px solid #d8e1ed !important;
+        border-left: 3px solid #2563eb !important; border-radius: 11px !important; overflow: hidden !important;
+      }
+      .overall-signal-banner.v4-sig-banner.tier-top { border-left-color: #1d4ed8 !important; }
+      .overall-signal-banner.v4-sig-banner.tier-good { border-left-color: #059669 !important; }
+      .overall-signal-banner.v4-sig-banner.tier-warn { border-left-color: #d97706 !important; }
+      .overall-signal-banner.v4-sig-banner.tier-danger { border-left-color: #dc2626 !important; }
+      .overall-signal-banner.v4-sig-banner.tier-muted { border-left-color: #94a3b8 !important; }
+      .osb-main {
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        padding: 11px 16px;
+      }
+      .osb-main-l { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+      .osb-head-left { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .osb-eyebrow { font-size: 11.5px !important; font-weight: 700 !important; color: #64748b !important; letter-spacing: -0.01em; }
+      .overall-signal-banner.v4-sig-banner .osb-desc {
+        font-size: 12.5px !important; line-height: 1.5 !important; color: var(--navy-800) !important;
+      }
+      .overall-signal-banner.v4-sig-banner .osb-desc strong,
+      .overall-signal-banner.v4-sig-banner .osb-desc .highlight { color: var(--navy-950); font-weight: 700; }
+      .osb-scope-ledger {
+        flex-shrink: 0; border-left: 1px solid #edf2f7; padding-left: 14px;
+        display: flex; flex-direction: column; gap: 3.5px;
+      }
+      .osb-scope-row {
+        display: flex; align-items: baseline; justify-content: flex-end; gap: 8px;
+        font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums;
+      }
+      .osb-scope-row .lbl { color: #475569; font-weight: 600; }
+      .osb-scope-row .lbl em { font-style: normal; color: #64748b; font-weight: 500; }
+      .osb-scope-row .val { color: var(--navy-950); font-weight: 700; font-size: 12.2px; }
+      .osb-scope-row .rel { color: #1d4ed8; font-weight: 600; min-width: 48px; text-align: right; }
+      .osb-scope-row .rel.is-dn { color: #b45309; }
+      .osb-subj-ledger {
+        display: grid; border-top: 1px solid #edf2f7; background: #f8fafd;
+      }
+      .osb-subj-cell {
+        appearance: none; border: none; border-right: 1px solid #edf2f7; background: transparent;
+        padding: 8px 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        font-family: inherit; font-size: 11.6px; cursor: pointer; transition: background-color 0.14s ease;
+        min-width: 0;
+      }
+      .osb-subj-cell:last-child { border-right: none; }
+      .osb-subj-cell:hover { background: #eef4ff; }
+      .osb-subj-nm {
+        display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--navy-800);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .osb-subj-cell .osb-subj-sig { font-size: 11px; font-weight: 600; white-space: nowrap; margin-left: 0; }
+
+      /* 상태 시그널 배지 절제 (테두리 제거 · 차분한 틴트) */
+      .sig-badge {
+        border: none !important; padding: 2.5px 8.5px !important;
+        font-size: 11px !important; font-weight: 700 !important; gap: 5px !important;
+      }
+      .sig-dot { width: 5.5px !important; height: 5.5px !important; }
+      .sig-top { background: #eff6ff !important; color: #1d4ed8 !important; }
+      .sig-good { background: #ecfdf5 !important; color: #047857 !important; }
+      .sig-warn { background: #fef3c7 !important; color: #b45309 !important; }
+      .sig-danger { background: #fee2e2 !important; color: #b91c1c !important; }
+      .sig-muted { background: #f1f5f9 !important; color: #475569 !important; }
+
+      /* 총괄평가 요약 배너 절제 */
+      .chonggwal-summary-banner {
+        margin-top: 8px !important; background: #f8fafd !important;
+        border: 1px solid #d8e1ed !important; border-left: 3px solid #1e3a8a !important;
+        border-radius: 9px !important; padding: 8px 14px !important;
+      }
+      .csb-badge { background: transparent !important; color: #1e3a8a !important; padding: 0 !important; font-size: 11.8px !important; font-weight: 700 !important; }
+      .csb-chip { background: transparent !important; border: none !important; padding: 0 4px !important; font-size: 11.5px !important; }
+
+      /* 4. 과목 카드 (중첩 박스 제거 · 딱-딱-딱 3박자 수평 스트립 + 오픈 차트 + 헤어라인 표) */
+      .subject-block {
+        border: 1px solid #d8e1ed !important; border-radius: 11px !important;
+        padding: 15px 18px 16px !important; margin-bottom: 16px !important;
+        background: var(--bg-card) !important; box-shadow: none !important;
+      }
+      .subject-title {
+        border-bottom: none !important; padding: 0 !important; margin-bottom: 10px !important;
+        font-size: 15.5px !important; font-weight: 700 !important;
+      }
+      .v4-subj-l { display: inline-flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+      .subj-title-main::before { width: 3px !important; height: 14px !important; background: #1e3a8a !important; }
+      .subj-round-caption { font-size: 11.5px !important; font-weight: 500 !important; color: #64748b !important; }
+      .v4-hd-sep { color: #cbd5e1; font-size: 11px; }
+      .v4-tot-txt { font-size: 11.5px; font-weight: 700; color: #1e3a8a; }
+
+      /* Beat A: 수평 KPI 스트립 */
+      .desktop-score-wrap.v4-kpi-strip {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        background: #f8fafd; border-top: 1px solid #e6edf5; border-bottom: 1px solid #e6edf5;
+        padding: 10px 18px; margin: 0 -18px 10px;
+        font-variant-numeric: tabular-nums lining-nums;
+      }
+      .v4-kpi-main {
+        display: flex; align-items: baseline; gap: 8px;
+        padding-right: 16px; border-right: 1px solid #dce5f0; flex-shrink: 0;
+      }
+      .v4-kpi-main .kl { font-size: 11px; font-weight: 600; color: #475569; }
+      .v4-kpi-main .kv { font-size: 21px; font-weight: 700; color: #1e3a8a; line-height: 1; letter-spacing: -0.025em; }
+      .v4-kpi-main .kv small { font-size: 11px; font-weight: 500; color: #94a3b8; margin-left: 2px; }
+      .v4-kpi-group { display: flex; align-items: center; gap: 16px; flex: 1; justify-content: space-around; }
+      .v4-kpi-group.is-task { flex: 0 0 auto; padding-left: 16px; border-left: 1px solid #dce5f0; gap: 15px; }
+      .v4-kpi-it { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 40px; }
+      .v4-kpi-it .kl { font-size: 10.2px; font-weight: 600; color: #64748b; line-height: 1.15; }
+      .v4-kpi-it .kv { font-size: 13px; font-weight: 700; color: var(--navy-800); line-height: 1.2; }
+      .v4-kpi-it .kv.is-hi { color: #1d4ed8; }
+      .v4-kpi-it .kv.is-gye { color: #0f766e; }
+      .v4-kpi-strip .v-abs { color: #94a3b8; font-size: 12px; font-weight: 600; }
+      .v4-m-pct { font-weight: 700; color: var(--navy-800); }
+      .v4-m-pct.is-hi { color: #1d4ed8; }
+
+      /* Beat B: 오픈 차트 + 테두리 없는 헤어라인 3지표 */
+      .chart-legend-strip { margin-top: 2px !important; margin-bottom: 0 !important; font-size: 10.5px !important; font-weight: 600 !important; }
+      .lg-bar { background: #2563eb !important; }
+      .lg-line-ban { background: #1e293b !important; }
+      .tsh-bar-swatch { background: #1d4ed8 !important; }
+      .tsh-tick-swatch { background: #0f172a !important; }
+      .tsh-pin-swatch { border-color: #1d4ed8 !important; }
+      .bullet-exam-pin { border-color: #1d4ed8 !important; }
+      .dm-fill { background: #2563eb !important; }
+      .dm-fill.good { background: #10b981 !important; }
+      .dm-fill.warn { background: #d97706 !important; }
+      .dm-fill.danger { background: #dc2626 !important; }
+      .dm-fill.muted { background: #94a3b8 !important; }
+      .tu-val.is-good { color: var(--navy-950) !important; }
+      .diag-narrative-box .highlight { color: var(--navy-950) !important; font-weight: 700 !important; }
+      .line-chart-container {
+        background: transparent !important; border: none !important; border-radius: 0 !important;
+        padding: 4px 2px 2px !important; margin-top: 2px !important; height: 114px !important;
+      }
+      .learning-signal-card {
+        margin-top: 10px !important; border: none !important;
+        border-top: 1px solid #edf2f7 !important; border-radius: 0 !important;
+        background: transparent !important; box-shadow: none !important;
+      }
+      .diag-metrics-grid { border-bottom: 1px solid #edf2f7 !important; }
+      .diag-metric-cell { padding: 10px 12px !important; border-right: 1px solid #edf2f7 !important; }
+      .diag-metric-cell:first-child { padding-left: 2px !important; }
+      .diag-metric-cell:last-child { padding-right: 2px !important; border-right: none !important; }
+      .dm-label { font-size: 10.5px !important; font-weight: 600 !important; color: #64748b !important; }
+      .dm-val { font-size: 13.5px !important; font-weight: 700 !important; color: var(--navy-950) !important; }
+      .dm-sub { font-size: 10.8px !important; font-weight: 500 !important; color: #64748b !important; }
+      .dm-track { height: 4px !important; background: #e6edf5 !important; }
+      .diag-narrative-box {
+        padding: 9px 2px 2px !important; background: transparent !important;
+        font-size: 12px !important; color: #475569 !important; line-height: 1.55 !important;
+      }
+
+      /* Beat C: 오픈 투프티형 세부 유형 성취도 표 (외곽 박스·[이번] 알약 제거) */
+      .type-sec-head {
+        margin-top: 14px !important; margin-bottom: 6px !important;
+        padding-top: 12px; border-top: 1px solid #e6edf5;
+      }
+      .tsh-left { font-size: 12.5px !important; font-weight: 700 !important; color: var(--navy-950) !important; }
+      .tsh-count {
+        background: transparent !important; border: none !important; padding: 0 !important;
+        font-size: 11px !important; font-weight: 500 !important; color: #64748b !important;
+      }
+      .type-unified-card {
+        border: none !important; border-radius: 0 !important;
+        box-shadow: none !important; background: transparent !important; overflow: visible !important;
+      }
+      .type-unified-tbl thead th {
+        background: transparent !important; color: #64748b !important;
+        border-bottom: 1px solid #dbe4f0 !important; font-size: 10.5px !important; padding: 6px 6px 7px !important;
+      }
+      .type-unified-tbl thead th.th-name { padding-left: 10px !important; }
+      .type-unified-tbl thead th.th-exam { color: #475569 !important; }
+      .type-unified-tbl thead th.th-pct { padding-right: 4px !important; }
+      .type-unified-tbl td { border-bottom: 1px solid #f1f5f9 !important; padding: 8px 6px !important; }
+      .type-unified-tbl tr.is-cur-exam-row td.td-name {
+        box-shadow: inset 2.5px 0 0 #2563eb !important; padding-left: 10px !important;
+        color: var(--navy-950) !important; font-weight: 700 !important;
+      }
+      .type-unified-tbl tr.is-prior-only-row td.td-name {
+        padding-left: 10px !important; color: #64748b !important; font-weight: 500 !important;
+      }
+      .v4-cur-dot {
+        display: inline-block; width: 4.5px; height: 4.5px; border-radius: 50%;
+        background: #2563eb; flex-shrink: 0;
+      }
+      .achv-mini-track { height: 4.5px !important; background: #e6edf5 !important; }
+      .achv-mini-fill { background: #1d4ed8 !important; }
+      .achv-mini-fill.below { background: #94a3b8 !important; }
+      .achv-mini-fill.weak { background: #dc2626 !important; }
+      .bullet-avg-tick { width: 1.6px !important; height: 9px !important; top: -2.2px !important; background: #0f172a !important; }
+      .bullet-exam-pin.is-weak { border-color: #dc2626 !important; }
+      .tu-val.is-weak { color: #dc2626 !important; }
+      .tu-delta { background: transparent !important; padding: 0 2px !important; font-weight: 700 !important; }
+      .tu-delta.up { color: #059669 !important; }
+      .tu-delta.dn { color: #dc2626 !important; }
+      .td-pct-col { padding-right: 4px !important; }
+      .tu-pct-main {
+        background: transparent !important; padding: 0 !important; border-radius: 0 !important;
+        font-size: 12px !important; font-weight: 600 !important; color: #334155 !important;
+      }
+      .tu-pct-main.is-hi { color: #1d4ed8 !important; font-weight: 700 !important; }
+      .tu-pct-main.is-weak { color: #dc2626 !important; font-weight: 700 !important; }
+
+      /* 5. 우측 레이더 분포도 & 과목 탭 정돈 */
+      .radar-box {
+        border: 1px solid #d8e1ed !important; border-radius: 11px !important;
+        padding: 13px 14px !important; background: var(--bg-card) !important; box-shadow: none !important;
+      }
+      .radar-title {
+        background: transparent !important; border: none !important;
+        border-bottom: 1px solid #edf2f7 !important; border-radius: 0 !important;
+        padding: 0 0 8px !important; margin-bottom: 10px !important;
+        text-align: left !important; font-size: 12.5px !important; font-weight: 700 !important;
+      }
+      .msub-tab { border-color: #d8e1ed !important; border-radius: 8px !important; font-weight: 600 !important; }
+      .msub-tab.active { background: #0f172a !important; border-color: #0f172a !important; }
+
+      /* 6. 다크모드 완벽 호환 */
+      [data-theme="dark"] .title-area {
+        background: linear-gradient(135deg, #171f30 0%, #1d2940 100%) !important;
+        border-color: rgba(255,255,255,0.12) !important;
+        border-top-color: #60a5fa !important;
+        border-bottom-color: rgba(96,165,250,0.4) !important;
+      }
+      [data-theme="dark"] .header-title { color: #f8fafc !important; border-left-color: rgba(255,255,255,0.16); }
+      [data-theme="dark"] .header-subtitle { color: #93c5fd !important; border-left-color: rgba(255,255,255,0.16) !important; }
+      [data-theme="dark"] .info-grid.v4-profile-card,
+      [data-theme="dark"] .overall-signal-banner.v4-sig-banner,
+      [data-theme="dark"] .subject-block,
+      [data-theme="dark"] .radar-box {
+        background: var(--bg-card) !important; border-color: rgba(255,255,255,0.10) !important;
+      }
+      [data-theme="dark"] .v4-prof-head .v4-prof-ban,
+      [data-theme="dark"] .v4-kpi-main .kv,
+      [data-theme="dark"] .v4-kpi-it .kv.is-hi,
+      [data-theme="dark"] .tu-pct-main.is-hi { color: #60a5fa !important; }
+      [data-theme="dark"] .v4-prof-meta,
+      [data-theme="dark"] .osb-scope-ledger,
+      [data-theme="dark"] .osb-subj-ledger,
+      [data-theme="dark"] .osb-subj-cell,
+      [data-theme="dark"] .learning-signal-card,
+      [data-theme="dark"] .diag-metrics-grid,
+      [data-theme="dark"] .diag-metric-cell,
+      [data-theme="dark"] .type-sec-head,
+      [data-theme="dark"] .radar-title { border-color: rgba(255,255,255,0.08) !important; }
+      [data-theme="dark"] .osb-subj-ledger,
+      [data-theme="dark"] .desktop-score-wrap.v4-kpi-strip,
+      [data-theme="dark"] .chonggwal-summary-banner { background: rgba(255,255,255,0.03) !important; border-color: rgba(255,255,255,0.08) !important; }
+      [data-theme="dark"] .v4-kpi-main,
+      [data-theme="dark"] .v4-kpi-group.is-task { border-color: rgba(255,255,255,0.10) !important; }
+      [data-theme="dark"] .osb-subj-cell:hover { background: rgba(96,165,250,0.12) !important; }
+      [data-theme="dark"] .osb-scope-row .val,
+      [data-theme="dark"] .osb-subj-nm,
+      [data-theme="dark"] .v4-kpi-it .kv,
+      [data-theme="dark"] .tu-pct-main { color: #e2e8f0 !important; }
+      [data-theme="dark"] .diag-narrative-box { color: #cbd5e1 !important; }
+      [data-theme="dark"] .type-unified-tbl tr.is-cur-exam-row td.td-name { color: #f8fafc !important; }
+      [data-theme="dark"] .type-unified-tbl tr.is-prior-only-row td.td-name { color: #94a3b8 !important; }
+      [data-theme="dark"] .type-unified-tbl td { border-bottom-color: rgba(255,255,255,0.07) !important; }
+      [data-theme="dark"] .tu-val.is-weak,
+      [data-theme="dark"] .tu-pct-main.is-weak,
+      [data-theme="dark"] .tu-delta.dn { color: #fb7185 !important; }
+      [data-theme="dark"] .sig-top { background: rgba(59,130,246,0.18) !important; color: #93c5fd !important; }
+      [data-theme="dark"] .sig-good { background: rgba(16,185,129,0.18) !important; color: #6ee7b7 !important; }
+      [data-theme="dark"] .sig-warn { background: rgba(245,158,11,0.18) !important; color: #fcd34d !important; }
+      [data-theme="dark"] .sig-danger { background: rgba(244,63,94,0.18) !important; color: #fda4af !important; }
+      [data-theme="dark"] .sig-muted { background: rgba(148,163,184,0.16) !important; color: #cbd5e1 !important; }
+
+      /* 7. 모바일 반응형 */
+      @media screen and (max-width: 768px) {
+        .title-area { padding: 10px 12px !important; border-radius: 10px !important; }
+        .header-title { font-size: 14.5px !important; }
+        .header-subtitle { font-size: 11.8px !important; padding-left: 8px !important; }
+        .info-and-score-area { grid-template-columns: minmax(0, 1fr) 124px !important; gap: 8px !important; }
+        .info-grid.v4-profile-card { padding: 10px 12px !important; gap: 7px !important; }
+        .v4-prof-head .info-value.name { font-size: 17px !important; }
+        .v4-prof-head .v4-prof-ban { font-size: 12px !important; }
+        .v4-prof-meta { grid-template-columns: 1fr 1fr !important; gap: 8px !important; padding-top: 7px !important; }
+        .v4-pm-it .info-value, .v4-pm-it .info-value.small { font-size: 11.5px !important; }
+        .main-score-box .ms-score { font-size: 27px !important; }
+        .osb-main { flex-direction: column !important; align-items: stretch !important; gap: 8px !important; padding: 10px 12px !important; }
+        .osb-scope-ledger { border-left: none !important; border-top: 1px solid #edf2f7; padding-left: 0 !important; padding-top: 7px; }
+        .osb-scope-row { justify-content: space-between !important; }
+        .osb-subj-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        .osb-subj-cell { border-bottom: 1px solid #edf2f7; padding: 7px 10px !important; font-size: 11px !important; }
+        .desktop-score-wrap.v4-kpi-strip { display: none !important; }
+        .subject-block { padding: 13px 12px !important; }
+      }
+      @media print {
+        .desktop-score-wrap.v4-kpi-strip { display: flex !important; }
+        .mobile-score-wrap { display: none !important; }
+      }
+      /* === /CMS V4 SWISS-EDITORIAL REPORT SYSTEM === */
+
     </style>
   </head>
   <body data-in-portal="">
@@ -4047,11 +4437,16 @@
             </div>
           </div>
           <div class="info-and-score-area">
-            <div class="info-grid">
-              <div class="info-label">학교</div><div class="info-value school-val" id="rSchool">-</div>
-              <div class="info-label">소속반</div><div class="info-value" id="rClass">-</div>
-              <div class="info-label">이름</div><div class="info-value name" id="rName">-</div>
-              <div class="info-label small">기간</div><div class="info-value small" id="rPeriod">-</div>
+            <div class="info-grid v4-profile-card">
+              <div class="v4-prof-head">
+                <span class="info-value name" id="rName">-</span>
+                <span class="v4-prof-sep" aria-hidden="true"></span>
+                <span class="info-value v4-prof-ban" id="rClass">-</span>
+              </div>
+              <div class="v4-prof-meta">
+                <div class="v4-pm-it"><span class="info-label">학교</span><span class="info-value school-val" id="rSchool">-</span></div>
+                <div class="v4-pm-it"><span class="info-label small">평가 기간</span><span class="info-value small" id="rPeriod">-</span></div>
+              </div>
             </div>
             <div class="main-score-box">
               <div class="ms-title">평균 점수</div>
@@ -8558,46 +8953,54 @@
           }
         }
 
-        const metaHtml = hasMultiBook
-          ? ""
-          : `<span class="osb-meta">${escHtml_(hasBookValid ? `누적 ${bookMetrics.overallAvg.toFixed(1)}점 · 반 평균 ${relSign(bookRel)}점` : `${formatRoundLabel(pureRound)} 기준`)}</span>`;
-
-        const scopeStripHtml = hasMultiBook ? `
-          <div class="osb-scope-strip">
-            <span class="osb-scope-pill is-track">
-              <span class="osb-scope-lbl">${escHtml_(scopeName)} (${orderedBuckets.length}권 · ${trackMetrics.validCnt}회)</span>
-              <span class="osb-scope-val">${hasTrackValid ? trackMetrics.overallAvg.toFixed(1) + "점" : "-"}</span>
-              <span class="osb-scope-rel">${hasTrackValid ? `반 ${relSign(trackRel)}` : ""}</span>
-            </span>
-            <span class="osb-scope-pill is-book">
-              <span class="osb-scope-lbl">이번 ${escHtml_(curBookLabel)} (${bookMetrics.validCnt}회)</span>
-              <span class="osb-scope-val">${hasBookValid ? bookMetrics.overallAvg.toFixed(1) + "점" : "미응시"}</span>
-              <span class="osb-scope-rel">${hasBookValid ? `반 ${relSign(bookRel)}` : ""}</span>
-            </span>
+        const scopeLedgerHtml = hasMultiBook ? `
+          <div class="osb-scope-ledger">
+            <div class="osb-scope-row">
+              <span class="lbl">${escHtml_(scopeName)} <em>(${orderedBuckets.length}권·${trackMetrics.validCnt}회)</em></span>
+              <span class="val">${hasTrackValid ? trackMetrics.overallAvg.toFixed(1) + "점" : "-"}</span>
+              <span class="rel${trackRel < 0 ? " is-dn" : ""}">${hasTrackValid ? `반 ${relSign(trackRel)}` : ""}</span>
+            </div>
+            <div class="osb-scope-row">
+              <span class="lbl">이번 ${escHtml_(curBookLabel)} <em>(${bookMetrics.validCnt}회)</em></span>
+              <span class="val">${hasBookValid ? bookMetrics.overallAvg.toFixed(1) + "점" : "미응시"}</span>
+              <span class="rel${bookRel < 0 ? " is-dn" : ""}">${hasBookValid ? `반 ${relSign(bookRel)}` : ""}</span>
+            </div>
           </div>
-        ` : "";
+        ` : (hasBookValid ? `
+          <div class="osb-scope-ledger is-single">
+            <div class="osb-scope-row">
+              <span class="lbl">과정 누적 <em>(${bookMetrics.validCnt}회)</em></span>
+              <span class="val">${bookMetrics.overallAvg.toFixed(1)}점</span>
+              <span class="rel${bookRel < 0 ? " is-dn" : ""}">반 ${relSign(bookRel)}</span>
+            </div>
+          </div>
+        ` : "");
 
-        const chipsHtml = integratedSubjList.map(d => `
-          <button type="button" class="osb-subj-chip" onclick="focusReportSubject(${d.idx})" title="${escHtml_(d.title)}">
-            <span class="sig-dot dot-${d.sig.tier}"></span>
-            <span>${escHtml_(d.subject)}</span>
-            <span class="osb-subj-sig sig-text-${d.sig.tier}">${escHtml_(d.sig.label)}</span>
-          </button>
-        `).join("");
+        const subjCols = Math.max(1, Math.min(6, integratedSubjList.length));
+        const subjLedgerHtml = `
+          <div class="osb-subj-ledger" style="grid-template-columns:repeat(${subjCols},minmax(0,1fr));">
+            ${integratedSubjList.map(d => `
+              <button type="button" class="osb-subj-cell" onclick="focusReportSubject(${d.idx})" title="${escHtml_(d.title)}">
+                <span class="osb-subj-nm"><span class="sig-dot dot-${d.sig.tier}"></span><span>${escHtml_(d.subject)}</span></span>
+                <span class="osb-subj-sig sig-text-${d.sig.tier}">${escHtml_(d.sig.label)}</span>
+              </button>
+            `).join("")}
+          </div>`;
 
-        banner.className = `overall-signal-banner tier-${compSig.tier}`;
+        banner.className = `overall-signal-banner v4-sig-banner tier-${compSig.tier}`;
         banner.style.display = "flex";
         banner.innerHTML = `
-          <div class="osb-top-row">
-            <div class="osb-head-left">
-              <span class="osb-eyebrow">종합 학습 시그널</span>
-              ${renderSignalBadgeHtml_(compSig)}
-              ${metaHtml}
+          <div class="osb-main">
+            <div class="osb-main-l">
+              <div class="osb-head-left">
+                <span class="osb-eyebrow">종합 진단</span>
+                ${renderSignalBadgeHtml_(compSig)}
+              </div>
+              <div class="osb-desc">${summaryHtml}</div>
             </div>
-            <div class="osb-subj-chips">${chipsHtml}</div>
+            ${scopeLedgerHtml}
           </div>
-          ${scopeStripHtml}
-          <div class="osb-desc">${summaryHtml}</div>
+          ${subjLedgerHtml}
         `;
       }
 
@@ -8805,30 +9208,67 @@
               : `${firstRegLabel}~${formatRoundLabel(pureRound)} 누적`;
           }
           const totalSubjPillHtml = totalHistRow
-            ? `<span class="subj-total-pill">총괄 ${String(totalHistRow[9]).trim() === "미응시" ? "미응시" : escHtml_(totalHistRow[74]) + "점"}</span>`
+            ? `<span class="v4-hd-sep">·</span><span class="v4-tot-txt">총괄 ${String(totalHistRow[9]).trim() === "미응시" ? "미응시" : escHtml_(totalHistRow[74]) + "점"}</span>`
             : "";
+
+          const fmtPctStr_ = (rawPct) => {
+            if (isCurrentAbsent || rawPct === "" || rawPct === null || rawPct === undefined || rawPct === "-") return "-";
+            const num = Number(rawPct);
+            if (!isFinite(num) || num <= 0 || num > 100) return "-";
+            return num.toFixed(1) + "%";
+          };
+          const clsPctStr = fmtPctStr_(classPct);
+          const totPctStr = fmtPctStr_(totalPct);
+          const clsPctNum = parseFloat(classPct);
+          const totPctNum = parseFloat(totalPct);
+          const isSameCohortSubj = (function() {
+            const ca = Number(classAvg), ta = Number(totalAvg);
+            const avgEq = (String(classAvg) === String(totalAvg)) || (isFinite(ca) && isFinite(ta) && Math.abs(ca - ta) < 0.05);
+            if (!avgEq || clsPctStr !== totPctStr) return false;
+            for (let hi = 0; hi < historyData.length; hi++) {
+              const hb = Number(historyData[hi][75]) || 0;
+              const hg = Number(historyData[hi][77]) || 0;
+              if (hg > 0 && Math.abs(hb - hg) >= 0.05) return false;
+            }
+            return true;
+          })();
 
           const block = document.createElement("div");
           block.className = "subject-block paginated-item";
           block.innerHTML = `
             <div class="subject-title">
-              <span class="subj-title-main">${escHtml_(subject)}</span>
-              <span class="subj-title-meta">
+              <div class="v4-subj-l">
+                <span class="subj-title-main">${escHtml_(subject)}</span>
                 <span class="subj-round-caption">${escHtml_(roundCaptionTxt)}</span>
                 ${totalSubjPillHtml}
+              </div>
+              <span class="subj-title-meta">
                 ${renderSignalBadgeHtml_(subjSig)}
               </span>
             </div>
-            <div class="table-card desktop-score-wrap">
-              <table>
-                <tr><th>득점(100)</th><th>반평균</th><th>백분율</th><th>${avgColLabel}</th><th>${pctColLabel}</th><th>과제</th><th>오답</th><th>워크북</th></tr>
-                <tr><td class="score-blue">${displayScore}</td><td class="score-red">${classAvg}</td><td>${displayClassPct}</td><td class="score-green">${totalAvg}</td><td>${displayTotalPct}</td><td style="font-weight:600;">${task}</td><td style="font-weight:600;">${wrong}</td><td style="font-weight:600;">${workbook}</td></tr>
-              </table>
+            <div class="desktop-score-wrap v4-kpi-strip">
+              <div class="v4-kpi-main">
+                <span class="kl">득점</span>
+                <span class="kv">${isCurrentAbsent ? '<span class="v-abs">미응시</span>' : `${escHtml_(mySubjectScore)}<small>/100</small>`}</span>
+              </div>
+              <div class="v4-kpi-group">
+                <div class="v4-kpi-it"><span class="kl">반평균</span><span class="kv">${escHtml_(classAvg)}</span></div>
+                <div class="v4-kpi-it"><span class="kl">반 백분율</span><span class="kv${isFinite(clsPctNum) && clsPctNum <= 30 && !isCurrentAbsent ? ' is-hi' : ''}">${clsPctStr === '-' ? '<span class="v-abs">-</span>' : clsPctStr}</span></div>
+                ${isSameCohortSubj ? '' : `
+                  <div class="v4-kpi-it"><span class="kl">${escHtml_(avgColLabel)}</span><span class="kv is-gye">${escHtml_(totalAvg)}</span></div>
+                  <div class="v4-kpi-it"><span class="kl">${escHtml_(pctColLabel)}</span><span class="kv${isFinite(totPctNum) && totPctNum <= 30 && !isCurrentAbsent ? ' is-hi' : ''}">${totPctStr === '-' ? '<span class="v-abs">-</span>' : totPctStr}</span></div>
+                `}
+              </div>
+              <div class="v4-kpi-group is-task">
+                <div class="v4-kpi-it"><span class="kl">과제</span><span class="kv">${escHtml_(task)}</span></div>
+                <div class="v4-kpi-it"><span class="kl">오답</span><span class="kv">${escHtml_(wrong)}</span></div>
+                <div class="v4-kpi-it"><span class="kl">워크북</span><span class="kv">${escHtml_(workbook)}</span></div>
+              </div>
             </div>
             <div class="table-card mobile-score-wrap">
               <table>
-                <tr><th>득점(100)</th><th>반평균</th><th>백분율</th><th>${avgColLabel}</th><th>${pctColLabel}</th></tr>
-                <tr><td class="score-blue">${displayScore}</td><td class="score-red">${classAvg}</td><td>${displayClassPct}</td><td class="score-green">${totalAvg}</td><td>${displayTotalPct}</td></tr>
+                <tr><th>득점(100)</th><th>반평균</th><th>반 백분율</th>${isSameCohortSubj ? '' : `<th>${avgColLabel}</th><th>${pctColLabel}</th>`}</tr>
+                <tr><td class="score-blue">${displayScore}</td><td class="score-red">${classAvg}</td><td class="v4-m-pct${isFinite(clsPctNum) && clsPctNum <= 30 && !isCurrentAbsent ? ' is-hi' : ''}">${clsPctStr}</td>${isSameCohortSubj ? '' : `<td class="score-green">${totalAvg}</td><td class="v4-m-pct${isFinite(totPctNum) && totPctNum <= 30 && !isCurrentAbsent ? ' is-hi' : ''}">${totPctStr}</td>`}</tr>
               </table>
               <table class="mobile-score-sub">
                 <tr><th>과제</th><th>오답</th><th>워크북</th></tr>
@@ -8838,7 +9278,7 @@
             <div class="chart-legend-strip">
               <span class="chart-legend-item"><span class="lg-bar"></span>득점</span>
               <span class="chart-legend-item"><span class="lg-line-ban"></span>반평균</span>
-              <span class="chart-legend-item"><span class="lg-line-gye"></span>계열평균</span>
+              ${isSameCohortSubj ? '' : `<span class="chart-legend-item"><span class="lg-line-gye"></span>${escHtml_(avgColLabel)}</span>`}
             </div>
             <div class="line-chart-container"><canvas id="lineChart_${idx}"></canvas></div>
             ${diagnosticCardHTML}
@@ -8868,22 +9308,23 @@
               bgColors.push('rgba(30, 58, 138, 0.90)');
               borderColors.push('#1e3a8a');
             } else {
-              bgColors.push('rgba(37, 99, 235, 0.82)');
+              bgColors.push('rgba(37, 99, 235, 0.85)');
               borderColors.push('#2563eb');
             }
           });
 
+          const lineDs = [
+            { type: 'bar', label: '득점', data: myScoreHistory, backgroundColor: bgColors, borderColor: borderColors, borderWidth: 0, borderRadius: 4, barPercentage: 0.44, maxBarThickness: 26 },
+            { type: 'line', label: '반평균', data: classAvgHistory, borderColor: '#1e293b', backgroundColor: '#1e293b', borderWidth: 1.8, pointRadius: 2.8, pointBackgroundColor: '#1e293b', pointBorderColor: '#ffffff', pointBorderWidth: 1.2, tension: 0.22, spanGaps: true }
+          ];
+          if (!isSameCohortSubj) {
+            lineDs.push({ type: 'line', label: avgColLabel, data: totalAvgHistory, borderColor: '#94a3b8', backgroundColor: '#94a3b8', borderWidth: 1.5, borderDash: [3, 3], pointRadius: 2.2, tension: 0.22, spanGaps: true });
+          }
+
           const ctxLine = document.getElementById(`lineChart_${idx}`);
           const lineChart = new Chart(ctxLine, {
             type: 'bar',
-            data: {
-              labels: chartLabels, 
-              datasets: [
-                { type: 'bar', label: '득점', data: myScoreHistory, backgroundColor: bgColors, borderColor: borderColors, borderWidth: 0, borderRadius: 4, barPercentage: 0.45, maxBarThickness: 28 },
-                { type: 'line', label: '반평균', data: classAvgHistory, borderColor: '#374151', backgroundColor: '#374151', borderWidth: 1.8, pointRadius: 2.5, tension: 0.25, spanGaps: true },
-                { type: 'line', label: avgColLabel, data: totalAvgHistory, borderColor: '#9ca3af', backgroundColor: '#9ca3af', borderWidth: 1.6, borderDash: [3, 3], pointRadius: 2, tension: 0.25, spanGaps: true }
-              ]
-            },
+            data: { labels: chartLabels, datasets: lineDs },
             options: {
               responsive: true, maintainAspectRatio: false,
               plugins: { legend: { display: false } },
@@ -9005,18 +9446,20 @@
           const rScoresArr = radarLabels.map(subj => radarDataByRound.scores[subj] || 0);
           const rBanArr = radarLabels.map(subj => radarDataByRound.banAvgs[subj] || 0);
           const rTotalArr = radarLabels.map(subj => radarDataByRound.totalAvgs[subj] || 0);
+          const isRadarSameCohort = rBanArr.every((v, i) => {
+            const tv = Number(rTotalArr[i]) || 0;
+            return tv <= 0 || Math.abs((Number(v) || 0) - tv) < 0.05;
+          });
           let rChart;
           if (radarLabels.length < 3) {
+            const barDs = [
+              { label: '득점', data: rScoresArr, backgroundColor: 'rgba(37, 99, 235, 0.88)', borderRadius: 4, barPercentage: 0.65 },
+              { label: '반평균', data: rBanArr, backgroundColor: 'rgba(30, 41, 59, 0.72)', borderRadius: 4, barPercentage: 0.65 }
+            ];
+            if (!isRadarSameCohort) barDs.push({ label: avgColLabel, data: rTotalArr, backgroundColor: 'rgba(148, 163, 184, 0.72)', borderRadius: 4, barPercentage: 0.65 });
             rChart = new Chart(ctxR, {
               type: 'bar',
-              data: {
-                labels: radarLabels,
-                datasets: [
-                  { label: '득점', data: rScoresArr, backgroundColor: 'rgba(37, 99, 235, 0.88)', borderRadius: 4, barPercentage: 0.65 },
-                  { label: '반평균', data: rBanArr, backgroundColor: 'rgba(55, 65, 81, 0.72)', borderRadius: 4, barPercentage: 0.65 },
-                  { label: avgColLabel, data: rTotalArr, backgroundColor: 'rgba(156, 163, 175, 0.72)', borderRadius: 4, barPercentage: 0.65 }
-                ]
-              },
+              data: { labels: radarLabels, datasets: barDs },
               options: {
                 indexAxis: 'y',
                 responsive: true, maintainAspectRatio: false,
@@ -9028,16 +9471,14 @@
               }
             });
           } else {
+            const radDs = [
+              { label: '득점', data: rScoresArr, borderColor: '#2563eb', backgroundColor: 'rgba(37, 99, 235, 0.14)', borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#2563eb' },
+              { label: '반평균', data: rBanArr, borderColor: '#1e293b', backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [4, 4], pointRadius: 2.5, pointBackgroundColor: '#1e293b' }
+            ];
+            if (!isRadarSameCohort) radDs.push({ label: avgColLabel, data: rTotalArr, borderColor: '#94a3b8', backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [3, 3], pointRadius: 2, pointBackgroundColor: '#94a3b8' });
             rChart = new Chart(ctxR, {
               type: 'radar',
-              data: {
-                labels: radarLabels,
-                datasets: [
-                  { label: '득점', data: rScoresArr, borderColor: '#2563eb', backgroundColor: 'rgba(37, 99, 235, 0.14)', borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#2563eb' },
-                  { label: '반평균', data: rBanArr, borderColor: '#374151', backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [4, 4], pointRadius: 2.5, pointBackgroundColor: '#374151' },
-                  { label: avgColLabel, data: rTotalArr, borderColor: '#9ca3af', backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [3, 3], pointRadius: 2, pointBackgroundColor: '#9ca3af' }
-                ]
-              },
+              data: { labels: radarLabels, datasets: radDs },
               options: {
                 responsive: true, maintainAspectRatio: false,
                 layout: { padding: { left: 10, right: 10, top: 4, bottom: 4 } },
@@ -9195,13 +9636,12 @@
         let html = `
           <div class="section-sub-title type-sec-head">
             <div class="tsh-left">
-              <span class="dot"></span>
-              <span>${escHtml_(subject)} 세부 유형별 성취도</span>
+              <span>세부 유형별 성취도</span>
               <span class="tsh-count">${escHtml_(countBadgeTxt)}</span>
             </div>
             <div class="tsh-legend">
               <span class="tsh-lg-item"><i class="tsh-bar-swatch"></i>내 누적</span>
-              <span class="tsh-lg-item"><i class="tsh-tick-swatch"></i>전체 평균</span>
+              <span class="tsh-lg-item"><i class="tsh-tick-swatch"></i>평균</span>
               <span class="tsh-lg-item"><i class="tsh-pin-swatch"></i>이번 시험</span>
             </div>
           </div>
@@ -9210,9 +9650,9 @@
               <thead>
                 <tr>
                   <th class="th-name" style="width:27%;">세부 유형</th>
-                  <th class="th-exam" style="width:18%;">이번 시험 (${escHtml_(roundLbl)})</th>
-                  <th class="th-gauge" style="width:38%;">전체 누적 성취도 · 평균 비교</th>
-                  <th class="th-pct" style="width:17%;">상위 백분율</th>
+                  <th class="th-exam" style="width:19%;">이번 시험 (${escHtml_(roundLbl)})</th>
+                  <th class="th-gauge" style="width:39%;">누적 성취도 · 평균 비교</th>
+                  <th class="th-pct" style="width:15%;">상위</th>
                 </tr>
               </thead>
               <tbody>`;
@@ -9223,7 +9663,7 @@
             ? ` data-rem-subj="${escHtml_(subject)}" data-rem-type="${escHtml_(t.name)}"`
             : "";
           const remSlot = isTeacherMode ? `<span class="tr-rem-tbl-slot annot-no-print"></span>` : "";
-          const curTag = t.inCurrentExam ? `<span class="t-cur-tag">이번</span>` : "";
+          const curDot = t.inCurrentExam ? `<span class="v4-cur-dot" aria-hidden="true"></span>` : "";
 
           const cVal = isFinite(t.myCumulPct) ? Math.round(t.myCumulPct) : 0;
           const cAvg = isFinite(t.cumulAvgPct) ? Math.round(t.cumulAvgPct) : 0;
@@ -9241,10 +9681,19 @@
             const deltaHtml = Math.abs(diff) >= 3
               ? `<span class="tu-delta ${diff > 0 ? "up" : "dn"}">${diff > 0 ? "+" : ""}${diff}</span>`
               : "";
-            const subParts = [];
-            if (t.examBanAvgPct !== null && isFinite(t.examBanAvgPct)) subParts.push(`반 ${Math.round(t.examBanAvgPct)}`);
-            if (t.examAvgPct !== null && isFinite(t.examAvgPct)) subParts.push(`전 ${Math.round(t.examAvgPct)}`);
-            examCellHtml = `<div class="tu-val-row"><span class="tu-val ${exCls}">${exVal}</span>${deltaHtml}</div>${subParts.length ? `<div class="tu-sub">${subParts.join(" · ")}</div>` : ""}`;
+            const hasEB = t.examBanAvgPct !== null && isFinite(t.examBanAvgPct);
+            const hasEA = t.examAvgPct !== null && isFinite(t.examAvgPct);
+            const ebR = hasEB ? Math.round(t.examBanAvgPct) : null;
+            const eaR = hasEA ? Math.round(t.examAvgPct) : null;
+            let exSubStr = "";
+            if (hasEB && hasEA && ebR === eaR) exSubStr = `평균 ${ebR}`;
+            else {
+              const subParts = [];
+              if (hasEB) subParts.push(`반 ${ebR}`);
+              if (hasEA) subParts.push(`전 ${eaR}`);
+              exSubStr = subParts.join(" · ");
+            }
+            examCellHtml = `<div class="tu-val-row"><span class="tu-val ${exCls}">${exVal}</span>${deltaHtml}</div>${exSubStr ? `<div class="tu-sub">${exSubStr}</div>` : ""}`;
             examPinHtml = `<span class="bullet-exam-pin${exVal < 70 ? " is-weak" : ""}" style="left:${Math.max(3, Math.min(97, exVal))}%;" title="이번 시험 ${exVal}점"></span>`;
           } else if (t.inCurrentExam) {
             examCellHtml = `<span class="tu-sub">응시</span>`;
@@ -9253,9 +9702,9 @@
           const yrDiffNote = (t.hasYearStats && t.myPct !== null && isFinite(t.myPct) && Math.round(t.myPct) !== cVal)
             ? `<span class="tu-yr-diff">(${escHtml_(year)} ${Math.round(t.myPct)})</span>`
             : "";
-          const metaTxt = cBan > 0
+          const metaTxt = (cBan > 0 && cBan !== cAvg)
             ? `반 <b>${cBan}</b> · 평균 ${cAvg}`
-            : `전체 평균 ${cAvg}`;
+            : `평균 ${cAvg}`;
           const tickPos = Math.max(2, Math.min(98, cAvg));
           const gaugeHtml = `
             <div class="tu-gauge-top">
@@ -9268,7 +9717,8 @@
               ${examPinHtml}
             </div>`;
 
-          const pctCls = cVal < 70 ? " is-weak" : (cVal >= cAvg ? "" : " is-neutral");
+          const cPctNum = parseFloat(t.cumulPct);
+          const pctCls = cVal < 70 ? " is-weak" : (isFinite(cPctNum) && cPctNum <= 20 ? " is-hi" : " is-neutral");
           const cumPctMain = t.cumulPct !== undefined
             ? `<span class="tu-pct-main${pctCls}">${t.cumulPct}%</span>`
             : `<span class="tu-dash">—</span>`;
@@ -9278,7 +9728,7 @@
           const tip = `${t.name} | 전체누적 ${cVal}점 (반 ${cBan} · 전체평균 ${cAvg} · 상위 ${t.cumulPct ?? "-"}%)${t.hasYearStats ? ` | ${year}학년도 ${t.myPct}점 (반 ${t.banAvgPct} · 평균 ${t.yearAvgPct} · 상위 ${t.yearPct ?? "-"}%)` : ""}`;
 
           html += `<tr class="${rowCls}"${remAttrs} title="${escHtml_(tip)}">
-            <td class="td-name"><span class="t-name-wrap"><span>${escHtml_(t.name)}</span>${curTag}${remSlot}</span></td>
+            <td class="td-name"><span class="t-name-wrap">${curDot}<span>${escHtml_(t.name)}</span>${remSlot}</span></td>
             <td class="td-exam-col">${examCellHtml}</td>
             <td class="td-gauge-col">${gaugeHtml}</td>
             <td class="td-pct-col"><div class="tu-pct-stack">${cumPctMain}${yrPctSub}</div></td>
