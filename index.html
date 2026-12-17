@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261217145533"></script>
+    <script src="/parent-edge-shim.js?v=20261217152012"></script>
     <script>
       (function installCmsMathStudentProxy_() {
         if (window.__CMS_STANDALONE_V2__ || window.__CMS_MATH_STU_PROXY_INSTALLED__) return;
@@ -2581,6 +2581,16 @@
           object-fit: cover;
           user-select: none;
           pointer-events: none;
+          z-index: 0;
+        }
+        .cms-home-draft-canvas {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          display: block;
+          pointer-events: none;
+          z-index: 1;
         }
         .cms-home-obj {
           position: absolute;
@@ -2589,6 +2599,7 @@
           user-select: none;
           will-change: transform;
           transform: translate3d(0, 0, 0) rotate(0deg);
+          z-index: 2;
         }
         .cms-home-obj.obj-poly {
           left: 57.1875%;
@@ -2614,9 +2625,43 @@
         .cms-home-readability-veil {
           position: absolute;
           inset: 0;
-          background: linear-gradient(96deg, rgba(255, 255, 255, 0.99) 0%, rgba(255, 255, 255, 0.92) 50%, rgba(255, 255, 255, 0.14) 100%);
+          background: linear-gradient(96deg, rgba(255, 255, 255, 0.99) 0%, rgba(255, 255, 255, 0.92) 44%, rgba(255, 255, 255, 0.08) 65%, rgba(255, 255, 255, 0) 100%);
           pointer-events: none;
-          z-index: 1;
+          z-index: 3;
+        }
+        .hub-meta-row {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .cms-home-draft-caption {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 4px 10px;
+          border-radius: 999px;
+          background: rgba(234, 246, 241, 0.92);
+          border: 1px solid rgba(0, 122, 80, 0.22);
+          color: #0b5d42;
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: -0.015em;
+          pointer-events: none;
+          opacity: 0;
+          transform: translateX(-4px);
+          transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .cms-home-draft-caption.is-visible {
+          opacity: 1;
+          transform: translateX(0);
+        }
+        .cms-home-draft-dot {
+          width: 5.5px;
+          height: 5.5px;
+          border-radius: 50%;
+          background: #008556;
+          flex-shrink: 0;
         }
         .parent-home-hero > *:not(.cms-home-stage) { position: relative; z-index: 2; }
         .parent-home-body {
@@ -3895,6 +3940,7 @@
           <div class="cms-home-stage" id="cmsHomeStage" aria-hidden="true">
             <div class="cms-home-scene-box" id="cmsHomeSceneBox">
               <img class="cms-home-plate" src="/art/banner-plate.webp" alt="" decoding="async">
+              <canvas class="cms-home-draft-canvas" id="cmsHomeDraftCanvas" width="1280" height="720"></canvas>
               <img class="cms-home-obj obj-poly" id="cmsHomeObjPoly" src="/art/banner-obj-poly.webp" alt="" decoding="async">
               <img class="cms-home-obj obj-comp" id="cmsHomeObjComp" src="/art/banner-obj-comp.webp" alt="" decoding="async">
               <img class="cms-home-obj obj-tri" id="cmsHomeObjTri" src="/art/banner-obj-tri.webp" alt="" decoding="async">
@@ -3918,7 +3964,10 @@
               <span id="hubHomeChildSwitchTxt">+ 자녀 추가</span>
             </button>
           </div>
-          <div class="hub-stu-meta" id="hubWelcomeMeta">ERP ID -</div>
+          <div class="hub-meta-row">
+            <div class="hub-stu-meta" id="hubWelcomeMeta">ERP ID -</div>
+            <div class="cms-home-draft-caption" id="cmsHomeDraftCaption" aria-live="polite"><span class="cms-home-draft-dot"></span><span id="cmsHomeDraftCaptionTxt"></span></div>
+          </div>
           <div id="hubStudyHallStrip" class="hub-sh-strip" role="button" tabindex="0" onclick="if(!this.classList.contains('is-off')) openHubApp('attendance')" onkeydown="if((event.key==='Enter'||event.key===' ')&&!this.classList.contains('is-off')){event.preventDefault();openHubApp('attendance');}"></div>
         </div>
 
@@ -10531,9 +10580,10 @@
         const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         // =========================================================================
-        // 1) 60fps 실사 곡면 종이 말림(Page-Curl) 캔버스 아틀리에 엔진
-        //    - 실제 Leica 스튜디오 촬영 3펼침 사진에서 양면 종이 텍스처를 1회 추출
-        //    - 20분할 곡면 메쉬 + 실시간 햇빛 음영 + 동적 낙하 그림자로 60fps 물리 넘김
+        // 1) 무깜빡임 60fps 실사 곡면 종이 말림(Page-Curl) 캔버스 아틀리에 엔진
+        //    - 3펼침 사진의 종이 노출·색온도를 1쪽 기준에 자동 보정 (전환 시 밝기 튐 0%)
+        //    - 2-Pass 단조 화가 정렬(앞면 먼저 → 말려 넘어온 뒷면 나중)로 중간 깜빡임 0%
+        //    - 28×6 고밀도 곡면 메쉬 + 1080ms 실크 이징 + 단일 연속 그라데이션 음영
         // =========================================================================
         const bindAtelier_ = function() {
           const stage = document.getElementById("cmsAtelierStage");
@@ -10544,18 +10594,17 @@
           if (!ctx) return;
 
           const SRC_W = 760, SRC_H = 1014;
-          const TEX_W = 320, TEX_H = 420;
-          // 원본 스튜디오 사진(760x1014)에서 실측 검증된 노트 종이 6개 꼭짓점
+          const TEX_W = 480, TEX_H = 640;
           const LT = { x: 262, y: 413 }, ST = { x: 423, y: 463 }, RT = { x: 608, y: 537 };
           const LB = { x: 57,  y: 583 }, SB = { x: 231, y: 665 }, RB = { x: 439, y: 766 };
-          const UP_X = -0.28, UP_Y = -0.96;
+          const UP_X = -0.26, UP_Y = -0.965;
 
           const SPREAD_URLS = [
             "/art/cms-parent-poster.webp",
             "/art/atelier-p2-open.webp",
             "/art/atelier-p3-open.webp"
           ];
-          const spreadTex = [null, null, null]; // { L: Canvas, R: Canvas }
+          const spreadTex = [null, null, null];
 
           const bilerp = function(p00, p10, p11, p01, u, v) {
             const u1 = 1 - u, v1 = 1 - v;
@@ -10565,7 +10614,6 @@
             };
           };
 
-          // 0.6px 외곽 팽창으로 2D 캔버스 삼각형 이음새 헤어라인 0% 제거
           const drawTexTri = function(c, img, sx0, sy0, sx1, sy1, sx2, sy2, dx0, dy0, dx1, dy1, dx2, dy2) {
             const denom = (sx0 * (sy1 - sy2) + sx1 * (sy2 - sy0) + sx2 * (sy0 - sy1));
             if (Math.abs(denom) < 1e-4) return;
@@ -10596,7 +10644,6 @@
             c.restore();
           };
 
-          // 사각형 페이지 텍스처를 원근 4각형에 정확 매핑 (6x6 분할)
           const drawRectToQuad = function(c, texCanvas, q00, q10, q11, q01, cols, rows, flipU) {
             const tw = texCanvas.width, th = texCanvas.height;
             for (let j = 0; j < rows; j++) {
@@ -10616,13 +10663,14 @@
             }
           };
 
-          // 원본 스튜디오 사진의 원근 사각형 → 정사각 텍스처(TEX_W x TEX_H) 1회 추출
           const extractPageQuad = function(img, q00, q10, q11, q01) {
             const oc = document.createElement("canvas");
             oc.width = TEX_W;
             oc.height = TEX_H;
             const octx = oc.getContext("2d");
-            const G = 8;
+            octx.imageSmoothingEnabled = true;
+            octx.imageSmoothingQuality = "high";
+            const G = 10;
             for (let j = 0; j < G; j++) {
               const v0 = j / G, v1 = (j + 1) / G;
               for (let i = 0; i < G; i++) {
@@ -10640,13 +10688,56 @@
             return oc;
           };
 
-          // 상태 변수 (전부 60fps 연속 보간 — 스냅·끊김 0%)
+          // 3펼침 사진 간 종이 여백 노출·색온도를 1쪽 기준에 자동 정합 (전환 시 밝기 깜빡임 0%)
+          const sampleMarginRgb = function(oc) {
+            const c = oc.getContext("2d");
+            const data = c.getImageData(0, 0, oc.width, oc.height).data;
+            let sr = 0, sg = 0, sb = 0, cnt = 0;
+            const pts = [
+              [0.14, 0.10], [0.50, 0.08], [0.86, 0.10],
+              [0.12, 0.90], [0.50, 0.92], [0.86, 0.90],
+              [0.88, 0.35], [0.88, 0.65]
+            ];
+            for (let k = 0; k < pts.length; k++) {
+              const cx = Math.round(pts[k][0] * oc.width);
+              const cy = Math.round(pts[k][1] * oc.height);
+              for (let dy = -3; dy <= 3; dy++) {
+                for (let dx = -3; dx <= 3; dx++) {
+                  const idx = ((cy + dy) * oc.width + (cx + dx)) * 4;
+                  if (idx >= 0 && idx + 2 < data.length) {
+                    sr += data[idx]; sg += data[idx + 1]; sb += data[idx + 2]; cnt += 1;
+                  }
+                }
+              }
+            }
+            return cnt > 0 ? [sr / cnt, sg / cnt, sb / cnt] : null;
+          };
+          const matchExposureToRef = function(targetOc, refRgb) {
+            try {
+              const curRgb = sampleMarginRgb(targetOc);
+              if (!curRgb || !refRgb) return;
+              const gr = Math.max(0.90, Math.min(1.12, refRgb[0] / Math.max(1, curRgb[0])));
+              const gg = Math.max(0.90, Math.min(1.12, refRgb[1] / Math.max(1, curRgb[1])));
+              const gb = Math.max(0.90, Math.min(1.12, refRgb[2] / Math.max(1, curRgb[2])));
+              if (Math.abs(gr - 1) < 0.008 && Math.abs(gg - 1) < 0.008 && Math.abs(gb - 1) < 0.008) return;
+              const c = targetOc.getContext("2d");
+              const imgData = c.getImageData(0, 0, targetOc.width, targetOc.height);
+              const d = imgData.data;
+              for (let i = 0; i < d.length; i += 4) {
+                d[i]     = Math.min(255, Math.round(d[i]     * gr));
+                d[i + 1] = Math.min(255, Math.round(d[i + 1] * gg));
+                d[i + 2] = Math.min(255, Math.round(d[i + 2] * gb));
+              }
+              c.putImageData(imgData, 0, 0);
+            } catch (_) {}
+          };
+
           let curSpread = 0;
-          let anim = null; // { fromSp, toSp, dir, startAt, dur }
-          let hoverTarget = 0; // 0 ~ 0.145
+          let anim = null;
+          let hoverTarget = 0;
           let hoverCur = 0;
           let hoverVel = 0;
-          let prismEnergy = 0; // 0 ~ 1
+          let prismEnergy = 0;
           let prismTarget = 0;
           let rafId = 0;
           let lastTs = 0;
@@ -10678,12 +10769,10 @@
             return { dpr: dpr, m: getCoverMetrics() };
           };
 
-          // 3D 곡면 종이 좌표 계산: p=0(우측 평탄) -> p=0.5(아치형 들림) -> p=1(좌측 평탄)
           const pageCurvePt = function(u, v, p) {
             const sinP = Math.sin(Math.PI * p);
             const cosP = Math.cos(Math.PI * p);
-            // 실제 종이처럼 들어올릴 땐 우측 하단 귀퉁이부터 말려 올라가고, 착지할 땐 책등 쪽부터 내려앉음
-            const curlOffset = sinP * ((v - 0.36) * 0.14 + (u - 0.44) * 0.21 * cosP);
+            const curlOffset = sinP * ((v - 0.42) * 0.11 + (u - 0.38) * 0.14 * cosP);
             const pe = Math.max(0, Math.min(1, p + curlOffset));
             const th = pe * Math.PI;
             const c = Math.cos(th);
@@ -10700,8 +10789,7 @@
               by = spine.y + (lPt.y - spine.y) * (-c);
             }
             const pageSpan = Math.hypot(rPt.x - spine.x, rPt.y - spine.y);
-            // 자연스러운 곡률 아치 높이
-            const lift = s * pageSpan * (0.64 + 0.08 * Math.sin(u * Math.PI));
+            const lift = s * pageSpan * (0.58 + 0.06 * Math.sin(u * Math.PI));
             return {
               x: bx + UP_X * lift,
               y: by + UP_Y * lift,
@@ -10712,127 +10800,138 @@
             };
           };
 
+          const renderFlatSpread = function(c, sp) {
+            const t = spreadTex[sp];
+            if (!t) return;
+            drawRectToQuad(c, t.L, LT, ST, SB, LB, 6, 6, false);
+            drawRectToQuad(c, t.R, ST, RT, RB, SB, 6, 6, false);
+          };
+
           const renderTurn = function(c, leftSp, rightSp, frontTex, backTex, p) {
             const tL = spreadTex[leftSp];
             const tR = spreadTex[rightSp];
             if (!tL || !tR || !frontTex || !backTex) return;
 
-            // 1) 바닥 양면 페이지 (좌측 = 이전 펼침 왼쪽, 우측 = 다음 펼침 오른쪽)
-            drawRectToQuad(c, tL.L, LT, ST, SB, LB, 5, 5, false);
-            drawRectToQuad(c, tR.R, ST, RT, RB, SB, 5, 5, false);
+            // 1) 바닥 양면 페이지
+            drawRectToQuad(c, tL.L, LT, ST, SB, LB, 6, 6, false);
+            drawRectToQuad(c, tR.R, ST, RT, RB, SB, 6, 6, false);
 
-            // 2) 들린 책장이 바닥 페이지에 드리우는 실시간 연질 그림자 (우상단 창문 햇빛 방향 일치)
-            if (p > 0.004 && p < 0.996) {
-              const sinP = Math.sin(Math.PI * p);
-              const outerTop = pageCurvePt(1, 0, p);
-              const outerMid = pageCurvePt(1, 0.5, p);
-              const outerBot = pageCurvePt(1, 1, p);
-              const shX = -0.34, shY = 0.24;
-              const sT = { x: outerTop.gx + outerTop.lift * shX, y: outerTop.gy + outerTop.lift * shY };
-              const sM = { x: outerMid.gx + outerMid.lift * shX, y: outerMid.gy + outerMid.lift * shY };
-              const sB = { x: outerBot.gx + outerBot.lift * shX, y: outerBot.gy + outerBot.lift * shY };
+            if (p <= 0.002 || p >= 0.998) return;
 
-              c.save();
-              // 열린 책 내부 영역으로만 그림자 클립
-              c.beginPath();
-              c.moveTo(LT.x, LT.y); c.lineTo(ST.x, ST.y); c.lineTo(RT.x, RT.y);
-              c.lineTo(RB.x, RB.y); c.lineTo(SB.x, SB.y); c.lineTo(LB.x, LB.y);
-              c.closePath();
-              c.clip();
+            const sinP = Math.sin(Math.PI * p);
 
-              // 3겹 소프트 그림자로 부드러운 확산광 연출
-              const grad = c.createLinearGradient(ST.x, ST.y, sM.x, sM.y);
-              grad.addColorStop(0, "rgba(38, 30, 22, " + (0.20 * sinP).toFixed(3) + ")");
-              grad.addColorStop(0.65, "rgba(44, 35, 26, " + (0.13 * sinP).toFixed(3) + ")");
-              grad.addColorStop(1, "rgba(44, 35, 26, 0)");
-              c.fillStyle = grad;
-              c.beginPath();
-              c.moveTo(ST.x, ST.y);
-              c.lineTo(sT.x, sT.y);
-              c.quadraticCurveTo(sM.x + 14 * sinP, sM.y + 8 * sinP, sB.x, sB.y);
-              c.lineTo(SB.x, SB.y);
-              c.closePath();
-              c.fill();
-              c.restore();
+            // 2) 들린 책장이 바닥 페이지에 드리우는 실시간 연질 그림자
+            const outerTop = pageCurvePt(1, 0, p);
+            const outerMid = pageCurvePt(1, 0.5, p);
+            const outerBot = pageCurvePt(1, 1, p);
+            const shX = -0.34, shY = 0.24;
+            const sT = { x: outerTop.gx + outerTop.lift * shX, y: outerTop.gy + outerTop.lift * shY };
+            const sM = { x: outerMid.gx + outerMid.lift * shX, y: outerMid.gy + outerMid.lift * shY };
+            const sB = { x: outerBot.gx + outerBot.lift * shX, y: outerBot.gy + outerBot.lift * shY };
 
-              // 3) 20분할 곡면 책장 메쉬 (60fps 실제 종이 질감 + 2H 연필 스케치 — 스트립 경계 줄무늬 0%)
-              const COLS = 20, ROWS = 5;
-              const grid = [];
-              for (let j = 0; j <= ROWS; j++) {
-                const row = [];
-                const v = j / ROWS;
-                for (let i = 0; i <= COLS; i++) {
-                  row.push(pageCurvePt(i / COLS, v, p));
-                }
-                grid.push(row);
-              }
+            c.save();
+            c.beginPath();
+            c.moveTo(LT.x, LT.y); c.lineTo(ST.x, ST.y); c.lineTo(RT.x, RT.y);
+            c.lineTo(RB.x, RB.y); c.lineTo(SB.x, SB.y); c.lineTo(LB.x, LB.y);
+            c.closePath();
+            c.clip();
+            const grad = c.createLinearGradient(ST.x, ST.y, sM.x, sM.y);
+            grad.addColorStop(0, "rgba(38, 30, 22, " + (0.19 * sinP).toFixed(3) + ")");
+            grad.addColorStop(0.62, "rgba(44, 35, 26, " + (0.12 * sinP).toFixed(3) + ")");
+            grad.addColorStop(1, "rgba(44, 35, 26, 0)");
+            c.fillStyle = grad;
+            c.beginPath();
+            c.moveTo(ST.x, ST.y);
+            c.lineTo(sT.x, sT.y);
+            c.quadraticCurveTo(sM.x + 14 * sinP, sM.y + 8 * sinP, sB.x, sB.y);
+            c.lineTo(SB.x, SB.y);
+            c.closePath();
+            c.fill();
+            c.restore();
 
-              const drawCol = function(i) {
-                const u0 = i / COLS, u1 = (i + 1) / COLS;
-                for (let j = 0; j < ROWS; j++) {
-                  const v0 = j / ROWS, v1 = (j + 1) / ROWS;
-                  const p00 = grid[j][i], p10 = grid[j][i + 1];
-                  const p11 = grid[j + 1][i + 1], p01 = grid[j + 1][i];
-                  const cross = (p10.x - p00.x) * (p01.y - p00.y) - (p10.y - p00.y) * (p01.x - p00.x);
-                  const isFront = cross >= 0;
-                  const tex = isFront ? frontTex : backTex;
-                  const su0 = (isFront ? u0 : (1 - u0)) * TEX_W;
-                  const su1 = (isFront ? u1 : (1 - u1)) * TEX_W;
-                  const sv0 = v0 * TEX_H, sv1 = v1 * TEX_H;
-
-                  drawTexTri(c, tex, su0, sv0, su1, sv0, su1, sv1, p00.x, p00.y, p10.x, p10.y, p11.x, p11.y);
-                  drawTexTri(c, tex, su0, sv0, su1, sv1, su0, sv1, p00.x, p00.y, p11.x, p11.y, p01.x, p01.y);
-                }
-              };
-
-              if (p < 0.52) {
-                for (let i = 0; i < COLS; i++) drawCol(i);
-              } else {
-                for (let i = COLS - 1; i >= 0; i--) drawCol(i);
-              }
-
-              // 4) 책장 전체 실루엣 위에 단일 연속 그라데이션 광원·음영 패스 (Mach-banding 0% · 실크 종이 질감)
-              c.save();
-              c.beginPath();
-              for (let i = 0; i <= COLS; i++) {
-                const pt = grid[0][i];
-                if (i === 0) c.moveTo(pt.x, pt.y);
-                else c.lineTo(pt.x, pt.y);
-              }
-              for (let j = 1; j <= ROWS; j++) c.lineTo(grid[j][COLS].x, grid[j][COLS].y);
-              for (let i = COLS - 1; i >= 0; i--) c.lineTo(grid[ROWS][i].x, grid[ROWS][i].y);
-              for (let j = ROWS - 1; j >= 0; j--) c.lineTo(grid[j][0].x, grid[j][0].y);
-              c.closePath();
-
-              const midRow = Math.floor(ROWS / 2);
-              const gStart = grid[midRow][0];
-              const gEnd = grid[midRow][COLS];
-              const sheetGrad = c.createLinearGradient(gStart.x, gStart.y, gEnd.x, gEnd.y);
-              const creaseA = (0.14 * sinP).toFixed(3);
-              const crestA = (0.11 * sinP).toFixed(3);
-              const tipShadeA = (0.09 * sinP).toFixed(3);
-              sheetGrad.addColorStop(0, "rgba(44, 35, 26, " + creaseA + ")");
-              sheetGrad.addColorStop(0.24, "rgba(44, 35, 26, 0)");
-              sheetGrad.addColorStop(0.56, "rgba(255, 252, 240, " + crestA + ")");
-              sheetGrad.addColorStop(0.86, "rgba(48, 39, 29, " + tipShadeA + ")");
-              sheetGrad.addColorStop(1, "rgba(255, 253, 245, " + (0.18 * sinP).toFixed(3) + ")");
-              c.fillStyle = sheetGrad;
-              c.fill();
-              c.restore();
-
-              // 종이 끝단 얇은 빛 반사선
-              c.save();
-              c.strokeStyle = "rgba(255, 253, 245, " + (0.48 * sinP).toFixed(3) + ")";
-              c.lineWidth = 1.15;
-              c.beginPath();
-              for (let j = 0; j <= ROWS; j++) {
-                const pt = grid[j][COLS];
-                if (j === 0) c.moveTo(pt.x, pt.y);
-                else c.lineTo(pt.x, pt.y);
-              }
-              c.stroke();
-              c.restore();
+            // 3) 28×6 고밀도 곡면 메쉬 + 2-Pass 단조 화가 정렬 (중간 깜빡임·순서 뒤집힘 0%)
+            const COLS = 28, ROWS = 6;
+            const grid = [];
+            for (let j = 0; j <= ROWS; j++) {
+              const row = [];
+              const v = j / ROWS;
+              for (let i = 0; i <= COLS; i++) row.push(pageCurvePt(i / COLS, v, p));
+              grid.push(row);
             }
+
+            const drawCell = function(i, j, isFront) {
+              const u0 = i / COLS, u1 = (i + 1) / COLS;
+              const v0 = j / ROWS, v1 = (j + 1) / ROWS;
+              const p00 = grid[j][i], p10 = grid[j][i + 1];
+              const p11 = grid[j + 1][i + 1], p01 = grid[j + 1][i];
+              const tex = isFront ? frontTex : backTex;
+              const su0 = (isFront ? u0 : (1 - u0)) * TEX_W;
+              const su1 = (isFront ? u1 : (1 - u1)) * TEX_W;
+              const sv0 = v0 * TEX_H, sv1 = v1 * TEX_H;
+              drawTexTri(c, tex, su0, sv0, su1, sv0, su1, sv1, p00.x, p00.y, p10.x, p10.y, p11.x, p11.y);
+              drawTexTri(c, tex, su0, sv0, su1, sv1, su0, sv1, p00.x, p00.y, p11.x, p11.y, p01.x, p01.y);
+            };
+
+            const crosses = [];
+            for (let i = 0; i < COLS; i++) {
+              crosses[i] = [];
+              for (let j = 0; j < ROWS; j++) {
+                const p00 = grid[j][i], p10 = grid[j][i + 1], p01 = grid[j + 1][i];
+                crosses[i][j] = (p10.x - p00.x) * (p01.y - p00.y) - (p10.y - p00.y) * (p01.x - p00.x);
+              }
+            }
+
+            // Pass 1: 앞면 스트립 (책등 → 바깥) 먼저 그리기
+            for (let i = 0; i < COLS; i++) {
+              for (let j = 0; j < ROWS; j++) {
+                if (crosses[i][j] > 0.35) drawCell(i, j, true);
+              }
+            }
+            // Pass 2: 말려 넘어온 뒷면 스트립 (항상 앞면 위에 매끄럽게 겹침 — 임계점 점프 0%)
+            for (let i = 0; i < COLS; i++) {
+              for (let j = 0; j < ROWS; j++) {
+                if (crosses[i][j] < -0.35) drawCell(i, j, false);
+              }
+            }
+
+            // 4) 책장 전체 실루엣 단일 연속 그라데이션 광원·음영 패스 (줄무늬 0%)
+            c.save();
+            c.beginPath();
+            for (let i = 0; i <= COLS; i++) {
+              const pt = grid[0][i];
+              if (i === 0) c.moveTo(pt.x, pt.y);
+              else c.lineTo(pt.x, pt.y);
+            }
+            for (let j = 1; j <= ROWS; j++) c.lineTo(grid[j][COLS].x, grid[j][COLS].y);
+            for (let i = COLS - 1; i >= 0; i--) c.lineTo(grid[ROWS][i].x, grid[ROWS][i].y);
+            for (let j = ROWS - 1; j >= 0; j--) c.lineTo(grid[j][0].x, grid[j][0].y);
+            c.closePath();
+
+            const midRow = Math.floor(ROWS / 2);
+            const gStart = grid[midRow][0];
+            const gEnd = grid[midRow][COLS];
+            const sheetGrad = c.createLinearGradient(gStart.x, gStart.y, gEnd.x, gEnd.y);
+            sheetGrad.addColorStop(0, "rgba(44, 35, 26, " + (0.14 * sinP).toFixed(3) + ")");
+            sheetGrad.addColorStop(0.24, "rgba(44, 35, 26, 0)");
+            sheetGrad.addColorStop(0.56, "rgba(255, 252, 240, " + (0.10 * sinP).toFixed(3) + ")");
+            sheetGrad.addColorStop(0.86, "rgba(48, 39, 29, " + (0.08 * sinP).toFixed(3) + ")");
+            sheetGrad.addColorStop(1, "rgba(255, 253, 245, " + (0.17 * sinP).toFixed(3) + ")");
+            c.fillStyle = sheetGrad;
+            c.fill();
+            c.restore();
+
+            // 종이 끝단 얇은 빛 반사선
+            c.save();
+            c.strokeStyle = "rgba(255, 253, 245, " + (0.46 * sinP).toFixed(3) + ")";
+            c.lineWidth = 1.1;
+            c.beginPath();
+            for (let j = 0; j <= ROWS; j++) {
+              const pt = grid[j][COLS];
+              if (j === 0) c.moveTo(pt.x, pt.y);
+              else c.lineTo(pt.x, pt.y);
+            }
+            c.stroke();
+            c.restore();
           };
 
           const drawPrismCaustic = function(c, energy) {
@@ -10848,7 +10947,6 @@
             c.arc(452, 360, 118, 0, Math.PI * 2);
             c.fill();
 
-            // 피라미드 앞 대리석으로 번지는 에메랄드 굴절 띠
             const g2 = c.createRadialGradient(428, 412, 4, 422, 420, 72);
             g2.addColorStop(0, "rgba(52, 211, 153, " + (0.34 * energy).toFixed(3) + ")");
             g2.addColorStop(1, "rgba(52, 211, 153, 0)");
@@ -10868,63 +10966,55 @@
             const dpr = sz.dpr, m = sz.m;
             ctx.setTransform(1, 0, 0, 1, 0, 0);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
 
-            // 1) 호버 귀퉁이 말림 스프링 물리 (60fps 부드러운 가감속)
-            const stiff = 130, damp = 18;
+            // 호버 귀퉁이 말림 스프링 물리
+            const stiff = 105, damp = 17;
             const effHoverTarget = anim ? 0 : hoverTarget;
             const acc = (effHoverTarget - hoverCur) * stiff - hoverVel * damp;
             hoverVel += acc * dt;
             hoverCur += hoverVel * dt;
-            if (Math.abs(effHoverTarget - hoverCur) < 0.0006 && Math.abs(hoverVel) < 0.002) {
+            if (Math.abs(effHoverTarget - hoverCur) < 0.0005 && Math.abs(hoverVel) < 0.0018) {
               hoverCur = effHoverTarget;
               hoverVel = 0;
             }
 
-            // 2) 프리즘 굴절광 부드러운 감쇠
             prismEnergy += (prismTarget - prismEnergy) * Math.min(1, dt * 6.5);
             if (prismTarget > 0 && prismEnergy > 0.92) prismTarget = 0;
             if (prismEnergy < 0.004 && prismTarget === 0) prismEnergy = 0;
 
             ctx.setTransform(dpr * m.scale, 0, 0, dpr * m.scale, dpr * m.ox, dpr * m.oy);
 
-            let keepRunning = (Math.abs(hoverCur - effHoverTarget) > 0.0006 || Math.abs(hoverVel) > 0.002 || prismEnergy > 0.004);
+            let keepRunning = (Math.abs(hoverCur - effHoverTarget) > 0.0005 || Math.abs(hoverVel) > 0.0018 || prismEnergy > 0.004);
 
             if (canvasReady) {
               if (anim) {
                 const raw = Math.max(0, Math.min(1, (now - anim.startAt) / anim.dur));
-                // 실크 같은 3차-5차 부드러운 S-커브 이징
-                const eased = raw < 0.5
-                  ? 4 * raw * raw * raw
-                  : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+                // 실크 같은 코사인+3차 혼합 S-커브 이징 (부드러운 들림 → 여유로운 통과 → 포근한 안착)
+                const sineEase = 0.5 - 0.5 * Math.cos(Math.PI * raw);
+                const cubicEase = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+                const eased = sineEase * 0.55 + cubicEase * 0.45;
 
                 if (anim.dir >= 0) {
                   renderTurn(ctx, anim.fromSp, anim.toSp, spreadTex[anim.fromSp].R, spreadTex[anim.toSp].L, eased);
                 } else {
-                  // 역방향: 좌측 책장이 오른쪽으로 부드럽게 넘어감
                   renderTurn(ctx, anim.toSp, anim.fromSp, spreadTex[anim.toSp].R, spreadTex[anim.fromSp].L, 1 - eased);
                 }
 
                 if (raw >= 1) {
                   curSpread = anim.toSp;
                   anim = null;
-                  // 최종 안착 프레임 1회 더 정밀 렌더
-                  if (curSpread > 0) {
-                    const t = spreadTex[curSpread];
-                    drawRectToQuad(ctx, t.L, LT, ST, SB, LB, 5, 5, false);
-                    drawRectToQuad(ctx, t.R, ST, RT, RB, SB, 5, 5, false);
-                  }
+                  renderFlatSpread(ctx, curSpread);
                 } else {
                   keepRunning = true;
                 }
-              } else if (hoverCur > 0.002) {
+              } else if (hoverCur > 0.0015) {
                 const nextSp = (curSpread + 1) % 3;
                 renderTurn(ctx, curSpread, nextSp, spreadTex[curSpread].R, spreadTex[nextSp].L, hoverCur);
-              } else if (curSpread > 0) {
-                const t = spreadTex[curSpread];
-                if (t) {
-                  drawRectToQuad(ctx, t.L, LT, ST, SB, LB, 5, 5, false);
-                  drawRectToQuad(ctx, t.R, ST, RT, RB, SB, 5, 5, false);
-                }
+              } else {
+                // 정지 상태(1·2·3쪽 공통)도 동일 480x640 파이프라인 유지 → 시작/종료 시 선명도·톤 깜빡임 0%
+                renderFlatSpread(ctx, curSpread);
               }
             }
 
@@ -10944,10 +11034,10 @@
             }
           };
 
-          // 3펼침 실사 텍스처 비동기 로드 (모두 준비되면 60fps 캔버스 활성화)
           let loadedCnt = 0;
           SPREAD_URLS.forEach(function(url, idx) {
             const im = new Image();
+            im.crossOrigin = "anonymous";
             im.decoding = "async";
             im.onload = function() {
               try {
@@ -10958,20 +11048,28 @@
               } catch (_) {}
               loadedCnt += 1;
               if (loadedCnt === 3 && spreadTex[0] && spreadTex[1] && spreadTex[2]) {
+                // 2·3쪽의 종이 노출·색온도를 1쪽(원본)에 자동 일치시켜 전환 시 깜빡임 0%
+                try {
+                  const refL = sampleMarginRgb(spreadTex[0].L);
+                  const refR = sampleMarginRgb(spreadTex[0].R);
+                  matchExposureToRef(spreadTex[1].L, refL);
+                  matchExposureToRef(spreadTex[1].R, refR);
+                  matchExposureToRef(spreadTex[2].L, refL);
+                  matchExposureToRef(spreadTex[2].R, refR);
+                } catch (_) {}
                 canvasReady = true;
                 kick_();
-                // 최초 진입 1회만 잔잔한 60fps 종이 귀퉁이 들림 인사 (무한 반복 0%)
                 if (!reduced && curSpread === 0) {
                   setTimeout(function() {
                     const ae = document.activeElement;
                     if (!anim && curSpread === 0 && hoverTarget === 0 && !(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA"))) {
-                      hoverTarget = 0.125;
+                      hoverTarget = 0.115;
                       kick_();
                       setTimeout(function() {
-                        if (hoverTarget === 0.125) { hoverTarget = 0; kick_(); }
-                      }, 560);
+                        if (hoverTarget === 0.115) { hoverTarget = 0; kick_(); }
+                      }, 620);
                     }
-                  }, 520);
+                  }, 540);
                 }
               }
             };
@@ -11013,7 +11111,7 @@
               toSp: nextSp,
               dir: dir,
               startAt: performance.now(),
-              dur: 860
+              dur: 1080
             };
             kick_();
           };
@@ -11023,7 +11121,7 @@
               if (reduced || ev.pointerType === "touch") return;
               const ae = document.activeElement;
               if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return;
-              hoverTarget = 0.14;
+              hoverTarget = 0.13;
               kick_();
             });
             bookBtn.addEventListener("pointerleave", function() {
@@ -11038,7 +11136,7 @@
           if (nextBtn) {
             nextBtn.addEventListener("pointerenter", function(ev) {
               if (reduced || ev.pointerType === "touch") return;
-              hoverTarget = 0.11;
+              hoverTarget = 0.105;
               kick_();
             });
             nextBtn.addEventListener("pointerleave", function() {
@@ -11093,40 +11191,248 @@
         };
 
         // =========================================================================
-        // 2) 홈 상단 히어로 60fps 실사 3-오브젝트(수정·컴퍼스·삼각자) 스프링 물리 엔진
-        //    - 잔상·교차페이드 0% · 정지 시 CPU 0% · 타일/포인터에 맞춰 부드럽게 회전·이동
+        // 2) 홈 상단 히어로 의미 기반(Semantic) 도구 연동 & 60fps 2H 연필 제도 작도 엔진
+        //    - 빈 공간 마우스 이동 시 무의미한 흔들림 0% (완전 정지)
+        //    - 각 메뉴 호버 시 상징 도구 1개만 정밀하게 움직이며 제도지 위에 관련 도면 작도:
+        //      · 주간출석부 → 황동 컴퍼스 + 주간 7일 리듬 원호
+        //      · 성적표     → 에메랄드 삼각자 + 상승 성적 추이선·눈금
+        //      · 내신대비   → 수정 다면체 + 5축 균형 다각형 도면
+        //      · 모의고사   → 컴퍼스·삼각자 정렬 + 내접 정삼각형·석차 과녁
         // =========================================================================
-        let setHomePose_ = function() {};
+        let setHomeMenuMode_ = function() {};
         const bindHomeHero_ = function() {
           const hero = document.getElementById("cmsHomeHero");
           const oPoly = document.getElementById("cmsHomeObjPoly");
           const oComp = document.getElementById("cmsHomeObjComp");
           const oTri = document.getElementById("cmsHomeObjTri");
-          if (!hero || !oPoly || !oComp || !oTri || hero._cmsHeroBound) return;
+          const dCanvas = document.getElementById("cmsHomeDraftCanvas");
+          const capEl = document.getElementById("cmsHomeDraftCaption");
+          const capTxt = document.getElementById("cmsHomeDraftCaptionTxt");
+          if (!hero || !oPoly || !oComp || !oTri || !dCanvas || hero._cmsHeroBound) return;
           hero._cmsHeroBound = true;
+          const dCtx = dCanvas.getContext("2d");
 
-          // 프리셋 포즈 (각 메뉴 호버 시 미세하게 다른 균형 구도로 60fps 슬라이드)
-          const POSES = {
-            rest:   { px: 0,  py: 0,  pr: 0,    cx: 0,   cy: 0,  cr: 0,    tx: 0,   ty: 0,  tr: 0 },
-            hero:   { px: 5,  py: -4, pr: 9.5,  cx: -7,  cy: 5,  cr: 7.5,  tx: -12, ty: -6, tr: -9.5 },
-            tile0:  { px: 6,  py: -3, pr: 11,   cx: -8,  cy: 4,  cr: 8.5,  tx: -13, ty: -7, tr: -10.5 },
-            tile1:  { px: -4, py: -5, pr: -9,   cx: -6,  cy: 6,  cr: 10.5, tx: -10, ty: -5, tr: -8.5 },
-            tile2:  { px: 7,  py: -2, pr: 13,   cx: -9,  cy: 3,  cr: 6.5,  tx: -15, ty: -8, tr: -12.0 },
-            tile3:  { px: 4,  py: -5, pr: 8.5,  cx: -5,  cy: 7,  cr: 9.5,  tx: -11, ty: -6, tr: -9.0 }
+          // 메뉴별 1:1 의미 매핑 (해당 메뉴의 상징 도구만 이동, 나머지는 고요히 유지)
+          const MODES = {
+            rest: {
+              px: 0, py: 0, pr: 0,
+              cx: 0, cy: 0, cr: 0,
+              tx: 0, ty: 0, tr: 0,
+              caption: ""
+            },
+            attendance: {
+              px: 0, py: 0, pr: 0,
+              cx: -4, cy: 2, cr: 14.5,
+              tx: 0, ty: 0, tr: 0,
+              caption: "주간 리듬 · 시간표·출결·보강영상"
+            },
+            report: {
+              px: 0, py: 0, pr: 0,
+              cx: 0, cy: 0, cr: 0,
+              tx: -16, ty: -8, tr: -6.5,
+              caption: "실력 추이 · 주간·총괄 성적 분석"
+            },
+            naesin: {
+              px: 3, py: -3, pr: 16.0,
+              cx: 0, cy: 0, cr: 0,
+              tx: 0, ty: 0, tr: 0,
+              caption: "다면 진단 · 학기별 내신 성적"
+            },
+            mmock: {
+              px: 0, py: 0, pr: 0,
+              cx: -5, cy: 3, cr: 9.0,
+              tx: -12, ty: -5, tr: -7.5,
+              caption: "실전 측정 · 전국·평촌 모의고사"
+            }
           };
+
           const keys = ["px", "py", "pr", "cx", "cy", "cr", "tx", "ty", "tr"];
           const cur = {};
           const vel = {};
           const tgt = {};
           keys.forEach(function(k) { cur[k] = 0; vel[k] = 0; tgt[k] = 0; });
 
+          let activeMode = "rest";
+          let drawMode = "rest";
+          let drawProg = 0; // 0 ~ 1 (60fps 연필 작도 진행도)
+          let drawTgt = 0;
           let heroRaf = 0;
           let heroTs = 0;
+
+          // 60fps 제도지 2H 에메랄드-흑연 연필 작도 렌더러 (1280×720 기준)
+          const drawBlueprint_ = function(mode, prog) {
+            if (!dCtx) return;
+            dCtx.clearRect(0, 0, 1280, 720);
+            if (prog <= 0.005 || mode === "rest") return;
+
+            const aMain = Math.min(1, prog * 1.25);
+            const ink = "rgba(0, 118, 76, " + (0.76 * aMain).toFixed(3) + ")";
+            const inkSoft = "rgba(0, 118, 76, " + (0.34 * aMain).toFixed(3) + ")";
+            const graphite = "rgba(42, 52, 62, " + (0.44 * aMain).toFixed(3) + ")";
+
+            dCtx.save();
+            dCtx.lineCap = "round";
+            dCtx.lineJoin = "round";
+
+            if (mode === "attendance") {
+              // 황동 컴퍼스가 그리는 주간 7일 리듬 원호 + 요일 눈금 (시인성 높은 제도지 중앙)
+              const cx = 928, cy = 374, r = 152;
+              const startA = Math.PI * 0.52;
+              const sweep = Math.PI * 1.38 * prog;
+              dCtx.strokeStyle = ink;
+              dCtx.lineWidth = 3.6;
+              dCtx.beginPath();
+              dCtx.arc(cx, cy, r, startA, startA + sweep);
+              dCtx.stroke();
+
+              for (let i = 0; i < 7; i++) {
+                const frac = i / 6;
+                if (prog < frac * 0.92) continue;
+                const ang = startA + Math.PI * 1.38 * frac;
+                const x1 = cx + Math.cos(ang) * (r - 10);
+                const y1 = cy + Math.sin(ang) * (r - 10);
+                const x2 = cx + Math.cos(ang) * (r + 10);
+                const y2 = cy + Math.sin(ang) * (r + 10);
+                dCtx.strokeStyle = i === 6 ? ink : graphite;
+                dCtx.lineWidth = i === 6 ? 3.8 : 2.6;
+                dCtx.beginPath();
+                dCtx.moveTo(x1, y1);
+                dCtx.lineTo(x2, y2);
+                dCtx.stroke();
+              }
+              dCtx.fillStyle = ink;
+              dCtx.beginPath();
+              dCtx.arc(cx, cy, 5.0 * aMain, 0, Math.PI * 2);
+              dCtx.fill();
+            } else if (mode === "report") {
+              // 에메랄드 삼각자 빗변 옆으로 그려지는 정밀 기준축 + 상승 성적 추이 곡선
+              const pts = [
+                [778, 524], [848, 476], [918, 444], [992, 376]
+              ];
+              const axLen = 238 * Math.min(1, prog * 1.35);
+              dCtx.strokeStyle = graphite;
+              dCtx.lineWidth = 2.4;
+              dCtx.beginPath();
+              dCtx.moveTo(764, 540);
+              dCtx.lineTo(764 + axLen, 540);
+              dCtx.stroke();
+
+              for (let t = 0; t <= 4; t++) {
+                const tx = 778 + t * 53;
+                if (764 + axLen < tx) break;
+                dCtx.beginPath();
+                dCtx.moveTo(tx, 533);
+                dCtx.lineTo(tx, 547);
+                dCtx.stroke();
+              }
+
+              const segTotal = pts.length - 1;
+              const segProg = prog * segTotal;
+              dCtx.strokeStyle = ink;
+              dCtx.lineWidth = 4.2;
+              dCtx.beginPath();
+              dCtx.moveTo(pts[0][0], pts[0][1]);
+              for (let s = 0; s < segTotal; s++) {
+                const local = Math.max(0, Math.min(1, segProg - s));
+                if (local <= 0) break;
+                const nx = pts[s][0] + (pts[s + 1][0] - pts[s][0]) * local;
+                const ny = pts[s][1] + (pts[s + 1][1] - pts[s][1]) * local;
+                dCtx.lineTo(nx, ny);
+              }
+              dCtx.stroke();
+
+              for (let i = 0; i < pts.length; i++) {
+                if (segProg < i - 0.1) continue;
+                const [px, py] = pts[i];
+                dCtx.strokeStyle = inkSoft;
+                dCtx.lineWidth = 2.0;
+                dCtx.setLineDash([5, 6]);
+                dCtx.beginPath();
+                dCtx.moveTo(px, py + 9);
+                dCtx.lineTo(px, 538);
+                dCtx.stroke();
+                dCtx.setLineDash([]);
+
+                dCtx.fillStyle = "#f5f2ea";
+                dCtx.strokeStyle = ink;
+                dCtx.lineWidth = 3.4;
+                dCtx.beginPath();
+                dCtx.arc(px, py, 7.5, 0, Math.PI * 2);
+                dCtx.fill();
+                dCtx.stroke();
+              }
+            } else if (mode === "naesin") {
+              // 수정 다면체와 조응하는 5축 균형 정오각형 도면
+              const cx = 892, cy = 412, r = 114;
+              const verts = [];
+              for (let i = 0; i < 5; i++) {
+                const ang = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+                verts.push([cx + Math.cos(ang) * r, cy + Math.sin(ang) * r]);
+              }
+              dCtx.strokeStyle = inkSoft;
+              dCtx.lineWidth = 2.2;
+              for (let i = 0; i < 5; i++) {
+                const len = Math.min(1, prog * 1.4);
+                dCtx.beginPath();
+                dCtx.moveTo(cx, cy);
+                dCtx.lineTo(cx + (verts[i][0] - cx) * len, cy + (verts[i][1] - cy) * len);
+                dCtx.stroke();
+              }
+              const edgeP = prog * 5;
+              dCtx.strokeStyle = ink;
+              dCtx.lineWidth = 3.6;
+              dCtx.beginPath();
+              dCtx.moveTo(verts[0][0], verts[0][1]);
+              for (let i = 0; i < 5; i++) {
+                const loc = Math.max(0, Math.min(1, edgeP - i));
+                if (loc <= 0) break;
+                const a = verts[i], b = verts[(i + 1) % 5];
+                dCtx.lineTo(a[0] + (b[0] - a[0]) * loc, a[1] + (b[1] - a[1]) * loc);
+              }
+              dCtx.stroke();
+            } else if (mode === "mmock") {
+              // 컴퍼스·삼각자 정렬: 동심 석차 과녁 + 내접 정삼각형 작도
+              const cx = 905, cy = 408, r = 126;
+              dCtx.strokeStyle = inkSoft;
+              dCtx.lineWidth = 2.4;
+              dCtx.beginPath();
+              dCtx.arc(cx, cy, r * 0.52, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
+              dCtx.stroke();
+
+              const tri = [];
+              for (let i = 0; i < 3; i++) {
+                const ang = -Math.PI / 2 + (i * Math.PI * 2) / 3;
+                tri.push([cx + Math.cos(ang) * r, cy + Math.sin(ang) * r]);
+              }
+              const edgeP = prog * 3;
+              dCtx.strokeStyle = ink;
+              dCtx.lineWidth = 3.6;
+              dCtx.beginPath();
+              dCtx.moveTo(tri[0][0], tri[0][1]);
+              for (let i = 0; i < 3; i++) {
+                const loc = Math.max(0, Math.min(1, edgeP - i));
+                if (loc <= 0) break;
+                const a = tri[i], b = tri[(i + 1) % 3];
+                dCtx.lineTo(a[0] + (b[0] - a[0]) * loc, a[1] + (b[1] - a[1]) * loc);
+              }
+              dCtx.stroke();
+
+              const ch = 16 * prog;
+              dCtx.strokeStyle = graphite;
+              dCtx.lineWidth = 2.4;
+              dCtx.beginPath();
+              dCtx.moveTo(cx - ch, cy); dCtx.lineTo(cx + ch, cy);
+              dCtx.moveTo(cx, cy - ch); dCtx.lineTo(cx, cy + ch);
+              dCtx.stroke();
+            }
+            dCtx.restore();
+          };
+
           const stepHero_ = function(now) {
             heroRaf = 0;
             const dt = heroTs ? Math.min(0.05, (now - heroTs) / 1000) : 0.016;
             heroTs = now;
-            const stiff = 82, damp = 14.5;
+            const stiff = 74, damp = 14.5;
             let active = false;
             for (let i = 0; i < keys.length; i++) {
               const k = keys[i];
@@ -11140,42 +11446,60 @@
                 vel[k] = 0;
               }
             }
+
+            // 연필 작도 진행도 부드럽게 보간 (진입 0→1 약 460ms, 복귀 1→0 약 260ms)
+            const speed = drawTgt > drawProg ? 2.6 : 4.2;
+            const diff = drawTgt - drawProg;
+            if (Math.abs(diff) > 0.004) {
+              drawProg += diff * Math.min(1, dt * speed * 2.2);
+              if (Math.abs(drawTgt - drawProg) <= 0.006) drawProg = drawTgt;
+              else active = true;
+            } else {
+              drawProg = drawTgt;
+            }
+
             oPoly.style.transform = "translate3d(" + cur.px.toFixed(2) + "px," + cur.py.toFixed(2) + "px,0) rotate(" + cur.pr.toFixed(2) + "deg)";
             oComp.style.transform = "translate3d(" + cur.cx.toFixed(2) + "px," + cur.cy.toFixed(2) + "px,0) rotate(" + cur.cr.toFixed(2) + "deg)";
             oTri.style.transform  = "translate3d(" + cur.tx.toFixed(2) + "px," + cur.ty.toFixed(2) + "px,0) rotate(" + cur.tr.toFixed(2) + "deg)";
+            drawBlueprint_(drawMode, drawProg);
+
             if (active) {
               heroRaf = requestAnimationFrame(stepHero_);
             } else {
               heroTs = 0;
+              if (drawProg === 0 && activeMode === "rest") drawMode = "rest";
             }
           };
 
-          setHomePose_ = function(name, ptrDx, ptrDy) {
+          setHomeMenuMode_ = function(modeName) {
             if (reduced) return;
-            const p = POSES[name] || POSES.rest;
-            const dx = typeof ptrDx === "number" ? ptrDx : 0;
-            const dy = typeof ptrDy === "number" ? ptrDy : 0;
-            tgt.px = p.px + dx * 3.5; tgt.py = p.py + dy * 2.5; tgt.pr = p.pr + dx * 4.5;
-            tgt.cx = p.cx - dx * 3.0; tgt.cy = p.cy + dy * 2.5; tgt.cr = p.cr + dx * 3.5;
-            tgt.tx = p.tx - dx * 4.5; tgt.ty = p.ty - dy * 2.5; tgt.tr = p.tr - dx * 4.0;
+            const next = MODES[modeName] ? modeName : "rest";
+            if (next === activeMode) return;
+            activeMode = next;
+            const p = MODES[next];
+            for (let i = 0; i < keys.length; i++) tgt[keys[i]] = p[keys[i]];
+
+            if (next !== "rest") {
+              if (drawMode !== next) {
+                drawMode = next;
+                drawProg = 0;
+              }
+              drawTgt = 1;
+              if (capEl && capTxt) {
+                capTxt.textContent = p.caption;
+                capEl.classList.add("is-visible");
+              }
+            } else {
+              drawTgt = 0;
+              if (capEl) capEl.classList.remove("is-visible");
+            }
+
             if (!heroRaf) {
               heroTs = 0;
               heroRaf = requestAnimationFrame(stepHero_);
             }
           };
-          window.__cmsSetHomeHeroPose = setHomePose_;
-
-          hero.addEventListener("pointermove", function(ev) {
-            if (reduced || ev.pointerType === "touch") return;
-            const r = hero.getBoundingClientRect();
-            if (!r.width || !r.height) return;
-            const dx = ((ev.clientX - r.left) / r.width) * 2 - 1;
-            const dy = ((ev.clientY - r.top) / r.height) * 2 - 1;
-            setHomePose_("hero", dx, dy);
-          });
-          hero.addEventListener("pointerleave", function() {
-            setHomePose_("rest", 0, 0);
-          });
+          window.__cmsSetHomeHeroMode = setHomeMenuMode_;
         };
 
         // 3) 활성 상태 스튜디오 아이콘 4종 사전 워밍 (호버 시 0ms 즉시 모핑)
@@ -11190,16 +11514,22 @@
           im.src = src;
         });
 
-        // 4) 절제된 홈 런처 타일 인터랙션 + 60fps 홈 히어로 오브젝트 연동
+        // 4) 메뉴 타일 인터랙션 + 1:1 의미 기반 홈 제도지 연동 (타일 외 영역은 완전히 고요)
         const bindTiles_ = function() {
           bindAtelier_();
           bindHomeHero_();
           if (reduced) return;
+          const idToMode = {
+            appBtnAttendance: "attendance",
+            appBtnReport: "report",
+            appBtnNaesin: "naesin",
+            appBtnMMock: "mmock"
+          };
           const tiles = document.querySelectorAll('[data-cms-tilt="1"]');
-          tiles.forEach(function(tile, idx) {
+          tiles.forEach(function(tile) {
             if (tile._cmsTiltBound) return;
             tile._cmsTiltBound = true;
-            const poseKey = "tile" + (idx % 4);
+            const menuMode = idToMode[tile.id] || "rest";
             let rafId = 0;
             let lastEv = null;
             const applyTilt_ = function() {
@@ -11209,21 +11539,23 @@
               if (!rect.width || !rect.height) return;
               const px = Math.max(0, Math.min(1, (lastEv.clientX - rect.left) / rect.width));
               const py = Math.max(0, Math.min(1, (lastEv.clientY - rect.top) / rect.height));
-              const rx = (0.5 - py) * 4.8;
-              const ry = (px - 0.5) * 5.2;
-              const ix = (px - 0.5) * 4.0;
-              const iy = (py - 0.5) * 3.4;
+              const rx = (0.5 - py) * 4.4;
+              const ry = (px - 0.5) * 4.8;
+              const ix = (px - 0.5) * 3.6;
+              const iy = (py - 0.5) * 3.0;
               tile.style.setProperty("--rx", rx.toFixed(2) + "deg");
               tile.style.setProperty("--ry", ry.toFixed(2) + "deg");
               tile.style.setProperty("--gx", (px * 100).toFixed(1) + "%");
               tile.style.setProperty("--gy", (py * 100).toFixed(1) + "%");
               tile.style.setProperty("--ix", ix.toFixed(2) + "px");
               tile.style.setProperty("--iy", iy.toFixed(2) + "px");
-              setHomePose_(poseKey, (px - 0.5) * 0.9, (py - 0.5) * 0.9);
             };
             tile.addEventListener("pointerenter", function(ev) {
               if (ev.pointerType === "touch") return;
-              setHomePose_(poseKey, 0, 0);
+              setHomeMenuMode_(menuMode);
+            });
+            tile.addEventListener("focus", function() {
+              setHomeMenuMode_(menuMode);
             });
             tile.addEventListener("pointermove", function(ev) {
               if (ev.pointerType === "touch") return;
@@ -11235,11 +11567,14 @@
               if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
               lastEv = null;
               tile.classList.remove("is-tilting", "is-pressed");
-              setHomePose_("rest", 0, 0);
+              setHomeMenuMode_("rest");
               tile.style.setProperty("--rx", "0deg");
               tile.style.setProperty("--ry", "0deg");
               tile.style.setProperty("--ix", "0px");
               tile.style.setProperty("--iy", "0px");
+            });
+            tile.addEventListener("blur", function() {
+              setHomeMenuMode_("rest");
             });
             tile.addEventListener("pointerdown", function() {
               tile.classList.add("is-pressed");
