@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261220152114"></script>
+    <script src="/parent-edge-shim.js?v=20261220153207"></script>
     <script>
       (function initCmsParentThemeEarly_() {
         try {
@@ -113,6 +113,7 @@
       }
 
       * { box-sizing: border-box; }
+      html { scrollbar-gutter: stable; }
 
       body {
         font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
@@ -5592,13 +5593,36 @@
           font-size: 11px;
         }
 
+        .cms-home-caption-slot {
+          display: flex;
+          align-items: center;
+          height: 26px;
+          min-height: 26px;
+          margin-top: 7px;
+          max-width: 62%;
+          overflow: hidden;
+        }
         .cms-home-draft-caption {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          height: 24px;
+          line-height: 1;
+          white-space: nowrap;
+          max-width: 100%;
+          overflow: hidden;
+          text-overflow: ellipsis;
           border-radius: 3px !important;
-          padding: 3px 8px;
+          padding: 0 8px;
           background: rgba(250, 248, 243, 0.94);
           border: 1px solid rgba(14, 90, 69, 0.28);
           color: #0E5A45;
           font-size: 11px;
+        }
+        #cmsHomeDraftCaptionTxt {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
         .cms-home-draft-dot { width: 5px; height: 5px; border-radius: 0; background: #0E5A45; }
         html[data-theme="dark"] .cms-home-draft-caption {
@@ -5866,7 +5890,7 @@
           .parent-card-body { padding: 18px 18px 20px; }
           .hub-home-container { border-radius: 5px; }
           .parent-home-hero { padding: 16px 18px 16px; min-height: 172px; }
-          .hub-home-greet-row, .hub-meta-row { max-width: 68%; }
+          .hub-home-greet-row, .hub-meta-row, .cms-home-caption-slot { max-width: 68%; }
           .parent-home-hero .hub-stu-greeting { font-size: 21px; }
           .parent-home-body { padding: 16px 14px 16px; }
           .ios-app-grid { padding: 10px; gap: 10px; }
@@ -5874,7 +5898,7 @@
           .ios-squircle.is-studio-art { width: 76px; height: 76px; }
         }
         @media screen and (max-width: 560px) {
-          .hub-home-greet-row, .hub-meta-row { max-width: 64%; }
+          .hub-home-greet-row, .hub-meta-row, .cms-home-caption-slot { max-width: 64%; }
           .cms-home-scene-box { right: -38px; opacity: 0.86; }
           .hub-util-btn-group { gap: 4px; align-items: center; }
           .hub-help-btn, .hub-ts-btn { height: 28px !important; min-height: 28px !important; padding: 0 7.5px !important; font-size: 11px !important; line-height: 1 !important; box-sizing: border-box !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
@@ -6095,7 +6119,9 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="currentColor" fill-opacity="0.14"/><path d="M3 19.5a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a4.8 4.8 0 0 1 4.5 5.5"/></svg>
               <span id="hubHomeChildSwitchTxt">자녀 추가</span>
             </button>
-            <div class="cms-home-draft-caption" id="cmsHomeDraftCaption" aria-live="polite"><span class="cms-home-draft-dot"></span><span id="cmsHomeDraftCaptionTxt"></span></div>
+          </div>
+          <div class="cms-home-caption-slot">
+            <div class="cms-home-draft-caption" id="cmsHomeDraftCaption" aria-live="polite"><span class="cms-home-draft-dot"></span><span id="cmsHomeDraftCaptionTxt">&nbsp;</span></div>
           </div>
           <div id="hubStudyHallStrip" class="hub-sh-strip" role="button" tabindex="0" onclick="if(!this.classList.contains('is-off')) openHubApp('attendance')" onkeydown="if((event.key==='Enter'||event.key===' ')&&!this.classList.contains('is-off')){event.preventDefault();openHubApp('attendance');}"></div>
           </div>
@@ -7759,6 +7785,7 @@
           document.getElementById("hubSubNav").style.display = "block";
           document.getElementById("hubCenterStage").style.display = "flex";
           if (nsnDash) nsnDash.style.display = "block";
+          if (prevViewForHist_ !== "naesin") { try { window.scrollTo(0, 0); } catch (_) {} }
           if (segAtt) segAtt.classList.remove("active");
           if (segRep) segRep.classList.remove("active");
           if (segNsn) segNsn.classList.add("active");
@@ -7809,6 +7836,7 @@
           document.getElementById("hubSubNav").style.display = "block";
           document.getElementById("hubCenterStage").style.display = "flex";
           document.getElementById("dashboard").style.display = "block";
+          if (prevViewForHist_ !== "report") { try { window.scrollTo(0, 0); } catch (_) {} }
           if (segAtt) segAtt.classList.remove("active");
           if (segRep) segRep.classList.add("active");
           if (segNsn) segNsn.classList.remove("active");
@@ -13102,7 +13130,75 @@
           const wantAbove = Boolean(cur.def && cur.def.preferAbove);
           const wantSide = (cur.def && cur.def.preferSide) || "";
 
-          if (wantSide === "left" && canFitLeft) {
+          const isHomeTile = Boolean(cur.el && cur.el.classList && cur.el.classList.contains("ios-app-item"));
+          if (isHomeTile) {
+            const tileRects = [];
+            document.querySelectorAll("#hubIosAppGrid .ios-app-item").forEach(function(el) {
+              if (isElVisible_(el)) tileRects.push({ el: el, r: el.getBoundingClientRect() });
+            });
+            const gridEl = document.getElementById("hubIosAppGrid");
+            const gridR = (gridEl && isElVisible_(gridEl)) ? gridEl.getBoundingClientRect() : null;
+            const overlapArea_ = function(ax, ay, aw, ah, b, pad) {
+              const p = pad || 0;
+              const ox = Math.max(0, Math.min(ax + aw, b.right + p) - Math.max(ax, b.left - p));
+              const oy = Math.max(0, Math.min(ay + ah, b.bottom + p) - Math.max(ay, b.top - p));
+              return ox * oy;
+            };
+            const totalTileOverlap_ = function(ax, ay, pad) {
+              let sum = 0;
+              for (let i = 0; i < tileRects.length; i++) {
+                sum += overlapArea_(ax, ay, pw, ph, tileRects[i].r, pad);
+              }
+              return sum;
+            };
+            const row1Bottom = tileRects.reduce(function(mx, it) {
+              return (it.r.bottom < r.top + 8) ? Math.max(mx, it.r.bottom) : mx;
+            }, 0);
+
+            const cands = [];
+            if (wantSide === "left" && vw >= 860 && (r.left - gap - pw >= margin)) {
+              cands.push({ dir: "right", left: r.left - gap - pw, top: tCy - ph / 2, strict: true });
+            }
+            if (wantSide === "right" && vw >= 860 && (r.right + gap + pw <= vw - margin)) {
+              const baseTop = tCy - ph / 2;
+              const safeTop = (row1Bottom > 0 && baseTop < row1Bottom + 8) ? Math.max(baseTop, row1Bottom + 8) : baseTop;
+              cands.push({ dir: "left", left: r.right + gap, top: safeTop, strict: true });
+            }
+            if (gridR && (gridR.bottom + gap + ph <= vh - margin)) {
+              cands.push({ dir: "top", left: tCx - pw / 2, top: gridR.bottom + gap, strict: false });
+            }
+            if (gridR && (gridR.top - gap - ph >= topSafe)) {
+              cands.push({ dir: "bottom", left: tCx - pw / 2, top: gridR.top - gap - ph, strict: false });
+            }
+            cands.push({ dir: "none", left: vw - pw - margin, top: vh - ph - margin, strict: false });
+            cands.push({ dir: "none", left: margin, top: vh - ph - margin, strict: false });
+            cands.push({ dir: "none", left: tCx - pw / 2, top: vh - ph - margin, strict: false });
+
+            let best = null;
+            let bestScore = Infinity;
+            for (let ci = 0; ci < cands.length; ci++) {
+              const c = cands[ci];
+              const cl = Math.max(margin, Math.min(vw - pw - margin, c.left));
+              const ct = Math.max(topSafe, Math.min(vh - ph - margin, c.top));
+              const selfOv = overlapArea_(cl, ct, pw, ph, r, 4);
+              const allOv = totalTileOverlap_(cl, ct, 4);
+              if (c.strict && (Math.abs(cl - c.left) > 2 || selfOv > 0)) continue;
+              if (allOv === 0) {
+                best = { dir: c.dir, left: cl, top: ct };
+                break;
+              }
+              const score = selfOv * 100 + allOv + ci * 50;
+              if (score < bestScore) {
+                bestScore = score;
+                best = { dir: selfOv > 0 ? "none" : c.dir, left: cl, top: ct };
+              }
+            }
+            if (best) {
+              dir = best.dir;
+              left = best.left;
+              top = best.top;
+            }
+          } else if (wantSide === "left" && canFitLeft) {
             dir = "right";
             left = r.left - gap - pw;
             top = tCy - ph / 2;
@@ -13147,8 +13243,9 @@
             left = r.left - gap - pw;
             top = tCy - ph / 2;
           } else {
-            left = tCx - pw / 2;
-            top = (r.top >= topSafe && r.top + ph + 36 <= vh) ? (r.top + 28) : (vh - ph - margin);
+            dir = "none";
+            left = vw - pw - margin;
+            top = vh - ph - margin;
           }
 
           // 모든 분기 최종 뷰포트 하드 클램핑 (100%~145% 어느 배율에서도 우측·하단 잘림 0px 보장)
@@ -13244,10 +13341,11 @@
 
           dockEl.classList.add("show");
           document.body.classList.add("cms-help-dock-open");
-          positionPopover_(!wasShown);
+          positionPopover_(!wasShown || Boolean(dockEl._cmsForceInstant));
+          dockEl._cmsForceInstant = false;
         }
 
-        function selectStep_(idx, scrollIntoView) {
+        function selectStep_(idx, scrollIntoView, instantPos) {
           if (!activeSteps.length) {
             clearSpotlight_();
             renderPins_();
@@ -13270,8 +13368,9 @@
               } catch (_) {}
             }
           }
+          if (dockEl && instantPos) dockEl._cmsForceInstant = true;
           renderDock_(true);
-          schedulePinReposition_(false);
+          schedulePinReposition_(Boolean(instantPos));
         }
 
         function schedulePinReposition_(instantDock) {
@@ -13333,7 +13432,7 @@
           } else if (activeIdx >= activeSteps.length) {
             activeIdx = 0;
           }
-          selectStep_(activeIdx, false);
+          selectStep_(activeIdx, false, viewChanged);
         };
 
         window.isHubHelpEnabled_ = function() {
@@ -13513,6 +13612,8 @@
             let hasStructural = false;
             for (let i = 0; i < mutations.length; i++) {
               const m = mutations[i];
+              const mEl = (m.target && m.target.nodeType === 1) ? m.target : (m.target && m.target.parentElement);
+              if (mEl && mEl.closest && mEl.closest("#cmsHomeDraftCaption, #cmsHomeStage")) continue;
               if (m.type === "childList") { hasStructural = true; break; }
               if (m.type === "attributes" && m.attributeName === "style") {
                 const tEl = m.target;
@@ -13536,9 +13637,11 @@
             if (!hasStructural) return;
             clearTimeout(obsTimer);
             obsTimer = setTimeout(function() {
+              const curV = detectCurrentView_();
+              if (curV) activeViewKey = curV;
               const prevCount = activeSteps.length;
               const prevEl = (activeSteps[activeIdx] && activeSteps[activeIdx].el) || null;
-              activeSteps = buildActiveSteps_(detectCurrentView_());
+              activeSteps = buildActiveSteps_(curV);
               if (activeSteps.length !== prevCount) {
                 const keepIdx = prevEl ? activeSteps.findIndex(function(s) { return s.el === prevEl; }) : -1;
                 const nextIdx = keepIdx >= 0 ? keepIdx : Math.min(activeIdx, Math.max(0, activeSteps.length - 1));
