@@ -61,7 +61,7 @@
       var splash = document.createElement("div");
       splash.id = "cmsShellSplash";
       splash.innerHTML =
-        '<img class="cms-sp-logo" src="/art/cms-logo-color.webp" alt="CMS 입시">' +
+        '<img class="cms-sp-logo" src="/art/cms-logo-color.webp?v=20261220p" alt="CMS 입시">' +
         '<div class="cms-sp-hud">' +
           '<div class="cms-sp-hud-top">' +
             '<div class="cms-sp-hud-left">' +
