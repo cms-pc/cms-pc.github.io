@@ -29,28 +29,28 @@
     document.title = title;
 
     var bgHex = "#f5f4f0";
-    var fgHex = "#111921";
+    var fgHex = "#1b162b";
     var subHex = "#596570";
 
     var css = document.createElement("style");
     css.textContent = [
       "html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; background:" + bgHex + "; font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif; -webkit-font-smoothing:antialiased; }",
       "#cmsShellFrame { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; background:" + bgHex + "; -webkit-overflow-scrolling:touch; }",
-      "#cmsShellSplash { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:20px; background:radial-gradient(circle at 18% 18%, rgba(0,166,108,0.08) 0%, transparent 44%), " + bgHex + "; color:" + fgHex + "; transition:opacity .18s cubic-bezier(0.16,1,0.3,1); }",
+      "#cmsShellSplash { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:20px; background:radial-gradient(circle at 18% 18%, rgba(109,86,164,0.10) 0%, transparent 44%), " + bgHex + "; color:" + fgHex + "; transition:opacity .18s cubic-bezier(0.16,1,0.3,1); }",
       "#cmsShellSplash.hide { opacity:0; pointer-events:none; }",
-      ".cms-sp-logo { height:28px; width:auto; display:block; }",
-      ".cms-sp-hud { width:min(410px, calc(100vw - 32px)); padding:13px 16px 12px; border-radius:14px; background:linear-gradient(135deg, #111921 0%, #17242d 100%); border:1px solid rgba(0,196,132,0.32); box-shadow:0 18px 40px -12px rgba(17,25,33,0.42); color:#f8fafc; }",
+      ".cms-sp-logo { height:26px; width:auto; display:block; }",
+      ".cms-sp-hud { width:min(410px, calc(100vw - 32px)); padding:13px 16px 12px; border-radius:14px; background:linear-gradient(135deg, #1b162b 0%, #261f3d 100%); border:1px solid rgba(200,155,84,0.34); box-shadow:0 18px 40px -12px rgba(17,25,33,0.42); color:#f8fafc; }",
       ".cms-sp-hud-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px; }",
       ".cms-sp-hud-left { display:flex; align-items:center; gap:8px; min-width:0; flex:1; }",
       ".cms-sp-hud-ring { width:18px; height:18px; flex:0 0 18px; animation:cmsSpSpin 0.9s linear infinite; }",
       "@keyframes cmsSpSpin { to { transform:rotate(360deg); } }",
-      ".cms-sp-hud-badge { flex:0 0 auto; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:999px; background:linear-gradient(90deg,#0284c7,#059669); color:#fff; }",
+      ".cms-sp-hud-badge { flex:0 0 auto; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:4px; background:#6d56a4; color:#fff; }",
       ".cms-sp-hud-title { font-size:12.5px; font-weight:600; color:#f1f5f9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }",
       ".cms-sp-hud-right { display:flex; align-items:center; gap:7px; flex:0 0 auto; }",
       ".cms-sp-hud-stage { font-size:10.5px; font-weight:600; color:#94a3b8; white-space:nowrap; }",
-      ".cms-sp-hud-pct { font-size:14px; font-weight:700; color:#38bdf8; font-variant-numeric:tabular-nums lining-nums; min-width:38px; text-align:right; }",
+      ".cms-sp-hud-pct { font-size:14px; font-weight:700; color:#e3be7a; font-variant-numeric:tabular-nums lining-nums; min-width:38px; text-align:right; }",
       ".cms-sp-hud-track { width:100%; height:6px; border-radius:999px; background:rgba(148,163,184,0.22); overflow:hidden; }",
-      ".cms-sp-hud-fill { width:8%; height:100%; border-radius:999px; background:linear-gradient(90deg,#38bdf8 0%,#06b6d4 52%,#10b981 100%); transition:width 0.08s linear; }",
+      ".cms-sp-hud-fill { width:8%; height:100%; border-radius:999px; background:linear-gradient(90deg,#6d56a4 0%,#a994e6 70%,#c89b54 100%); transition:width 0.08s linear; }",
       ".cms-sp-s { font-size:11.5px; color:" + subHex + "; letter-spacing:-0.01em; word-break:keep-all; }"
     ].join("\n");
     (document.head || document.documentElement).appendChild(css);
@@ -61,14 +61,14 @@
       var splash = document.createElement("div");
       splash.id = "cmsShellSplash";
       splash.innerHTML =
-        '<img class="cms-sp-logo" src="/art/cms-logo-color.webp" alt="CMS">' +
+        '<img class="cms-sp-logo" src="/art/cms-logo-color.webp" alt="CMS 입시">' +
         '<div class="cms-sp-hud">' +
           '<div class="cms-sp-hud-top">' +
             '<div class="cms-sp-hud-left">' +
               '<svg class="cms-sp-hud-ring" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
-                '<circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="22 57" stroke-dashoffset="0"/>' +
-                '<circle cx="12" cy="12" r="9" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 57" stroke-dashoffset="-14"/>' +
-                '<circle cx="12" cy="12" r="9" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="19 57" stroke-dashoffset="-20"/>' +
+                '<circle cx="12" cy="12" r="9" stroke="#a994e6" stroke-width="3" stroke-linecap="round" stroke-dasharray="22 57" stroke-dashoffset="0"/>' +
+                '<circle cx="12" cy="12" r="9" stroke="#6d56a4" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 57" stroke-dashoffset="-14"/>' +
+                '<circle cx="12" cy="12" r="9" stroke="#c89b54" stroke-width="3" stroke-linecap="round" stroke-dasharray="19 57" stroke-dashoffset="-20"/>' +
               '</svg>' +
               '<span class="cms-sp-hud-badge">연결 중</span>' +
               '<span class="cms-sp-hud-title">' + title + '</span>' +

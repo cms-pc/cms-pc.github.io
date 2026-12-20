@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
-  <rect x="4" y="4" width="56" height="56" rx="10" fill="#111A16" stroke="rgba(216,168,90,0.24)" stroke-width="1"/>
-  <rect x="17" y="14" width="29" height="36" rx="2.5" fill="#182620" stroke="#5AC9A2" stroke-width="1.6"/>
-  <polygon points="31.5,20 22,37 41,37" fill="#5AC9A2" fill-opacity="0.14" stroke="#D8A85A" stroke-width="1.55" stroke-linejoin="round"/>
-  <path d="M31.5 20v11.5M22 37l9.5-5.5L41 37" stroke="#5AC9A2" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="31.5" cy="20" r="1.8" fill="#5AC9A2"/>
-  <circle cx="21" cy="44" r="6.2" fill="#111A16" stroke="#D8A85A" stroke-width="1.55"/>
-  <path d="M18.3 44.1l1.9 1.9 3.6-3.7" stroke="#5AC9A2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="4" y="4" width="56" height="56" rx="10" fill="#161224" stroke="rgba(216,168,90,0.24)" stroke-width="1"/>
+  <rect x="17" y="14" width="29" height="36" rx="2.5" fill="#182620" stroke="#A994E6" stroke-width="1.6"/>
+  <polygon points="31.5,20 22,37 41,37" fill="#A994E6" fill-opacity="0.14" stroke="#D8A85A" stroke-width="1.55" stroke-linejoin="round"/>
+  <path d="M31.5 20v11.5M22 37l9.5-5.5L41 37" stroke="#A994E6" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="31.5" cy="20" r="1.8" fill="#A994E6"/>
+  <circle cx="21" cy="44" r="6.2" fill="#161224" stroke="#D8A85A" stroke-width="1.55"/>
+  <path d="M18.3 44.1l1.9 1.9 3.6-3.7" stroke="#A994E6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 
 </svg>
