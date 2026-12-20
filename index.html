@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261220183747"></script>
+    <script src="/parent-edge-shim.js?v=20261220202738"></script>
     <script>
       (function initCmsParentThemeEarly_() {
         try {
@@ -2232,11 +2232,14 @@
         font-size: 12.5px;
         font-weight: 600;
         box-shadow: 2.5px 2.5px 0 0 rgba(10, 16, 13, 0.42), 0 10px 26px rgba(2, 6, 23, 0.32);
-        z-index: 11000;
+        z-index: 12900;
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.16s ease, transform 0.16s ease;
-        white-space: nowrap;
+        max-width: calc(100vw - 24px);
+        white-space: normal;
+        text-align: center;
+        word-break: keep-all;
       }
       .hub-ts-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -5257,6 +5260,7 @@
         .hub-help-btn,
         .hub-ts-btn,
         .hub-theme-btn,
+        .hub-settings-btn,
         .hub-child-switch-btn,
         .btn-hub-home,
         .btn-hub-logout-ghost,
@@ -5293,10 +5297,14 @@
         .hub-theme-btn .ic-moon { display: block; }
         html[data-theme="dark"] .hub-theme-btn .ic-sun { display: block; }
         html[data-theme="dark"] .hub-theme-btn .ic-moon { display: none; }
+        .hub-settings-btn svg { width: 13.5px; height: 13.5px; flex-shrink: 0; }
+        .hub-settings-btn.has-always-off { border-color: rgba(14, 90, 69, 0.44); }
+        html[data-theme="dark"] .hub-settings-btn.has-always-off { border-color: rgba(207, 161, 90, 0.52); }
 
         .hub-help-btn:hover,
         .hub-ts-btn:hover,
         .hub-theme-btn:hover,
+        .hub-settings-btn:hover,
         .hub-child-switch-btn:hover,
         .btn-hub-logout-ghost:hover,
         .btn-hub-ext-link:hover {
@@ -6282,12 +6290,284 @@
           .cms-home-book-ctrl { right: 8px; bottom: 8px; }
           .hub-util-btn-group { gap: 4px; align-items: center; }
           .hub-help-btn, .hub-ts-btn { height: 28px !important; min-height: 28px !important; padding: 0 7.5px !important; font-size: 11px !important; line-height: 1 !important; box-sizing: border-box !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
-          .hub-theme-btn { width: 28px !important; height: 28px !important; min-height: 28px !important; box-sizing: border-box !important; }
-          .hub-sub-nav .hub-theme-btn { width: 29px; height: 29px; min-height: 29px !important; }
+          .hub-theme-btn, .hub-settings-btn { width: 28px !important; height: 28px !important; min-height: 28px !important; padding: 0 !important; box-sizing: border-box !important; }
+          .hub-settings-btn .set-lbl-full { display: none; }
+          .hub-sub-nav .hub-theme-btn, .hub-sub-nav .hub-settings-btn { width: 29px; height: 29px; min-height: 29px !important; padding: 0; }
+        }
+        @media screen and (max-width: 720px) {
+          .hub-settings-btn .set-lbl-full { display: none; }
+          .hub-settings-btn { width: 30px; padding: 0; }
+        }
+
+        /* ★ CMS 평촌 학부모 화면·도우미 설정 시트 (원형 A 스위스 원장 · 라이트/다크 100% 호환) */
+        .cms-ps-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 12720;
+          background: rgba(15, 24, 20, 0.36);
+          backdrop-filter: blur(2px);
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.18s ease;
+        }
+        .cms-ps-backdrop.is-open { opacity: 1; pointer-events: auto; }
+        .cms-ps-sheet {
+          position: fixed;
+          top: 56px;
+          right: 16px;
+          width: min(360px, calc(100vw - 24px));
+          max-height: calc(100dvh - 76px);
+          overflow-y: auto;
+          z-index: 12730;
+          background: #ffffff;
+          color: #14201b;
+          border: 1px solid rgba(20, 32, 27, 0.22);
+          border-radius: 6px;
+          box-shadow: 4px 4px 0 0 rgba(14, 90, 69, 0.16), 0 18px 36px -14px rgba(20, 32, 27, 0.22);
+          opacity: 0;
+          transform: translateY(-6px);
+          pointer-events: none;
+          transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+          word-break: keep-all;
+        }
+        .cms-ps-sheet.is-open {
+          opacity: 1;
+          transform: translateY(0);
+          pointer-events: auto;
+        }
+        html[data-theme="dark"] .cms-ps-sheet {
+          background: #15231e;
+          color: #eef2ef;
+          border-color: rgba(207, 161, 90, 0.34);
+          box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.45), 0 20px 38px -14px rgba(0, 0, 0, 0.62);
+        }
+        .cms-ps-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 13px 15px 11px;
+          border-bottom: 1px solid rgba(20, 32, 27, 0.10);
+        }
+        html[data-theme="dark"] .cms-ps-head { border-bottom-color: rgba(238, 242, 239, 0.12); }
+        .cms-ps-eyebrow {
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: #0e5a45;
+          margin-bottom: 2px;
+        }
+        html[data-theme="dark"] .cms-ps-eyebrow { color: #cfa15a; }
+        .cms-ps-title {
+          margin: 0;
+          font-size: 15px;
+          font-weight: 700;
+          letter-spacing: -0.02em;
+          color: inherit;
+        }
+        .cms-ps-close {
+          width: 30px;
+          height: 30px;
+          border-radius: 5px;
+          border: 1px solid rgba(20, 32, 27, 0.16);
+          background: #fbfbf8;
+          color: #14201b;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          flex-shrink: 0;
+        }
+        .cms-ps-close:hover { border-color: #0e5a45; color: #0e5a45; }
+        html[data-theme="dark"] .cms-ps-close {
+          background: rgba(255, 255, 255, 0.06);
+          border-color: rgba(238, 242, 239, 0.18);
+          color: #eef2ef;
+        }
+        .cms-ps-body { padding: 12px 15px 15px; display: flex; flex-direction: column; gap: 12px; }
+        .cms-ps-sec-label {
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: -0.01em;
+          color: #4a5952;
+          margin-bottom: 6px;
+        }
+        html[data-theme="dark"] .cms-ps-sec-label { color: #a5b5ae; }
+        .cms-ps-group {
+          border: 1px solid rgba(20, 32, 27, 0.14);
+          border-radius: 5px;
+          background: #fcfbf7;
+          overflow: hidden;
+        }
+        html[data-theme="dark"] .cms-ps-group {
+          border-color: rgba(238, 242, 239, 0.14);
+          background: rgba(255, 255, 255, 0.03);
+        }
+        .cms-ps-row {
+          width: 100%;
+          box-sizing: border-box;
+          padding: 11px 12px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          border: 0;
+          border-bottom: 1px solid rgba(20, 32, 27, 0.08);
+          background: transparent;
+          color: inherit;
+          font-family: inherit;
+          text-align: left;
+          cursor: pointer;
+        }
+        .cms-ps-row:last-child { border-bottom: 0; }
+        .cms-ps-row.is-col { flex-direction: column; align-items: stretch; gap: 8px; cursor: default; }
+        .cms-ps-row.is-btn:hover { background: rgba(14, 90, 69, 0.05); }
+        html[data-theme="dark"] .cms-ps-row { border-bottom-color: rgba(238, 242, 239, 0.08); }
+        html[data-theme="dark"] .cms-ps-row.is-btn:hover { background: rgba(255, 255, 255, 0.05); }
+        .cms-ps-lbl { font-size: 13px; font-weight: 600; line-height: 1.35; color: inherit; }
+        .cms-ps-desc { font-size: 11.4px; font-weight: 450; line-height: 1.44; color: #4a5952; margin-top: 2px; }
+        html[data-theme="dark"] .cms-ps-desc { color: #a5b5ae; }
+        .cms-ps-state-chip {
+          font-size: 11px;
+          font-weight: 700;
+          padding: 2px 7px;
+          border-radius: 4px;
+          border: 1px solid rgba(14, 90, 69, 0.28);
+          background: #eaf4ef;
+          color: #0e5a45;
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+        .cms-ps-state-chip.is-off {
+          border-color: rgba(20, 32, 27, 0.16);
+          background: #f1f3f1;
+          color: #4a5952;
+        }
+        html[data-theme="dark"] .cms-ps-state-chip {
+          background: rgba(63, 179, 140, 0.16);
+          border-color: rgba(63, 179, 140, 0.42);
+          color: #7ee3be;
+        }
+        html[data-theme="dark"] .cms-ps-state-chip.is-off {
+          background: rgba(255, 255, 255, 0.06);
+          border-color: rgba(238, 242, 239, 0.18);
+          color: #a5b5ae;
+        }
+        .cms-ps-switch-wrap {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+          width: 42px;
+          height: 24px;
+          flex-shrink: 0;
+        }
+        .cms-ps-switch-wrap input {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          margin: 0;
+          opacity: 0;
+          cursor: pointer;
+          z-index: 2;
+        }
+        .cms-ps-switch-ui {
+          width: 42px;
+          height: 24px;
+          border-radius: 999px;
+          border: 1px solid rgba(20, 32, 27, 0.22);
+          background: #dce2df;
+          position: relative;
+          transition: background-color 0.16s ease, border-color 0.16s ease;
+        }
+        .cms-ps-switch-ui::after {
+          content: "";
+          position: absolute;
+          top: 2px;
+          left: 2px;
+          width: 18px;
+          height: 18px;
+          border-radius: 50%;
+          background: #ffffff;
+          box-shadow: 0 1px 3px rgba(20, 32, 27, 0.26);
+          transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .cms-ps-switch-wrap input:checked + .cms-ps-switch-ui {
+          background: #0e5a45;
+          border-color: #0a4232;
+        }
+        .cms-ps-switch-wrap input:checked + .cms-ps-switch-ui::after {
+          transform: translateX(18px);
+        }
+        .cms-ps-switch-wrap input:focus-visible + .cms-ps-switch-ui {
+          outline: 2.5px solid #0e5a45;
+          outline-offset: 2px;
+        }
+        html[data-theme="dark"] .cms-ps-switch-ui {
+          background: rgba(238, 242, 239, 0.16);
+          border-color: rgba(238, 242, 239, 0.26);
+        }
+        html[data-theme="dark"] .cms-ps-switch-wrap input:checked + .cms-ps-switch-ui {
+          background: #3fb38c;
+          border-color: #3fb38c;
+        }
+        html[data-theme="dark"] .cms-ps-switch-wrap input:focus-visible + .cms-ps-switch-ui {
+          outline-color: #cfa15a;
+        }
+        .cms-ps-seg {
+          display: grid;
+          grid-auto-flow: column;
+          grid-auto-columns: 1fr;
+          gap: 4px;
+          padding: 3px;
+          border-radius: 5px;
+          border: 1px solid rgba(20, 32, 27, 0.12);
+          background: #f2f4f2;
+        }
+        html[data-theme="dark"] .cms-ps-seg {
+          background: rgba(255, 255, 255, 0.06);
+          border-color: rgba(238, 242, 239, 0.12);
+        }
+        .cms-ps-seg button {
+          height: 29px;
+          border-radius: 4px;
+          border: 1px solid transparent;
+          background: transparent;
+          color: #4a5952;
+          font-family: inherit;
+          font-size: 11.8px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+        }
+        .cms-ps-seg button.is-active {
+          background: #ffffff;
+          color: #0e5a45;
+          border-color: rgba(14, 90, 69, 0.28);
+          box-shadow: 1px 1px 0 0 rgba(20, 32, 27, 0.06);
+        }
+        html[data-theme="dark"] .cms-ps-seg button { color: #a5b5ae; }
+        html[data-theme="dark"] .cms-ps-seg button.is-active {
+          background: #1d332b;
+          color: #eef2ef;
+          border-color: rgba(207, 161, 90, 0.42);
+        }
+        @media screen and (max-width: 640px) {
+          .cms-ps-sheet {
+            top: auto;
+            left: 10px;
+            right: 10px;
+            bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+            width: auto;
+            max-height: calc(84dvh - env(safe-area-inset-bottom, 0px));
+            transform: translateY(10px);
+          }
+          .cms-ps-sheet.is-open { transform: translateY(0); }
         }
       }
       @media print {
-        .hub-theme-btn, .parent-login-colophon, .hub-home-foot-note, .cms-home-book-ctrl, #cmsScrollProg, .hub-seg-glider { display: none !important; }
+        .hub-theme-btn, .hub-settings-btn, #cmsParentSettingsBackdrop, #cmsParentSettingsSheet, .parent-login-colophon, .hub-home-foot-note, .cms-home-book-ctrl, #cmsScrollProg, .hub-seg-glider { display: none !important; }
       }
       /* === /CMS V6.0 DESIGN.MD HOMEPAGE === */
 
@@ -6346,6 +6626,7 @@
           <button type="button" class="hub-help-btn" data-hub-help-btn="1" onclick="toggleHubHelpMode_()" aria-pressed="false" title="실시간 사용 도우미 켜기/끄기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity="0.12"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5.05.9c0 1.7-2.55 2.15-2.55 3.65"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none"/></svg><span class="help-lbl-full">도우미</span><span class="help-lbl-short">도우미</span></button>
           <button type="button" class="hub-ts-btn" data-hub-ts-btn="1" onclick="cycleHubTextScale_()" title="글씨 크기 조절 (보통 · 크게 · 더 크게 · 매우 크게)">가 크게</button>
           <button type="button" class="hub-theme-btn" data-hub-theme-btn="1" onclick="toggleCmsParentTheme_()" aria-pressed="false" aria-label="라이트·다크 테마 전환" title="라이트 · 다크 테마 전환"><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8Z" fill="currentColor" fill-opacity="0.14"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity="0.16"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button>
+          <button type="button" class="hub-settings-btn" data-hub-settings-btn="1" onclick="openCmsParentSettings_()" aria-haspopup="dialog" aria-label="화면 및 도우미 설정" title="화면 · 도우미 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6.5" x2="20" y2="6.5"/><circle cx="9" cy="6.5" r="2.2" fill="currentColor" fill-opacity="0.16"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15.5" cy="12" r="2.2" fill="currentColor" fill-opacity="0.16"/><line x1="4" y1="17.5" x2="20" y2="17.5"/><circle cx="10.5" cy="17.5" r="2.2" fill="currentColor" fill-opacity="0.16"/></svg><span class="set-lbl-full">설정</span></button>
           <button type="button" class="btn-hub-logout-ghost" onclick="doStudentLogout()">로그아웃</button>
         </div>
       </div>
@@ -6421,6 +6702,7 @@
               <button type="button" class="hub-help-btn" data-hub-help-btn="1" onclick="toggleHubHelpMode_()" aria-pressed="false" title="실시간 사용 도우미 켜기/끄기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity="0.12"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5.05.9c0 1.7-2.55 2.15-2.55 3.65"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none"/></svg><span class="help-lbl-full">도우미</span><span class="help-lbl-short">도우미</span></button>
               <button type="button" class="hub-ts-btn" data-hub-ts-btn="1" onclick="cycleHubTextScale_()" title="글씨 크기 조절 (보통 · 크게 · 더 크게 · 매우 크게)">가 크게</button>
               <button type="button" class="hub-theme-btn" data-hub-theme-btn="1" onclick="toggleCmsParentTheme_()" aria-pressed="false" aria-label="라이트·다크 테마 전환" title="라이트 · 다크 테마 전환"><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8Z" fill="currentColor" fill-opacity="0.14"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity="0.16"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button>
+              <button type="button" class="hub-settings-btn" data-hub-settings-btn="1" onclick="openCmsParentSettings_()" aria-haspopup="dialog" aria-label="화면 및 도우미 설정" title="화면 · 도우미 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6.5" x2="20" y2="6.5"/><circle cx="9" cy="6.5" r="2.2" fill="currentColor" fill-opacity="0.16"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15.5" cy="12" r="2.2" fill="currentColor" fill-opacity="0.16"/><line x1="4" y1="17.5" x2="20" y2="17.5"/><circle cx="10.5" cy="17.5" r="2.2" fill="currentColor" fill-opacity="0.16"/></svg><span class="set-lbl-full">설정</span></button>
             </div>
           </div>
           <div class="login-title" tabindex="-1">학부모 · 학생 로그인</div>
@@ -6497,6 +6779,7 @@
               <button type="button" class="hub-help-btn" data-hub-help-btn="1" onclick="toggleHubHelpMode_()" aria-pressed="false" title="실시간 사용 도우미 켜기/끄기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity="0.12"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5.05.9c0 1.7-2.55 2.15-2.55 3.65"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none"/></svg><span class="help-lbl-full">도우미</span><span class="help-lbl-short">도우미</span></button>
               <button type="button" class="hub-ts-btn" data-hub-ts-btn="1" onclick="cycleHubTextScale_()" title="글씨 크기 조절 (보통 · 크게 · 더 크게 · 매우 크게)">가 크게</button>
               <button type="button" class="hub-theme-btn" data-hub-theme-btn="1" onclick="toggleCmsParentTheme_()" aria-pressed="false" aria-label="라이트·다크 테마 전환" title="라이트 · 다크 테마 전환"><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8Z" fill="currentColor" fill-opacity="0.14"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity="0.16"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button>
+              <button type="button" class="hub-settings-btn" data-hub-settings-btn="1" onclick="openCmsParentSettings_()" aria-haspopup="dialog" aria-label="화면 및 도우미 설정" title="화면 · 도우미 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6.5" x2="20" y2="6.5"/><circle cx="9" cy="6.5" r="2.2" fill="currentColor" fill-opacity="0.16"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15.5" cy="12" r="2.2" fill="currentColor" fill-opacity="0.16"/><line x1="4" y1="17.5" x2="20" y2="17.5"/><circle cx="10.5" cy="17.5" r="2.2" fill="currentColor" fill-opacity="0.16"/></svg><span class="set-lbl-full">설정</span></button>
             </div>
           </div>
           <div class="parent-home-hero-canvas-band">
@@ -7732,6 +8015,17 @@
             return Boolean(el && el.classList.contains("open"));
           },
           close: function() { closeNaesinSolModal_(); }
+        });
+        window.CMSBackGuard.registerOverlay({
+          id: "parent_settings_sheet",
+          priority: 88,
+          isOpen: function() {
+            var el = document.getElementById("cmsParentSettingsSheet");
+            return Boolean(el && el.classList.contains("is-open"));
+          },
+          close: function() {
+            if (typeof closeCmsParentSettings_ === "function") closeCmsParentSettings_();
+          }
         });
         window.CMSBackGuard.registerOverlay({
           id: "parent_child_modal",
@@ -10375,7 +10669,13 @@
           return;
         }
         if (d.type === "CMS_HELP_MODE_EVENT") {
+          const stFr = document.getElementById("hubStuttIframe");
+          if (stFr && stFr.contentWindow && ev.source && ev.source !== stFr.contentWindow) return;
           if (d.action === "close" && typeof setHubHelpMode_ === "function") setHubHelpMode_(false);
+          else if (d.action === "setAlwaysOff" && typeof window.setHubHelpAlwaysOff_ === "function") {
+            const nextVal = (d.value === true || d.value === 1 || d.value === "1");
+            window.setHubHelpAlwaysOff_(nextVal, { showToast: true });
+          }
           return;
         }
         if (d.type !== "CMS_PARENTHUB_NAV") return;
@@ -10466,6 +10766,7 @@
         if (!silent) {
           showHubTsToast_("글씨 크기: " + pct + "% (" + (matched ? matched.lbl : (pct + "%")) + ")");
         }
+        if (typeof window.syncCmsParentSettingsUI_ === "function") window.syncCmsParentSettingsUI_();
       }
 
       function cycleHubTextScale_() {
@@ -10487,6 +10788,7 @@
         if (!silent && typeof showHubTsToast_ === "function") {
           showHubTsToast_(next === "dark" ? "다크 모드로 전환했습니다" : "라이트 모드로 전환했습니다");
         }
+        if (typeof window.syncCmsParentSettingsUI_ === "function") window.syncCmsParentSettingsUI_();
       }
       function toggleCmsParentTheme_() {
         const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
@@ -13270,7 +13572,7 @@
         window.visualViewport.addEventListener("scroll", sched_);
       })();
 
-      // ★ 학부모 · 학생 실시간 인터랙티브 사용 도우미 (첫 접속 기본 ON · '로그인할 때마다 끄기' 선택 기억 · 전 배율 0-잘림)
+      // ★ 학부모 · 학생 실시간 인터랙티브 사용 도우미 (첫 접속 기본 ON · '도우미 항상 끄기' 설정 기억 · 전 배율 0-잘림)
       (function initHubInteractiveHelp_() {
         const HELP_AUTO_OFF_KEY = "CMS_PARENT_HELPER_AUTO_OFF_V1";
         const HELP_SESS_OFF_KEY = "CMS_PARENT_HELPER_SESS_OFF_V1";
@@ -13281,7 +13583,7 @@
           } catch (_) { return false; }
         })();
 
-        // 첫 접속 시 기본 ON — 사용자가 '로그인할 때마다 끄기'를 선택하면 이후 접속부터 자동 OFF (상단 [도우미]로 언제든 재실행)
+        // 첫 접속 시 기본 ON — 사용자가 '도우미 항상 끄기'를 설정하면 이후 접속부터 자동 OFF (상단 [도우미]·[설정]으로 언제든 재실행)
         let helpAutoOff = false;
         let helpEnabled = false;
         if (!isTeacherEmbedInit) {
@@ -13571,15 +13873,22 @@
           document.querySelectorAll("[data-hub-help-btn]").forEach(function(btn) {
             btn.classList.toggle("is-active", helpEnabled);
             btn.setAttribute("aria-pressed", helpEnabled ? "true" : "false");
+            btn.title = helpEnabled
+              ? "실시간 사용 도우미 끄기"
+              : (helpAutoOff ? "실시간 사용 도우미 켜기 (현재: 항상 끄기 설정됨)" : "실시간 사용 도우미 켜기");
             const full = btn.querySelector(".help-lbl-full");
             const sh = btn.querySelector(".help-lbl-short");
             if (full) full.textContent = helpEnabled ? "도우미 켜짐" : "도우미";
             if (sh) sh.textContent = helpEnabled ? "켜짐" : "도우미";
           });
+          document.querySelectorAll("[data-hub-settings-btn]").forEach(function(btn) {
+            btn.classList.toggle("has-always-off", helpAutoOff);
+          });
           const chk = document.getElementById("hubLoginHelperChk");
           if (chk) chk.checked = helpEnabled;
           const card = document.getElementById("hubLoginHelperToggleCard");
           if (card) card.classList.toggle("is-off", !helpEnabled);
+          if (typeof window.syncCmsParentSettingsUI_ === "function") window.syncCmsParentSettingsUI_();
         }
 
         function ensureHelpDom_() {
@@ -13885,9 +14194,9 @@
             '<div class="cms-hd-opt-row">' +
               '<label class="cms-hd-opt-chk" for="cmsHdAutoOffChk">' +
                 '<input type="checkbox" id="cmsHdAutoOffChk"' + (helpAutoOff ? ' checked' : '') + '>' +
-                '<span>로그인할 때마다 끄기</span>' +
+                '<span>도우미 항상 끄기</span>' +
               '</label>' +
-              '<span class="cms-hd-opt-hint">다음 접속부터 자동 꺼짐</span>' +
+              '<span class="cms-hd-opt-hint">' + (helpAutoOff ? '항상 꺼짐 설정됨' : '설정에서 언제든 변경') + '</span>' +
             '</div>';
 
           dockEl.querySelectorAll("[data-hd-step]").forEach(function(btn) {
@@ -13915,17 +14224,7 @@
           });
           if (autoOffChk) {
             autoOffChk.addEventListener("change", function() {
-              helpAutoOff = Boolean(autoOffChk.checked);
-              try {
-                if (helpAutoOff) localStorage.setItem(HELP_AUTO_OFF_KEY, "1");
-                else localStorage.removeItem(HELP_AUTO_OFF_KEY);
-              } catch (_) {}
-              if (helpAutoOff) {
-                window.setHubHelpMode_(false, true);
-                if (typeof showHubTsToast_ === "function") {
-                  showHubTsToast_("다음 로그인부터 도우미를 자동으로 끕니다 (상단 [도우미]로 언제든 재실행)");
-                }
-              }
+              window.setHubHelpAlwaysOff_(Boolean(autoOffChk.checked), { showToast: true });
             });
           }
 
@@ -13980,7 +14279,8 @@
               const isAttActive = detectCurrentView_() === "attendance";
               fr.contentWindow.postMessage({
                 type: "CMS_HELP_MODE_SYNC",
-                enabled: Boolean(helpEnabled && isAttActive)
+                enabled: Boolean(helpEnabled && isAttActive),
+                alwaysOff: Boolean(helpAutoOff)
               }, "*");
             }
           } catch (_) {}
@@ -14033,6 +14333,196 @@
           return Boolean(helpEnabled);
         };
 
+        window.isHubHelpAlwaysOff_ = function() {
+          return Boolean(helpAutoOff);
+        };
+
+        window.setHubHelpAlwaysOff_ = function(alwaysOff, opts) {
+          const nextOff = Boolean(alwaysOff);
+          const o = opts || {};
+          helpAutoOff = nextOff;
+          let persisted = true;
+          try {
+            if (helpAutoOff) localStorage.setItem(HELP_AUTO_OFF_KEY, "1");
+            else localStorage.removeItem(HELP_AUTO_OFF_KEY);
+          } catch (_) {
+            persisted = false;
+          }
+          if (helpAutoOff) {
+            window.setHubHelpMode_(false, true);
+            if (o.showToast && typeof showHubTsToast_ === "function") {
+              showHubTsToast_(persisted
+                ? "도우미 항상 끄기가 설정되었습니다 (상단 [도우미] 또는 [설정]에서 언제든 다시 켤 수 있습니다)"
+                : "브라우저 저장 제한으로 이번 접속에만 적용됩니다");
+            }
+          } else {
+            if (o.openNow) {
+              window.setHubHelpMode_(true, true);
+            } else {
+              syncHelpButtonsUI_();
+              if (helpEnabled && dockEl && dockEl.classList.contains("show")) renderDock_(false);
+              window.syncHubHelpToStuttIframe_();
+            }
+            if (o.showToast && typeof showHubTsToast_ === "function") {
+              showHubTsToast_(persisted
+                ? "접속 시 도우미가 기본으로 켜지도록 설정되었습니다"
+                : "브라우저 저장 제한으로 이번 접속에만 적용됩니다");
+            }
+          }
+          if (typeof window.syncCmsParentSettingsUI_ === "function") window.syncCmsParentSettingsUI_();
+        };
+
+        function ensureCmsParentSettingsDom_() {
+          if (document.getElementById("cmsParentSettingsSheet") || !document.body) return;
+          const bd = document.createElement("div");
+          bd.id = "cmsParentSettingsBackdrop";
+          bd.className = "cms-ps-backdrop";
+          bd.addEventListener("click", function() { window.closeCmsParentSettings_(); });
+
+          const sh = document.createElement("aside");
+          sh.id = "cmsParentSettingsSheet";
+          sh.className = "cms-ps-sheet";
+          sh.setAttribute("role", "dialog");
+          sh.setAttribute("aria-modal", "true");
+          sh.setAttribute("aria-label", "화면 및 도우미 설정");
+          sh.innerHTML =
+            '<div class="cms-ps-head">' +
+              '<div><div class="cms-ps-eyebrow">Preferences</div><h2 class="cms-ps-title">화면 · 도우미 설정</h2></div>' +
+              '<button type="button" class="cms-ps-close" data-ps-act="close" aria-label="설정 닫기">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+              '</button>' +
+            '</div>' +
+            '<div class="cms-ps-body">' +
+              '<div>' +
+                '<div class="cms-ps-sec-label">사용 도우미</div>' +
+                '<div class="cms-ps-group">' +
+                  '<label class="cms-ps-row" for="cmsSwitchHelpAlwaysOff">' +
+                    '<div><div class="cms-ps-lbl">도우미 항상 끄기</div><div class="cms-ps-desc">기본은 접속 시 자동 켜짐입니다. 켜두면 다음 접속부터 자동으로 열리지 않습니다.</div></div>' +
+                    '<span class="cms-ps-switch-wrap"><input id="cmsSwitchHelpAlwaysOff" type="checkbox" switch role="switch"><span class="cms-ps-switch-ui"></span></span>' +
+                  '</label>' +
+                  '<button type="button" class="cms-ps-row is-btn" data-ps-act="toggle-help">' +
+                    '<div><div class="cms-ps-lbl" id="cmsPsToggleHelpLbl">지금 화면 도우미 켜기</div><div class="cms-ps-desc" id="cmsPsToggleHelpDesc">현재 화면의 버튼과 기능을 바로 안내받습니다</div></div>' +
+                    '<span class="cms-ps-state-chip" id="cmsPsHelpStateChip">켜짐</span>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+              '<div>' +
+                '<div class="cms-ps-sec-label">화면 보기</div>' +
+                '<div class="cms-ps-group">' +
+                  '<div class="cms-ps-row is-col">' +
+                    '<div><div class="cms-ps-lbl">글씨 크기</div><div class="cms-ps-desc">성적표와 출결 기록의 글씨 배율을 조절합니다</div></div>' +
+                    '<div class="cms-ps-seg" role="group" aria-label="글씨 크기">' +
+                      '<button type="button" data-ps-scale="1">보통</button>' +
+                      '<button type="button" data-ps-scale="1.12">크게</button>' +
+                      '<button type="button" data-ps-scale="1.22">더 크게</button>' +
+                      '<button type="button" data-ps-scale="1.32">매우 크게</button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="cms-ps-row is-col">' +
+                    '<div><div class="cms-ps-lbl">화면 테마</div><div class="cms-ps-desc">주간·야간 환경에 맞춰 밝기를 전환합니다</div></div>' +
+                    '<div class="cms-ps-seg" role="group" aria-label="화면 테마">' +
+                      '<button type="button" data-ps-theme="light">라이트</button>' +
+                      '<button type="button" data-ps-theme="dark">다크</button>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          sh.addEventListener("click", function(ev) {
+            const btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+            if (!btn) return;
+            const act = btn.getAttribute("data-ps-act");
+            if (act === "close") { window.closeCmsParentSettings_(); return; }
+            if (act === "toggle-help") {
+              window.closeCmsParentSettings_();
+              window.setHubHelpMode_(!helpEnabled, false);
+              return;
+            }
+            const sc = btn.getAttribute("data-ps-scale");
+            if (sc && typeof applyHubTextScale_ === "function") {
+              applyHubTextScale_(parseFloat(sc), false);
+              return;
+            }
+            const th = btn.getAttribute("data-ps-theme");
+            if (th && typeof applyCmsParentTheme_ === "function") {
+              applyCmsParentTheme_(th, false);
+            }
+          });
+          sh.addEventListener("change", function(ev) {
+            if (ev.target && ev.target.id === "cmsSwitchHelpAlwaysOff") {
+              const alwaysOffNow = Boolean(ev.target.checked);
+              window.setHubHelpAlwaysOff_(alwaysOffNow, { showToast: true, openNow: !alwaysOffNow });
+            }
+          });
+
+          document.body.appendChild(bd);
+          document.body.appendChild(sh);
+        }
+
+        window.syncCmsParentSettingsUI_ = function() {
+          const sh = document.getElementById("cmsParentSettingsSheet");
+          if (!sh) return;
+          const sw = sh.querySelector("#cmsSwitchHelpAlwaysOff");
+          if (sw) {
+            sw.checked = Boolean(helpAutoOff);
+            sw.setAttribute("aria-checked", helpAutoOff ? "true" : "false");
+          }
+          const lbl = sh.querySelector("#cmsPsToggleHelpLbl");
+          if (lbl) lbl.textContent = helpEnabled ? "지금 화면 도우미 끄기" : "지금 화면 도우미 켜기";
+          const desc = sh.querySelector("#cmsPsToggleHelpDesc");
+          if (desc) {
+            desc.textContent = helpEnabled
+              ? "현재 열려 있는 화면 안내를 잠시 닫습니다"
+              : (helpAutoOff
+                ? "현재 항상 꺼짐 상태입니다 (누르면 지금 화면에서만 다시 켭니다)"
+                : "현재 화면의 버튼과 기능을 바로 안내받습니다");
+          }
+          const chip = sh.querySelector("#cmsPsHelpStateChip");
+          if (chip) {
+            chip.textContent = helpEnabled ? "켜짐" : (helpAutoOff ? "항상 꺼짐" : "꺼짐");
+            chip.classList.toggle("is-off", !helpEnabled);
+          }
+          const curScale = (typeof hubTextScale_ === "number" && isFinite(hubTextScale_)) ? hubTextScale_ : 1;
+          sh.querySelectorAll("[data-ps-scale]").forEach(function(b) {
+            const v = parseFloat(b.getAttribute("data-ps-scale") || "1");
+            b.classList.toggle("is-active", Math.abs(v - curScale) < 0.03);
+          });
+          const curTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+          sh.querySelectorAll("[data-ps-theme]").forEach(function(b) {
+            b.classList.toggle("is-active", b.getAttribute("data-ps-theme") === curTheme);
+          });
+        };
+
+        let lastSettingsTriggerEl_ = null;
+
+        window.openCmsParentSettings_ = function() {
+          lastSettingsTriggerEl_ = document.activeElement && document.activeElement.focus ? document.activeElement : null;
+          ensureCmsParentSettingsDom_();
+          window.syncCmsParentSettingsUI_();
+          const bd = document.getElementById("cmsParentSettingsBackdrop");
+          const sh = document.getElementById("cmsParentSettingsSheet");
+          if (bd) bd.classList.add("is-open");
+          if (sh) {
+            sh.classList.add("is-open");
+            const focusTarget = sh.querySelector("#cmsSwitchHelpAlwaysOff") || sh.querySelector(".cms-ps-close");
+            if (focusTarget && typeof focusTarget.focus === "function") {
+              setTimeout(function() { try { focusTarget.focus({ preventScroll: true }); } catch (_) {} }, 40);
+            }
+          }
+        };
+
+        window.closeCmsParentSettings_ = function() {
+          const bd = document.getElementById("cmsParentSettingsBackdrop");
+          const sh = document.getElementById("cmsParentSettingsSheet");
+          if (bd) bd.classList.remove("is-open");
+          if (sh) sh.classList.remove("is-open");
+          if (lastSettingsTriggerEl_ && lastSettingsTriggerEl_.isConnected && typeof lastSettingsTriggerEl_.focus === "function") {
+            try { lastSettingsTriggerEl_.focus({ preventScroll: true }); } catch (_) {}
+          }
+          lastSettingsTriggerEl_ = null;
+        };
+
         window.setHubHelpMode_ = function(on, silent) {
           helpEnabled = Boolean(on);
           try {
@@ -14064,7 +14554,7 @@
 
         function isDirectInteractiveControl_(el) {
           if (!el || !el.closest) return false;
-          return Boolean(el.closest("input, textarea, select, label, [data-hub-help-btn], [data-hub-ts-btn], #hubLoginHelperToggleCard, #hubRememberToggleCard, #hubSavedProfilesStrip, #hubChildModal"));
+          return Boolean(el.closest("input, textarea, select, label, [data-hub-help-btn], [data-hub-ts-btn], [data-hub-settings-btn], #cmsParentSettingsSheet, #cmsParentSettingsBackdrop, #hubLoginHelperToggleCard, #hubRememberToggleCard, #hubSavedProfilesStrip, #hubChildModal"));
         }
 
         document.addEventListener("pointerdown", function(ev) {
@@ -14168,6 +14658,11 @@
 
         document.addEventListener("keydown", function(ev) {
           if (ev.key === "Escape") {
+            const sh = document.getElementById("cmsParentSettingsSheet");
+            if (sh && sh.classList.contains("is-open")) {
+              window.closeCmsParentSettings_();
+              return;
+            }
             if (helpEnabled) window.setHubHelpMode_(false);
             return;
           }
@@ -14194,7 +14689,7 @@
             for (let i = 0; i < mutations.length; i++) {
               const m = mutations[i];
               const mEl = (m.target && m.target.nodeType === 1) ? m.target : (m.target && m.target.parentElement);
-              if (mEl && mEl.closest && mEl.closest("#cmsHomeDraftCaption, #cmsHomeStage")) continue;
+              if (mEl && mEl.closest && mEl.closest("#cmsHomeDraftCaption, #cmsHomeStage, #cmsParentSettingsSheet, #cmsParentSettingsBackdrop")) continue;
               if (m.type === "childList") { hasStructural = true; break; }
               if (m.type === "attributes" && m.attributeName === "style") {
                 const tEl = m.target;
