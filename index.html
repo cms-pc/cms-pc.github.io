@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261220104533"></script>
+    <script src="/parent-edge-shim.js?v=20261220111739"></script>
     <script>
       (function initCmsParentThemeEarly_() {
         try {
@@ -13703,27 +13703,53 @@
             });
           });
 
-          // Veo 앰비언트 시네마 조건부 마운트 (영상 자산 등록 시에만 생성 · 미등록 시 요청 0건)
-          window.cmsMountParentVeo_ = function(stageEl, clipUrl) {
-            if (!stageEl || !clipUrl || reduced) return null;
+          // Veo 앰비언트 시네마 조건부 마운트 (영상 자산 등록 시에만 생성 · 미등록 시 요청 0건 · 테마/가시성 자동 동기화)
+          window.cmsMountParentVeo_ = function(stageEl, clipSpec) {
+            if (!stageEl || !clipSpec || reduced) return null;
+            if (navigator.connection && navigator.connection.saveData) return null;
+            const cfg = (typeof clipSpec === "string")
+              ? (/-light\.mp4/i.test(clipSpec) ? { light: clipSpec } : { dark: clipSpec })
+              : clipSpec;
+            if (!cfg || (!cfg.dark && !cfg.light)) return null;
             if (stageEl.querySelector(".cms-veo-video")) return stageEl.querySelector(".cms-veo-video");
             const v = document.createElement("video");
             v.className = "cms-veo-video";
-            v.muted = true; v.loop = true; v.playsInline = true;
+            v.muted = true; v.loop = true; v.playsInline = true; v.preload = "none";
             v.setAttribute("aria-hidden", "true");
-            v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;z-index:2;transition:opacity 0.55s cubic-bezier(0.22,1,0.36,1);";
-            let loaded = false, inV = true;
+            v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 48%;opacity:0;pointer-events:none;z-index:1;transition:opacity 0.55s cubic-bezier(0.22,1,0.36,1);";
+            let curUrl = "", ready = false, inV = true;
+            const pickUrl = function() {
+              const dk = document.documentElement.getAttribute("data-theme") === "dark";
+              return dk ? (cfg.dark || "") : (cfg.light || "");
+            };
             const syncPlay = function() {
-              if (document.hidden || !inV) { try { v.pause(); } catch (_) {} return; }
-              if (!loaded) { loaded = true; v.src = String(clipUrl); v.load(); }
+              const target = pickUrl();
+              if (!target || document.hidden || !inV) {
+                v.style.opacity = "0";
+                try { v.pause(); } catch (_) {}
+                return;
+              }
+              if (curUrl !== target) {
+                curUrl = target; ready = false; v.style.opacity = "0";
+                v.src = String(target); v.load();
+              } else if (ready) {
+                v.style.opacity = "1";
+              }
               const pr = v.play(); if (pr && pr.catch) pr.catch(function() {});
             };
-            v.addEventListener("canplaythrough", function() { v.style.opacity = "1"; }, { once: true });
-            v.addEventListener("error", function() { try { v.remove(); } catch (_) {} }, { once: true });
-            stageEl.insertBefore(v, stageEl.firstChild);
+            v.addEventListener("canplaythrough", function() {
+              ready = true;
+              if (!document.hidden && inV && pickUrl() === curUrl) v.style.opacity = "1";
+            });
+            v.addEventListener("error", function() { v.style.opacity = "0"; try { v.pause(); } catch (_) {} });
+            const cvEl = stageEl.querySelector(".cms-at-canvas");
+            stageEl.insertBefore(v, cvEl || stageEl.firstChild);
             if (typeof IntersectionObserver !== "undefined") {
               new IntersectionObserver(function(es) { inV = Boolean(es[0] && es[0].isIntersecting); syncPlay(); }, { threshold: 0.05 }).observe(stageEl);
             } else syncPlay();
+            if (typeof MutationObserver !== "undefined") {
+              new MutationObserver(syncPlay).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+            }
             document.addEventListener("visibilitychange", syncPlay);
             return v;
           };
