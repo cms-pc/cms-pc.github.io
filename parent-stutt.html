@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-  <script src="/parent-stutt-shim.js?v=20261220123230"></script>
+  <script src="/parent-stutt-shim.js?v=20261220152114"></script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -7362,6 +7362,26 @@
     const bg = document.getElementById("stMlnModalBackdrop");
     if (bg) bg.remove();
   }
+
+  window.__cmsStuttCloseTopOverlay_ = function() {
+    try {
+      const mlnBg = document.getElementById("stMlnModalBackdrop");
+      if (mlnBg) {
+        closeStPublishedLectureNote_();
+        return true;
+      }
+      if (typeof ST_STATE !== "undefined" && ST_STATE && ST_STATE.videoPseudoFs) {
+        ST_STATE.videoPseudoFs = false;
+        if (typeof syncStFullscreenUi_ === "function") syncStFullscreenUi_();
+        return true;
+      }
+      if (typeof ST_STATE !== "undefined" && ST_STATE && ST_STATE.activeVideo) {
+        closeStInlineVideo(false);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  };
 
   function stEscMath_(raw) {
     const cmdRe = /\\(?:text|textbf|mathrm|mathbb|frac|dfrac|sqrt|pi|theta|alpha|beta|gamma|cdot|times|le|leq|ge|geq|ne|neq|equiv|sim|cong|implies|Rightarrow|iff|to|quad|triangle|angle|overline|sum|prod|int|lim|infty|log|ln|sin|cos|tan|circ|degree|bmod|pmod|binom|left|right)\b/;

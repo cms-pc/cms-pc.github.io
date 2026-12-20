@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261220123230"></script>
+    <script src="/parent-edge-shim.js?v=20261220152114"></script>
     <script>
       (function initCmsParentThemeEarly_() {
         try {
@@ -6599,6 +6599,756 @@
         else pwRunner_.changeStudentKey(name, erpId, currentKey, newKey);
       }
 
+      // === CMS_BACK_GUARD_CORE_START ===
+(function (root) {
+  "use strict";
+  if (!root || typeof root !== "object") return;
+  if (root.CMSBackGuard && root.CMSBackGuard.__v === 1) return;
+
+  var TOAST_ID = "cmsBackGuardToast";
+  var STYLE_ID = "cmsBackGuardStyle";
+
+  function clonePlain_(obj) {
+    var out = {};
+    if (obj && typeof obj === "object") {
+      try {
+        var keys = Object.keys(obj);
+        for (var i = 0; i < keys.length; i++) out[keys[i]] = obj[keys[i]];
+      } catch (_) {}
+    }
+    return out;
+  }
+
+  function hasUserActivation_() {
+    try {
+      var ua = root.navigator && root.navigator.userActivation;
+      if (!ua) return true;
+      return Boolean(ua.isActive || ua.hasBeenActive);
+    } catch (_) {
+      return true;
+    }
+  }
+
+  function currentCleanUrl_() {
+    try {
+      return String(root.location.pathname || "/") + String(root.location.search || "") + String(root.location.hash || "");
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function ensureToastStyle_() {
+    if (typeof document === "undefined" || !document.head) return;
+    if (document.getElementById(STYLE_ID)) return;
+    var st = document.createElement("style");
+    st.id = STYLE_ID;
+    st.textContent =
+      "#" + TOAST_ID + "{" +
+        "position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));" +
+        "transform:translate3d(-50%,14px,0);opacity:0;pointer-events:none;z-index:2147483000;" +
+        "display:inline-flex;align-items:center;gap:8px;max-width:min(92vw,360px);" +
+        "padding:10px 15px;border-radius:4px;background:#15231E;color:#F8FAF9;" +
+        "border:1px solid rgba(255,255,255,0.16);box-shadow:2px 2px 0 0 rgba(10,18,15,0.24);" +
+        "font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;" +
+        "font-size:13px;font-weight:600;line-height:1.38;letter-spacing:-0.015em;word-break:keep-all;white-space:nowrap;" +
+        "transition:opacity 180ms cubic-bezier(0.22,1,0.36,1),transform 180ms cubic-bezier(0.22,1,0.36,1);" +
+      "}" +
+      "#" + TOAST_ID + ".is-show{opacity:1;transform:translate3d(-50%,0,0);}" +
+      "#" + TOAST_ID + " svg{flex:0 0 16px;width:16px;height:16px;}" +
+      "html[data-theme='dark'] #" + TOAST_ID + ",body.dark-mode #" + TOAST_ID + ",html.dark #" + TOAST_ID + "{" +
+        "background:#F7F6F1;color:#14201B;border-color:rgba(20,32,27,0.18);box-shadow:2px 2px 0 0 rgba(0,0,0,0.32);" +
+      "}" +
+      "@media (max-width:768px){#" + TOAST_ID + "{bottom:calc(82px + env(safe-area-inset-bottom,0px));font-size:12.5px;padding:9px 14px;}}" +
+      "@media (prefers-reduced-motion:reduce){#" + TOAST_ID + "{transition:none;}}" +
+      "@media print{#" + TOAST_ID + "{display:none!important;}}";
+    document.head.appendChild(st);
+  }
+
+  function showToastEl_(msg) {
+    if (typeof document === "undefined" || !document.body) return;
+    ensureToastStyle_();
+    var el = document.getElementById(TOAST_ID);
+    if (!el) {
+      el = document.createElement("div");
+      el.id = TOAST_ID;
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      el.setAttribute("aria-atomic", "true");
+      document.body.appendChild(el);
+    }
+    el.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M15 18l-6-6 6-6"/>' +
+      "</svg>" +
+      "<span></span>";
+    var sp = el.querySelector("span");
+    if (sp) sp.textContent = String(msg || "한 번 더 누르면 페이지를 나갑니다");
+    void el.offsetWidth;
+    el.classList.add("is-show");
+  }
+
+  function hideToastEl_() {
+    if (typeof document === "undefined") return;
+    var el = document.getElementById(TOAST_ID);
+    if (el) el.classList.remove("is-show");
+  }
+
+  function detectPrevSameOriginMpa_() {
+    try {
+      var curOrigin = root.location && root.location.origin;
+      var curPath = String((root.location && root.location.pathname) || "/").replace(/\/+$/, "") || "/";
+      if (!curOrigin || curOrigin === "null") return false;
+      if (root.navigation && typeof root.navigation.entries === "function" && root.navigation.currentEntry) {
+        var entries = root.navigation.entries();
+        var curNavIdx = root.navigation.currentEntry.index;
+        // Walk backwards past any of our own same-pathname guard entries
+        for (var i = curNavIdx - 1; i >= 0; i--) {
+          var ent = entries[i];
+          if (!ent || !ent.url) continue;
+          var u = new URL(ent.url);
+          if (u.origin !== curOrigin) return false;
+          var p = String(u.pathname || "/").replace(/\/+$/, "") || "/";
+          if (p !== curPath) return true;
+        }
+        return false;
+      }
+      // Fallback for Safari/Firefox without Navigation API
+      var ref = String(document.referrer || "").trim();
+      if (!ref) return false;
+      var refUrl = new URL(ref);
+      if (refUrl.origin !== curOrigin) return false;
+      var refPath = String(refUrl.pathname || "/").replace(/\/+$/, "") || "/";
+      if (refPath === curPath) return false;
+      // Avoid stale referrer after reload
+      try {
+        var navEntries = root.performance && root.performance.getEntriesByType ? root.performance.getEntriesByType("navigation") : [];
+        if (navEntries && navEntries[0] && navEntries[0].type === "reload") return false;
+      } catch (_) {}
+      return Boolean(root.history && root.history.length > 1);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  var state = {
+    inited: false,
+    disabled: false,
+    mode: "spa",
+    docId: "",
+    baseEntryId: "",
+    guardEntryId: "",
+    entrySeq: 0,
+    curIdx: 0,
+    curEntryId: "",
+    armed: false,
+    inPopstate: false,
+    pendingTargetEntryId: "",
+    pendingTargetTimer: null,
+    pendingReplaceAfterPop: null,
+    exitTimer: null,
+    exitWindowMs: 2200,
+    exitMessage: "한 번 더 누르면 페이지를 나갑니다",
+    lastPushMs: 0,
+    lastSig: "",
+    lastAppData: null,
+    mpaPassedBack: false,
+    overlays: [],
+    opts: null
+  };
+
+  function nextEntryId_() {
+    state.entrySeq += 1;
+    return state.docId + "_" + state.entrySeq;
+  }
+
+  function clearPendingTarget_() {
+    state.pendingTargetEntryId = "";
+    state.pendingReplaceAfterPop = null;
+    if (state.pendingTargetTimer) {
+      clearTimeout(state.pendingTargetTimer);
+      state.pendingTargetTimer = null;
+    }
+  }
+
+  function setPendingTarget_(entryId, replaceAfter) {
+    clearPendingTarget_();
+    state.pendingTargetEntryId = String(entryId || "");
+    state.pendingReplaceAfterPop = replaceAfter || null;
+    state.pendingTargetTimer = setTimeout(function () {
+      state.pendingTargetEntryId = "";
+      state.pendingReplaceAfterPop = null;
+      state.pendingTargetTimer = null;
+    }, 650);
+  }
+
+  function clearExitTimer_() {
+    if (state.exitTimer) {
+      clearTimeout(state.exitTimer);
+      state.exitTimer = null;
+    }
+    hideToastEl_();
+  }
+
+  function buildPayload_(kind, idx, entryId, appData) {
+    var base = clonePlain_(appData);
+    base.__cmsBg = kind;
+    base.__cmsBgDoc = state.docId;
+    base.__cmsBgIdx = idx;
+    base.__cmsBgEntryId = entryId;
+    return base;
+  }
+
+  function captureAppData_(overrides) {
+    if (state.opts && typeof state.opts.captureState === "function") {
+      try {
+        var d = state.opts.captureState(overrides);
+        if (d && typeof d === "object") return d;
+      } catch (_) {}
+    }
+    return clonePlain_(overrides);
+  }
+
+  function getSig_(appData) {
+    if (state.opts && typeof state.opts.getSig === "function") {
+      try { return String(state.opts.getSig(appData) || ""); } catch (_) {}
+    }
+    if (appData && appData.sig != null) return String(appData.sig);
+    if (appData && appData.view != null) return String(appData.view);
+    return "";
+  }
+
+  function armGuard_(fromGesture) {
+    if (state.disabled || !state.inited || state.armed) return false;
+    if (!root.history || typeof root.history.pushState !== "function") return false;
+    if (fromGesture && !hasUserActivation_()) return false;
+    try {
+      var appData = captureAppData_();
+      var gId = nextEntryId_();
+      var payload = buildPayload_("guard", 1, gId, appData);
+      root.history.pushState(payload, "", currentCleanUrl_());
+      state.armed = true;
+      state.guardEntryId = gId;
+      state.curIdx = 1;
+      state.curEntryId = gId;
+      state.lastSig = getSig_(appData);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function onFirstActivation_(ev) {
+    if (state.disabled || !state.inited) return;
+    if (ev && ev.type === "keydown" && ev.key === "Escape") return;
+    if (!hasUserActivation_()) return;
+    if (!state.armed) {
+      armGuard_(true);
+    } else if (state.curIdx === 0 && !state.exitTimer) {
+      // If pointer somehow sits at base outside an exit window, re-push fresh guard on gesture
+      try {
+        var appData = captureAppData_();
+        var gId = nextEntryId_();
+        root.history.pushState(buildPayload_("guard", 1, gId, appData), "", currentCleanUrl_());
+        state.guardEntryId = gId;
+        state.curIdx = 1;
+        state.curEntryId = gId;
+        state.lastSig = getSig_(appData);
+      } catch (_) {}
+    }
+  }
+
+  function closeTopOverlay_() {
+    var list = state.overlays.slice().sort(function (a, b) {
+      if (b.priority !== a.priority) return b.priority - a.priority;
+      return b.order - a.order;
+    });
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      try {
+        if (typeof item.isOpen === "function" && item.isOpen()) {
+          if (typeof item.close === "function") {
+            var res = item.close();
+            if (res !== false) return true;
+          }
+        }
+      } catch (_) {}
+    }
+    return false;
+  }
+
+  function triggerDoubleBackGuard_() {
+    clearExitTimer_();
+    showToastEl_(state.exitMessage);
+    var expectedBaseId = state.baseEntryId;
+    state.exitTimer = setTimeout(function () {
+      state.exitTimer = null;
+      hideToastEl_();
+      if (state.disabled || state.curIdx !== 0 || state.curEntryId !== expectedBaseId) return;
+      var hs = root.history && root.history.state;
+      if (!hs || hs.__cmsBgEntryId !== expectedBaseId) return;
+      // Return pointer to existing GUARD(1) entry without creating a new un-activated pushState
+      if (state.guardEntryId) {
+        setPendingTarget_(state.guardEntryId);
+        try { root.history.forward(); } catch (_) { clearPendingTarget_(); }
+      }
+    }, state.exitWindowMs);
+  }
+
+  function handlePopstate_(ev) {
+    if (state.disabled || !state.inited) return;
+    var hs = ev && ev.state;
+    var isOurs = Boolean(hs && hs.__cmsBgDoc === state.docId && typeof hs.__cmsBgIdx === "number");
+    var nextIdx = isOurs ? hs.__cmsBgIdx : 0;
+    var nextEntryId = isOurs ? String(hs.__cmsBgEntryId || "") : "";
+
+    // 1) Exact-entry suppression for our own programmatic history.forward() / history.go(-n)
+    if (state.pendingTargetEntryId && nextEntryId && nextEntryId === state.pendingTargetEntryId) {
+      var deferredReplace = state.pendingReplaceAfterPop;
+      clearPendingTarget_();
+      state.curIdx = nextIdx;
+      state.curEntryId = nextEntryId;
+      if (nextIdx === 1) state.guardEntryId = nextEntryId;
+      state.lastSig = getSig_(hs);
+      if (deferredReplace) {
+        replaceState_(deferredReplace === true ? null : deferredReplace);
+      }
+      return;
+    }
+
+    var prevIdx = state.curIdx;
+    var prevEntryId = state.curEntryId;
+    var isBack = nextIdx < prevIdx;
+
+    clearPendingTarget_();
+    clearExitTimer_();
+
+    // 2) Priority 1: On Back navigation, close top-most open modal/drawer/overlay & stay on current screen
+    if (isBack && closeTopOverlay_()) {
+      if (prevEntryId) {
+        setPendingTarget_(prevEntryId);
+        try {
+          root.history.forward();
+          return;
+        } catch (_) {
+          clearPendingTarget_();
+        }
+      }
+      // Fallback if forward unavailable
+      try {
+        var stayData = captureAppData_();
+        var stayId = nextEntryId_();
+        var stayIdx = Math.max(1, prevIdx);
+        root.history.pushState(buildPayload_(stayIdx === 1 ? "guard" : "view", stayIdx, stayId, stayData), "", currentCleanUrl_());
+        state.curIdx = stayIdx;
+        state.curEntryId = stayId;
+        if (stayIdx === 1) state.guardEntryId = stayId;
+      } catch (_) {}
+      return;
+    }
+
+    // 3) Reached BASE sentinel (idx === 0)
+    if (nextIdx === 0 && (isOurs ? hs.__cmsBg === "base" : prevIdx >= 1)) {
+      state.curIdx = 0;
+      if (nextEntryId) state.baseEntryId = nextEntryId;
+      state.curEntryId = state.baseEntryId;
+
+      // MPA mode: if previous entry is another same-origin page inside this site, navigate seamlessly back to it
+      if (state.mode === "mpa" && !state.mpaPassedBack && detectPrevSameOriginMpa_()) {
+        state.mpaPassedBack = true;
+        try { root.history.back(); } catch (_) {}
+        return;
+      }
+
+      // If logged in & currently on a non-home screen (e.g. deep-link landing), return to Home first
+      var canGoHome = Boolean(
+        state.opts &&
+        typeof state.opts.isAtHome === "function" &&
+        typeof state.opts.goHome === "function" &&
+        !state.opts.isAtHome()
+      );
+      if (canGoHome) {
+        state.inPopstate = true;
+        try { state.opts.goHome({ fromHistory: true }); } catch (_) {}
+        state.inPopstate = false;
+        // Move forward onto guard(1) and refresh its state to Home immediately on arrival
+        var fwdTarget = state.guardEntryId || prevEntryId;
+        if (fwdTarget) {
+          setPendingTarget_(fwdTarget, true);
+          try {
+            root.history.forward();
+            return;
+          } catch (_) {
+            clearPendingTarget_();
+          }
+        }
+        return;
+      }
+
+      // Already on Home / Login / Site Entry -> Double-Back Exit Guard (2.2s)
+      if (!state.guardEntryId && prevEntryId) state.guardEntryId = prevEntryId;
+      triggerDoubleBackGuard_();
+      return;
+    }
+
+    // 4) Normal internal SPA view / workspace / tab history transition (nextIdx >= 1)
+    state.curIdx = nextIdx;
+    state.curEntryId = nextEntryId;
+    if (nextIdx === 1 && nextEntryId) state.guardEntryId = nextEntryId;
+    state.lastSig = getSig_(hs);
+
+    if (state.opts && typeof state.opts.applyState === "function") {
+      state.inPopstate = true;
+      try {
+        state.opts.applyState(hs, { isBack: isBack, isOurs: isOurs, nextIdx: nextIdx, prevIdx: prevIdx });
+      } finally {
+        state.inPopstate = false;
+      }
+    }
+  }
+
+  function replaceState_(overrides, optUrl) {
+    if (state.disabled || !state.inited) return;
+    if (!root.history || typeof root.history.replaceState !== "function") return;
+    try {
+      var cur = root.history.state;
+      var kind = (cur && cur.__cmsBgDoc === state.docId && cur.__cmsBg) ? cur.__cmsBg : (state.curIdx <= 0 ? "base" : (state.curIdx === 1 ? "guard" : "view"));
+      var idx = (cur && cur.__cmsBgDoc === state.docId && typeof cur.__cmsBgIdx === "number") ? cur.__cmsBgIdx : state.curIdx;
+      var eid = (cur && cur.__cmsBgDoc === state.docId && cur.__cmsBgEntryId) ? cur.__cmsBgEntryId : (state.curEntryId || state.baseEntryId);
+      var appData = captureAppData_(overrides);
+      var url = optUrl != null ? String(optUrl) : currentCleanUrl_();
+      root.history.replaceState(buildPayload_(kind, idx, eid, appData), "", url);
+      state.curIdx = idx;
+      state.curEntryId = eid;
+      state.lastSig = getSig_(appData);
+      state.lastAppData = appData;
+    } catch (_) {}
+  }
+
+  function pushView_(overrides, opt) {
+    if (state.disabled || !state.inited || state.inPopstate) return;
+    if (!root.history || typeof root.history.pushState !== "function") return;
+    var mode = (opt && opt.mode) || "push";
+    var url = (opt && opt.url != null) ? String(opt.url) : currentCleanUrl_();
+    var appData = captureAppData_(overrides);
+    var sig = getSig_(appData);
+
+    if (mode === "replace") {
+      replaceState_(overrides, url);
+      return;
+    }
+    if (sig && sig === state.lastSig && state.curIdx >= 1) {
+      replaceState_(overrides, url);
+      return;
+    }
+
+    // Ensure GUARD(1) sits between BASE(0) and any SUBVIEW(>=2), only under user activation
+    if (!state.armed || state.curIdx === 0) {
+      if (!hasUserActivation_()) {
+        replaceState_(overrides, url);
+        return;
+      }
+      clearExitTimer_();
+      var prevAppData = (opt && opt.prevState) ? clonePlain_(opt.prevState) : (state.lastAppData ? clonePlain_(state.lastAppData) : captureAppData_());
+      try {
+        var gId = nextEntryId_();
+        root.history.pushState(buildPayload_("guard", 1, gId, prevAppData), "", currentCleanUrl_());
+        state.armed = true;
+        state.guardEntryId = gId;
+        state.curIdx = 1;
+        state.curEntryId = gId;
+      } catch (_) {}
+    }
+
+    var now = Date.now();
+    // Collapse chained calls within 120ms into a single back step (when already above guard)
+    if (state.curIdx >= 2 && state.lastPushMs > 0 && (now - state.lastPushMs) < 120) {
+      replaceState_(overrides, url);
+      return;
+    }
+
+    try {
+      clearExitTimer_();
+      var nextIdx = Math.max(2, state.curIdx + 1);
+      var eid = nextEntryId_();
+      root.history.pushState(buildPayload_("view", nextIdx, eid, appData), "", url);
+      state.curIdx = nextIdx;
+      state.curEntryId = eid;
+      state.lastSig = sig;
+      state.lastAppData = appData;
+      state.lastPushMs = now;
+    } catch (_) {}
+  }
+
+  function unwindToHome_(homeOverrides) {
+    if (state.disabled || !state.inited || state.inPopstate) return;
+    clearExitTimer_();
+    if (state.armed && state.curIdx > 1 && state.guardEntryId) {
+      var delta = state.curIdx - 1;
+      setPendingTarget_(state.guardEntryId, homeOverrides || true);
+      state.curIdx = 1;
+      state.curEntryId = state.guardEntryId;
+      try {
+        root.history.go(-delta);
+        return;
+      } catch (_) {
+        clearPendingTarget_();
+      }
+    }
+    replaceState_(homeOverrides);
+  }
+
+  function resetToRoot_(rootOverrides) {
+    unwindToHome_(rootOverrides);
+  }
+
+  function init_(opts) {
+    if (state.inited) {
+      if (opts) {
+        state.opts = Object.assign({}, state.opts || {}, opts);
+        if (opts.mode) state.mode = opts.mode;
+        if (opts.exitMessage) state.exitMessage = String(opts.exitMessage);
+      }
+      return;
+    }
+    state.opts = opts || {};
+    state.mode = state.opts.mode === "mpa" ? "mpa" : "spa";
+    if (state.opts.exitMessage) state.exitMessage = String(state.opts.exitMessage);
+    if (state.opts.exitWindowMs > 500) state.exitWindowMs = Number(state.opts.exitWindowMs);
+
+    if (state.opts.disabled === true) {
+      state.disabled = true;
+      state.inited = true;
+      return;
+    }
+
+    state.inited = true;
+    var existing = null;
+    try { existing = root.history && root.history.state; } catch (_) {}
+
+    // Preserve existing guard state across page reload / bfcache restore
+    if (existing && typeof existing === "object" && existing.__cmsBgDoc && typeof existing.__cmsBgIdx === "number") {
+      state.docId = String(existing.__cmsBgDoc);
+      state.curIdx = existing.__cmsBgIdx;
+      state.curEntryId = String(existing.__cmsBgEntryId || "");
+      state.armed = state.curIdx >= 1;
+      if (state.curIdx === 0) state.baseEntryId = state.curEntryId;
+      if (state.curIdx === 1) state.guardEntryId = state.curEntryId;
+      state.lastSig = getSig_(existing);
+    } else {
+      state.docId = "bg_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+      state.baseEntryId = nextEntryId_();
+      state.curIdx = 0;
+      state.curEntryId = state.baseEntryId;
+      state.armed = false;
+      try {
+        if (root.history && typeof root.history.replaceState === "function") {
+          var initData = captureAppData_();
+          root.history.replaceState(buildPayload_("base", 0, state.baseEntryId, initData), "", currentCleanUrl_());
+          state.lastSig = getSig_(initData);
+          state.lastAppData = initData;
+        }
+      } catch (_) {}
+    }
+
+    root.addEventListener("popstate", handlePopstate_);
+    root.addEventListener("pageshow", function (ev) {
+      if (state.disabled) return;
+      state.mpaPassedBack = false;
+      clearExitTimer_();
+      if (state.opts && typeof state.opts.onPageShow === "function") {
+        try { state.opts.onPageShow(ev); } catch (_) {}
+      }
+    });
+    root.addEventListener("pagehide", function (ev) {
+      clearExitTimer_();
+      if (state.opts && typeof state.opts.onPageHide === "function") {
+        try { state.opts.onPageHide(ev); } catch (_) {}
+      }
+    });
+
+    // Only real user-activation events arm BASE(0) -> GUARD(1) (touchstart/pointerdown excluded per HTML spec)
+    var actEvents = ["pointerup", "touchend", "click", "keydown"];
+    for (var i = 0; i < actEvents.length; i++) {
+      root.addEventListener(actEvents[i], onFirstActivation_, { capture: true, passive: true });
+    }
+  }
+
+  var regSeq_ = 0;
+  function registerOverlay_(entry) {
+    if (!entry || typeof entry.isOpen !== "function" || typeof entry.close !== "function") return;
+    var id = String(entry.id || ("ov_" + (++regSeq_)));
+    for (var i = 0; i < state.overlays.length; i++) {
+      if (state.overlays[i].id === id) {
+        state.overlays[i] = { id: id, priority: Number(entry.priority || 50), order: state.overlays[i].order, isOpen: entry.isOpen, close: entry.close };
+        return;
+      }
+    }
+    state.overlays.push({
+      id: id,
+      priority: Number(entry.priority || 50),
+      order: ++regSeq_,
+      isOpen: entry.isOpen,
+      close: entry.close
+    });
+  }
+
+  root.CMSBackGuard = {
+    __v: 1,
+    init: init_,
+    disable: function () {
+      state.disabled = true;
+      clearExitTimer_();
+      clearPendingTarget_();
+    },
+    isDisabled: function () { return state.disabled; },
+    isInPopstate: function () { return state.inPopstate; },
+    getCurIdx: function () { return state.curIdx; },
+    registerOverlay: registerOverlay_,
+    closeTopOverlay: closeTopOverlay_,
+    pushView: pushView_,
+    replaceState: replaceState_,
+    replaceUrl: function (url) { replaceState_(null, url); },
+    unwindToHome: unwindToHome_,
+    resetToRoot: resetToRoot_,
+    showToast: showToastEl_,
+    hideToast: hideToastEl_
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+      // === CMS_BACK_GUARD_CORE_END ===
+
+      let parentAuthEpoch_ = 0;
+      function getParentHubActiveView_() {
+        if (!currentStudentInfo || !currentStudentInfo.erpId) return "login";
+        const att = document.getElementById("attendanceAppPane");
+        if (att && att.style.display !== "none") return "attendance";
+        const nsn = document.getElementById("naesinDashboard");
+        if (nsn && nsn.style.display !== "none") return "naesin";
+        const mmk = document.getElementById("mmockDashboard");
+        if (mmk && mmk.style.display !== "none") return "mmock";
+        const dash = document.getElementById("dashboard");
+        if (dash && dash.style.display !== "none") return "report";
+        return "home";
+      }
+
+      function initParentBackGuard_() {
+        if (!window.CMSBackGuard || typeof window.CMSBackGuard.init !== "function") return;
+        const isTopEmbed = Boolean(
+          IN_PORTAL_EMBED ||
+          /[?&](inportal|embed)=1/i.test(String(window.location.search || "")) ||
+          (window.self !== window.top && String(window.location.hostname || "").indexOf("googleusercontent.com") < 0)
+        );
+        window.CMSBackGuard.init({
+          mode: "spa",
+          disabled: isTopEmbed,
+          captureState: function(ov) {
+            return { view: (ov && ov.view) ? String(ov.view) : getParentHubActiveView_() };
+          },
+          getSig: function(st) { return st && st.view ? String(st.view) : ""; },
+          isAtHome: function() {
+            const v = getParentHubActiveView_();
+            return v === "home" || v === "login";
+          },
+          goHome: function(opt) {
+            if (currentStudentInfo && currentStudentInfo.erpId) {
+              backToHubHome({ fromHistory: Boolean(opt && opt.fromHistory) });
+            }
+          },
+          applyState: function(st) {
+            if (!currentStudentInfo || !currentStudentInfo.erpId) {
+              if (typeof closeNaesinSolModal_ === "function") closeNaesinSolModal_();
+              if (typeof closeHubChildModal_ === "function") closeHubChildModal_();
+              const idsToHide = ["hubSubNav", "attendanceAppPane", "hubHomeBox", "dashboard", "naesinDashboard", "mmockDashboard"];
+              idsToHide.forEach(function(id) { var el = document.getElementById(id); if (el) el.style.display = "none"; });
+              const lb = document.getElementById("loginBox");
+              if (lb) lb.style.display = "block";
+              return;
+            }
+            const target = (st && st.view) ? String(st.view) : "home";
+            if (target === "home" || target === "login") {
+              backToHubHome({ fromHistory: true });
+            } else if (target === "attendance" || target === "report" || target === "naesin" || target === "mmock") {
+              openHubApp(target, { fromHistory: true });
+            } else {
+              backToHubHome({ fromHistory: true });
+            }
+          },
+          onPageShow: function(ev) {
+            if (ev && ev.persisted && (!currentStudentInfo || !currentStudentInfo.erpId)) {
+              const idsToHide = ["hubSubNav", "attendanceAppPane", "hubHomeBox", "dashboard", "naesinDashboard", "mmockDashboard"];
+              idsToHide.forEach(function(id) { var el = document.getElementById(id); if (el) el.style.display = "none"; });
+              const lb = document.getElementById("loginBox");
+              if (lb) lb.style.display = "block";
+            }
+          }
+        });
+
+        window.CMSBackGuard.registerOverlay({
+          id: "parent_naesin_sol",
+          priority: 90,
+          isOpen: function() {
+            var el = document.getElementById("naesinSolModal");
+            return Boolean(el && el.classList.contains("open"));
+          },
+          close: function() { closeNaesinSolModal_(); }
+        });
+        window.CMSBackGuard.registerOverlay({
+          id: "parent_child_modal",
+          priority: 85,
+          isOpen: function() {
+            var el = document.getElementById("hubChildModal");
+            return Boolean(el && el.classList.contains("open"));
+          },
+          close: function() { closeHubChildModal_(); }
+        });
+        window.CMSBackGuard.registerOverlay({
+          id: "parent_help_mode",
+          priority: 75,
+          isOpen: function() {
+            return Boolean(typeof window.isHubHelpEnabled_ === "function" && window.isHubHelpEnabled_());
+          },
+          close: function() {
+            if (typeof setHubHelpMode_ === "function") setHubHelpMode_(false);
+          }
+        });
+        window.CMSBackGuard.registerOverlay({
+          id: "parent_stutt_overlay",
+          priority: 70,
+          isOpen: function() {
+            var pane = document.getElementById("attendanceAppPane");
+            if (!pane || pane.style.display === "none") return false;
+            try {
+              var fr = document.getElementById("hubStuttIframe");
+              if (!fr || !fr.contentWindow || typeof fr.contentWindow.__cmsStuttCloseTopOverlay_ !== "function") return false;
+              var doc = fr.contentWindow.document;
+              if (doc && doc.getElementById("stMlnModalBackdrop")) return true;
+              if (fr.contentWindow.ST_STATE && (fr.contentWindow.ST_STATE.videoPseudoFs || fr.contentWindow.ST_STATE.activeVideo)) return true;
+            } catch (_) {}
+            return false;
+          },
+          close: function() {
+            try {
+              var fr = document.getElementById("hubStuttIframe");
+              if (fr && fr.contentWindow && typeof fr.contentWindow.__cmsStuttCloseTopOverlay_ === "function") {
+                return fr.contentWindow.__cmsStuttCloseTopOverlay_();
+              }
+            } catch (_) {}
+            return false;
+          }
+        });
+        window.CMSBackGuard.registerOverlay({
+          id: "parent_pw_box",
+          priority: 60,
+          isOpen: function() {
+            var lb = document.getElementById("loginBox");
+            var pw = document.getElementById("pwChangeBox");
+            return Boolean(lb && lb.style.display !== "none" && pw && pw.style.display === "block");
+          },
+          close: function() {
+            if (typeof togglePwBox === "function") togglePwBox();
+          }
+        });
+      }
+
       const PORTAL_STUTT_WEBAPP_URL = "";
       let IN_PORTAL_EMBED = (document.body && document.body.getAttribute && document.body.getAttribute("data-in-portal") === "1");
       let hubReportInitialized = false;
@@ -6606,11 +7356,13 @@
       let hubStuttFrameLoaded = false;
       let studentStuttToken = "";
       let studentStuttUrl = "";
+      initParentBackGuard_();
 
       if (typeof google !== "undefined" && google.script && google.script.url && typeof google.script.url.getLocation === "function") {
         google.script.url.getLocation(function(loc) {
           if (loc && loc.parameter && String(loc.parameter.inportal || "").trim() === "1") {
             IN_PORTAL_EMBED = true;
+            if (window.CMSBackGuard) window.CMSBackGuard.disable();
             if (typeof postMessageToPortalHost_ === "function") {
               postMessageToPortalHost_({ type: "CMS_PARENTHUB_READY" });
             }
@@ -6919,7 +7671,11 @@
         }
       }
 
-      function backToHubHome() {
+      function backToHubHome(opt) {
+        const fromHistory = Boolean(opt && opt.fromHistory);
+        const replaceOnly = Boolean(opt && opt.replaceOnly);
+        if (typeof closeNaesinSolModal_ === "function") closeNaesinSolModal_();
+        if (typeof closeHubChildModal_ === "function") closeHubChildModal_();
         if (document.body) document.body.classList.remove("is-att-mode");
         syncNaesinLauncherVisibility_();
         document.getElementById("hubSubNav").style.display = "none";
@@ -6936,10 +7692,16 @@
         document.getElementById("hubHomeBox").style.display = "block";
         if (typeof window.__cmsKickHomeHero === "function") window.__cmsKickHomeHero();
         if (typeof refreshHubHelpForCurrentView_ === "function") refreshHubHelpForCurrentView_(true);
+        if (!fromHistory && window.CMSBackGuard) {
+          if (replaceOnly) window.CMSBackGuard.replaceState({ view: "home" });
+          else window.CMSBackGuard.unwindToHome({ view: "home" });
+        }
       }
 
-      function openHubApp(appKey) {
+      function openHubApp(appKey, opt) {
+        const fromHistory = Boolean(opt && opt.fromHistory);
         if (!currentStudentInfo || !currentStudentInfo.erpId) return;
+        const prevViewForHist_ = getParentHubActiveView_();
         const nsnDash = document.getElementById("naesinDashboard");
         const mmkDash = document.getElementById("mmockDashboard");
         const segAtt = document.getElementById("hubSegAttBtn");
@@ -6980,12 +7742,13 @@
             setTimeout(syncHubHelpToStuttIframe_, 90);
             setTimeout(syncHubHelpToStuttIframe_, 320);
           }
+          if (!fromHistory && window.CMSBackGuard) window.CMSBackGuard.pushView({ view: "attendance" }, { prevState: { view: prevViewForHist_ } });
           return;
         }
 
         if (appKey === "naesin") {
           if (!isNaesinEligible_()) {
-            backToHubHome();
+            backToHubHome({ fromHistory: fromHistory });
             return;
           }
           if (document.body) document.body.classList.remove("is-att-mode");
@@ -7006,12 +7769,13 @@
             hubNaesinInitialized = true;
           }
           if (typeof refreshHubHelpForCurrentView_ === "function") refreshHubHelpForCurrentView_(true);
+          if (!fromHistory && window.CMSBackGuard) window.CMSBackGuard.pushView({ view: "naesin" }, { prevState: { view: prevViewForHist_ } });
           return;
         }
 
         if (appKey === "mmock") {
           if (!isMMockEligible_()) {
-            backToHubHome();
+            backToHubHome({ fromHistory: fromHistory });
             return;
           }
           if (document.body) document.body.classList.remove("is-att-mode");
@@ -7032,6 +7796,7 @@
             hubMMockInitialized = true;
           }
           if (typeof refreshHubHelpForCurrentView_ === "function") refreshHubHelpForCurrentView_(true);
+          if (!fromHistory && window.CMSBackGuard) window.CMSBackGuard.pushView({ view: "mmock" }, { prevState: { view: prevViewForHist_ } });
           return;
         }
 
@@ -7070,6 +7835,7 @@
             if (emptyEl) emptyEl.style.display = "block";
           }
           if (typeof refreshHubHelpForCurrentView_ === "function") refreshHubHelpForCurrentView_(true);
+          if (!fromHistory && window.CMSBackGuard) window.CMSBackGuard.pushView({ view: "report" }, { prevState: { view: prevViewForHist_ } });
         }
       }
 
@@ -9605,7 +10371,7 @@
           updateHubStudentHeaderUI_();
           renderHubStudyHallStrip_(res.studyHallStatus || null);
           syncNaesinLauncherVisibility_();
-          backToHubHome();
+          backToHubHome({ replaceOnly: true });
           hideProgress(true);
           if (o.toastMsg) showHubTsToast_(o.toastMsg);
           setTimeout(ensureStuttIframeMounted_, 30);
@@ -9897,6 +10663,8 @@
       }
 
       function doStudentLogout(forceExitPreview) {
+        parentAuthEpoch_ += 1;
+        if (typeof closeNaesinSolModal_ === "function") closeNaesinSolModal_();
         if (document.body) document.body.classList.remove("is-att-mode");
         closeHubChildModal_();
         if (isParentEdgeStandalone_()) {
@@ -9946,6 +10714,7 @@
           renderSavedProfilesLoginStrip_();
           syncParentChildSwitcherUI_();
         }
+        if (window.CMSBackGuard) window.CMSBackGuard.resetToRoot({ view: "login" });
         if (typeof refreshHubHelpForCurrentView_ === "function") refreshHubHelpForCurrentView_(true);
       }
 
