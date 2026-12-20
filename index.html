@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261220111739"></script>
+    <script src="/parent-edge-shim.js?v=20261220123230"></script>
     <script>
       (function initCmsParentThemeEarly_() {
         try {
@@ -5564,7 +5564,10 @@
           margin-top: 2px;
         }
         .parent-home-hero .hub-stu-meta {
-          display: inline-block;
+          display: inline-flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 3px 10px;
           background: transparent !important;
           border: none !important;
           padding: 0 !important;
@@ -5575,6 +5578,12 @@
           font-weight: 500;
           letter-spacing: -0.01em;
           font-variant-numeric: tabular-nums;
+        }
+        .parent-home-hero .hub-stu-meta .hub-meta-seg {
+          white-space: nowrap;
+        }
+        .parent-home-hero .hub-stu-meta .hub-meta-seg.is-id {
+          opacity: 0.78;
         }
         html[data-theme="dark"] .parent-home-hero .hub-stu-meta { color: #A6B5AD !important; }
         #hubHomeChildSwitchBtn.hub-child-switch-btn {
@@ -6046,8 +6055,8 @@
             <button class="btn-change-pw" onclick="doChangePw()">변경 내용 저장</button>
           </div>
           <div class="parent-login-colophon">
-            <span class="parent-login-colophon-mark"><span class="parent-login-colophon-dot" aria-hidden="true"></span><span>CMS 평촌 입시관 · 학부모·학생 전용</span></span>
-            <span>문의 · 담당 선생님</span>
+            <span class="parent-login-colophon-mark"><span class="parent-login-colophon-dot" aria-hidden="true"></span><span>초기 비밀번호 · 계정 문의</span></span>
+            <span>담당 선생님께 연락해 주세요</span>
           </div>
         </div>
       </div>
@@ -6084,7 +6093,7 @@
             <div class="hub-stu-meta" id="hubWelcomeMeta">ERP ID -</div>
             <button type="button" id="hubHomeChildSwitchBtn" class="hub-child-switch-btn" style="display:none;" onclick="openHubChildModal_()" title="등록된 형제·자매 전환 또는 새 자녀 추가">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="currentColor" fill-opacity="0.14"/><path d="M3 19.5a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a4.8 4.8 0 0 1 4.5 5.5"/></svg>
-              <span id="hubHomeChildSwitchTxt">+ 자녀 추가</span>
+              <span id="hubHomeChildSwitchTxt">자녀 추가</span>
             </button>
             <div class="cms-home-draft-caption" id="cmsHomeDraftCaption" aria-live="polite"><span class="cms-home-draft-dot"></span><span id="cmsHomeDraftCaptionTxt"></span></div>
           </div>
@@ -6104,7 +6113,7 @@
               </span>
             </span>
             <span class="ios-app-label"><span>주간출석부</span><svg class="ios-app-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
-            <span class="ios-app-desc">시간표 · 출결 · 영상·교안 링크</span>
+            <span class="ios-app-desc">시간표 · 출결 · 영상·교안</span>
           </button>
 
           <button type="button" class="ios-app-item" id="appBtnReport" data-cms-tilt="1" onclick="openHubApp('report')">
@@ -6117,7 +6126,7 @@
               </span>
             </span>
             <span class="ios-app-label"><span>성적표</span><svg class="ios-app-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
-            <span class="ios-app-desc">주간 · 총괄 성적 리포트</span>
+            <span class="ios-app-desc">주간 · 총괄 평가</span>
           </button>
 
           <button type="button" class="ios-app-item" id="appBtnNaesin" data-cms-tilt="1" style="display:none;" onclick="openHubApp('naesin')">
@@ -6130,7 +6139,7 @@
               </span>
             </span>
             <span class="ios-app-label"><span>내신대비</span><svg class="ios-app-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
-            <span class="ios-app-desc">학기별 · 중간·기말 성적표</span>
+            <span class="ios-app-desc">중간 · 기말 대비</span>
           </button>
 
           <button type="button" class="ios-app-item" id="appBtnMMock" data-cms-tilt="1" style="display:none;" onclick="openHubApp('mmock')">
@@ -6143,12 +6152,12 @@
               </span>
             </span>
             <span class="ios-app-label"><span>모의고사</span><svg class="ios-app-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
-            <span class="ios-app-desc">M반 전국학평 · 성적표</span>
+            <span class="ios-app-desc">M반 전국학평</span>
           </button>
         </div>
 
         <div class="hub-home-footer">
-          <span class="hub-home-foot-note">CMS 평촌 입시관 · 학부모·학생 포털</span>
+          <span class="hub-home-foot-note">학부모 · 학생 전용 포털</span>
           <button type="button" class="btn-hub-logout-ghost" onclick="doStudentLogout()">로그아웃</button>
         </div>
         </div>
@@ -6194,7 +6203,6 @@
             <div class="main-score-box cms-plaque">
               <div class="ms-plaque-top">
                 <div class="ms-title">평균 점수</div>
-                <span class="cms-seal" aria-hidden="true">평촌<br>성적</span>
               </div>
               <div class="ms-score" id="rTotalScore">0.0</div>
               <div class="ms-percent">
@@ -6678,7 +6686,12 @@
         const navLbl = document.getElementById("hubSubNavStuLabel");
         const extLink = document.getElementById("hubOpenStuttNewTab");
         if (wName) wName.innerText = nm;
-        if (wMeta) wMeta.innerText = metaParts.join(" · ");
+        if (wMeta) {
+          wMeta.innerHTML = metaParts.map(function(part) {
+            const isId = /^ERP\s*ID/i.test(String(part || ""));
+            return '<span class="hub-meta-seg' + (isId ? ' is-id' : '') + '">' + escNaesin_(part) + '</span>';
+          }).join('');
+        }
         if (navLbl) navLbl.innerText = nm + " 학생 (" + erp + ")";
         // 보안상 교사 포털 원본 URL이 학부모 새 탭 주소창에 노출되지 않도록 외부 링크 비활성화 (포털 내 풀스크린 뷰 유지)
         if (extLink) { extLink.removeAttribute("href"); extLink.style.display = "none"; }
@@ -9367,7 +9380,7 @@
           homeBtn.style.display = "inline-flex";
           homeBtn.classList.toggle("has-multi", hasMulti);
         }
-        if (homeTxt) homeTxt.textContent = hasMulti ? ("자녀 전환 · " + cnt + "명") : "+ 자녀 추가";
+        if (homeTxt) homeTxt.textContent = hasMulti ? ("자녀 전환 · " + cnt + "명") : "자녀 추가";
         if (navBtn) {
           navBtn.style.display = "inline-flex";
           navBtn.classList.toggle("has-multi", hasMulti);
@@ -9458,7 +9471,7 @@
         if (!st || !st.checked) {
           el.className = "hub-sh-strip";
           el.innerHTML = "";
-          if (attDesc) attDesc.textContent = "시간표 · 출결 · 영상·교안 링크";
+          if (attDesc) attDesc.textContent = "시간표 · 출결 · 영상·교안";
           return;
         }
         if (!st.enrolled) {
@@ -9468,7 +9481,7 @@
               '<span class="hub-sh-badge is-off"><span class="hub-sh-badge-dot" aria-hidden="true"></span><span>독서실 미신청</span></span>' +
               '<span class="hub-sh-meta">현재 독서실 이용 대상이 아닙니다 (신청 문의: 학원 데스크)</span>' +
             '</div>';
-          if (attDesc) attDesc.textContent = "시간표 · 출결 · 영상·교안 링크";
+          if (attDesc) attDesc.textContent = "시간표 · 출결 · 영상·교안";
           return;
         }
         const ti = st.todayItem || null;
