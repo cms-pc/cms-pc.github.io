@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261218214357"></script>
+    <script src="/parent-edge-shim.js?v=20261220104533"></script>
     <script>
       (function initCmsParentThemeEarly_() {
         try {
@@ -5235,11 +5235,11 @@
         }
         html[data-theme="dark"] .parent-login-art .cms-at-base-img,
         html[data-theme="dark"] .parent-login-art .cms-at-canvas {
-          filter: brightness(0.76) contrast(1.06) saturate(0.90);
+          filter: none;
         }
         html[data-theme="dark"] .parent-login-art::after {
           background:
-            radial-gradient(ellipse at 52% 44%, rgba(216, 168, 90, 0.06) 0%, rgba(12, 18, 15, 0.34) 72%, rgba(12, 18, 15, 0.56) 100%);
+            linear-gradient(180deg, rgba(12, 18, 15, 0) 70%, rgba(12, 18, 15, 0.28) 100%);
         }
 
         /* 아틀리에 책장 넘김 컨트롤 — 건축 인덱스 바 (알약 0%) */
@@ -5474,12 +5474,49 @@
             14px 16px 38px -14px rgba(0, 0, 0, 0.62);
         }
         .parent-home-hero {
-          min-height: 204px;
-          padding: 20px 26px 20px;
+          min-height: 0;
+          padding: 0;
           background: #FAF8F3;
           border-bottom: 1px solid rgba(20, 32, 27, 0.13);
+          overflow: hidden;
         }
-        .cms-home-stage { background: linear-gradient(90deg, #FAF8F3 0%, #F5F2EA 100%); }
+        .parent-home-hero .hub-card-top-row {
+          width: 100%;
+          box-sizing: border-box;
+          padding: 12px 24px 10px;
+          margin: 0;
+          background: #FAF8F3;
+          border-bottom: 1px solid rgba(20, 32, 27, 0.09);
+          position: relative;
+          z-index: 4;
+        }
+        html[data-theme="dark"] .parent-home-hero .hub-card-top-row {
+          background: #141D18;
+          border-bottom: 1px solid rgba(236, 232, 222, 0.10);
+        }
+        .parent-home-hero-canvas-band {
+          position: relative;
+          min-height: 162px;
+          padding: 16px 26px 20px;
+          overflow: hidden;
+        }
+        .parent-home-hero-canvas-band > *:not(.cms-home-stage) {
+          position: relative;
+          z-index: 2;
+        }
+        .cms-home-stage {
+          top: 0 !important;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          background: linear-gradient(90deg, #FAF8F3 0%, #F5F2EA 100%);
+        }
+        @media (max-width: 560px) {
+          .parent-home-hero { min-height: 0; padding: 0; }
+          .parent-home-hero .hub-card-top-row { padding: 10px 16px 9px; }
+          .parent-home-hero-canvas-band { min-height: 152px; padding: 14px 16px 16px; }
+          .cms-home-stage { top: 0 !important; }
+        }
         .cms-home-scene-fade {
           background: linear-gradient(90deg, #FAF8F3 0%, rgba(250, 248, 243, 0.96) 14%, rgba(250, 248, 243, 0.48) 26%, rgba(250, 248, 243, 0) 38%);
         }
@@ -5490,16 +5527,16 @@
           background: #141D18;
           border-bottom-color: rgba(236, 232, 222, 0.13);
         }
-        html[data-theme="dark"] .cms-home-stage { background: linear-gradient(90deg, #141D18 0%, #111915 100%); }
+        html[data-theme="dark"] .cms-home-stage { background: linear-gradient(90deg, #141D18 0%, #141D18 100%); }
         html[data-theme="dark"] .cms-home-plate,
         html[data-theme="dark"] .cms-home-draft-canvas {
-          filter: brightness(0.56) contrast(1.06) saturate(0.84);
+          filter: none;
         }
         html[data-theme="dark"] .cms-home-scene-fade {
-          background: linear-gradient(90deg, #141D18 0%, rgba(20, 29, 24, 0.96) 15%, rgba(20, 29, 24, 0.56) 28%, rgba(20, 29, 24, 0.08) 44%);
+          background: linear-gradient(90deg, #141D18 0%, rgba(20, 29, 24, 0.94) 16%, rgba(20, 29, 24, 0.42) 30%, rgba(20, 29, 24, 0) 46%);
         }
         html[data-theme="dark"] .cms-home-readability-veil {
-          background: linear-gradient(94deg, rgba(20, 29, 24, 0.98) 0%, rgba(20, 29, 24, 0.84) 42%, rgba(20, 29, 24, 0.16) 62%, rgba(20, 29, 24, 0.10) 100%);
+          background: linear-gradient(94deg, rgba(20, 29, 24, 0.96) 0%, rgba(20, 29, 24, 0.78) 40%, rgba(20, 29, 24, 0) 58%);
         }
 
         .hub-card-top-row {
@@ -6018,15 +6055,6 @@
       <!-- ★ 로그인 직후 나타나는 CMS 스튜디오 3D 앱 아이콘 홈 화면 -->
       <div class="hub-home-container" id="hubHomeBox">
         <div class="parent-home-hero" id="cmsHomeHero">
-          <div class="cms-home-stage" id="cmsHomeStage">
-            <div class="cms-home-scene-box" id="cmsHomeSceneBox">
-              <img class="cms-home-plate" id="cmsHomePlateImg" src="/art/home-folio-banner.webp" alt="" decoding="async">
-              <canvas class="cms-home-draft-canvas" id="cmsHomeDraftCanvas" aria-hidden="true"></canvas>
-              <div class="cms-home-scene-fade" aria-hidden="true"></div>
-              <button type="button" class="cms-home-book-hit" id="cmsHomeBookBtn" title="클릭하여 학습 노트 페이지 넘기기" aria-label="학습 노트 책장 넘기기"></button>
-            </div>
-            <div class="cms-home-readability-veil" aria-hidden="true"></div>
-          </div>
           <div class="hub-card-top-row">
             <div class="parent-cms-logo-wrap">
               <img class="parent-cms-logo is-light-logo" src="/art/cms-logo-color.webp" alt="CMS">
@@ -6038,6 +6066,16 @@
               <button type="button" class="hub-ts-btn" data-hub-ts-btn="1" onclick="cycleHubTextScale_()" title="글씨 크기 조절 (보통 · 크게 · 더 크게 · 매우 크게)">가 크게</button>
               <button type="button" class="hub-theme-btn" data-hub-theme-btn="1" onclick="toggleCmsParentTheme_()" aria-pressed="false" aria-label="라이트·다크 테마 전환" title="라이트 · 다크 테마 전환"><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8Z" fill="currentColor" fill-opacity="0.14"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity="0.16"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button>
             </div>
+          </div>
+          <div class="parent-home-hero-canvas-band">
+          <div class="cms-home-stage" id="cmsHomeStage">
+            <div class="cms-home-scene-box" id="cmsHomeSceneBox">
+              <img class="cms-home-plate" id="cmsHomePlateImg" src="/art/home-folio-banner.webp" alt="" decoding="async">
+              <canvas class="cms-home-draft-canvas" id="cmsHomeDraftCanvas" aria-hidden="true"></canvas>
+              <div class="cms-home-scene-fade" aria-hidden="true"></div>
+              <button type="button" class="cms-home-book-hit" id="cmsHomeBookBtn" title="클릭하여 학습 노트 페이지 넘기기" aria-label="학습 노트 책장 넘기기"></button>
+            </div>
+            <div class="cms-home-readability-veil" aria-hidden="true"></div>
           </div>
           <div class="hub-home-greet-row">
             <div class="hub-stu-greeting"><span id="hubWelcomeName">-</span> 학생</div>
@@ -6051,6 +6089,7 @@
             <div class="cms-home-draft-caption" id="cmsHomeDraftCaption" aria-live="polite"><span class="cms-home-draft-dot"></span><span id="cmsHomeDraftCaptionTxt"></span></div>
           </div>
           <div id="hubStudyHallStrip" class="hub-sh-strip" role="button" tabindex="0" onclick="if(!this.classList.contains('is-off')) openHubApp('attendance')" onkeydown="if((event.key==='Enter'||event.key===' ')&&!this.classList.contains('is-off')){event.preventDefault();openHubApp('attendance');}"></div>
+          </div>
         </div>
 
         <div class="parent-home-body">
@@ -8282,56 +8321,56 @@
             '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
             'body { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: #0f172a; margin: 0; padding: 14px; background: #fff; font-size: 11px; }' +
             '.pr-bar { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:#0f172a; color:#fff; border-radius:10px; margin-bottom:14px; }' +
-            '.pr-bar button { border:none; background:#2563eb; color:#fff; font-weight:800; padding:7px 14px; border-radius:7px; cursor:pointer; font-size:12px; }' +
+            '.pr-bar button { border:none; background:#2563eb; color:#fff; font-weight:700; padding:7px 14px; border-radius:7px; cursor:pointer; font-size:12px; }' +
             '.pr-page-break { page-break-before: always; break-before: page; }' +
             '.pr-exam-head { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #0f172a; padding-bottom:8px; margin-bottom:12px; gap:10px; }' +
-            '.pr-eyebrow { font-size:9px; font-weight:800; color:#2563eb; letter-spacing:0.08em; }' +
-            '.pr-title { font-size:17px; font-weight:900; letter-spacing:-0.02em; margin-top:2px; }' +
+            '.pr-eyebrow { font-size:9px; font-weight:700; color:#2563eb; letter-spacing:0.08em; }' +
+            '.pr-title { font-size:17px; font-weight:700; letter-spacing:-0.02em; margin-top:2px; }' +
             '.pr-head-info { font-size:10.5px; font-weight:700; color:#475569; text-align:right; }' +
             '.pr-presc { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:7px 10px; margin-bottom:12px; font-size:10.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; }' +
             '.pr-2col { column-count: 2; column-gap: 18px; column-rule: 1px solid #cbd5e1; }' +
             '.pr-q-item { break-inside: avoid; page-break-inside: avoid; margin-bottom: 14px; padding-bottom: 6px; }' +
             '.pr-q-head { display:flex; align-items:baseline; justify-content:space-between; gap:6px; margin-bottom:4px; }' +
-            '.pr-q-no { font-size:13px; font-weight:900; color:#0f172a; }' +
+            '.pr-q-no { font-size:13px; font-weight:700; color:#0f172a; }' +
             '.pr-q-meta { font-size:9px; font-weight:700; color:#64748b; }' +
             '.pr-q-stem { font-size:11px; line-height:1.58; color:#111827; word-break:keep-all; }' +
             '.pr-q-svg { margin:6px auto; text-align:center; }' +
             '.pr-q-svg svg { max-width:205px; max-height:155px; width:auto; height:auto; display:inline-block; }' +
             '.pr-q-choices { display:grid; grid-template-columns:1fr 1fr; gap:3px 8px; margin-top:5px; font-size:10.5px; }' +
             '.pr-q-ch { display:flex; gap:4px; align-items:baseline; }' +
-            '.pr-q-cn { font-weight:800; color:#334155; }' +
+            '.pr-q-cn { font-weight:700; color:#334155; }' +
             '.pr-q-subj-box { margin-top:6px; border:1px dashed #cbd5e1; border-radius:5px; padding:4px 7px; font-size:9.5px; color:#94a3b8; }' +
             '.pr-q-space { height: 54px; }' +
             '.pr-ans-tbl { width:100%; border-collapse:collapse; font-size:10.5px; text-align:center; margin-bottom:12px; }' +
             '.pr-ans-tbl th, .pr-ans-tbl td { border:1px solid #94a3b8; padding:4px 3px; }' +
-            '.pr-ans-tbl th { background:#f1f5f9; font-weight:800; }' +
-            '.pr-ans-tbl td { font-weight:800; color:#1d4ed8; }' +
+            '.pr-ans-tbl th { background:#f1f5f9; font-weight:700; }' +
+            '.pr-ans-tbl td { font-weight:700; color:#1d4ed8; }' +
             '.pr-sol-2col { column-count:2; column-gap:16px; column-rule:1px dashed #cbd5e1; }' +
             '.pr-sol-item { break-inside:avoid; page-break-inside:avoid; margin-bottom:9px; padding-bottom:6px; border-bottom:1px solid #e2e8f0; }' +
-            '.pr-sol-head { font-size:10.5px; font-weight:800; margin-bottom:3px; }' +
+            '.pr-sol-head { font-size:10.5px; font-weight:700; margin-bottom:3px; }' +
             '.pr-sol-body { font-size:10px; line-height:1.55; color:#334155; }' +
             '.no-bn-banner, .no-ans-banner, .no-ans-row-btn { display:none !important; }' +
             '.no-report-sheet { background:#fff; }' +
             '.no-rpt-title-area { border-bottom:1.5px solid #111827; padding-bottom:8px; margin-bottom:10px; }' +
-            '.no-rpt-eyebrow { font-size:9px; font-weight:800; color:#6b7280; letter-spacing:0.06em; }' +
+            '.no-rpt-eyebrow { font-size:9px; font-weight:700; color:#6b7280; letter-spacing:0.06em; }' +
             '.no-rpt-title-row { display:flex; justify-content:space-between; align-items:baseline; }' +
             '.no-rpt-title-left { display:flex; align-items:baseline; gap:8px; }' +
-            '.no-rpt-title { font-size:18px; font-weight:900; margin:0; }' +
+            '.no-rpt-title { font-size:18px; font-weight:700; margin:0; }' +
             '.no-rpt-subchip { font-size:10px; font-weight:700; color:#1d4ed8; background:#eff6ff; border:1px solid #dbeafe; padding:2px 7px; border-radius:5px; }' +
             '.no-rpt-hero-box { display:flex; justify-content:space-between; gap:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 14px; }' +
             '.no-rpt-info-grid { display:grid; grid-template-columns:64px 1fr; gap:4px 10px; flex:1; align-items:center; }' +
             '.no-rpt-info-lbl { font-size:10px; font-weight:700; color:#64748b; }' +
-            '.no-rpt-info-val { font-size:12.5px; font-weight:800; }' +
+            '.no-rpt-info-val { font-size:12.5px; font-weight:700; }' +
             '.no-rpt-info-val.sub { font-size:11px; }' +
             '.no-rpt-info-val.muted { font-size:10px; color:#64748b; }' +
             '.no-rpt-score-box { width:146px; background:#111827; color:#fff; border-radius:9px; text-align:center; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; }' +
             '.no-rpt-sb-top { font-size:8.5px; color:#9ca3af; padding:6px 6px 0; font-weight:700; }' +
-            '.no-rpt-sb-val { font-size:26px; font-weight:900; padding:2px 0 4px; }' +
+            '.no-rpt-sb-val { font-size:26px; font-weight:700; padding:2px 0 4px; }' +
             '.no-rpt-sb-foot { display:flex; justify-content:space-between; background:rgba(255,255,255,0.08); padding:4px 8px; font-size:9.5px; }' +
-            '.no-rpt-sb-fval { color:#93c5fd; font-weight:800; }' +
+            '.no-rpt-sb-fval { color:#93c5fd; font-weight:700; }' +
             '.no-rpt-signal { margin-top:8px; border:1px solid rgba(37, 99, 235, 0.25); box-shadow:1.5px 1.5px 0 0 rgba(37, 99, 235, 0.14); border-radius:7px; padding:8px 10px; }' +
             '.no-rpt-sig-top { display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:4px; }' +
-            '.no-rpt-sig-badge { font-size:10px; font-weight:800; color:#1d4ed8; background:#eff6ff; padding:2px 7px; border-radius:99px; }' +
+            '.no-rpt-sig-badge { font-size:10px; font-weight:700; color:#1d4ed8; background:#eff6ff; padding:2px 7px; border-radius:99px; }' +
             '.no-rpt-step-chips { display:flex; gap:4px; flex-wrap:wrap; }' +
             '.no-rpt-step-chip { font-size:9.5px; font-weight:700; background:#f8fafc; border:1px solid #e2e8f0; padding:1.5px 6px; border-radius:5px; }' +
             '.no-rpt-sig-desc { font-size:10.5px; line-height:1.5; color:#334155; }' +
@@ -8341,34 +8380,34 @@
             '.no-rpt-metric-cell { padding:6px 8px; border-right:1px solid #f1f5f9; }' +
             '.no-rpt-metric-cell:last-child { border-right:none; }' +
             '.no-rpt-m-lbl { font-size:9px; color:#94a3b8; font-weight:700; }' +
-            '.no-rpt-m-val { font-size:12px; font-weight:900; }' +
+            '.no-rpt-m-val { font-size:12px; font-weight:700; }' +
             '.no-rpt-m-sub { font-size:9px; color:#64748b; }' +
             '.no-rpt-m-track { margin-top:3px; height:3px; background:#e5e7eb; border-radius:99px; overflow:hidden; }' +
             '.no-rpt-m-fill { height:100%; background:#2563eb; }' +
-            '.no-rpt-sub-title { font-size:11px; font-weight:800; margin:10px 0 5px; display:flex; align-items:center; gap:5px; }' +
+            '.no-rpt-sub-title { font-size:11px; font-weight:700; margin:10px 0 5px; display:flex; align-items:center; gap:5px; }' +
             '.no-rpt-sub-dot { width:3px; height:10px; background:#2563eb; border-radius:2px; display:inline-block; }' +
             '.no-rpt-chart-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:7px; padding:7px 9px; }' +
             '.no-rpt-spec-list { display:flex; flex-direction:column; gap:6px; }' +
             '.no-rpt-spec-row { display:grid; grid-template-columns:80px 1fr 76px; align-items:center; gap:6px; font-size:10px; }' +
-            '.no-rpt-spec-lbl { font-weight:800; } .no-rpt-spec-sub { display:block; font-size:8.5px; color:#94a3b8; }' +
+            '.no-rpt-spec-lbl { font-weight:700; } .no-rpt-spec-sub { display:block; font-size:8.5px; color:#94a3b8; }' +
             '.no-rpt-spec-bar { position:relative; height:9px; background:#e2e8f0; border-radius:99px; }' +
             '.no-rpt-spec-fill { height:100%; border-radius:99px; }' +
             '.no-rpt-spec-pin { position:absolute; top:-2px; width:2px; height:13px; background:#0f172a; }' +
-            '.no-rpt-spec-val { text-align:right; font-weight:800; }' +
+            '.no-rpt-spec-val { text-align:right; font-weight:700; }' +
             '.no-rpt-diag-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }' +
             '.no-rpt-diag-card { border:1px solid #cbd5e1; border-radius:7px; padding:7px 9px; font-size:9.5px; box-shadow:1.5px 1.5px 0 0 rgba(20, 32, 27, 0.09); }' +
             '.no-rpt-diag-card.ok { border-color:rgba(14, 90, 69, 0.32); background:#f4fbf7; box-shadow:1.5px 1.5px 0 0 rgba(14, 90, 69, 0.14); }' +
             '.no-rpt-diag-card.warn { border-color:rgba(185, 28, 28, 0.30); background:#fdf5f5; box-shadow:1.5px 1.5px 0 0 rgba(220, 38, 38, 0.14); }' +
-            '.no-rpt-diag-ttl { font-weight:800; display:flex; justify-content:space-between; margin-bottom:4px; }' +
+            '.no-rpt-diag-ttl { font-weight:700; display:flex; justify-content:space-between; margin-bottom:4px; }' +
             '.no-rpt-diag-chips { display:flex; flex-wrap:wrap; gap:3px; }' +
             '.no-rpt-diag-chip { background:#fff; border:1px solid #e2e8f0; padding:1.5px 5px; border-radius:4px; font-size:9px; }' +
-            '.no-rpt-sec-title { display:flex; justify-content:space-between; border-bottom:1.5px solid #111827; padding-bottom:5px; margin-bottom:7px; font-size:11.5px; font-weight:800; }' +
+            '.no-rpt-sec-title { display:flex; justify-content:space-between; border-bottom:1.5px solid #111827; padding-bottom:5px; margin-bottom:7px; font-size:11.5px; font-weight:700; }' +
             '.no-rpt-table { width:100%; border-collapse:collapse; font-size:9.5px; text-align:center; }' +
             '.no-rpt-table th, .no-rpt-table td { border-bottom:1px solid #f1f5f9; padding:4px 4px; }' +
             '.no-rpt-table th { background:#f8fafc; color:#64748b; }' +
-            '.no-rpt-pct-pill { background:#eff6ff; color:#1d4ed8; font-weight:800; padding:1px 5px; border-radius:4px; }' +
+            '.no-rpt-pct-pill { background:#eff6ff; color:#1d4ed8; font-weight:700; padding:1px 5px; border-radius:4px; }' +
             '.no-rpt-pct-pill.low { background:#fef2f2; color:#dc2626; }' +
-            '.no-rpt-radar-title { background:#f8fafc; border:1px solid #e2e8f0; border-radius:5px; padding:4px 7px; font-size:10.5px; font-weight:800; text-align:center; margin-bottom:6px; }' +
+            '.no-rpt-radar-title { background:#f8fafc; border:1px solid #e2e8f0; border-radius:5px; padding:4px 7px; font-size:10.5px; font-weight:700; text-align:center; margin-bottom:6px; }' +
             '.no-rpt-unit-row { margin-bottom:5px; }' +
             '.no-rpt-unit-top { display:flex; justify-content:space-between; font-size:9.5px; margin-bottom:2px; }' +
             '.no-rpt-unit-track { height:4px; background:#e5e7eb; border-radius:99px; }' +
@@ -12787,17 +12826,29 @@
           const LB = { x: 57,  y: 583 }, SB = { x: 231, y: 665 }, RB = { x: 440, y: 766 };
           const UP_X = -0.25, UP_Y = -0.968;
 
-          const SPREAD_URLS = [
-            "/art/cms-parent-poster.webp",
-            "/art/atelier-p2-open.webp",
-            "/art/atelier-p3-open.webp"
+          const ART_BASE = (location.hostname === "127.0.0.1" || location.hostname === "localhost" || location.hostname === "cms-pc.github.io")
+            ? "/art/" : "/art/";
+          const isDarkTheme_ = function() {
+            return document.documentElement.getAttribute("data-theme") === "dark";
+          };
+          const SPREAD_URLS_LIGHT = [
+            ART_BASE + "cms-parent-poster.webp",
+            ART_BASE + "atelier-p2-open.webp",
+            ART_BASE + "atelier-p3-open.webp"
+          ];
+          const SPREAD_URLS_DARK = [
+            ART_BASE + "cms-parent-poster-dark.webp",
+            ART_BASE + "atelier-p2-open.webp",
+            ART_BASE + "atelier-p3-open.webp"
           ];
           const spreadTex = [null, null, null];
           let basePhotoImg = null;
           let curtainTex = null;
           let ribbon1Tex = null;
           let ribbon2Tex = null;
+          let activeThemeIsDark = isDarkTheme_();
           const baseImgEl = document.getElementById("cmsAtelierBaseImg");
+          if (baseImgEl) baseImgEl.src = activeThemeIsDark ? SPREAD_URLS_DARK[0] : SPREAD_URLS_LIGHT[0];
 
           // 미세 햇살 먼지(창가 햇빛 속 아주 은은하게 떠다니는 입자 10개)
           const sunMotes = [
@@ -13580,40 +13631,105 @@
             } catch (_) {}
           }
 
-          let loadedCnt = 0;
-          SPREAD_URLS.forEach(function(url, idx) {
-            const im = new Image();
-            im.crossOrigin = "anonymous";
-            im.decoding = "async";
-            im.onload = function() {
-              try {
-                if (idx === 0) {
-                  basePhotoImg = im;
-                  curtainTex = extractQuadTex_(im, CURT_QUAD, 424, 180, 10);
-                  ribbon1Tex = extractQuadTex_(im, RIB1_QUAD, 64, 88, 6);
-                  ribbon2Tex = extractQuadTex_(im, RIB2_QUAD, 72, 100, 6);
-                }
-                spreadTex[idx] = {
-                  L: extractPageQuad(im, LT, ST, SB, LB),
-                  R: extractPageQuad(im, ST, RT, RB, SB)
-                };
-              } catch (_) {}
-              loadedCnt += 1;
-              if (loadedCnt === 3 && spreadTex[0] && spreadTex[1] && spreadTex[2]) {
+          let loadGen = 0;
+          const loadLoginAtelierTheme_ = function(wantDark) {
+            activeThemeIsDark = Boolean(wantDark);
+            const myGen = ++loadGen;
+            const urls = activeThemeIsDark ? SPREAD_URLS_DARK : SPREAD_URLS_LIGHT;
+            if (baseImgEl) baseImgEl.src = urls[0];
+            let loadedCnt = 0;
+            const tmpTex = [null, null, null];
+            urls.forEach(function(url, idx) {
+              const im = new Image();
+              im.crossOrigin = "anonymous";
+              im.decoding = "async";
+              im.onload = function() {
+                if (myGen !== loadGen) return;
                 try {
-                  const refL = sampleMarginRgb(spreadTex[0].L);
-                  const refR = sampleMarginRgb(spreadTex[0].R);
-                  matchExposureToRef(spreadTex[1].L, refL);
-                  matchExposureToRef(spreadTex[1].R, refR);
-                  matchExposureToRef(spreadTex[2].L, refL);
-                  matchExposureToRef(spreadTex[2].R, refR);
+                  if (idx === 0) {
+                    basePhotoImg = im;
+                    curtainTex = extractQuadTex_(im, CURT_QUAD, 424, 180, 10);
+                    ribbon1Tex = extractQuadTex_(im, RIB1_QUAD, 64, 88, 6);
+                    ribbon2Tex = extractQuadTex_(im, RIB2_QUAD, 72, 100, 6);
+                  }
+                  tmpTex[idx] = {
+                    L: extractPageQuad(im, LT, ST, SB, LB),
+                    R: extractPageQuad(im, ST, RT, RB, SB)
+                  };
                 } catch (_) {}
-                canvasReady = true;
-                kick_();
-              }
-            };
-            im.src = url;
+                loadedCnt += 1;
+                if (loadedCnt === 3 && tmpTex[0] && tmpTex[1] && tmpTex[2]) {
+                  try {
+                    const refL = sampleMarginRgb(tmpTex[0].L);
+                    const refR = sampleMarginRgb(tmpTex[0].R);
+                    matchExposureToRef(tmpTex[1].L, refL);
+                    matchExposureToRef(tmpTex[1].R, refR);
+                    matchExposureToRef(tmpTex[2].L, refL);
+                    matchExposureToRef(tmpTex[2].R, refR);
+                  } catch (_) {}
+                  spreadTex[0] = tmpTex[0];
+                  spreadTex[1] = tmpTex[1];
+                  spreadTex[2] = tmpTex[2];
+                  canvasReady = true;
+                  kick_();
+                }
+              };
+              im.src = url;
+            });
+          };
+          loadLoginAtelierTheme_(activeThemeIsDark);
+
+          // 테마(라이트↔다크) 전환 시 동일 구도 야간 재조명 실사 자동 교체
+          if (typeof MutationObserver !== "undefined") {
+            try {
+              const loginThemeMo = new MutationObserver(function() {
+                const nowDark = isDarkTheme_();
+                if (nowDark !== activeThemeIsDark) loadLoginAtelierTheme_(nowDark);
+              });
+              loginThemeMo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+            } catch (_) {}
+          }
+
+          // 의미 있는 입력 상호작용: 로그인 입력란 포커스 시 은은한 프리즘 굴절광·노트 귀퉁이 미세 호응
+          ["sName", "sErp", "sKey"].forEach(function(inpId) {
+            const inp = document.getElementById(inpId);
+            if (!inp) return;
+            inp.addEventListener("focus", function() {
+              if (reduced) return;
+              prismTarget = Math.max(prismTarget, 0.55);
+              hoverTarget = Math.max(hoverTarget, 0.032);
+              kick_();
+              setTimeout(function() { prismTarget = 0; hoverTarget = 0; kick_(); }, 760);
+            });
           });
+
+          // Veo 앰비언트 시네마 조건부 마운트 (영상 자산 등록 시에만 생성 · 미등록 시 요청 0건)
+          window.cmsMountParentVeo_ = function(stageEl, clipUrl) {
+            if (!stageEl || !clipUrl || reduced) return null;
+            if (stageEl.querySelector(".cms-veo-video")) return stageEl.querySelector(".cms-veo-video");
+            const v = document.createElement("video");
+            v.className = "cms-veo-video";
+            v.muted = true; v.loop = true; v.playsInline = true;
+            v.setAttribute("aria-hidden", "true");
+            v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;z-index:2;transition:opacity 0.55s cubic-bezier(0.22,1,0.36,1);";
+            let loaded = false, inV = true;
+            const syncPlay = function() {
+              if (document.hidden || !inV) { try { v.pause(); } catch (_) {} return; }
+              if (!loaded) { loaded = true; v.src = String(clipUrl); v.load(); }
+              const pr = v.play(); if (pr && pr.catch) pr.catch(function() {});
+            };
+            v.addEventListener("canplaythrough", function() { v.style.opacity = "1"; }, { once: true });
+            v.addEventListener("error", function() { try { v.remove(); } catch (_) {} }, { once: true });
+            stageEl.insertBefore(v, stageEl.firstChild);
+            if (typeof IntersectionObserver !== "undefined") {
+              new IntersectionObserver(function(es) { inV = Boolean(es[0] && es[0].isIntersecting); syncPlay(); }, { threshold: 0.05 }).observe(stageEl);
+            } else syncPlay();
+            document.addEventListener("visibilitychange", syncPlay);
+            return v;
+          };
+          if (window.__CMS_PARENT_VEO__ && window.__CMS_PARENT_VEO__.login) {
+            window.cmsMountParentVeo_(stage, window.__CMS_PARENT_VEO__.login);
+          }
 
           const bookBtn = document.getElementById("cmsAtelierBook");
           const prismBtn = document.getElementById("cmsAtelierPrismBtn");
@@ -13865,14 +13981,21 @@
             return oc;
           };
 
-          // 실사 코튼 종이 텍스처 위에 2H 흑연·에메랄드 도면을 multiply 합성 (노출·톤 100% 일치!)
+          const HOME_ART_BASE = (location.hostname === "127.0.0.1" || location.hostname === "localhost" || location.hostname === "cms-pc.github.io")
+            ? "/art/" : "/art/";
+          const isHomeDark_ = function() {
+            return document.documentElement.getAttribute("data-theme") === "dark";
+          };
+          let homeThemeIsDark = isHomeDark_();
+
+          // 실사 코튼 종이(라이트) / 올리브 차콜 종이(다크) 위에 도면 합성 (라이트 multiply · 다크 source-over 명도 정합)
           const composePageSpread_ = function(basePaper, drawFn) {
             const oc = document.createElement("canvas");
             oc.width = TEX_W; oc.height = TEX_H;
             const c = oc.getContext("2d");
             c.drawImage(basePaper, 0, 0);
             c.save();
-            c.globalCompositeOperation = "multiply";
+            c.globalCompositeOperation = homeThemeIsDark ? "source-over" : "multiply";
             c.lineCap = "round";
             c.lineJoin = "round";
             drawFn(c, TEX_W, TEX_H);
@@ -13881,17 +14004,17 @@
           };
 
           const drawFolioHeader_ = function(c, w, _subTitle, isRight) {
-            c.strokeStyle = "rgba(42, 54, 66, 0.24)";
+            c.strokeStyle = homeThemeIsDark ? "rgba(232, 228, 214, 0.24)" : "rgba(42, 54, 66, 0.24)";
             c.lineWidth = 3.0;
             c.beginPath();
             c.moveTo(46, 72); c.lineTo(w - 46, 72);
             c.stroke();
             // 축소 배율에서도 깨짐·도트 없이 매끄러운 미니멀 건축 헤더 바
-            c.fillStyle = "rgba(0, 122, 80, 0.78)";
+            c.fillStyle = homeThemeIsDark ? "rgba(90, 201, 162, 0.88)" : "rgba(0, 122, 80, 0.78)";
             c.beginPath();
             c.arc(isRight ? (w - 54) : 54, 50, 5.5, 0, Math.PI * 2);
             c.fill();
-            c.strokeStyle = "rgba(38, 50, 62, 0.44)";
+            c.strokeStyle = homeThemeIsDark ? "rgba(232, 228, 214, 0.52)" : "rgba(38, 50, 62, 0.44)";
             c.lineWidth = 4.4;
             c.beginPath();
             if (isRight) {
@@ -13903,11 +14026,11 @@
           };
 
           const buildAllSpreads_ = function(baseL, baseR) {
-            const ink = "rgba(36, 46, 56, 0.62)";
-            const inkSoft = "rgba(42, 54, 66, 0.30)";
-            const em = "rgba(0, 122, 80, 0.80)";
-            const emSoft = "rgba(0, 122, 80, 0.17)";
-            const emMid = "rgba(0, 122, 80, 0.38)";
+            const ink = homeThemeIsDark ? "rgba(236, 232, 218, 0.78)" : "rgba(36, 46, 56, 0.62)";
+            const inkSoft = homeThemeIsDark ? "rgba(236, 232, 218, 0.30)" : "rgba(42, 54, 66, 0.30)";
+            const em = homeThemeIsDark ? "rgba(90, 201, 162, 0.90)" : "rgba(0, 122, 80, 0.80)";
+            const emSoft = homeThemeIsDark ? "rgba(90, 201, 162, 0.22)" : "rgba(0, 122, 80, 0.17)";
+            const emMid = homeThemeIsDark ? "rgba(207, 161, 90, 0.58)" : "rgba(0, 122, 80, 0.38)";
 
             // Spread 0: 기본 펼침 (황금나선 · 외접원 정삼각형 기하 작도 — 선 두께 안티앨리어싱 최적화)
             const s0L = composePageSpread_(baseL, function(c, w) {
@@ -14499,21 +14622,40 @@
             else lastTs = 0;
           };
 
-          // 배경 실사 로드 → 종이 텍스처 2종 추출 → 5개 메뉴별 2H 연필·에메랄드 펼침 합성
-          const plateIm = new Image();
-          plateIm.crossOrigin = "anonymous";
-          plateIm.decoding = "async";
-          plateIm.onload = function() {
-            try {
-              const baseL = extractQuadTex_(plateIm, [LT, ST, SB, LB], TEX_W, TEX_H, 10);
-              const baseR = extractQuadTex_(plateIm, [ST, RT, RB, SB], TEX_W, TEX_H, 10);
-              spreads = buildAllSpreads_(baseL, baseR);
-              ribbonTex = extractQuadTex_(plateIm, RIB_QUAD, 64, 112, 6);
-              canvasReady = true;
-              kick_();
-            } catch (_) {}
+          // 배경 실사 로드 → 종이 텍스처 2종 추출 → 5개 메뉴별 펼침 합성 (라이트↔다크 동일 구도 자동 교체)
+          const homePlateEl = document.getElementById("cmsHomePlateImg");
+          let homePlateGen = 0;
+          const loadHomeFolioForTheme_ = function(wantDark) {
+            homeThemeIsDark = Boolean(wantDark);
+            const myGen = ++homePlateGen;
+            const srcUrl = HOME_ART_BASE + (homeThemeIsDark ? "home-folio-banner-dark.webp" : "home-folio-banner.webp");
+            if (homePlateEl) homePlateEl.src = srcUrl;
+            const plateIm = new Image();
+            plateIm.crossOrigin = "anonymous";
+            plateIm.decoding = "async";
+            plateIm.onload = function() {
+              if (myGen !== homePlateGen) return;
+              try {
+                const baseL = extractQuadTex_(plateIm, [LT, ST, SB, LB], TEX_W, TEX_H, 10);
+                const baseR = extractQuadTex_(plateIm, [ST, RT, RB, SB], TEX_W, TEX_H, 10);
+                spreads = buildAllSpreads_(baseL, baseR);
+                ribbonTex = extractQuadTex_(plateIm, RIB_QUAD, 64, 112, 6);
+                canvasReady = true;
+                kick_();
+              } catch (_) {}
+            };
+            plateIm.src = srcUrl;
           };
-          plateIm.src = "/art/home-folio-banner.webp";
+          loadHomeFolioForTheme_(homeThemeIsDark);
+          if (typeof MutationObserver !== "undefined") {
+            try {
+              const homeThemeMo = new MutationObserver(function() {
+                const nowDark = isHomeDark_();
+                if (nowDark !== homeThemeIsDark) loadHomeFolioForTheme_(nowDark);
+              });
+              homeThemeMo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+            } catch (_) {}
+          }
 
           // 탭·홈 숨김 시 CPU 0% 자동 절전, 홈 복귀 시 즉시 재개
           document.addEventListener("visibilitychange", function() {
