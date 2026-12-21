@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-  <script src="/parent-stutt-shim.js?v=20261220225200"></script>
+  <script src="/parent-stutt-shim.js?v=20261221142649"></script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -38,7 +38,7 @@
       --green-soft: #ecfdf5;
       --tone-yellow-bg: #fdfcf0; --tone-yellow-tx: #713f12;
       --tone-orange-bg: #fffaf5; --tone-orange-tx: #7c2d12;
-      --tone-green-bg:  #f4fbf7; --tone-green-tx:  #14532d;
+      --tone-green-bg:  #f4fbf7; --tone-green-tx:  #463473;
       --tone-sky-bg:    #f5faff; --tone-sky-tx:    #0c4a6e;
       --tone-gray-bg:   #f8f9fb; --tone-gray-tx:   #475467;
       --tone-rose-bg:   #fff7f8; --tone-rose-tx:   #881337;
@@ -146,9 +146,9 @@
     /* ★ 주간출석부 · 보강영상 실시간 인터랙티브 사용 도우미 (ParentHub 연동 · 타겟 밀착 말풍선) */
     body.cms-st-help-dock-open { padding-bottom: 120px; }
     .cms-st-spotlight {
-      outline: 2px solid #007a50 !important;
+      outline: 2px solid #56418a !important;
       outline-offset: 4px !important;
-      box-shadow: 0 0 0 5px rgba(0, 122, 80, 0.14) !important;
+      box-shadow: 0 0 0 5px rgba(109, 86, 164, 0.14) !important;
       transition: outline-color 0.2s ease, box-shadow 0.2s ease;
     }
     #cmsStHelpDock {
@@ -199,7 +199,7 @@
     .cms-sh-meta { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
     .cms-sh-badge {
       display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 4px;
-      background: rgba(0, 133, 86, 0.26); border: 1px solid rgba(110, 231, 183, 0.36);
+      background: rgba(109, 86, 164, 0.26); border: 1px solid rgba(110, 231, 183, 0.36);
       color: #a7f3d0; font-size: 11px; font-weight: 600; white-space: nowrap;
     }
     .cms-sh-live-dot { width: 6px; height: 6px; border-radius: 999px; background: #34d399; }
@@ -234,7 +234,7 @@
     }
     .cms-sh-nav-btn:hover { background: rgba(255, 255, 255, 0.18); }
     .cms-sh-nav-btn.primary { background: #008556; border-color: #10b981; color: #ffffff; }
-    .cms-sh-nav-btn.primary:hover { background: #006a45; }
+    .cms-sh-nav-btn.primary:hover { background: #6d56a4; }
     .cms-sh-opt-row {
       margin-top: 8px; padding-top: 7px; border-top: 1px dashed rgba(255, 255, 255, 0.14);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -593,7 +593,7 @@
   }
   .st-ph-home-btn:hover {
     background: #008556;
-    border-color: #006a45;
+    border-color: #6d56a4;
     color: #ffffff;
   }
   .st-ph-stu-badge {
@@ -2388,7 +2388,7 @@
   }
   .st-sh-day-state.k-12 { color: #6d56a4; }
   .st-sh-day-state.k-10 { color: #8a6a2f; }
-  .st-sh-day-state.k-late { color: #0f766e; }
+  .st-sh-day-state.k-late { color: #6d56a4; }
   .st-sh-day-state.k-abs { color: #c53d3d; }
   .st-sh-day-state.k-ns { color: #524e60; }
   .st-sh-day-state.k-none { color: var(--text-3, #64748b); font-weight: 500; font-size: 12px; }
@@ -2438,7 +2438,7 @@
   }
   .st-sh-inline-pill.k-12 { background: rgba(109, 86, 164, 0.10); color: #6d56a4; border: 1px solid rgba(109, 86, 164, 0.24); }
   .st-sh-inline-pill.k-10 { background: rgba(138, 106, 47, 0.12); color: #7c5c20; border: 1px solid rgba(138, 106, 47, 0.28); }
-  .st-sh-inline-pill.k-late { background: rgba(15, 118, 110, 0.12); color: #0f766e; border: 1px solid rgba(15, 118, 110, 0.26); }
+  .st-sh-inline-pill.k-late { background: rgba(109, 86, 164, 0.12); color: #6d56a4; border: 1px solid rgba(109, 86, 164, 0.26); }
   .st-sh-inline-pill.k-abs { background: rgba(197, 61, 61, 0.10); color: #b91c1c; border: 1px solid rgba(197, 61, 61, 0.24); }
   .st-sh-inline-pill.k-ns { background: rgba(74, 89, 82, 0.10); color: #524e60; border: 1px solid rgba(74, 89, 82, 0.24); }
 
