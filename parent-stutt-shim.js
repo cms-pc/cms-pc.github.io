@@ -1,10 +1,10 @@
-// CMS 평촌 · 학부모·학생 주간출석부·독서실 초고속 Edge 직결 쉼 (build 20261221142649)
+// CMS 평촌 · 학부모·학생 주간출석부·독서실 초고속 Edge 직결 쉼 (build 20261222135138)
 // 교사 전용 API/도메인/데이터 0바이트 물리 격리 · 단일 학생 4개 안전 메서드 화이트리스트 전용
 (function () {
   "use strict";
 
   var EDGE_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
-  var BUILD_TAG = "20261221142649";
+  var BUILD_TAG = "20261222135138";
   var ALLOWED_STUTT_METHODS = {
     getIsolatedStudentTimetableData: 1,
     submitParentStudyHallEarlyLeave: 1,

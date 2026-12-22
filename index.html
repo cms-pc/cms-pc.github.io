@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261221142649"></script>
+    <script src="/parent-edge-shim.js?v=20261222135138"></script>
     <meta name="color-scheme" content="light dark">
     <script>
       (function initCmsParentThemeEarly_() {
@@ -637,23 +637,15 @@
       .styled-select:focus {
         outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(109, 86, 164, 0.14);
       }
-      @supports (appearance: base-select) {
-        select.styled-select { appearance: base-select; align-items: center; }
-        select.styled-select::picker-icon {
-          content: "";
-          width: 12px; height: 12px; margin-left: auto; flex-shrink: 0;
-          background: currentColor; opacity: 0.65;
-          -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
-          transition: transform 0.16s ease;
-        }
-        select.styled-select:open::picker-icon { transform: rotate(180deg); }
-        select.styled-select::picker(select) {
-          appearance: base-select; max-height: min(320px, 46vh); overflow-y: auto;
-          border: 1px solid rgba(109, 86, 164, 0.28); border-radius: 7px; padding: 4px;
-          box-shadow: 2px 2px 0 0 rgba(109, 86, 164, 0.14), 0 10px 24px -8px rgba(28, 25, 38, 0.18);
-        }
-        select.styled-select option::checkmark { color: #6d56a4; }
+      select.styled-select {
+        appearance: none; -webkit-appearance: none;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        padding-right: 30px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235c576e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+        background-repeat: no-repeat; background-position: right 10px center;
+      }
+      [data-theme="dark"] select.styled-select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a79fc2' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
       }
       .report-util-actions {
         display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
