@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-  <script src="/parent-stutt-shim.js?v=20261222135138"></script>
+  <script src="/parent-stutt-shim.js?v=20261223235722"></script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -157,13 +157,13 @@
       top: 16px;
       width: min(340px, calc(100vw - 24px));
       z-index: 9600;
-      background: rgba(17, 25, 33, 0.74);
-      color: #ffffff;
-      border: 1.5px solid rgba(52, 211, 153, 0.56);
-      border-radius: 15px;
+      background: rgba(30, 25, 45, 0.92);
+      color: #f1eff7;
+      border: 1px solid rgba(207, 161, 90, 0.42);
+      border-radius: 8px;
       padding: 0 13px 10px;
       overflow: visible;
-      box-shadow: 0 16px 38px -10px rgba(17, 25, 33, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.40), 0 16px 38px -10px rgba(17, 15, 28, 0.48);
       backdrop-filter: blur(4px) saturate(135%);
       -webkit-backdrop-filter: blur(4px) saturate(135%);
       display: none;
@@ -183,8 +183,8 @@
       position: absolute;
       width: 11px;
       height: 11px;
-      background: rgba(17, 25, 33, 0.78);
-      border: 1.5px solid rgba(52, 211, 153, 0.56);
+      background: rgba(30, 25, 45, 0.94);
+      border: 1px solid rgba(207, 161, 90, 0.42);
       transform: rotate(45deg);
       pointer-events: none;
       display: none;
@@ -194,17 +194,17 @@
     #cmsStHelpDock.dir-left .cms-sh-caret { display: block; left: -6.5px; top: var(--caret-y, 28px); margin-top: -5.5px; border-right: 0; border-top: 0; }
     #cmsStHelpDock.dir-right .cms-sh-caret { display: block; right: -6.5px; top: var(--caret-y, 28px); margin-top: -5.5px; border-left: 0; border-bottom: 0; }
     .cms-sh-prog-track { height: 3px; margin: 0 -13px 8px; border-radius: 14px 14px 0 0; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
-    .cms-sh-prog-fill { height: 100%; background: linear-gradient(90deg, #10b981 0%, #34d399 100%); transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+    .cms-sh-prog-fill { height: 100%; background: linear-gradient(90deg, #a994e6 0%, #cfa15a 100%); transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
     .cms-sh-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
     .cms-sh-meta { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
     .cms-sh-badge {
       display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 4px;
-      background: rgba(109, 86, 164, 0.26); border: 1px solid rgba(110, 231, 183, 0.36);
-      color: #a7f3d0; font-size: 11px; font-weight: 600; white-space: nowrap;
+      background: rgba(169, 148, 230, 0.18); border: 1px solid rgba(207, 161, 90, 0.36);
+      color: #e2c38d; font-size: 11px; font-weight: 600; white-space: nowrap;
     }
-    .cms-sh-live-dot { width: 6px; height: 6px; border-radius: 999px; background: #34d399; }
-    .cms-sh-count { font-size: 11.5px; font-weight: 600; color: #94a3b8; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
-    .cms-sh-fb { padding: 2px 7px; border-radius: 999px; background: rgba(16, 185, 129, 0.24); color: #6ee7b7; font-size: 11px; font-weight: 700; }
+    .cms-sh-live-dot { width: 6px; height: 6px; border-radius: 0; background: #cfa15a; }
+    .cms-sh-count { font-size: 11.5px; font-weight: 600; color: #b5afc8; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+    .cms-sh-fb { padding: 2px 7px; border-radius: 4px; background: rgba(207, 161, 90, 0.20); color: #e6c484; font-size: 11px; font-weight: 700; }
     .cms-sh-mini-btn {
       height: 26px; padding: 0 9px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.08); color: #e2e8f0; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
@@ -214,7 +214,7 @@
     @keyframes cmsStStepIn { 0% { opacity: 0; transform: translateY(5px); } 100% { opacity: 1; transform: translateY(0); } }
     .cms-sh-title { font-size: 13.8px; font-weight: 700; color: #ffffff; line-height: 1.38; margin-bottom: 4px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
     .cms-sh-desc { font-size: 12.2px; font-weight: 450; color: #f1f5f9; line-height: 1.54; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.38); }
-    .cms-sh-tip { margin-top: 6px; font-size: 11.4px; font-weight: 600; color: #a7f3d0; line-height: 1.44; display: flex; align-items: center; gap: 5px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.40); }
+    .cms-sh-tip { margin-top: 6px; font-size: 11.4px; font-weight: 600; color: #c9baf4; line-height: 1.44; display: flex; align-items: center; gap: 5px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.40); }
     .cms-sh-foot {
       margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, 0.10);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -225,16 +225,16 @@
       background: rgba(255, 255, 255, 0.07); color: #cbd5e1; font-family: inherit; font-size: 11px; font-weight: 600;
       cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center;
     }
-    .cms-sh-dot.done { background: rgba(16, 185, 129, 0.22); border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7; }
-    .cms-sh-dot.active { background: #008556; border-color: #34d399; color: #ffffff; transform: scale(1.08); }
+    .cms-sh-dot.done { background: rgba(169, 148, 230, 0.20); border-color: rgba(169, 148, 230, 0.48); color: #d8cdf7; }
+    .cms-sh-dot.active { background: #6d56a4; border-color: #a994e6; color: #ffffff; transform: scale(1.08); }
     .cms-sh-nav { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .cms-sh-nav-btn {
-      height: 30px; padding: 0 11px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.18);
+      height: 30px; padding: 0 11px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.18);
       background: rgba(255, 255, 255, 0.09); color: #f8fafc; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .cms-sh-nav-btn:hover { background: rgba(255, 255, 255, 0.18); }
-    .cms-sh-nav-btn.primary { background: #008556; border-color: #10b981; color: #ffffff; }
-    .cms-sh-nav-btn.primary:hover { background: #6d56a4; }
+    .cms-sh-nav-btn.primary { background: #6d56a4; border-color: #a994e6; color: #ffffff; }
+    .cms-sh-nav-btn.primary:hover { background: #7f68b8; }
     .cms-sh-opt-row {
       margin-top: 8px; padding-top: 7px; border-top: 1px dashed rgba(255, 255, 255, 0.14);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -243,7 +243,7 @@
       display: inline-flex; align-items: center; gap: 6px;
       font-size: 11.4px; font-weight: 600; color: #e2e8f0; cursor: pointer; user-select: none;
     }
-    .cms-sh-opt-chk input { width: 14px; height: 14px; accent-color: #10b981; cursor: pointer; margin: 0; }
+    .cms-sh-opt-chk input { width: 14px; height: 14px; accent-color: #a994e6; cursor: pointer; margin: 0; }
     .cms-sh-opt-hint { font-size: 10.6px; font-weight: 500; color: #94a3b8; white-space: nowrap; }
     @media (max-width: 640px) {
       #cmsStHelpDock { width: calc(100vw - 20px); padding: 0 12px 10px; border-radius: 14px; }
@@ -592,8 +592,8 @@
     transition: all 0.16s;
   }
   .st-ph-home-btn:hover {
-    background: #008556;
-    border-color: #6d56a4;
+    background: #6d56a4;
+    border-color: #56408c;
     color: #ffffff;
   }
   .st-ph-stu-badge {
@@ -1727,25 +1727,25 @@
     transition: background 0.14s, color 0.14s, border-color 0.14s;
   }
   .st-handout-btn:hover {
-    background: var(--green);
-    border-color: var(--green);
+    background: #6d56a4;
+    border-color: #56408c;
     color: #fff !important;
   }
   .st-handout-btn.is-active {
-    background: #065f46;
-    border-color: #065f46;
+    background: #56408c;
+    border-color: #463375;
     color: #fff !important;
-    box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.25);
+    box-shadow: 0 0 0 2px rgba(109, 86, 164, 0.25);
   }
   [data-theme="dark"] .st-handout-btn {
-    background: rgba(16, 185, 129, 0.15);
-    border-color: rgba(52, 211, 153, 0.34);
-    color: #6ee7b7 !important;
+    background: rgba(169, 148, 230, 0.16);
+    border-color: rgba(169, 148, 230, 0.36);
+    color: #d8cdf7 !important;
   }
   [data-theme="dark"] .st-handout-btn:hover,
   [data-theme="dark"] .st-handout-btn.is-active {
-    background: #059669;
-    border-color: #10b981;
+    background: #6d56a4;
+    border-color: #a994e6;
     color: #fff !important;
   }
   .st-handout-dl-btn {
