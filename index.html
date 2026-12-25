@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261225204947"></script>
+    <script src="/parent-edge-shim.js?v=20261225214446"></script>
     <meta name="color-scheme" content="light dark">
     <script>
       (function initCmsParentThemeEarly_() {
@@ -2272,9 +2272,10 @@
         -webkit-backdrop-filter: saturate(180%) blur(18px);
         border: 1px solid rgba(255, 255, 255, 0.16); color: #f8fafc;
         box-shadow: 0 12px 30px rgba(2, 6, 23, 0.42); white-space: nowrap;
-        transform-origin: top center; will-change: transform, left, top;
+        transform-origin: top center; will-change: transform, opacity; transition: opacity 0.14s ease;
       }
       .hub-pinch-pill.show { display: inline-flex; }
+      .hub-pinch-pill.is-gesturing { opacity: 0; pointer-events: none; }
       .hub-pinch-btn {
         height: 30px; padding: 0 10px; border-radius: 4px;
         border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.11);
@@ -13694,6 +13695,11 @@
         if (outBtn) outBtn.addEventListener("click", function() { setHubPinchOut_(hubPinchOutScale - 0.1); });
         if (inBtn) inBtn.addEventListener("click", function() { setHubPinchOut_(hubPinchOutScale + 0.1); });
         if (resetBtn) resetBtn.addEventListener("click", function() {
+          if (document.documentElement) {
+            document.documentElement.style.transform = "";
+            document.documentElement.style.transformOrigin = "";
+            document.documentElement.style.willChange = "";
+          }
           setHubPinchOut_(1);
           const meta = document.querySelector('meta[name="viewport"]');
           if (meta) {
@@ -13708,37 +13714,41 @@
           try { window.scrollTo({ left: 0, top: window.scrollY || 0, behavior: "smooth" }); } catch (_) {}
         });
         let rafId = 0;
+        let hubPinchActive = false;
         function updateVv_() {
           rafId = 0;
+          if (hubPinchActive) { pill.classList.add("is-gesturing"); return; }
           const vv = window.visualViewport;
           const sc = Number((vv && vv.scale) || 1);
           const isVvZoomed = Boolean(vv && sc > 1.05);
           const isOut = hubPinchOutScale < 0.98;
-          if (!isVvZoomed && !isOut) { pill.classList.remove("show", "is-zoom-out"); return; }
+          if (!isVvZoomed && !isOut) { pill.classList.remove("show", "is-zoom-out", "is-gesturing"); return; }
           const se = document.getElementById("hubPinchScale");
           if (isOut && !isVvZoomed) {
             pill.classList.add("is-zoom-out");
-            pill.style.left = "50%";
-            pill.style.top = "10px";
-            pill.style.transform = "translate3d(-50%, 0, 0) scale(" + (1 / hubPinchOutScale).toFixed(4) + ")";
+            const vwHalf = Math.round((window.innerWidth || 390) / 2);
+            pill.style.transform = "translate3d(" + vwHalf + "px, 10px, 0) translateX(-50%) scale(" + (1 / hubPinchOutScale).toFixed(4) + ")";
             if (se) se.textContent = Math.round(hubPinchOutScale * 100) + "%";
           } else {
             pill.classList.remove("is-zoom-out");
-            pill.style.left = Math.round(vv.offsetLeft + vv.width / 2) + "px";
-            pill.style.top = Math.round(vv.offsetTop + Math.max(8, 10 / sc)) + "px";
-            pill.style.transform = "translate3d(-50%, 0, 0) scale(" + (1 / sc).toFixed(4) + ")";
+            const cx = Math.round(vv.offsetLeft + vv.width / 2);
+            const cy = Math.round(vv.offsetTop + Math.max(8, 10 / sc));
+            pill.style.transform = "translate3d(" + cx + "px, " + cy + "px, 0) translateX(-50%) scale(" + (1 / sc).toFixed(4) + ")";
             if (se) se.textContent = "×" + sc.toFixed(1);
           }
+          pill.classList.remove("is-gesturing");
           pill.classList.add("show");
         }
-        function sched_() { if (!rafId) rafId = requestAnimationFrame(updateVv_); }
+        function sched_() { if (!hubPinchActive && !rafId) rafId = requestAnimationFrame(updateVv_); }
         if (window.visualViewport) {
-          window.visualViewport.addEventListener("resize", sched_);
-          window.visualViewport.addEventListener("scroll", sched_);
+          window.visualViewport.addEventListener("resize", sched_, { passive: true });
+          window.visualViewport.addEventListener("scroll", sched_, { passive: true });
         }
         let hPinchSt = null;
         let hPinchRaf = 0;
         let hPinchPending = 1;
+        let hSettleTm = 0;
+        let hMoveBound = false;
         const hTouchDist_ = function(tl) {
           const x0 = typeof tl[0].screenX === "number" ? tl[0].screenX : tl[0].clientX;
           const y0 = typeof tl[0].screenY === "number" ? tl[0].screenY : tl[0].clientY;
@@ -13753,46 +13763,94 @@
           const sw = (window.screen && window.screen.width) || 9999;
           return isTouch || Math.min(window.innerWidth || 9999, sw) <= 1366;
         };
-        document.addEventListener("touchstart", function(e) {
-          if (!e.touches || e.touches.length !== 2 || !hCanPinchOut_()) { hPinchSt = null; return; }
-          if (e.target && e.target.closest && e.target.closest("canvas")) { hPinchSt = null; return; }
-          const d0 = hTouchDist_(e.touches);
-          if (!(d0 >= 12)) { hPinchSt = null; return; }
-          hPinchSt = {
-            startDist: d0,
-            startPoScale: hubPinchOutScale,
-            startVvScale: Number((window.visualViewport && window.visualViewport.scale) || 1)
-          };
-        }, { passive: true });
-        document.addEventListener("touchmove", function(e) {
+        const hPreviewGpu_ = function(st, scaleVal) {
+          const rel = scaleVal / (st.startPoScale || 1);
+          document.documentElement.style.willChange = "transform";
+          document.documentElement.style.transformOrigin = st.originX + "px " + st.originY + "px";
+          document.documentElement.style.transform = "scale3d(" + rel.toFixed(4) + ", " + rel.toFixed(4) + ", 1)";
+        };
+        const onHubPinchMove_ = function(e) {
           if (!hPinchSt || !e.touches || e.touches.length !== 2) return;
           const d = hTouchDist_(e.touches);
           if (!(d > 0)) return;
           const ratio = d / hPinchSt.startDist;
-          let nextScale = null;
-          if (hPinchSt.startPoScale < 0.995) {
-            nextScale = Math.max(0.55, Math.min(1, hPinchSt.startPoScale * ratio));
-          } else {
+          if (!hPinchSt.engaged) {
             const curVv = Number((window.visualViewport && window.visualViewport.scale) || 1);
-            if (hPinchSt.startVvScale <= 1.04 && curVv <= 1.04 && ratio < 0.92) {
-              nextScale = Math.max(0.55, Math.min(1, ratio / 0.92));
+            if (hPinchSt.startVvScale <= 1.04 && curVv <= 1.04 && ratio < 0.95) {
+              hPinchSt.engaged = true;
+              hPinchSt.engageRatio = ratio;
+            } else {
+              return;
             }
           }
-          if (nextScale !== null) {
-            hPinchPending = nextScale;
-            if (!hPinchRaf) {
-              hPinchRaf = requestAnimationFrame(function() {
-                hPinchRaf = 0;
-                setHubPinchOut_(hPinchPending);
-              });
-            }
+          if (e.cancelable && typeof e.preventDefault === "function") e.preventDefault();
+          const nextScale = hPinchSt.startPoScale < 0.995
+            ? Math.max(0.55, Math.min(1, hPinchSt.startPoScale * ratio))
+            : Math.max(0.55, Math.min(1, ratio / hPinchSt.engageRatio));
+          hPinchSt.liveScale = nextScale;
+          hPinchPending = nextScale;
+          if (!hPinchRaf) {
+            hPinchRaf = requestAnimationFrame(function() {
+              hPinchRaf = 0;
+              if (hPinchSt && hPinchSt.engaged) hPreviewGpu_(hPinchSt, hPinchPending);
+            });
+          }
+        };
+        const unbindHubMove_ = function() {
+          if (!hMoveBound) return;
+          hMoveBound = false;
+          document.removeEventListener("touchmove", onHubPinchMove_, { passive: false });
+        };
+        document.addEventListener("touchstart", function(e) {
+          if (!e.touches || e.touches.length !== 2 || !hCanPinchOut_()) return;
+          if (e.target && e.target.closest && e.target.closest("canvas")) { hPinchSt = null; unbindHubMove_(); return; }
+          const d0 = hTouchDist_(e.touches);
+          if (!(d0 >= 12)) { hPinchSt = null; unbindHubMove_(); return; }
+          if (hSettleTm) { clearTimeout(hSettleTm); hSettleTm = 0; }
+          hubPinchActive = true;
+          pill.classList.add("is-gesturing");
+          const sScrollY = Number(window.scrollY || 0);
+          const mx = ((e.touches[0].clientX || 0) + (e.touches[1].clientX || 0)) / 2;
+          const my = ((e.touches[0].clientY || 0) + (e.touches[1].clientY || 0)) / 2;
+          hPinchSt = {
+            startDist: d0,
+            startPoScale: hubPinchOutScale,
+            startVvScale: Number((window.visualViewport && window.visualViewport.scale) || 1),
+            startScrollY: sScrollY,
+            originX: Math.max(0, Math.round(mx)),
+            originY: Math.max(0, Math.round(sScrollY + my)),
+            engaged: hubPinchOutScale < 0.995,
+            engageRatio: 1,
+            liveScale: hubPinchOutScale
+          };
+          if (!hMoveBound) {
+            hMoveBound = true;
+            document.addEventListener("touchmove", onHubPinchMove_, { passive: false });
           }
         }, { passive: true });
         const endHubPinch_ = function(e) {
           if (e && e.touches && e.touches.length >= 2) return;
-          if (hPinchRaf) { cancelAnimationFrame(hPinchRaf); hPinchRaf = 0; setHubPinchOut_(hPinchPending); }
-          if (hPinchSt && hubPinchOutScale >= 0.97) setHubPinchOut_(1);
+          unbindHubMove_();
+          if (hPinchRaf) { cancelAnimationFrame(hPinchRaf); hPinchRaf = 0; }
+          const fin = hPinchSt;
           hPinchSt = null;
+          if (fin && fin.engaged) {
+            document.documentElement.style.transform = "";
+            document.documentElement.style.transformOrigin = "";
+            document.documentElement.style.willChange = "";
+            const finalScale = fin.liveScale >= 0.975 ? 1 : Math.max(0.55, Math.min(1, Math.round(fin.liveScale * 100) / 100));
+            setHubPinchOut_(finalScale);
+            if (fin.startScrollY > 0 && typeof window.scrollTo === "function") {
+              try { window.scrollTo(0, Math.round(fin.startScrollY * (finalScale / (fin.startPoScale || 1)))); } catch (_) {}
+            }
+          }
+          if (hSettleTm) clearTimeout(hSettleTm);
+          hSettleTm = setTimeout(function() {
+            hSettleTm = 0;
+            hubPinchActive = false;
+            pill.classList.remove("is-gesturing");
+            updateVv_();
+          }, 80);
         };
         document.addEventListener("touchend", endHubPinch_, { passive: true });
         document.addEventListener("touchcancel", endHubPinch_, { passive: true });

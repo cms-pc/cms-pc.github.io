@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-  <script src="/parent-stutt-shim.js?v=20261225204947"></script>
+  <script src="/parent-stutt-shim.js?v=20261225214446"></script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -8804,13 +8804,13 @@
       (function initStReadonlyIpadPinch_() {
         if (window.__CMS_ST_PINCH_INIT__) return;
         window.__CMS_ST_PINCH_INIT__ = true;
-        let poScale = 1, st = null, raf = 0, pending = 1;
+        let poScale = 1, st = null, raf = 0, pending = 1, moveBound = false;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.id = "stPinchResetBtn";
         btn.textContent = "100% 복원";
         btn.setAttribute("aria-label", "화면 배율 100% 복원");
-        btn.style.cssText = "position:fixed;top:10px;right:10px;z-index:9998;display:none;height:30px;padding:0 11px;border-radius:4px;border:1px solid #a994e6;background:#1e192d;color:#f8fafc;font-size:12px;font-weight:700;cursor:pointer;transform-origin:top right;";
+        btn.style.cssText = "position:fixed;top:10px;right:10px;z-index:9998;display:none;height:30px;padding:0 11px;border-radius:4px;border:1px solid #a994e6;background:#1e192d;color:#f8fafc;font-size:12px;font-weight:700;cursor:pointer;transform-origin:top right;will-change:transform,opacity;transition:opacity 0.14s ease;";
         const applyScale = function(raw) {
           let s = Number(raw);
           if (!isFinite(s) || s <= 0 || s >= 0.985) s = 1;
@@ -8828,7 +8828,12 @@
           }
           return s;
         };
-        btn.addEventListener("click", function() { applyScale(1); });
+        btn.addEventListener("click", function() {
+          document.documentElement.style.transform = "";
+          document.documentElement.style.transformOrigin = "";
+          document.documentElement.style.willChange = "";
+          applyScale(1);
+        });
         if (document.body) document.body.appendChild(btn);
         else document.addEventListener("DOMContentLoaded", function() { document.body.appendChild(btn); }, { once: true });
         const dist = function(tl) {
@@ -8844,34 +8849,65 @@
           const sw = (window.screen && window.screen.width) || 9999;
           return isTouch || Math.min(window.innerWidth || 9999, sw) <= 1366;
         };
-        document.addEventListener("touchstart", function(e) {
-          if (!e.touches || e.touches.length !== 2 || !canPinch()) { st = null; return; }
-          if (e.target && e.target.closest && e.target.closest("canvas")) { st = null; return; }
-          const d0 = dist(e.touches);
-          if (!(d0 >= 12)) { st = null; return; }
-          st = { startDist: d0, startPo: poScale, startVv: Number((window.visualViewport && window.visualViewport.scale) || 1) };
-        }, { passive: true });
-        document.addEventListener("touchmove", function(e) {
+        const onMove = function(e) {
           if (!st || !e.touches || e.touches.length !== 2) return;
           const d = dist(e.touches);
           if (!(d > 0)) return;
           const ratio = d / st.startDist;
-          let next = null;
-          if (st.startPo < 0.995) next = Math.max(0.55, Math.min(1, st.startPo * ratio));
-          else {
+          if (!st.engaged) {
             const curVv = Number((window.visualViewport && window.visualViewport.scale) || 1);
-            if (st.startVv <= 1.04 && curVv <= 1.04 && ratio < 0.92) next = Math.max(0.55, Math.min(1, ratio / 0.92));
+            if (st.startVv <= 1.04 && curVv <= 1.04 && ratio < 0.95) { st.engaged = true; st.engageRatio = ratio; }
+            else return;
           }
-          if (next !== null) {
-            pending = next;
-            if (!raf) raf = requestAnimationFrame(function() { raf = 0; applyScale(pending); });
-          }
+          if (e.cancelable && typeof e.preventDefault === "function") e.preventDefault();
+          const next = st.startPo < 0.995
+            ? Math.max(0.55, Math.min(1, st.startPo * ratio))
+            : Math.max(0.55, Math.min(1, ratio / st.engageRatio));
+          st.liveScale = next;
+          pending = next;
+          if (!raf) raf = requestAnimationFrame(function() {
+            raf = 0;
+            if (!st || !st.engaged) return;
+            const rel = pending / (st.startPo || 1);
+            document.documentElement.style.willChange = "transform";
+            document.documentElement.style.transformOrigin = st.originX + "px " + st.originY + "px";
+            document.documentElement.style.transform = "scale3d(" + rel.toFixed(4) + ", " + rel.toFixed(4) + ", 1)";
+          });
+        };
+        const unbindMove = function() {
+          if (!moveBound) return;
+          moveBound = false;
+          document.removeEventListener("touchmove", onMove, { passive: false });
+        };
+        document.addEventListener("touchstart", function(e) {
+          if (!e.touches || e.touches.length !== 2 || !canPinch()) return;
+          if (e.target && e.target.closest && e.target.closest("canvas")) { st = null; unbindMove(); return; }
+          const d0 = dist(e.touches);
+          if (!(d0 >= 12)) { st = null; unbindMove(); return; }
+          btn.style.opacity = "0";
+          const sScrollY = Number(window.scrollY || 0);
+          const mx = ((e.touches[0].clientX || 0) + (e.touches[1].clientX || 0)) / 2;
+          const my = ((e.touches[0].clientY || 0) + (e.touches[1].clientY || 0)) / 2;
+          st = { startDist: d0, startPo: poScale, startVv: Number((window.visualViewport && window.visualViewport.scale) || 1), startScrollY: sScrollY, originX: Math.max(0, Math.round(mx)), originY: Math.max(0, Math.round(sScrollY + my)), engaged: poScale < 0.995, engageRatio: 1, liveScale: poScale };
+          if (!moveBound) { moveBound = true; document.addEventListener("touchmove", onMove, { passive: false }); }
         }, { passive: true });
         const endPinch = function(e) {
           if (e && e.touches && e.touches.length >= 2) return;
-          if (raf) { cancelAnimationFrame(raf); raf = 0; applyScale(pending); }
-          if (st && poScale >= 0.97) applyScale(1);
+          unbindMove();
+          if (raf) { cancelAnimationFrame(raf); raf = 0; }
+          const fin = st;
           st = null;
+          if (fin && fin.engaged) {
+            document.documentElement.style.transform = "";
+            document.documentElement.style.transformOrigin = "";
+            document.documentElement.style.willChange = "";
+            const finalScale = fin.liveScale >= 0.975 ? 1 : Math.max(0.55, Math.min(1, Math.round(fin.liveScale * 100) / 100));
+            applyScale(finalScale);
+            if (fin.startScrollY > 0 && typeof window.scrollTo === "function") {
+              try { window.scrollTo(0, Math.round(fin.startScrollY * (finalScale / (fin.startPo || 1)))); } catch (_) {}
+            }
+          }
+          btn.style.opacity = "";
         };
         document.addEventListener("touchend", endPinch, { passive: true });
         document.addEventListener("touchcancel", endPinch, { passive: true });
