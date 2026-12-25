@@ -2,7 +2,7 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
     <title>CMS 평촌 · 학부모·학생 포털</title>
     <link rel="icon" href="/icon.svg?v=adf3996c" type="image/svg+xml">
     <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=390f4a96">
@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261223235722"></script>
+    <script src="/parent-edge-shim.js?v=20261225180208"></script>
     <meta name="color-scheme" content="light dark">
     <script>
       (function initCmsParentThemeEarly_() {
@@ -2280,7 +2280,10 @@
         border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.11);
         color: #fff; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
       }
-      .hub-pinch-btn.primary { background: #6d56a4; border-color: #60a5fa; }
+      .hub-pinch-btn.primary { background: #6d56a4; border-color: #a994e6; }
+      .hub-pinch-step-grp { display: none; align-items: center; gap: 3px; }
+      .hub-pinch-pill.is-zoom-out .hub-pinch-step-grp { display: inline-flex; }
+      .hub-pinch-btn.step { padding: 0 8px; min-width: 28px; }
 
       /* HUB_FLUID_TEXT_SCALE_V2 — 상단바·모달 1:1 고정 + 본문 스테이지만 유연 확대·리플로우 */
       html[data-hub-scaled="1"] #hubCenterStage {
@@ -13653,44 +13656,141 @@
         });
       });
 
-      // ★ 학부모 포털 핀치 확대 시 상단 바 유실 방지 Dynamic Island 복원 바
+      // ★ 학부모 포털 핀치 확대·축소(0.55×~5.0×) 및 상단 배율 복원 바
       (function initHubPinchBar_() {
-        if (!window.visualViewport) return;
+        const HUB_VIEWPORT_ALLOW_ZOOM_ = "width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover";
+        let hubPinchOutScale = 1;
+        let hubResetTimer = 0;
         const pill = document.createElement("div");
         pill.id = "hubPinchPill";
         pill.className = "hub-pinch-pill";
         pill.innerHTML =
           '<button type="button" class="hub-pinch-btn" id="hubPinchHomeBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px;" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>홈</button>' +
-          '<span id="hubPinchScale" style="font-size:11.5px; font-weight:700; color:#38bdf8; padding:0 2px;">×1.0</span>' +
+          '<span class="hub-pinch-step-grp">' +
+            '<button type="button" class="hub-pinch-btn step" id="hubPinchOutBtn" aria-label="화면 축소">−</button>' +
+            '<button type="button" class="hub-pinch-btn step" id="hubPinchInBtn" aria-label="화면 확대">+</button>' +
+          '</span>' +
+          '<span id="hubPinchScale" style="font-size:11.5px; font-weight:700; color:#c4b5fd; font-variant-numeric:tabular-nums; padding:0 2px;">×1.0</span>' +
           '<button type="button" class="hub-pinch-btn primary" id="hubPinchResetBtn">↺ 100%</button>';
         document.body.appendChild(pill);
+        function setHubPinchOut_(rawScale) {
+          let s = Number(rawScale);
+          if (!isFinite(s) || s <= 0) s = 1;
+          if (s >= 0.985) s = 1;
+          else s = Math.max(0.55, Math.min(1, Math.round(s * 100) / 100));
+          hubPinchOutScale = s;
+          const isOut = s < 0.995;
+          document.documentElement.style.zoom = isOut ? String(s) : "";
+          if (isOut) document.documentElement.setAttribute("data-hub-pinch-out", "1");
+          else document.documentElement.removeAttribute("data-hub-pinch-out");
+          updateVv_();
+          return s;
+        }
         const homeBtn = document.getElementById("hubPinchHomeBtn");
+        const outBtn = document.getElementById("hubPinchOutBtn");
+        const inBtn = document.getElementById("hubPinchInBtn");
         const resetBtn = document.getElementById("hubPinchResetBtn");
         if (homeBtn) homeBtn.addEventListener("click", function() { if (typeof showHubHome === "function") showHubHome(); });
+        if (outBtn) outBtn.addEventListener("click", function() { setHubPinchOut_(hubPinchOutScale - 0.1); });
+        if (inBtn) inBtn.addEventListener("click", function() { setHubPinchOut_(hubPinchOutScale + 0.1); });
         if (resetBtn) resetBtn.addEventListener("click", function() {
+          setHubPinchOut_(1);
           const meta = document.querySelector('meta[name="viewport"]');
           if (meta) {
-            const orig = meta.getAttribute("content") || "width=device-width, initial-scale=1.0, viewport-fit=cover";
+            if (hubResetTimer) clearTimeout(hubResetTimer);
             meta.setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover");
-            setTimeout(function() { meta.setAttribute("content", orig); updateVv_(); }, 120);
+            hubResetTimer = setTimeout(function() {
+              hubResetTimer = 0;
+              meta.setAttribute("content", HUB_VIEWPORT_ALLOW_ZOOM_);
+              updateVv_();
+            }, 120);
           }
+          try { window.scrollTo({ left: 0, top: window.scrollY || 0, behavior: "smooth" }); } catch (_) {}
         });
         let rafId = 0;
         function updateVv_() {
           rafId = 0;
           const vv = window.visualViewport;
           const sc = Number((vv && vv.scale) || 1);
-          if (!vv || sc <= 1.05) { pill.classList.remove("show"); return; }
-          pill.style.left = Math.round(vv.offsetLeft + vv.width / 2) + "px";
-          pill.style.top = Math.round(vv.offsetTop + Math.max(8, 10 / sc)) + "px";
-          pill.style.transform = "translate3d(-50%, 0, 0) scale(" + (1 / sc).toFixed(4) + ")";
+          const isVvZoomed = Boolean(vv && sc > 1.05);
+          const isOut = hubPinchOutScale < 0.98;
+          if (!isVvZoomed && !isOut) { pill.classList.remove("show", "is-zoom-out"); return; }
           const se = document.getElementById("hubPinchScale");
-          if (se) se.textContent = "×" + sc.toFixed(1);
+          if (isOut && !isVvZoomed) {
+            pill.classList.add("is-zoom-out");
+            pill.style.left = "50%";
+            pill.style.top = "10px";
+            pill.style.transform = "translate3d(-50%, 0, 0) scale(" + (1 / hubPinchOutScale).toFixed(4) + ")";
+            if (se) se.textContent = Math.round(hubPinchOutScale * 100) + "%";
+          } else {
+            pill.classList.remove("is-zoom-out");
+            pill.style.left = Math.round(vv.offsetLeft + vv.width / 2) + "px";
+            pill.style.top = Math.round(vv.offsetTop + Math.max(8, 10 / sc)) + "px";
+            pill.style.transform = "translate3d(-50%, 0, 0) scale(" + (1 / sc).toFixed(4) + ")";
+            if (se) se.textContent = "×" + sc.toFixed(1);
+          }
           pill.classList.add("show");
         }
         function sched_() { if (!rafId) rafId = requestAnimationFrame(updateVv_); }
-        window.visualViewport.addEventListener("resize", sched_);
-        window.visualViewport.addEventListener("scroll", sched_);
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener("resize", sched_);
+          window.visualViewport.addEventListener("scroll", sched_);
+        }
+        let hPinchSt = null;
+        let hPinchRaf = 0;
+        let hPinchPending = 1;
+        const hTouchDist_ = function(tl) {
+          const dx = tl[0].clientX - tl[1].clientX;
+          const dy = tl[0].clientY - tl[1].clientY;
+          return Math.sqrt(dx * dx + dy * dy);
+        };
+        const hCanPinchOut_ = function() {
+          const sw = (window.screen && window.screen.width) || 9999;
+          return Math.min(window.innerWidth || 9999, sw) <= 1024;
+        };
+        document.addEventListener("touchstart", function(e) {
+          if (!e.touches || e.touches.length !== 2 || !hCanPinchOut_()) { hPinchSt = null; return; }
+          if (e.target && e.target.closest && e.target.closest("canvas")) { hPinchSt = null; return; }
+          const d0 = hTouchDist_(e.touches);
+          if (!(d0 >= 12)) { hPinchSt = null; return; }
+          hPinchSt = {
+            startDist: d0,
+            startPoScale: hubPinchOutScale,
+            startVvScale: Number((window.visualViewport && window.visualViewport.scale) || 1)
+          };
+        }, { passive: true });
+        document.addEventListener("touchmove", function(e) {
+          if (!hPinchSt || !e.touches || e.touches.length !== 2) return;
+          const d = hTouchDist_(e.touches);
+          if (!(d > 0)) return;
+          const ratio = d / hPinchSt.startDist;
+          let nextScale = null;
+          if (hPinchSt.startPoScale < 0.995) {
+            nextScale = Math.max(0.55, Math.min(1, hPinchSt.startPoScale * ratio));
+          } else {
+            const curVv = Number((window.visualViewport && window.visualViewport.scale) || 1);
+            if (hPinchSt.startVvScale <= 1.04 && curVv <= 1.04 && ratio < 0.90) {
+              nextScale = Math.max(0.55, Math.min(1, ratio / 0.90));
+            }
+          }
+          if (nextScale !== null) {
+            hPinchPending = nextScale;
+            if (!hPinchRaf) {
+              hPinchRaf = requestAnimationFrame(function() {
+                hPinchRaf = 0;
+                setHubPinchOut_(hPinchPending);
+              });
+            }
+          }
+        }, { passive: true });
+        const endHubPinch_ = function(e) {
+          if (e && e.touches && e.touches.length >= 2) return;
+          if (hPinchRaf) { cancelAnimationFrame(hPinchRaf); hPinchRaf = 0; setHubPinchOut_(hPinchPending); }
+          if (hPinchSt && hubPinchOutScale >= 0.97) setHubPinchOut_(1);
+          hPinchSt = null;
+        };
+        document.addEventListener("touchend", endHubPinch_, { passive: true });
+        document.addEventListener("touchcancel", endHubPinch_, { passive: true });
       })();
 
       // ★ 학부모 · 학생 실시간 인터랙티브 사용 도우미 (첫 접속 기본 ON · '도우미 항상 끄기' 설정 기억 · 전 배율 0-잘림)
