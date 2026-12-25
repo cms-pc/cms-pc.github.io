@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-  <script src="/parent-stutt-shim.js?v=20261225180208"></script>
+  <script src="/parent-stutt-shim.js?v=20261225204947"></script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -63,7 +63,7 @@
       max-width: 100%;
       overflow-x: clip;
       -webkit-overflow-scrolling: touch;
-      touch-action: manipulation;
+      touch-action: auto;
     }
     html[data-cms-content-scaled="1"] #stuttWorkspaceWrap {
       zoom: var(--cms-content-zoom, 1);
@@ -8800,5 +8800,82 @@
       });
     </script>
   
+    <script>
+      (function initStReadonlyIpadPinch_() {
+        if (window.__CMS_ST_PINCH_INIT__) return;
+        window.__CMS_ST_PINCH_INIT__ = true;
+        let poScale = 1, st = null, raf = 0, pending = 1;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "stPinchResetBtn";
+        btn.textContent = "100% 복원";
+        btn.setAttribute("aria-label", "화면 배율 100% 복원");
+        btn.style.cssText = "position:fixed;top:10px;right:10px;z-index:9998;display:none;height:30px;padding:0 11px;border-radius:4px;border:1px solid #a994e6;background:#1e192d;color:#f8fafc;font-size:12px;font-weight:700;cursor:pointer;transform-origin:top right;";
+        const applyScale = function(raw) {
+          let s = Number(raw);
+          if (!isFinite(s) || s <= 0 || s >= 0.985) s = 1;
+          else s = Math.max(0.55, Math.min(1, Math.round(s * 100) / 100));
+          poScale = s;
+          const isOut = s < 0.995;
+          document.documentElement.style.zoom = isOut ? String(s) : "";
+          btn.style.display = isOut ? "inline-flex" : "none";
+          btn.style.alignItems = "center";
+          if (isOut) {
+            btn.textContent = Math.round(s * 100) + "% 복원";
+            btn.style.transform = "scale(" + (1 / s).toFixed(4) + ")";
+          } else {
+            btn.style.transform = "";
+          }
+          return s;
+        };
+        btn.addEventListener("click", function() { applyScale(1); });
+        if (document.body) document.body.appendChild(btn);
+        else document.addEventListener("DOMContentLoaded", function() { document.body.appendChild(btn); }, { once: true });
+        const dist = function(tl) {
+          const x0 = typeof tl[0].screenX === "number" ? tl[0].screenX : tl[0].clientX;
+          const y0 = typeof tl[0].screenY === "number" ? tl[0].screenY : tl[0].clientY;
+          const x1 = typeof tl[1].screenX === "number" ? tl[1].screenX : tl[1].clientX;
+          const y1 = typeof tl[1].screenY === "number" ? tl[1].screenY : tl[1].clientY;
+          const dx = x0 - x1, dy = y0 - y1;
+          return Math.sqrt(dx * dx + dy * dy);
+        };
+        const canPinch = function() {
+          const isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0) || /iPad|iPhone|Android/i.test(navigator.userAgent || "");
+          const sw = (window.screen && window.screen.width) || 9999;
+          return isTouch || Math.min(window.innerWidth || 9999, sw) <= 1366;
+        };
+        document.addEventListener("touchstart", function(e) {
+          if (!e.touches || e.touches.length !== 2 || !canPinch()) { st = null; return; }
+          if (e.target && e.target.closest && e.target.closest("canvas")) { st = null; return; }
+          const d0 = dist(e.touches);
+          if (!(d0 >= 12)) { st = null; return; }
+          st = { startDist: d0, startPo: poScale, startVv: Number((window.visualViewport && window.visualViewport.scale) || 1) };
+        }, { passive: true });
+        document.addEventListener("touchmove", function(e) {
+          if (!st || !e.touches || e.touches.length !== 2) return;
+          const d = dist(e.touches);
+          if (!(d > 0)) return;
+          const ratio = d / st.startDist;
+          let next = null;
+          if (st.startPo < 0.995) next = Math.max(0.55, Math.min(1, st.startPo * ratio));
+          else {
+            const curVv = Number((window.visualViewport && window.visualViewport.scale) || 1);
+            if (st.startVv <= 1.04 && curVv <= 1.04 && ratio < 0.92) next = Math.max(0.55, Math.min(1, ratio / 0.92));
+          }
+          if (next !== null) {
+            pending = next;
+            if (!raf) raf = requestAnimationFrame(function() { raf = 0; applyScale(pending); });
+          }
+        }, { passive: true });
+        const endPinch = function(e) {
+          if (e && e.touches && e.touches.length >= 2) return;
+          if (raf) { cancelAnimationFrame(raf); raf = 0; applyScale(pending); }
+          if (st && poScale >= 0.97) applyScale(1);
+          st = null;
+        };
+        document.addEventListener("touchend", endPinch, { passive: true });
+        document.addEventListener("touchcancel", endPinch, { passive: true });
+      })();
+    </script>
 </body>
 </html>

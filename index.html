@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261225180208"></script>
+    <script src="/parent-edge-shim.js?v=20261225204947"></script>
     <meta name="color-scheme" content="light dark">
     <script>
       (function initCmsParentThemeEarly_() {
@@ -114,7 +114,7 @@
       }
 
       * { box-sizing: border-box; }
-      html { scrollbar-gutter: stable; }
+      html { scrollbar-gutter: stable; touch-action: auto; }
 
       body {
         font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
@@ -13740,13 +13740,18 @@
         let hPinchRaf = 0;
         let hPinchPending = 1;
         const hTouchDist_ = function(tl) {
-          const dx = tl[0].clientX - tl[1].clientX;
-          const dy = tl[0].clientY - tl[1].clientY;
+          const x0 = typeof tl[0].screenX === "number" ? tl[0].screenX : tl[0].clientX;
+          const y0 = typeof tl[0].screenY === "number" ? tl[0].screenY : tl[0].clientY;
+          const x1 = typeof tl[1].screenX === "number" ? tl[1].screenX : tl[1].clientX;
+          const y1 = typeof tl[1].screenY === "number" ? tl[1].screenY : tl[1].clientY;
+          const dx = x0 - x1;
+          const dy = y0 - y1;
           return Math.sqrt(dx * dx + dy * dy);
         };
         const hCanPinchOut_ = function() {
+          const isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0) || /iPad|iPhone|Android/i.test(navigator.userAgent || "");
           const sw = (window.screen && window.screen.width) || 9999;
-          return Math.min(window.innerWidth || 9999, sw) <= 1024;
+          return isTouch || Math.min(window.innerWidth || 9999, sw) <= 1366;
         };
         document.addEventListener("touchstart", function(e) {
           if (!e.touches || e.touches.length !== 2 || !hCanPinchOut_()) { hPinchSt = null; return; }
@@ -13769,8 +13774,8 @@
             nextScale = Math.max(0.55, Math.min(1, hPinchSt.startPoScale * ratio));
           } else {
             const curVv = Number((window.visualViewport && window.visualViewport.scale) || 1);
-            if (hPinchSt.startVvScale <= 1.04 && curVv <= 1.04 && ratio < 0.90) {
-              nextScale = Math.max(0.55, Math.min(1, ratio / 0.90));
+            if (hPinchSt.startVvScale <= 1.04 && curVv <= 1.04 && ratio < 0.92) {
+              nextScale = Math.max(0.55, Math.min(1, ratio / 0.92));
             }
           }
           if (nextScale !== null) {
