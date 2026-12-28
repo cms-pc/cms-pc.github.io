@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-  <script src="/parent-stutt-shim.js?v=20261225214446"></script>
+  <script src="/parent-stutt-shim.js?v=20261228162227"></script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -3410,6 +3410,18 @@
     return y + "-" + m + "-" + d;
   }
 
+  function stIsSpecialLectureBlock_(b) {
+    if (!b) return false;
+    const bg = String(b.baseGroup || "").trim();
+    const grp = String(b.group || "").trim();
+    if (bg === "특강반" || grp.indexOf("특강") !== -1) return true;
+    const cols = Array.isArray(b.columns) ? b.columns : [];
+    if (cols.length > 0 && cols.every(function(c) { return /^G수특/i.test(String((c && (c.resolvedName || c.name)) || "").trim()); })) {
+      return true;
+    }
+    return false;
+  }
+
   function stGetMondayIso_(iso) {
     const dt = stParseYmd_(iso);
     if (!dt) return "";
@@ -3457,9 +3469,11 @@
 
     let earliestPortalMonday = "";
     pWeeks.forEach(function(wName) {
-      const wBlocks = (PORTAL && PORTAL._byWeek && PORTAL._byWeek[wName])
+      const rawWBlocks = (PORTAL && PORTAL._byWeek && PORTAL._byWeek[wName])
         ? PORTAL._byWeek[wName]
         : allBlocks.filter(function(b) { return b.week === wName; });
+      const wBlocks = rawWBlocks.filter(function(b) { return !stIsSpecialLectureBlock_(b); });
+      if (!wBlocks.length) return;
       const dates = [];
       wBlocks.forEach(function(b) {
         if (b.date && dates.indexOf(b.date) === -1) dates.push(b.date);
@@ -4000,12 +4014,17 @@
   function stComputeStudentWeekSchedule_(stu, weekLabel) {
     const catalog = stBuildWeekCatalog_();
     const wkMeta = catalog.byKey[weekLabel] || null;
-    const isPortalWeek = Boolean(wkMeta ? wkMeta.isPortalWeek : (PORTAL && PORTAL._byWeek && PORTAL._byWeek[weekLabel]));
+    const hasNonSpPortalWeek = Boolean(
+      PORTAL && PORTAL._byWeek && Array.isArray(PORTAL._byWeek[weekLabel]) &&
+      PORTAL._byWeek[weekLabel].some(function(b) { return !stIsSpecialLectureBlock_(b); })
+    );
+    const isPortalWeek = Boolean(wkMeta ? wkMeta.isPortalWeek : hasNonSpPortalWeek);
 
     const blocks = isPortalWeek
       ? ((PORTAL && PORTAL._byWeek && PORTAL._byWeek[weekLabel])
           ? PORTAL._byWeek[weekLabel]
-          : ((PORTAL && PORTAL.timetableBlocks) || []).filter(function(b) { return b.week === weekLabel; }))
+          : ((PORTAL && PORTAL.timetableBlocks) || []).filter(function(b) { return b.week === weekLabel; })
+        ).filter(function(b) { return !stIsSpecialLectureBlock_(b); })
       : [];
 
     const weekDates = [];
@@ -4035,7 +4054,8 @@
     const refBlocks = refPortalWeek
       ? ((PORTAL && PORTAL._byWeek && PORTAL._byWeek[refPortalWeek.key])
           ? PORTAL._byWeek[refPortalWeek.key]
-          : ((PORTAL && PORTAL.timetableBlocks) || []).filter(function(b) { return b.week === refPortalWeek.key; }))
+          : ((PORTAL && PORTAL.timetableBlocks) || []).filter(function(b) { return b.week === refPortalWeek.key; })
+        ).filter(function(b) { return !stIsSpecialLectureBlock_(b); })
       : [];
 
     // 내신 마등·첫등 정보 확인 (M반은 2026_2_FINAL_M, G반은 2026_2_FINAL 완전 격리 조회)
@@ -4775,8 +4795,10 @@
     }
 
     renderStudentTimetableWorkspace();
-    if (!STUTT_META) {
-      fetchStudentTimetableMeta_(false, triggerBtn, false);
+    const isDirtySt = typeof window.cmsConsumeWorkspaceDirty_ === "function" && window.cmsConsumeWorkspaceDirty_("stutt", window.__CMS_STUTT_LAST_FETCH_AT__ || 0);
+    if (!STUTT_META || isDirtySt || !window.__CMS_STUTT_LAST_FETCH_AT__ || (Date.now() - window.__CMS_STUTT_LAST_FETCH_AT__) > 60000) {
+      window.__CMS_STUTT_LAST_FETCH_AT__ = Date.now();
+      fetchStudentTimetableMeta_(Boolean(isDirtySt), triggerBtn, Boolean(STUTT_META));
     }
     if (!window.MATT || !Array.isArray(window.MATT.classes)) {
       fetchStMAttendance_(false);
