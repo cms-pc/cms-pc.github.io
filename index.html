@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261228162227"></script>
+    <script src="/parent-edge-shim.js?v=20261229002829"></script>
     <meta name="color-scheme" content="light dark">
     <script>
       (function initCmsParentThemeEarly_() {
@@ -3945,7 +3945,7 @@
         *, *::before, *::after { content-visibility: visible !important; contain: none !important; }
         html, #hubCenterStage { zoom: 1 !important; }
         body { background: #fff; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        .report-container { box-shadow: none; border: none; padding: 10px; max-width: 100%; }
+        .report-container { box-shadow: none; border: none; padding: 0 !important; max-width: 100%; }
         #teacherPreviewBar, #tpStuPopover, #tpRestorePill, .tp-picker-card, .hub-sub-nav, .hub-home-container, .filter-box, .pagination-container, .mobile-type-tabs, .mobile-radar-tabs, .csb-jump-btn, .ato-toolbar, .no-ans-banner, .no-bn-banner, .no-ans-row-btn, .no-ans-round-grid, .no-ans-chip-group, .no-ans-sec-lbl, .no-ans-tb-actions, .no-ans-part-tabs, .no-ans-hint, .no-ans-more-btn, #naesinSolModal, .hub-ts-btn, .hub-ts-toast, .hub-pinch-pill, .hub-help-btn, .hub-login-helper-toggle, .hub-remember-toggle, #hubSavedProfilesStrip, .hub-child-switch-btn, #hubChildModal, #cmsHelpPinLayer, #cmsHelpDock { display: none !important; }
         .cms-help-spotlight { outline: none !important; box-shadow: none !important; animation: none !important; }
         .hub-center-stage { padding: 0 !important; display: block !important; }
@@ -5026,17 +5026,44 @@
         .diag-metric-cell { border-right: none !important; border-bottom: 1px solid rgba(28, 25, 38, 0.10) !important; padding: 8px 2px !important; }
         .diag-metric-cell:last-child { border-bottom: none !important; }
       }
-      @page { size: A4 portrait; margin: 11mm 10mm; }
+      @page { size: A4 portrait; margin: 7mm 8mm; }
       @media print {
-        body, .report-container { background: #FFFFFF !important; color: #000000 !important; }
-        .ato-hero { background-image: none !important; background-color: #FFFFFF !important; }
-        .ato-hover-hint { display: none !important; }
+        body, .report-container { background: #FFFFFF !important; color: #000000 !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+        .report-header-wrapper { margin-bottom: 7px !important; }
+        .title-area { padding: 7px 12px !important; margin-bottom: 6px !important; }
+        .info-and-score-area { grid-template-columns: minmax(0, 1fr) 152px !important; gap: 7px !important; }
+        .info-grid.v4-profile-card { padding: 7px 11px !important; gap: 4px !important; }
+        .v4-prof-head .info-value.name { font-size: 16px !important; }
+        .v4-prof-head .v4-prof-ban { font-size: 11.5px !important; }
+        .v4-prof-meta { gap: 8px !important; padding-top: 5px !important; }
+        .v4-pm-it .info-label, .v4-pm-it .info-label.small { font-size: 9.2px !important; }
+        .v4-pm-it .info-value, .v4-pm-it .info-value.small { font-size: 11px !important; }
+        .main-score-box { min-height: 0 !important; padding: 6px 10px 6px !important; }
+        .main-score-box .ms-title { font-size: 9.5px !important; padding: 0 !important; }
+        .main-score-box .ms-score { font-size: 24px !important; padding: 2px 0 3px !important; }
+        .main-score-box .ms-percent { padding: 3px 0 0 !important; }
+        .main-score-box .ms-percent-label { font-size: 9.2px !important; }
+        .main-score-box .ms-percent-val { font-size: 10.5px !important; }
+        .overall-signal-banner.v4-sig-banner { margin-top: 6px !important; }
+        .osb-main { padding: 6px 11px !important; gap: 10px !important; }
+        .overall-signal-banner.v4-sig-banner .osb-desc { font-size: 10.5px !important; line-height: 1.38 !important; }
+        .osb-scope-ledger { padding-left: 10px !important; gap: 2px !important; }
+        .osb-scope-row { font-size: 10px !important; gap: 6px !important; }
+        .osb-scope-row .val { font-size: 10.5px !important; }
+        .osb-subj-cell { padding: 5px 9px !important; font-size: 10px !important; }
+        .chonggwal-summary-banner { margin-top: 6px !important; padding: 5px 10px !important; }
+        .ato-hero { background-image: none !important; background-color: #FFFFFF !important; padding: 7px 10px 6px !important; break-inside: avoid !important; page-break-inside: avoid !important; break-after: avoid !important; page-break-after: avoid !important; }
+        .ato-eyebrow { font-size: 9.2px !important; margin-bottom: 1px !important; }
+        .ato-title { font-size: 12.5px !important; }
+        .ato-sub-badge { font-size: 9.5px !important; }
+        .ato-note { font-size: 9.5px !important; line-height: 1.3 !important; margin-top: 2px !important; }
+        .ato-hover-hint, .ato-foot-legend { display: none !important; }
         #mobileSubjectTabs.has-multiple {
           display: flex !important;
           flex-wrap: wrap !important;
-          gap: 6px !important;
-          margin: 0 0 10px 0 !important;
-          padding: 7px 10px !important;
+          gap: 5px !important;
+          margin: 0 0 6px 0 !important;
+          padding: 4px 8px !important;
           background: #FFFFFF !important;
           border: 1px solid #222222 !important;
           border-radius: 3px !important;
@@ -5044,22 +5071,22 @@
         }
         #mobileSubjectTabs.has-multiple::before {
           content: "이번 회차 응시 과목별 점수";
-          font-size: 10.5px;
+          font-size: 10px;
           font-weight: 700;
           color: #111111;
-          margin-right: 6px;
+          margin-right: 4px;
           white-space: nowrap;
         }
         #mobileSubjectTabs.has-multiple .msub-tab {
           display: inline-flex !important;
           align-items: center !important;
-          gap: 5px !important;
-          padding: 3px 8px !important;
+          gap: 4px !important;
+          padding: 2px 7px !important;
           background: #FFFFFF !important;
           color: #000000 !important;
           border: 0.9px solid #555555 !important;
           border-radius: 2px !important;
-          font-size: 11px !important;
+          font-size: 10.2px !important;
           box-shadow: none !important;
         }
         #mobileSubjectTabs.has-multiple .msub-tab.active {
@@ -5074,27 +5101,73 @@
           font-weight: 700 !important;
           padding: 0 !important;
         }
+        .subject-block { padding: 8px 11px 9px !important; margin-bottom: 7px !important; break-inside: auto !important; page-break-inside: auto !important; }
+        .subject-title { padding: 0 0 5px !important; margin-bottom: 6px !important; font-size: 13px !important; break-after: avoid !important; page-break-after: avoid !important; }
+        .chart-legend-strip { font-size: 9.5px !important; margin-top: 0 !important; }
+        .line-chart-container { height: 86px !important; padding: 2px 2px 0 !important; margin-top: 0 !important; overflow: hidden !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+        .learning-signal-card { margin-top: 5px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+        .diag-metric-cell { padding: 5px 8px !important; }
+        .dm-label { font-size: 9.2px !important; }
+        .dm-val { font-size: 11.5px !important; }
+        .dm-sub { font-size: 9.3px !important; }
+        .diag-narrative-box { padding: 4px 2px 0 !important; font-size: 10.2px !important; line-height: 1.38 !important; }
+        .type-sec-head { margin-top: 7px !important; margin-bottom: 3px !important; padding-top: 6px !important; break-after: avoid !important; page-break-after: avoid !important; }
+        .tsh-left { font-size: 11px !important; }
+        .type-unified-tbl { width: 100% !important; max-width: 100% !important; table-layout: fixed !important; font-size: 9.6px !important; }
+        .type-unified-tbl thead { display: table-header-group !important; }
+        .type-unified-tbl tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+        .type-unified-tbl thead th { padding: 3.5px 5px 4px !important; font-size: 9.2px !important; }
+        .type-unified-tbl td { padding: 4px 5px !important; word-break: keep-all !important; overflow-wrap: anywhere !important; }
+        .tu-val { font-size: 11px !important; }
+        .tu-sub, .tu-gauge-meta, .tu-pct-sub { font-size: 8.6px !important; }
         .tu-table td:first-child, .tu-name-cell { white-space: nowrap !important; }
         .t-name-wrap { display: inline-flex !important; align-items: flex-start !important; flex-wrap: nowrap !important; gap: 5px !important; }
         .t-cur-dot { flex-shrink: 0 !important; margin-top: 4px !important; }
-        .content-wrapper { display: block !important; }
-        .subject-section { width: 100% !important; flex: none !important; }
+        .content-wrapper { display: block !important; width: 100% !important; }
+        .subject-section { width: 100% !important; flex: none !important; min-width: 0 !important; }
         .radar-section {
-          width: 100% !important; min-width: 0 !important; margin-top: 10px !important;
-          display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important;
+          width: 100% !important; min-width: 0 !important; margin-top: 7px !important;
+          display: grid !important; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important; gap: 7px !important;
           break-inside: avoid !important; page-break-inside: avoid !important;
         }
-        .radar-box { padding: 8px 8px 6px !important; }
-        .radar-title { font-size: 11px !important; margin-bottom: 4px !important; }
-        .radar-chart-container { height: 155px !important; }
-        .all-types-overview { margin-top: 10px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
-        .ato-hero { padding: 10px 14px 8px !important; }
-        .ato-kpi-strip { padding: 6px 12px !important; }
-        .ato-grid { gap: 8px !important; padding: 8px 12px 10px !important; }
+        .radar-section[data-radar-count="1"] { grid-template-columns: minmax(0, 1fr) !important; }
+        .radar-section[data-radar-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        .radar-section[data-radar-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+        .radar-box { padding: 7px 9px 6px !important; break-inside: avoid !important; page-break-inside: avoid !important; overflow: hidden !important; }
+        .radar-title { font-size: 10.5px !important; padding: 0 0 4px !important; margin-bottom: 4px !important; }
+        .radar-chart-container { height: 136px !important; }
+        .all-types-overview {
+          margin-top: 8px !important; padding: 0 !important;
+          break-inside: auto !important; page-break-inside: auto !important;
+          box-shadow: none !important; overflow: visible !important;
+        }
+        .ato-kpi-strip { padding: 0 !important; break-inside: avoid !important; page-break-inside: avoid !important; break-after: avoid !important; page-break-after: avoid !important; }
+        .ato-kpi-cell { padding: 5px 9px !important; }
+        .ato-kpi-lbl { font-size: 9px !important; }
+        .ato-kpi-val { font-size: 10px !important; }
+        .ato-kpi-big { font-size: 14px !important; }
+        .ato-body { padding: 7px 9px 8px !important; }
+        .ato-grid { gap: 7px !important; padding: 0 !important; }
+        .ato-col { display: block !important; min-width: 0 !important; }
+        .ato-col > .ato-card + .ato-card { margin-top: 7px !important; }
+        .ato-card { padding: 0 !important; break-inside: avoid !important; page-break-inside: avoid !important; box-shadow: none !important; }
+        .ato-card-hd { padding: 5px 8px !important; }
+        .ato-card-subj { font-size: 10.8px !important; }
+        .ato-card-meta { font-size: 9.2px !important; gap: 5px !important; }
+        .ato-tbl { width: 100% !important; table-layout: fixed !important; }
+        .ato-tbl thead { display: table-header-group !important; }
+        .ato-tbl tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+        .ato-tbl thead th { padding: 3px 4px !important; font-size: 8.8px !important; }
+        .ato-tbl td { padding: 3.5px 4px !important; font-size: 9.4px !important; }
+        .ato-tbl td.ato-td-name { padding-left: 8px !important; font-size: 9.6px !important; }
+        .ato-tbl td.ato-td-gauge { padding: 3.5px 5px !important; }
+        .ato-tbl td.ato-td-pct { padding-right: 7px !important; }
+        .ato-num { font-size: 10px !important; }
+        .ato-mini-sub { font-size: 8.2px !important; }
         .cms-plaque, .title-area, .main-score-box {
           background: #FFFFFF !important;
           border-color: #222222 !important;
-          box-shadow: inset 0 0 0 5px #FFFFFF, inset 0 0 0 6px #555555 !important;
+          box-shadow: inset 0 0 0 4px #FFFFFF, inset 0 0 0 5px #555555 !important;
         }
         .cms-seal { border-color: #000000 !important; color: #000000 !important; background: #FFFFFF !important; }
         .title-area::after, .main-score-box::after { display: none !important; }
@@ -5104,15 +5177,17 @@
         .overall-signal-banner.v4-sig-banner.tier-muted, .chonggwal-summary-banner, .radar-box {
           box-shadow: none !important; border-color: #222222 !important; background: #FFFFFF !important;
         }
-        .desktop-score-wrap.v4-kpi-strip { display: grid !important; grid-template-columns: 1.28fr minmax(0, 2.32fr) minmax(0, 1.20fr) !important; }
-        .v4-kpi-main { background: #FFFFFF !important; padding: 7px 10px !important; margin-right: 8px !important; box-shadow: inset 0 0 0 3px #FFFFFF, inset 0 0 0 4px #666666 !important; }
-        .v4-kpi-main .kv { font-size: 20px !important; }
-        .v4-kpi-group { gap: 6px !important; padding: 0 6px !important; }
-        .v4-kpi-group.is-task { padding-left: 7px !important; padding-right: 2px !important; gap: 6px !important; }
-        .v4-kpi-it { min-width: 28px !important; }
-        .v4-kpi-it .kl { font-size: 9.5px !important; white-space: nowrap; }
-        .v4-kpi-it .kv { font-size: 12px !important; }
-        .line-chart-container, .radar-box { overflow: hidden !important; }
+        .desktop-score-wrap.v4-kpi-strip {
+          display: grid !important; grid-template-columns: 1.28fr minmax(0, 2.32fr) minmax(0, 1.20fr) !important;
+          padding: 1px 0 6px !important; margin: 0 0 5px !important;
+        }
+        .v4-kpi-main { background: #FFFFFF !important; padding: 4px 8px !important; margin-right: 6px !important; box-shadow: inset 0 0 0 3px #FFFFFF, inset 0 0 0 4px #666666 !important; }
+        .v4-kpi-main .kv { font-size: 17px !important; }
+        .v4-kpi-group { gap: 5px !important; padding: 0 5px !important; }
+        .v4-kpi-group.is-task { padding-left: 6px !important; padding-right: 2px !important; gap: 5px !important; }
+        .v4-kpi-it { min-width: 26px !important; gap: 1px !important; }
+        .v4-kpi-it .kl { font-size: 8.8px !important; white-space: nowrap; }
+        .v4-kpi-it .kv { font-size: 11px !important; }
         .line-chart-container canvas, .radar-box canvas { max-width: 100% !important; }
         .mobile-score-wrap { display: none !important; }
       }
@@ -12926,6 +13001,7 @@
           radarContainer.appendChild(rTabBar);
         }
 
+        let renderedRadarCount = 0;
         validRadarRounds.forEach((r, rIdx) => {
           let radarDataByRound = { scores: {}, banAvgs: {}, totalAvgs: {} };
           let radarLabelsSet = new Set();
@@ -12956,6 +13032,7 @@
           radarBox.className = "radar-box" + (validRadarRounds.length > 1 ? " has-radar-tabs" : "") + (rIdx === 0 ? " active-mobile-radar" : "");
           radarBox.innerHTML = `<div class="radar-title">${formatRoundLabel(r)} 과목별 성취 비교</div><div class="radar-chart-container"><canvas id="${canvasId}"></canvas></div>`;
           radarContainer.appendChild(radarBox);
+          renderedRadarCount++;
 
           const ctxR = document.getElementById(canvasId);
           const rScoresArr = radarLabels.map(subj => radarDataByRound.scores[subj] || 0);
@@ -12989,6 +13066,7 @@
               }
             });
           } else {
+            const isPr = !!window.__cmsMathPrintMode_;
             const radDs = [
               { label: '득점', data: rScoresArr, borderColor: rPal.barBorder, backgroundColor: rPal.radarFill, borderWidth: 2, pointRadius: 2.5, pointBackgroundColor: rPal.barBorder, pointBorderColor: rPal.pointBorder, _cmsKind: 'rRad' },
               { label: '반평균', data: rBanArr, borderColor: rPal.banLine, backgroundColor: 'transparent', borderWidth: 1.6, borderDash: [4, 3], pointRadius: 2.5, pointBackgroundColor: rPal.banLine, _cmsKind: 'rBanRad' }
@@ -13000,13 +13078,13 @@
               options: {
                 animation: rChartAnim,
                 responsive: true, maintainAspectRatio: false,
-                layout: { padding: { left: 10, right: 10, top: 4, bottom: 4 } },
-                plugins: { legend: { display: true, position: 'bottom', labels: { color: rPal.legend, boxWidth: 16, boxHeight: 3, usePointStyle: false, padding: 12, font: { size: 10.8, weight: '600' } } } },
+                layout: { padding: isPr ? { left: 4, right: 4, top: 2, bottom: 2 } : { left: 10, right: 10, top: 4, bottom: 4 } },
+                plugins: { legend: { display: true, position: 'bottom', labels: { color: rPal.legend, boxWidth: isPr ? 12 : 16, boxHeight: 3, usePointStyle: false, padding: isPr ? 7 : 12, font: { size: isPr ? 9.8 : 10.8, weight: '600' } } } },
                 scales: {
                   r: {
                     min: 0, max: 100, ticks: { display: false },
                     grid: { color: rPal.yGrid }, angleLines: { color: rPal.yGrid },
-                    pointLabels: { color: rPal.radarText, font: { size: 11.5, weight: '700' } }
+                    pointLabels: { color: rPal.radarText, font: { size: isPr ? 10.5 : 11.5, weight: '700' } }
                   }
                 }
               }
@@ -13014,6 +13092,8 @@
           }
           radarChartInstances.push(rChart);
         });
+        if (renderedRadarCount > 0) radarContainer.dataset.radarCount = String(Math.min(3, renderedRadarCount));
+        else delete radarContainer.dataset.radarCount;
 
         const safeAllGOverviewSrc = (Array.isArray(studentGlobalRecords) ? studentGlobalRecords : []).filter(r => !/^M($|[\d\s(\-반]|승급|테마|경시)/i.test(String((r && r[5]) || "").trim()));
         renderAllTypesOverview_(safeAllGOverviewSrc, matchingRows, year, pureRound);
@@ -17287,6 +17367,11 @@
               currentSubjectPage = prevPage;
               renderPaginationUI();
             }
+          }
+          if (typeof Chart !== "undefined" && Chart.instances) {
+            Object.values(Chart.instances).forEach(function(c) {
+              try { if (c && typeof c.resize === "function") c.resize(); } catch (_) {}
+            });
           }
         } catch (e) {}
         window.__cmsMathNoAnim_ = false;
