@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20261229202522"></script>
+    <script src="/parent-edge-shim.js?v=20261230005618"></script>
     <meta name="color-scheme" content="light dark">
     <script>
       (function initCmsParentThemeEarly_() {
@@ -487,8 +487,8 @@
         width: min(448px, calc(100vw - 28px)); box-sizing: border-box;
         padding: 11.5px 16px 10.5px; border-radius: 15px;
         background: linear-gradient(180deg, #0c192c 0%, #081220 100%);
-        border: 1px solid rgba(56, 189, 248, 0.44);
-        box-shadow: 0 16px 36px -6px rgba(2, 8, 23, 0.50), 0 0 0 1px rgba(14, 165, 233, 0.14), inset 0 1px 0 rgba(148, 163, 184, 0.08);
+        border: 1px solid rgba(169, 148, 230, 0.44);
+        box-shadow: 0 16px 36px -6px rgba(2, 8, 23, 0.50), 0 0 0 1px rgba(109, 86, 164, 0.14), inset 0 1px 0 rgba(148, 163, 184, 0.08);
         color: #f8fafc; text-align: left;
         animation: cmsHudDropIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
       }
@@ -500,7 +500,7 @@
         padding: 3px 9px; border-radius: 4px;
         background: linear-gradient(135deg, #56418a 0%, #6d56a4 48%, #8c77c6 80%, #c6974f 100%);
         color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: -0.02em;
-        line-height: 1.2; white-space: nowrap; flex-shrink: 0; box-shadow: 0 2px 8px rgba(14, 165, 233, 0.28);
+        line-height: 1.2; white-space: nowrap; flex-shrink: 0; box-shadow: none;
       }
       .loading-text {
         font-size: 13px; font-weight: 700; color: #f8fafc;
@@ -516,12 +516,12 @@
       .progress-fill {
         width: 0%; height: 100%;
         background: linear-gradient(90deg, #b8a5df 0%, #8c77c6 54%, #c6974f 100%);
-        box-shadow: 0 0 10px rgba(56, 189, 248, 0.32);
+        box-shadow: none;
         border-radius: 999px; transition: width 0.06s linear; will-change: width;
       }
       .progress-text {
         font-family: inherit; font-size: 14.5px; font-weight: 700;
-        color: #38bdf8; text-align: right; letter-spacing: -0.02em;
+        color: #E6C484; text-align: right; letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums; min-width: 35px; line-height: 1;
       }
       @media (max-width: 540px) {
@@ -1084,7 +1084,7 @@
         white-space: nowrap;
       }
       .td-exam-col { text-align: center; }
-      .tu-val-row { display: inline-flex; align-items: baseline; justify-content: center; gap: 4px; }
+      .tu-val-row { display: inline-flex; align-items: baseline; justify-content: center; gap: 2px 4px; flex-wrap: wrap; max-width: 100%; }
       .tu-val { font-size: 13.5px; font-weight: 700; color: var(--navy-900); line-height: 1.15; }
       .tu-val.is-good { color: var(--primary); }
       .tu-val.is-weak { color: #c2410c; }
@@ -1095,7 +1095,7 @@
       .tu-delta.dn { background: #fff7ed; color: #c2410c; }
       .tu-sub {
         margin-top: 2px; font-size: 10px; font-weight: 450; color: var(--slate-500);
-        white-space: nowrap; line-height: 1.15;
+        white-space: normal; word-break: keep-all; line-height: 1.15;
       }
       .tu-dash { font-size: 12px; font-weight: 400; color: #cbd5e1; }
 
@@ -1251,10 +1251,11 @@
       .ato-tbl thead th {
         padding: 6px 6px; font-size: 10px; font-weight: 600; color: var(--slate-400);
         background: #ffffff; border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+        white-space: nowrap;
       }
       .ato-tbl thead th.ath-name { text-align: left; padding-left: 13px; }
       .ato-tbl thead th.ath-gauge { text-align: left; padding-left: 8px; }
-      .ato-tbl thead th.ath-pct { text-align: right; padding-right: 12px; }
+      .ato-tbl thead th.ath-pct { text-align: right; padding-left: 4px; padding-right: 9px; }
       .ato-tbl tbody tr { transition: background-color 0.12s ease; }
       .ato-tbl tbody tr:hover { background: rgba(15, 23, 42, 0.018); }
       .ato-tbl tbody tr:last-child td { border-bottom: none; }
@@ -1265,17 +1266,18 @@
         text-align: left; padding-left: 13px; font-size: 11.5px; font-weight: 600;
         color: var(--navy-900); word-break: keep-all;
       }
-      .ato-td-exam { text-align: center; }
+      .ato-td-exam { text-align: center; padding: 6.5px 4px; }
       .ato-td-gauge { text-align: left; padding: 6.5px 8px !important; }
-      .ato-gauge-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; margin-bottom: 4px; }
-      .ato-num { font-size: 12px; font-weight: 700; color: var(--navy-900); }
+      .ato-gauge-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; margin-bottom: 4px; min-width: 0; white-space: nowrap; }
+      .ato-num { font-size: 12px; font-weight: 700; color: var(--navy-900); white-space: nowrap; }
       .ato-num.is-good { color: var(--primary); }
       .ato-num.is-weak { color: #c2410c; }
       .ato-mini-sub { font-size: 9.5px; font-weight: 450; color: var(--slate-400); white-space: nowrap; }
-      .ato-td-pct { text-align: right; padding-right: 12px !important; }
+      .ato-td-pct { text-align: right; padding-left: 4px !important; padding-right: 9px !important; }
       .ato-pct-pill {
         display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1.5px 6px;
         border-radius: 4px; background: var(--primary-soft); color: var(--primary-dark);
+        white-space: nowrap;
       }
       .ato-pct-pill.is-weak { background: #fff7ed; color: #c2410c; }
       .ato-pct-pill.is-neutral { background: #f1f5f9; color: var(--navy-800); }
@@ -1352,6 +1354,7 @@
           width: 100%; min-width: 0;
           display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;
         }
+        .ato-grid { grid-template-columns: 1fr; gap: 12px; }
       }
 
       /* 스마트폰(768px 이하) 반응형 최적화 */
@@ -1445,8 +1448,8 @@
         .type-sec-head { margin-top: 14px; margin-bottom: 6px; }
         .tsh-legend { display: none; }
         .type-unified-tbl thead th { padding: 6px 4px; font-size: 10px; }
-        .type-unified-tbl thead th.th-name { padding-left: 9px; width: 30% !important; }
-        .type-unified-tbl thead th.th-exam { width: 18% !important; }
+        .type-unified-tbl thead th.th-name { padding-left: 9px; width: 24% !important; }
+        .type-unified-tbl thead th.th-exam { width: 24% !important; }
         .type-unified-tbl thead th.th-gauge { padding-left: 6px; width: 34% !important; }
         .type-unified-tbl thead th.th-pct { padding-right: 9px; width: 18% !important; }
         .type-unified-tbl td { padding: 7px 4px; }
@@ -4387,6 +4390,17 @@
       .tu-yr-diff { white-space: nowrap !important; }
       .tu-delta.up { color: #6d56a4 !important; }
       .tu-delta.dn { color: #A62626 !important; }
+      .ato-tbl .ato-td-exam .tu-val-row {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 2px; line-height: 1.15;
+      }
+      .ato-tbl .ato-td-exam .ato-num { white-space: nowrap; }
+      .ato-tbl .ato-td-exam .tu-delta {
+        font-size: 9.5px !important; line-height: 1.15; letter-spacing: -0.02em; padding: 0 !important;
+      }
+      .ato-tbl td.ato-td-name .t-name-wrap { display: block; line-height: 1.32; }
+      .ato-tbl td.ato-td-name .t-cur-tag { margin-left: 5px; vertical-align: 0.5px; }
+      .ato-pct-pill { white-space: nowrap !important; }
       .td-pct-col { padding-left: 10px !important; padding-right: 4px !important; }
       .tu-gauge-top { flex-wrap: wrap !important; gap: 2px 8px !important; }
       .tu-pct-sub { white-space: nowrap !important; }
@@ -4932,7 +4946,7 @@
         .type-unified-tbl tbody .tu-gauge-meta { font-size: 11.2px !important; color: #5A5449 !important; }
         .type-unified-tbl tbody .achv-mini-track { height: 6px !important; border-radius: 999px !important; }
         .type-unified-tbl tbody .bullet-avg-tick { height: 11px !important; top: -2.5px !important; }
-        .type-unified-tbl tbody .bullet-exam-pin { width: 9px !important; height: 9px !important; top: -1.5px !important; }
+        .type-unified-tbl tbody .bullet-exam-pin { width: 9px !important; height: 9px !important; top: 50% !important; transform: translate(-50%, -50%) !important; }
         .type-unified-tbl tbody td.td-exam-col {
           grid-column: 1 / -1; grid-row: 3;
           display: flex !important;
@@ -4979,6 +4993,9 @@
       [data-theme="dark"] .tu-bar-avg { background: #E6E8E2 !important; }
       .tu-type-name { display: inline-flex; align-items: center; gap: 5px; }
       [data-theme="dark"] .ato-hero { background-image: none !important; background-color: #181424 !important; }
+        .all-types-overview { padding: 8px 8px !important; }
+        .ato-body { padding: 8px 4px 10px !important; }
+        .ato-card { padding: 8px 8px !important; box-shadow: none !important; }
         .ato-toolbar { flex-direction: column !important; align-items: stretch !important; gap: 8px !important; }
         .ato-filter-row { gap: 5px !important; }
         .ato-chip { padding: 5px 10px !important; font-size: 11.5px !important; }
@@ -4990,7 +5007,7 @@
           display: grid !important;
           grid-template-columns: minmax(0, 1fr) auto !important;
           gap: 5px 10px !important;
-          padding: 10px 10px 10px 11px !important;
+          padding: 9px 6px !important;
           border-bottom: 1px solid rgba(28, 25, 38, 0.13) !important;
           align-items: baseline !important;
         }
@@ -5012,6 +5029,12 @@
           padding: 4px 8px !important; border-radius: 3px !important; background: #FAF8F3 !important; border: 1px solid rgba(28, 25, 38, 0.14) !important;
           text-align: left !important;
         }
+        .ato-tbl tbody td.ato-td-exam .tu-val-row {
+          flex-direction: row !important; flex-wrap: wrap !important;
+          align-items: baseline !important; justify-content: flex-start !important;
+          gap: 2px 6px !important;
+        }
+        .ato-tbl tbody td.ato-td-exam .tu-delta { font-size: 11px !important; }
         .ato-tbl tbody td.ato-td-exam.is-empty-exam { display: none !important; }
         .ato-tbl tbody .tu-m-ex-lbl { display: inline !important; font-size: 10.8px; font-weight: 600; color: #5A5449; margin-right: 4px; }
         .ato-foot-legend { flex-direction: column !important; align-items: flex-start !important; gap: 6px !important; }
@@ -5191,8 +5214,14 @@
         .ato-tbl thead th { padding: 3px 4px !important; font-size: 8.8px !important; }
         .ato-tbl td { padding: 3.5px 4px !important; font-size: 9.4px !important; }
         .ato-tbl td.ato-td-name { padding-left: 8px !important; font-size: 9.6px !important; }
+        .ato-tbl td.ato-td-name .t-name-wrap { display: block !important; line-height: 1.25 !important; }
+        .ato-tbl td.ato-td-name .t-cur-tag { margin-left: 4px !important; font-size: 8.5px !important; }
+        .ato-tbl td.ato-td-exam { padding: 3.5px 2px !important; }
+        .ato-tbl .ato-td-exam .tu-val-row { gap: 1px !important; }
+        .ato-tbl .ato-td-exam .tu-delta { font-size: 8.2px !important; }
         .ato-tbl td.ato-td-gauge { padding: 3.5px 5px !important; }
-        .ato-tbl td.ato-td-pct { padding-right: 7px !important; }
+        .ato-tbl td.ato-td-pct { padding-left: 2px !important; padding-right: 6px !important; }
+        .ato-pct-pill { font-size: 9px !important; white-space: nowrap !important; }
         .ato-num { font-size: 10px !important; }
         .ato-mini-sub { font-size: 8.2px !important; }
         .cms-plaque, .title-area, .main-score-box {
@@ -7352,7 +7381,7 @@
                 '<svg class="cms-hud-ring" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
                   '<circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="22 57" stroke-dashoffset="0"/>' +
                   '<circle cx="12" cy="12" r="9" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 57" stroke-dashoffset="-14"/>' +
-                  '<circle cx="12" cy="12" r="9" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="19 57" stroke-dashoffset="-20"/>' +
+                  '<circle cx="12" cy="12" r="9" stroke="#cfa15a" stroke-width="3" stroke-linecap="round" stroke-dasharray="19 57" stroke-dashoffset="-20"/>' +
                 '</svg>' +
                 '<span class="cms-hud-badge">' + escNaesin_(badge) + '</span>' +
                 '<div class="loading-text">' + escNaesin_(msg || "불러오는 중입니다...") + '</div>' +
@@ -13469,7 +13498,7 @@
               exSubStr = subParts.join(" · ");
             }
             examCellHtml = `<div class="tu-val-row"><span class="tu-m-ex-lbl">이번 ${escHtml_(roundLbl)}</span><span class="tu-val ${exCls}">${exVal}점</span>${deltaHtml}</div>${exSubStr ? `<div class="tu-sub">${exSubStr}</div>` : ""}`;
-            examPinHtml = `<span class="bullet-exam-pin${exVal < 70 ? " is-weak" : ""}" style="left:${Math.max(3, Math.min(97, exVal))}%;" title="이번 시험 ${exVal}점"></span>`;
+            examPinHtml = `<span class="bullet-exam-pin${exVal < 70 ? " is-weak" : ""}" style="left:${Math.max(0, Math.min(100, exVal))}%;" title="이번 시험 ${exVal}점"></span>`;
           } else if (t.inCurrentExam) {
             examCellHtml = `<span class="tu-m-ex-lbl">이번 ${escHtml_(roundLbl)}</span><span class="tu-sub">응시</span>`;
           }
@@ -13784,7 +13813,7 @@
               const d = Math.round(exV - baseForDiff);
               const dHtml = Math.abs(d) >= 3 ? `<span class="tu-delta ${d > 0 ? "up" : "dn"}" title="내 누적 성취도 대비 ${d > 0 ? "+" : ""}${d}점">누적 대비 ${d > 0 ? "+" : ""}${d}점</span>` : "";
               exHtml = `<div class="tu-val-row"><span class="tu-m-ex-lbl">이번 ${escHtml_(st.roundLbl)}</span><span class="ato-num ${exCls}">${exV}점</span>${dHtml}</div>`;
-              exPin = `<span class="bullet-exam-pin${exV < 70 ? " is-weak" : ""}" style="left:${Math.max(3, Math.min(97, exV))}%;" title="이번 시험 ${exV}점"></span>`;
+              exPin = `<span class="bullet-exam-pin${exV < 70 ? " is-weak" : ""}" style="left:${Math.max(0, Math.min(100, exV))}%;" title="이번 시험 ${exV}점"></span>`;
             } else if (t.inCurrentExam) {
               exHtml = `<span class="tu-m-ex-lbl">이번 ${escHtml_(st.roundLbl)}</span><span class="ato-mini-sub">응시</span>`;
             }
@@ -13821,10 +13850,10 @@
             <table class="ato-tbl">
               <thead>
                 <tr>
-                  <th class="ath-name" style="width:33%;">세부 유형</th>
-                  <th style="width:19%;">이번 시험</th>
+                  <th class="ath-name" style="width:29%;">세부 유형</th>
+                  <th class="ath-exam" style="width:20%;">이번 시험</th>
                   <th class="ath-gauge" style="width:32%;">${escHtml_(scopeColTitle)}</th>
-                  <th class="ath-pct" style="width:16%;">${escHtml_(pctColTitle)}</th>
+                  <th class="ath-pct" style="width:19%;">${escHtml_(pctColTitle)}</th>
                 </tr>
               </thead>
               <tbody>${trs}</tbody>
