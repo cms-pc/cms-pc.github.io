@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-  <script src="/parent-stutt-shim.js?v=20261229002829"></script>
+  <script src="/parent-stutt-shim.js?v=20261229202522"></script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -2657,7 +2657,7 @@
 
 <script>
   const STUTT_SNAP_KEY = "CMS_STUTT_META_SNAP_V4";
-  const ST_MATT_SNAP_KEY = "CMS_STUTT_MATT_SNAP_V3";
+  const ST_MATT_SNAP_KEY = "CMS_STUTT_MATT_SNAP_V4";
   const ST_M_NAESIN_SNAP_KEY = "CMS_NAESIN_SNAP_V3_2026_2_FINAL_M";
   var STUTT_META = (typeof STUTT_META !== "undefined" ? STUTT_META : null);
   let STUTT_LOADING = false;
@@ -7136,10 +7136,30 @@
       if (byTab) return byTab;
     }
     const base = stripStuDisambiguator_(stu.name);
+    const wantErp = String(stu.erpId || "").trim();
+    const normSch = function(v) { return String(v || "").replace(/\s+/g, "").replace(/중학교\d*$/, "중").replace(/초등학교\d*$/, "초").replace(/증\d*$/, "중").replace(/(초|중|고)\d+$/, "$1").replace(/과천문원중/g, "문원중").replace(/안양부흥중/g, "부흥중").replace(/안양신기중/g, "신기중"); };
+    const wSch = normSch(stu.school);
+    if (wantErp) {
+      for (let i = 0; i < window.MATT.classes.length; i++) {
+        const cls = window.MATT.classes[i];
+        const exactHit = (cls.weeks || []).some(function(wk) {
+          return (wk.students || []).some(function(ms) { return String((ms && ms.erpId) || "").trim() === wantErp; });
+        });
+        if (exactHit) return cls;
+      }
+    }
     for (let i = 0; i < window.MATT.classes.length; i++) {
       const cls = window.MATT.classes[i];
       const hit = (cls.weeks || []).some(function(wk) {
-        return (wk.students || []).some(function(ms) { return stripStuDisambiguator_(ms.name) === base; });
+        return (wk.students || []).some(function(ms) {
+          if (!ms || stripStuDisambiguator_(ms.name) !== base) return false;
+          const mErp = String(ms.erpId || "").trim();
+          if (wantErp && mErp && mErp !== wantErp) return false;
+          if (wantErp && !mErp) return false;
+          const msSch = normSch(ms.school);
+          if (wSch && msSch && wSch !== msSch) return false;
+          return true;
+        });
       });
       if (hit) return cls;
     }
@@ -7153,7 +7173,7 @@
       const byId = wk.students.find(function(ms) { return String(ms.erpId || "").trim() === wantErp; });
       if (byId) return byId;
     }
-    const normSch = function(v) { return String(v || "").replace(/\s+/g, "").replace(/중학교$/, "중").replace(/초등학교$/, "초").replace(/증$/, "중"); };
+    const normSch = function(v) { return String(v || "").replace(/\s+/g, "").replace(/중학교\d*$/, "중").replace(/초등학교\d*$/, "초").replace(/증\d*$/, "중").replace(/(초|중|고)\d+$/, "$1").replace(/과천문원중/g, "문원중").replace(/안양부흥중/g, "부흥중").replace(/안양신기중/g, "신기중"); };
     const base = stripStuDisambiguator_(stu.name);
     const wSch = normSch(stu.school);
     let best = null, bestSc = -1;
