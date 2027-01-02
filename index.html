@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-    <script src="/parent-edge-shim.js?v=20270102173946"></script>
+    <script src="/parent-edge-shim.js?v=20270102185056"></script>
     <meta name="color-scheme" content="light dark">
     <script>
       (function initCmsParentThemeEarly_() {
@@ -3959,7 +3959,7 @@
         html, #hubCenterStage { zoom: 1 !important; }
         body { background: #fff; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .report-container { box-shadow: none; border: none; padding: 0 !important; max-width: 100%; }
-        #teacherPreviewBar, #tpStuPopover, #tpRestorePill, .tp-picker-card, .hub-sub-nav, .hub-home-container, .filter-box, .pagination-container, .mobile-type-tabs, .mobile-radar-tabs, .csb-jump-btn, .ato-toolbar, .no-ans-banner, .no-bn-banner, .no-ans-row-btn, .no-ans-round-grid, .no-ans-chip-group, .no-ans-sec-lbl, .no-ans-tb-actions, .no-ans-part-tabs, .no-ans-hint, .no-ans-more-btn, #naesinSolModal, .hub-ts-btn, .hub-ts-toast, .hub-pinch-pill, .hub-help-btn, .hub-login-helper-toggle, .hub-remember-toggle, #hubSavedProfilesStrip, .hub-child-switch-btn, #hubChildModal, #cmsHelpPinLayer, #cmsHelpDock { display: none !important; }
+        #teacherPreviewBar, #tpStuPopover, #tpRestorePill, .tp-picker-card, .hub-sub-nav, .hub-home-container, .filter-box, .pagination-container, .mobile-type-tabs, .mobile-radar-tabs, .csb-jump-btn, .csb-detail-btn, .ato-toolbar, .no-ans-banner, .no-bn-banner, .no-ans-row-btn, .no-ans-round-grid, .no-ans-chip-group, .no-ans-sec-lbl, .no-ans-tb-actions, .no-ans-part-tabs, .no-ans-hint, .no-ans-more-btn, #naesinSolModal, .hub-ts-btn, .hub-ts-toast, .hub-pinch-pill, .hub-help-btn, .hub-login-helper-toggle, .hub-remember-toggle, #hubSavedProfilesStrip, .hub-child-switch-btn, #hubChildModal, #cmsHelpPinLayer, #cmsHelpDock { display: none !important; }
         .cms-help-spotlight { outline: none !important; box-shadow: none !important; animation: none !important; }
         .hub-center-stage { padding: 0 !important; display: block !important; }
         .type-panel, .radar-box { display: block !important; }
@@ -4256,6 +4256,49 @@
       .csb-badge { background: transparent !important; color: #6d56a4 !important; padding: 0 !important; font-size: 11.8px !important; font-weight: 700 !important; }
       .csb-avg strong { color: #6d56a4 !important; }
       .csb-chip { background: transparent !important; border: none !important; padding: 0 4px !important; font-size: 11.5px !important; color: #25332C !important; }
+      .chonggwal-summary-banner.is-rationale {
+        display: block; padding: 12px 16px !important;
+      }
+      .csb-rat-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        padding-bottom: 7px; border-bottom: 1px solid rgba(28, 25, 38, 0.12); margin-bottom: 8px;
+      }
+      .csb-rat-title {
+        display: inline-flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+        font-size: 13px; font-weight: 700; color: #1e192d;
+      }
+      .csb-rat-meta { font-size: 11.5px; font-weight: 600; color: #5a5449; font-variant-numeric: tabular-nums; }
+      .csb-detail-btn {
+        height: 26px; padding: 0 10px; border: 1px solid rgba(28, 25, 38, 0.22); border-radius: 3px;
+        background: #ffffff; color: #56408c; font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      }
+      .csb-detail-btn:hover { background: #f4f1fa; border-color: #6d56a4; }
+      .csb-rat-body {
+        font-size: 12.6px; line-height: 1.62; color: #282433; word-break: keep-all; font-variant-numeric: tabular-nums;
+      }
+      .csb-rat-body strong { color: #1e192d; font-weight: 700; }
+      .csb-rat-reassure { display: block; margin-top: 5px; font-size: 12.2px; font-weight: 600; color: #56408c; }
+      .csb-rationale-detail {
+        display: none; margin-top: 10px; padding-top: 9px; border-top: 1px dashed rgba(28, 25, 38, 0.18);
+      }
+      .csb-rationale-detail.is-open { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .csb-rat-pt-num { font-size: 11px; font-weight: 700; color: #8a6a2f; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+      .csb-rat-pt-t { font-size: 12px; font-weight: 700; color: #1e192d; margin: 2px 0 3px; }
+      .csb-rat-pt-d { font-size: 11.6px; line-height: 1.55; color: #475569; word-break: keep-all; }
+      @media (max-width: 720px) {
+        .csb-rationale-detail.is-open { grid-template-columns: 1fr; gap: 8px; }
+      }
+      [data-theme="dark"] .chonggwal-summary-banner.is-rationale {
+        background: #171622 !important; border-color: rgba(184, 166, 238, 0.24) !important;
+      }
+      [data-theme="dark"] .csb-rat-head { border-bottom-color: rgba(184, 166, 238, 0.16); }
+      [data-theme="dark"] .csb-rat-title, [data-theme="dark"] .csb-rat-body strong, [data-theme="dark"] .csb-rat-pt-t { color: #f1eff7; }
+      [data-theme="dark"] .csb-rat-meta, [data-theme="dark"] .csb-rat-pt-d { color: #b5afa4; }
+      [data-theme="dark"] .csb-rat-body { color: #dcd8e8; }
+      [data-theme="dark"] .csb-rat-reassure { color: #c4b5f5; }
+      [data-theme="dark"] .csb-rat-pt-num { color: #d8a85a; }
+      [data-theme="dark"] .csb-detail-btn { background: #1e1b2b; border-color: rgba(184, 166, 238, 0.36); color: #c4b5f5; }
+      [data-theme="dark"] .csb-rationale-detail { border-top-color: rgba(184, 166, 238, 0.22); }
 
       /* 4. 과목 카드 (시안 A 스위스 원장 · 황동 01/02 인덱스 · 3px 좌측 세로막대 0% · 1.55fr 비대칭 KPI) */
       #subjectContainer { counter-reset: cms-subj; }
@@ -5244,9 +5287,15 @@
         .subject-block, .info-grid.v4-profile-card, .overall-signal-banner.v4-sig-banner,
         .overall-signal-banner.v4-sig-banner.tier-top, .overall-signal-banner.v4-sig-banner.tier-good,
         .overall-signal-banner.v4-sig-banner.tier-warn, .overall-signal-banner.v4-sig-banner.tier-danger,
-        .overall-signal-banner.v4-sig-banner.tier-muted, .chonggwal-summary-banner, .radar-box {
+        .overall-signal-banner.v4-sig-banner.tier-muted, .chonggwal-summary-banner,
+        [data-theme="dark"] .chonggwal-summary-banner.is-rationale, .chonggwal-summary-banner.is-rationale, .radar-box {
           box-shadow: none !important; border-color: #222222 !important; background: #FFFFFF !important;
         }
+        [data-theme="dark"] .csb-badge, [data-theme="dark"] .csb-rat-pt-num,
+        [data-theme="dark"] .csb-rat-title, [data-theme="dark"] .csb-rat-body, [data-theme="dark"] .csb-rat-body strong,
+        [data-theme="dark"] .csb-rat-meta, [data-theme="dark"] .csb-rat-reassure, [data-theme="dark"] .csb-rat-pt-t,
+        [data-theme="dark"] .csb-rat-pt-d { color: #111111 !important; }
+        [data-theme="dark"] .csb-rat-head { border-bottom-color: #cccccc !important; }
         .desktop-score-wrap.v4-kpi-strip {
           display: grid !important; grid-template-columns: 1.28fr minmax(0, 2.32fr) minmax(0, 1.20fr) !important;
           padding: 1px 0 6px !important; margin: 0 0 5px !important;
@@ -13008,14 +13057,19 @@
         `;
       }
 
+      function toggleCsbRationaleDetail_(btn) {
+        const panel = document.getElementById("csbRationaleDetail");
+        if (!panel) return;
+        const open = panel.classList.toggle("is-open");
+        if (btn) {
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+          btn.textContent = open ? "접기" : "채점 기준 보기";
+        }
+      }
+
       function renderChonggwalSummaryBanner_(bookRecordsUpToRound, pureRound) {
         const box = document.getElementById("chonggwalSummaryBanner");
         if (!box) return;
-        if (String(pureRound) === "총괄") {
-          box.style.display = "none";
-          box.innerHTML = "";
-          return;
-        }
 
         const totalMap = new Map();
         (bookRecordsUpToRound || []).forEach(r => {
@@ -13031,10 +13085,132 @@
 
         const totalRows = Array.from(totalMap.values());
         if (totalRows.length === 0) {
+          box.className = "chonggwal-summary-banner";
           box.style.display = "none";
           box.innerHTML = "";
           return;
         }
+
+        if (String(pureRound) === "총괄") {
+          const attRows = totalRows.filter(r => String(r[9]).trim() !== "미응시" && !isNaN(parseFloat(r[74])));
+          if (attRows.length === 0) {
+            box.className = "chonggwal-summary-banner";
+            box.style.display = "none";
+            box.innerHTML = "";
+            return;
+          }
+          const avgOf = (arr, fn) => {
+            const vals = arr.map(fn).filter(v => v !== null && !isNaN(v));
+            return vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length) : null;
+          };
+          const myTotAvg = avgOf(attRows, r => parseFloat(r[74]));
+          const banTotAvg = avgOf(attRows, r => { const v = parseFloat(r[75]); return v > 0 ? v : null; });
+          const gyeTotAvg = avgOf(attRows, r => { const v = parseFloat(r[77]); return v > 0 ? v : null; });
+          const myTopPct = avgOf(attRows, r => { const v = parseFloat(r[78]); return v > 0 ? v : null; });
+          // 동일 과목 쌍 매칭 기준 반 평균 대비 편차 (일부 과목 r[75] 누락 시 왜곡 방지)
+          const pairedBanDiffs = attRows.map(r => {
+            const m = parseFloat(r[74]), b = parseFloat(r[75]);
+            return (!isNaN(m) && !isNaN(b) && b > 0) ? (m - b) : null;
+          }).filter(v => v !== null);
+          const relBan = pairedBanDiffs.length
+            ? (pairedBanDiffs.reduce((a, b) => a + b, 0) / pairedBanDiffs.length)
+            : null;
+          // 동일 과목 매칭 정규 평균 (주간 대비 실제 하락 여부 정밀 판정)
+          const regBySubj = new Map();
+          (bookRecordsUpToRound || []).forEach(r => {
+            const rn = getNormalizedRound(r);
+            if (!rn || rn === "총괄" || String(r[9]).trim() === "미응시") return;
+            const sc = parseFloat(r[74]);
+            if (isNaN(sc)) return;
+            const bs = normalizeBaseSubject(r[8]);
+            if (!regBySubj.has(bs)) regBySubj.set(bs, []);
+            regBySubj.get(bs).push(sc);
+          });
+          const matchedRegSubjs = [];
+          attRows.forEach(r => {
+            const arr = regBySubj.get(normalizeBaseSubject(r[8]));
+            if (arr && arr.length) matchedRegSubjs.push(arr.reduce((a, b) => a + b, 0) / arr.length);
+          });
+          let myRegAvg = matchedRegSubjs.length
+            ? (matchedRegSubjs.reduce((a, b) => a + b, 0) / matchedRegSubjs.length)
+            : null;
+          if (myRegAvg === null && regBySubj.size > 0) {
+            const allRegSubjs = [];
+            regBySubj.forEach(arr => { if (arr.length) allRegSubjs.push(arr.reduce((a, b) => a + b, 0) / arr.length); });
+            if (allRegSubjs.length) myRegAvg = allRegSubjs.reduce((a, b) => a + b, 0) / allRegSubjs.length;
+          }
+
+          const trackTxt = String((attRows[0] && attRows[0][5]) || "").trim();
+          const bookName = String((attRows[0] && attRows[0][6]) || "").trim();
+          const isMTrack = attRows.some(r => /^M($|[\d\s(\-반]|승급|테마|경시)/i.test(String(r[5] || "").trim()));
+          const isChangOrStrat = !isMTrack && /창의|창수|전략/.test(`${trackTxt} ${bookName}`);
+          const refAvg = gyeTotAvg !== null ? gyeTotAvg : banTotAvg;
+          const refAvgLbl = gyeTotAvg !== null ? "과정 평균" : (banTotAvg !== null ? "반 평균" : "전체 평균");
+          const refAvgTxt = refAvg !== null ? `${refAvg.toFixed(1)}점` : "40~50점대";
+          const dropParenTxt = (refAvg !== null && refAvg < 65) ? "(주간평가 대비 약 15~25점 하락)" : "";
+          const relBanTxt = relBan !== null ? `${relBan >= 0 ? "+" : ""}${relBan.toFixed(1)}점` : "-";
+          const topPctTxt = myTopPct !== null ? `상위 ${myTopPct.toFixed(1)}%` : "-";
+          const droppedFromReg = myRegAvg !== null && myTotAvg !== null && (myTotAvg < myRegAvg - 3.0);
+          const steadyRelative = (relBan !== null && relBan >= -2.0) || (myTopPct !== null && myTopPct <= 40.0);
+          const reassureMsg = (droppedFromReg && steadyRelative)
+            ? "주간평가 대비 원점수는 낮아졌으나 반·과정 내 상대 위치는 안정적으로 유지 중입니다."
+            : ((myRegAvg !== null && myTotAvg !== null && myTotAvg >= myRegAvg - 3.0 && steadyRelative)
+              ? "누적 전 범위 총괄평가에서도 주간평가 수준과 상대 위치를 안정적으로 유지 중입니다."
+              : "");
+          const shortExamDesc = isMTrack
+            ? "3개월 전 범위 무힌트 고난도 통합 평가"
+            : (isChangOrStrat
+              ? "3개월 전 범위 무힌트 다단계 서술 평가(8문항 · 부분점수 채점)"
+              : "3개월 전 범위 무힌트 영재교형 서술 평가(8문항 · 부분점수 채점)");
+          const pt1Desc = isMTrack
+            ? "단원 힌트 없이 전 범위 개념을 스스로 조합하며 후반 고난도 문항에서 변별됩니다."
+            : "단원 제목 힌트 없이 스스로 정리를 선택하며 후반 고배점 문항(30점)에서 변별됩니다.";
+          const pt2Desc = isMTrack
+            ? "복합 조건을 끝까지 검증해야 득점하는 실전 기준으로 주간평가보다 체감 난도가 높습니다."
+            : "답이 맞아도 기약분수·조건·후보 배제 근거가 빠지면 감점되어 부분점수 위주로 분포합니다.";
+          const metaParts = [
+            bookName,
+            `${refAvgLbl} ${refAvgTxt}`,
+            relBan !== null ? `반 대비 ${relBanTxt}` : "",
+            myTopPct !== null ? topPctTxt : ""
+          ].filter(Boolean);
+
+          box.className = "chonggwal-summary-banner is-rationale";
+          box.style.display = "block";
+          box.innerHTML = `
+            <div class="csb-rat-head">
+              <div class="csb-rat-title">
+                <span class="csb-badge">총괄평가 성적 해석</span>
+                <span class="csb-rat-meta">${escHtml_(metaParts.join(" · "))}</span>
+              </div>
+              <button type="button" class="csb-detail-btn no-print" onclick="toggleCsbRationaleDetail_(this)" aria-expanded="false">채점 기준 보기</button>
+            </div>
+            <div class="csb-rat-body">
+              ${escHtml_(shortExamDesc)}로 <strong>${escHtml_(refAvgLbl)}이 ${escHtml_(refAvgTxt)}</strong>${escHtml_(dropParenTxt)}에 형성되었습니다. 원점수보다 <strong>${relBan !== null ? "반 평균 대비 위치(" + escHtml_(relBanTxt) + ")" : "소속 반 대비 위치"}</strong>와 <strong>첨삭 감점 사유</strong>를 중심으로 확인해 주세요.
+              ${reassureMsg ? `<span class="csb-rat-reassure">${escHtml_(reassureMsg)}</span>` : ""}
+            </div>
+            <div id="csbRationaleDetail" class="csb-rationale-detail">
+              <div>
+                <div class="csb-rat-pt-num">01</div>
+                <div class="csb-rat-pt-t">무힌트 전 범위 통합</div>
+                <div class="csb-rat-pt-d">${escHtml_(pt1Desc)}</div>
+              </div>
+              <div>
+                <div class="csb-rat-pt-num">02</div>
+                <div class="csb-rat-pt-t">서술형 부분점수 채점</div>
+                <div class="csb-rat-pt-d">${escHtml_(pt2Desc)}</div>
+              </div>
+              <div>
+                <div class="csb-rat-pt-num">03</div>
+                <div class="csb-rat-pt-t">가정 내 첨삭 확인</div>
+                <div class="csb-rat-pt-d">감점 이유가 풀이 근거 생략(서술 보완)인지 후반 시간 부족(안배 훈련)인지 구분해 살펴봐 주세요.</div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        box.className = "chonggwal-summary-banner";
 
         let sumScore = 0, sumPct = 0, cnt = 0;
         const chipsHtml = totalRows.map(r => {
