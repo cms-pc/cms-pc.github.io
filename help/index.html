@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>이용 안내 · 자주 묻는 질문 — CMS 평촌 입시관</title>
+  <link rel="icon" href="/icon.svg?v=adf3996c" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("CMS_PARENT_THEME_V1");
+        var dark = saved === "dark" || (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.setAttribute("data-theme", "dark");
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --cms-canvas: #f3f2ed;
+      --cms-paper: #fbfbf8;
+      --cms-white: #ffffff;
+      --cms-ink: #1c1926;
+      --cms-ink-2: #363442;
+      --cms-ink-muted: #646072;
+      --cms-purple: #6d56a4;
+      --cms-purple-deep: #56408c;
+      --cms-purple-soft: rgba(109, 86, 164, 0.09);
+      --cms-line: rgba(28, 25, 38, 0.12);
+      --cms-line-strong: rgba(28, 25, 38, 0.22);
+      --cms-shadow: 2.5px 2.5px 0 0 rgba(28, 25, 38, 0.10), 8px 10px 26px -10px rgba(28, 25, 38, 0.12);
+    }
+    html[data-theme="dark"] {
+      --cms-canvas: #100e18;
+      --cms-paper: #171422;
+      --cms-white: #1c1829;
+      --cms-ink: #f2f0f8;
+      --cms-ink-2: #cfc9de;
+      --cms-ink-muted: #9b95ad;
+      --cms-purple: #a994e6;
+      --cms-purple-deep: #c9baf4;
+      --cms-purple-soft: rgba(169, 148, 230, 0.15);
+      --cms-line: rgba(242, 240, 248, 0.12);
+      --cms-line-strong: rgba(242, 240, 248, 0.22);
+      --cms-shadow: 2.5px 2.5px 0 0 rgba(169, 148, 230, 0.16), 8px 12px 28px -10px rgba(0, 0, 0, 0.56);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--cms-canvas);
+      color: var(--cms-ink);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      font-size: 14.5px;
+      line-height: 1.62;
+      word-break: keep-all;
+      font-variant-numeric: tabular-nums lining-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--cms-purple-deep); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--cms-purple); outline-offset: 2px; }
+
+    .doc-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--cms-paper);
+      border-bottom: 1px solid var(--cms-line);
+    }
+    .doc-topbar-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .doc-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--cms-ink);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+    .doc-brand-logo { height: 20px; width: auto; display: block; }
+    .doc-brand-logo.is-dark { display: none; }
+    html[data-theme="dark"] .doc-brand-logo.is-light { display: none; }
+    html[data-theme="dark"] .doc-brand-logo.is-dark { display: block; }
+    .doc-brand-sep { width: 1px; height: 14px; background: var(--cms-line-strong); }
+    .doc-nav-actions { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .doc-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 5px;
+      border: 1px solid var(--cms-line-strong);
+      background: var(--cms-white);
+      color: var(--cms-ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .doc-btn:hover { background: var(--cms-purple-soft); border-color: var(--cms-purple); text-decoration: none; }
+    .doc-btn.is-primary { background: var(--cms-purple); border-color: var(--cms-purple); color: #ffffff; }
+    html[data-theme="dark"] .doc-btn.is-primary { color: #120f1c; }
+
+    .doc-stage {
+      max-width: 880px;
+      margin: 26px auto 54px;
+      padding: 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    /* Archetype A: Swiss Editorial Ledger */
+    .ledger-card {
+      background: var(--cms-white);
+      border: 1px solid var(--cms-line-strong);
+      border-radius: 6px;
+      box-shadow: var(--cms-shadow);
+      padding: 26px 28px;
+    }
+    .hero-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .hero-kicker {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--cms-purple);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .hero-title {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.28;
+      text-wrap: balance;
+    }
+    .hero-sub { margin: 0; font-size: 13.8px; color: var(--cms-ink-2); }
+
+    .value-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1.5px solid var(--cms-ink);
+      border-bottom: 1px solid var(--cms-line-strong);
+      background: var(--cms-paper);
+      margin-bottom: 16px;
+    }
+    .value-cell {
+      padding: 13px 16px;
+      position: relative;
+    }
+    .value-cell:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 12px;
+      bottom: 12px;
+      width: 1px;
+      background: var(--cms-line);
+    }
+    .value-idx { font-size: 11px; font-weight: 700; color: var(--cms-purple); letter-spacing: 0.04em; }
+    .value-title { font-size: 13.8px; font-weight: 700; margin: 3px 0 4px; }
+    .value-desc { font-size: 12.4px; color: var(--cms-ink-muted); margin: 0; line-height: 1.5; }
+
+    .journey-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--cms-line-strong);
+      border-bottom: 1px solid var(--cms-line-strong);
+      background: transparent;
+      margin-bottom: 20px;
+    }
+    .journey-step {
+      padding: 11px 12px;
+      position: relative;
+      border: none;
+      background: transparent;
+    }
+    .journey-step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 12px;
+      bottom: 12px;
+      width: 1px;
+      background: var(--cms-line);
+    }
+    .journey-step-no { font-size: 10.5px; font-weight: 700; color: var(--cms-purple); letter-spacing: 0.04em; }
+    .journey-step-nm { font-size: 12.8px; font-weight: 700; margin: 2px 0; }
+    .journey-step-sub { font-size: 11.5px; color: var(--cms-ink-muted); line-height: 1.4; }
+
+    .faq-search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .faq-search-wrap {
+      position: relative;
+      flex: 1;
+    }
+    .faq-search-ic {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--cms-ink-muted);
+      pointer-events: none;
+    }
+    .faq-search-inp {
+      width: 100%;
+      height: 40px;
+      padding: 0 36px 0 36px;
+      border-radius: 5px;
+      border: 1px solid var(--cms-line-strong);
+      background: var(--cms-paper);
+      color: var(--cms-ink);
+      font-family: inherit;
+      font-size: 13.8px;
+    }
+    .faq-search-clr {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--cms-ink-muted);
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: none;
+      font-size: 14px;
+    }
+    .faq-search-clr.show { display: inline-flex; align-items: center; justify-content: center; }
+    .faq-count { font-size: 12px; font-weight: 600; color: var(--cms-ink-muted); white-space: nowrap; }
+
+    .faq-list { border-top: 1.5px solid var(--cms-ink); }
+    .cms-faq-item {
+      border-bottom: 1px solid var(--cms-line);
+    }
+    .cms-faq-item summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14.5px;
+      color: var(--cms-ink);
+      transition: background 0.14s ease;
+    }
+    .cms-faq-item summary::-webkit-details-marker { display: none; }
+    .cms-faq-item summary:hover { background: var(--cms-purple-soft); }
+    .faq-q-left { display: flex; align-items: baseline; gap: 10px; }
+    .faq-q-no { font-size: 11.5px; font-weight: 700; color: var(--cms-purple); min-width: 20px; }
+    .faq-chev {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: var(--cms-ink-muted);
+      transition: transform 0.16s ease;
+    }
+    .cms-faq-item[open] .faq-chev { transform: rotate(180deg); color: var(--cms-purple); }
+    .faq-ans {
+      padding: 2px 10px 16px 36px;
+      color: var(--cms-ink-2);
+      font-size: 13.8px;
+      line-height: 1.66;
+    }
+    .faq-ans p { margin: 0 0 6px; }
+    .faq-ans p:last-child { margin-bottom: 0; }
+    .faq-empty {
+      display: none;
+      padding: 28px 12px;
+      text-align: center;
+      color: var(--cms-ink-muted);
+      font-size: 13.5px;
+    }
+
+    .doc-footer {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--cms-line-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--cms-ink-muted);
+    }
+    .doc-footer-links { display: inline-flex; gap: 14px; flex-wrap: wrap; }
+
+    @media (max-width: 720px) {
+      .ledger-card { padding: 20px 16px; }
+      .hero-title { font-size: 20px; }
+      .value-grid { grid-template-columns: 1fr; }
+      .value-cell:not(:last-child)::after { display: none; }
+      .value-cell:not(:last-child) { border-bottom: 1px solid var(--cms-line); }
+      .journey-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .journey-step:not(:last-child)::after { display: none; }
+      .journey-step { border-bottom: 1px solid var(--cms-line); }
+      .journey-step:nth-last-child(-n+2) { border-bottom: none; }
+      .faq-ans { padding-left: 12px; }
+    }
+    @media print {
+      .doc-topbar, .faq-search-row { display: none !important; }
+      body { background: #ffffff; color: #111111; }
+      .ledger-card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="doc-topbar">
+    <div class="doc-topbar-inner">
+      <a class="doc-brand" href="/" aria-label="CMS 평촌 학부모·학생 포털 홈으로 이동">
+        <img class="doc-brand-logo is-light" src="/art/cms-logo-color.webp?v=c10bd080" alt="CMS">
+        <img class="doc-brand-logo is-dark" src="/art/cms-logo-dark.webp?v=42ae6259" alt="CMS">
+        <span class="doc-brand-sep" aria-hidden="true"></span>
+        <span>평촌 입시관 · 학부모·학생 포털</span>
+      </a>
+      <div class="doc-nav-actions">
+        <a class="doc-btn" href="/privacy/">개인정보 · AI 고지</a>
+        <button type="button" class="doc-btn" id="docThemeBtn" aria-label="라이트·다크 테마 전환">테마 전환</button>
+        <a class="doc-btn is-primary" href="/">포털 로그인</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="doc-stage">
+    <section class="ledger-card">
+      <div class="hero-head">
+        <div>
+          <div class="hero-kicker">CMS Pyeongchon Self-Service Guide</div>
+          <h1 class="hero-title">학부모 · 학생 포털 이용 안내 및 자주 묻는 질문</h1>
+          <p class="hero-sub">로그인·비밀번호·다자녀 전환·보강영상·서술형 첨삭 성적표 확인 방법을 한눈에 찾아보세요. 해결이 안 되시면 CMS 평촌관 데스크 또는 담당 선생님께 편하게 연락해 주세요.</p>
+        </div>
+      </div>
+
+      <div class="value-grid" aria-label="포털에서 바로 확인하는 3가지">
+        <div class="value-cell">
+          <div class="value-idx">01 · 주간출석부</div>
+          <div class="value-title">시간표 · 출결 · 보강영상</div>
+          <p class="value-desc">수업 요일별 출결 상태와 결석 시 보강영상·수업 교안을 별도 앱 설치 없이 바로 재생합니다.</p>
+        </div>
+        <div class="value-cell">
+          <div class="value-idx">02 · 성적표 · 첨삭</div>
+          <div class="value-title">부분점수 첨삭 시험지</div>
+          <p class="value-desc">주간·총괄·내신·모의고사 점수와 빨간펜 첨삭 시험지를 확대해 오답 원인을 정확히 확인합니다.</p>
+        </div>
+        <div class="value-cell">
+          <div class="value-idx">03 · 종단 학습 기록</div>
+          <div class="value-title">초중등에서 대입까지</div>
+          <p class="value-desc">기초 사고력·중등 내신부터 영재·과고 입시, 고교 대입 연계까지 누적 성장 궤적을 한곳에 보관합니다.</p>
+        </div>
+      </div>
+
+      <div class="journey-bar" aria-label="CMS 평촌 4단계 성장 여정">
+        <div class="journey-step">
+          <div class="journey-step-no">STAGE 01</div>
+          <div class="journey-step-nm">기초 · 사고력 · 내신</div>
+          <div class="journey-step-sub">M반·중등교과 · 주간출결 · 내신 보너스 20제</div>
+        </div>
+        <div class="journey-step">
+          <div class="journey-step-no">STAGE 02</div>
+          <div class="journey-step-nm">심화 · 올림피아드</div>
+          <div class="journey-step-sub">G반·KMO/CMO · 서술형 부분점수 첨삭</div>
+        </div>
+        <div class="journey-step">
+          <div class="journey-step-no">STAGE 03</div>
+          <div class="journey-step-nm">영재학교 · 과학고 입시</div>
+          <div class="journey-step-sub">전국종모 · 11개교 입시 전략 · 심층면접</div>
+        </div>
+        <div class="journey-step">
+          <div class="journey-step-no">STAGE 04</div>
+          <div class="journey-step-nm">고교 · 수능 · 논술 완성</div>
+          <div class="journey-step-sub">고교 내신 · 대입 역량 전이 · 누적 아카이브</div>
+        </div>
+      </div>
+
+      <div class="faq-search-row">
+        <div class="faq-search-wrap">
+          <svg class="faq-search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="faqSearchInp" class="faq-search-inp" aria-label="자주 묻는 질문 검색" placeholder="궁금한 단어를 입력해 보세요 (예: 비밀번호, 형제, 보강영상, 첨삭, 총괄)">
+          <button type="button" id="faqSearchClr" class="faq-search-clr" aria-label="검색어 지우기">×</button>
+        </div>
+        <span id="faqCountLbl" class="faq-count">전체 10건</span>
+      </div>
+
+      <div class="faq-list" id="faqList">
+        <details class="cms-faq-item" open>
+          <summary><span class="faq-q-left"><span class="faq-q-no">01</span><span>처음 로그인할 때 ERP ID와 초기 비밀번호는 무엇인가요?</span></span><svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="faq-ans">
+            <p><strong>학생 이름</strong>과 학원 등록 시 발급된 숫자 <strong>ERP ID</strong>, 그리고 안내받으신 <strong>초기 비밀번호</strong>를 입력해 로그인합니다.</p>
+            <p>ERP ID나 초기 비밀번호를 모르실 때는 담당 선생님 또는 CMS 평촌관 데스크에 문의해 주시면 즉시 확인해 드립니다.</p>
+          </div>
+        </details>
+
+        <details class="cms-faq-item">
+          <summary><span class="faq-q-left"><span class="faq-q-no">02</span><span>비밀번호를 바꾸고 싶거나 잊어버렸어요.</span></span><svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="faq-ans">
+            <p>현재 비밀번호를 알고 계신 경우 로그인 화면의 <strong>[비밀번호 변경]</strong> 버튼을 눌러 학생 이름·ERP ID·현재 비밀번호와 새 비밀번호를 입력하면 바로 변경됩니다.</p>
+            <p>비밀번호를 잊어버리신 경우 보안상 화면에서 초기화할 수 없으므로 담당 선생님 또는 데스크에 요청해 주시면 안전하게 초기화해 드립니다.</p>
+          </div>
+        </details>
+
+        <details class="cms-faq-item">
+          <summary><span class="faq-q-left"><span class="faq-q-no">03</span><span>형제·자매가 함께 다니는데 매번 로그아웃해야 하나요?</span></span><svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="faq-ans">
+            <p>아니요. 한 자녀로 로그인한 뒤 홈 화면 또는 상단 바의 <strong>[자녀 추가 / 자녀 전환]</strong> 버튼을 눌러 다른 자녀를 한 번만 등록해 두면, 이후에는 클릭 한 번으로 형제·자매의 시간표와 성적표를 바로 오갈 수 있습니다.</p>
+          </div>
+        </details>
+
+        <details class="cms-faq-item">
+          <summary><span class="faq-q-left"><span class="faq-q-no">04</span><span>엄마·아빠 스마트폰에서 각자 로그인해 둘 수 있나요?</span></span><svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="faq-ans">
+            <p>네, 가능합니다. 엄마·아빠·학생 각자의 기기에서 로그인하실 때 <strong>[로그인 유지 (30일)]</strong> 스위치를 켜 두시면 매번 아이디와 비밀번호를 다시 입력하지 않고 바로 열람할 수 있습니다.</p>
+          </div>
+        </details>
+
+        <details class="cms-faq-item">
+          <summary><span class="faq-q-left"><span class="faq-q-no">05</span><span>결석했을 때 보강영상과 수업 교안은 어디서 보나요?</span></span><svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="faq-ans">
+            <p>로그인 후 홈 화면에서 <strong>[01 주간출석부]</strong>로 들어가시면 해당 날짜 아래에 결석 보강영상과 교안 버튼이 자동으로 표시됩니다. 별도 창으로 튀지 않고 화면 안에서 바로 재생·확대할 수 있습니다.</p>
+          </div>
+        </details>
+
+        <details class="cms-faq-item">
+          <summary><span class="faq-q-left"><span class="faq-q-no">06</span><span>시험을 봤는데 성적표나 총괄 점수가 아직 안 보여요.</span></span><svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="faq-ans">
+            <p>주간테스트는 채점·첨삭 검수 완료 즉시 반영되며, <strong>총괄평가</strong>는 전 반 응시 및 교사 2단계 교차검수를 마친 뒤 안내된 공식 공개 시각에 일괄 공개됩니다.</p>
+            <p>공개 이후에도 보이지 않는다면 상단 시험 선택(계열·교재·회차)이 올바른지 확인해 주시고, 누락이 의심되면 담당 선생님께 알려 주세요.</p>
+          </div>
+        </details>
+
+        <details class="cms-faq-item">
+          <summary><span class="faq-q-left"><span class="faq-q-no">07</span><span>서술형 부분점수나 첨삭 시험지를 보고 재검수를 요청하고 싶어요.</span></span><svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="faq-ans">
+            <p><strong>[02 성적표]</strong>에서 회차를 선택하면 문항별 득점과 함께 학생 답안지 위에 표기된 첨삭 시험지를 확대해 보실 수 있습니다.</p>
+            <p>풀이 과정 인정이나 부분점수에 궁금한 점이 있으시면 문항 번호를 담당 선생님께 말씀해 주세요. 교사가 원본 답안지를 직접 대조해 확인·정정해 드립니다.</p>
+          </div>
+        </details>
+
+        <details class="cms-faq-item">
+          <summary><span class="faq-q-left"><span class="faq-q-no">08</span><span>중등 내신대비(보너스 20제)와 M반 모의고사 메뉴는 언제 보이나요?</span></span><svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="faq-ans">
+            <p>학생에게 등록된 과정과 응시 이력에 따라 <strong>[03 내신대비]</strong>(중간·기말 리포트, 맞춤 보너스 20제, 답지·해설) 및 <strong>[04 모의고사]</strong>(M반 학평·CMO 분석) 메뉴가 홈 화면에 자동으로 표시됩니다.</p>
+          </div>
+        </details>
+
+        <details class="cms-faq-item">
+          <summary><span class="faq-q-left"><span class="faq-q-no">09</span><span>글씨가 작거나 처음 써서 버튼 기능이 헷갈릴 때는 어떻게 하나요?</span></span><svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="faq-ans">
+            <p>화면 우측 상단의 <strong>[가 크게]</strong> 버튼으로 글씨 크기를 4단계(보통·크게·더 크게·매우 크게)까지 키울 수 있고, <strong>[도우미]</strong> 버튼을 켜 두시면 마우스나 손가락을 대는 버튼마다 실시간 설명 말풍선이 안내됩니다. 야간 열람 시에는 달 아이콘으로 다크 모드를 켜 보세요.</p>
+          </div>
+        </details>
+
+        <details class="cms-faq-item">
+          <summary><span class="faq-q-left"><span class="faq-q-no">10</span><span>휴원이나 과정 수료 이후에도 이전 성적 기록을 볼 수 있나요?</span></span><svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="faq-ans">
+            <p>네. CMS 평촌 입시관은 초·중등 입문부터 영재·과고·고교 대입 연계까지 학습 궤적을 안전하게 보관합니다. 수강 종료 후에도 정책상 보관 기간(최대 1년) 내에는 이전 성적 리포트 열람 및 상담 연계를 지원하며, 즉시 삭제를 원하시면 언제든 <a href="/privacy/">개인정보처리방침</a>에 따라 요청하실 수 있습니다.</p>
+          </div>
+        </details>
+      </div>
+      <div id="faqEmpty" class="faq-empty">검색어와 일치하는 안내 항목이 없습니다. 다른 단어로 검색하거나 담당 선생님께 문의해 주세요.</div>
+
+      <footer class="doc-footer">
+        <span>추가 문의: CMS 평촌 입시관 데스크 · 담당 선생님</span>
+        <div class="doc-footer-links">
+          <a href="/">학부모·학생 포털 로그인</a>
+          <a href="/privacy/">개인정보처리방침 · AI 채점 고지</a>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("docThemeBtn");
+      function syncLabel() {
+        var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (btn) btn.textContent = isDark ? "라이트 모드" : "다크 모드";
+      }
+      syncLabel();
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+          if (isDark) {
+            document.documentElement.removeAttribute("data-theme");
+            try { localStorage.setItem("CMS_PARENT_THEME_V1", "light"); } catch (_) {}
+          } else {
+            document.documentElement.setAttribute("data-theme", "dark");
+            try { localStorage.setItem("CMS_PARENT_THEME_V1", "dark"); } catch (_) {}
+          }
+          syncLabel();
+        });
+      }
+
+      var inp = document.getElementById("faqSearchInp");
+      var clr = document.getElementById("faqSearchClr");
+      var cnt = document.getElementById("faqCountLbl");
+      var empty = document.getElementById("faqEmpty");
+      var items = Array.prototype.slice.call(document.querySelectorAll("#faqList .cms-faq-item"));
+
+      function applyFilter() {
+        var q = String(inp ? inp.value : "").trim().toLowerCase();
+        if (clr) clr.classList.toggle("show", q.length > 0);
+        var shown = 0;
+        items.forEach(function (el) {
+          var hit = !q || el.textContent.toLowerCase().indexOf(q) !== -1;
+          el.style.display = hit ? "" : "none";
+          if (hit) {
+            shown++;
+            if (q) el.setAttribute("open", "");
+          }
+        });
+        if (cnt) cnt.textContent = q ? ("검색 " + shown + " / " + items.length + "건") : ("전체 " + items.length + "건");
+        if (empty) empty.style.display = shown === 0 ? "block" : "none";
+      }
+      if (inp) inp.addEventListener("input", applyFilter);
+      if (clr) {
+        clr.addEventListener("click", function () {
+          if (inp) { inp.value = ""; inp.focus(); }
+          applyFilter();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

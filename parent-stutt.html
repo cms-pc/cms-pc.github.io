@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
   <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
-  <script src="/parent-stutt-shim.js?v=20261230005618"></script>
+  <script src="/parent-stutt-shim.js?v=20270102173946"></script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -2618,7 +2618,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input type="text" id="stSearchInput" class="st-search-inp" placeholder="이름 · 학교 · 학번 검색" autocomplete="off"
                onfocus="openStSuggestMenu()" oninput="onStSearchInput(this.value)" onkeydown="onStSearchKeydown(event)">
-        <button type="button" id="stSearchClear" class="st-search-clear" onclick="clearStSearch()">✕</button>
+        <button type="button" id="stSearchClear" class="st-search-clear" aria-label="검색어 지우기" title="검색어 지우기" onclick="clearStSearch()">✕</button>
         <div id="stSuggestMenu" class="st-suggest-menu"></div>
       </div>
 
